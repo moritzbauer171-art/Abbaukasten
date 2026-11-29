@@ -6,6 +6,7 @@ Arbeitsblätter für den Deutschunterricht aus Bausteinen setzen, als A4 ansehen
 
 ## Was die Seite kann
 
+- **Formulierungshilfen Inhaltszusammenfassung** (Deutsch): Einleitung, Hauptteil mit Konnektoren, Sachtext zusammenfassen, Redewiedergabe statt Zitat, „Darauf achten“; erscheinen auch automatisch bei Aufgaben mit „Fasse … zusammen“.
 - **Zeit der Stunde in der Präsentation**: Die Uhr in der Leiste ist ein Knopf – Zeitfenster der Schule wählen oder Beginn und Länge eintragen; Stundenende, Uhr und Timer richten sich sofort danach.
 - **Schriftgröße der Arbeitsaufträge** je Aufgabenbaustein (9–24 pt, unter „Mehr“), auf Wunsch für alle Aufgaben des Blatts; gilt für Blatt und Word.
 - **Videos aus der ARD Mediathek**: Im Video-Schritt neben YouTube-Links auch Links aus der ARD Mediathek – abgespielt im offiziellen ARD-Player (/embed/) auf der Folie, lädt erst beim Klick; QR-Code und PowerPoint-Link führen zur Mediathek.
