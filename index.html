@@ -1368,7 +1368,10 @@ body{transition:background-color .3s,border-color .25s}
 .mc-cols .mcol>.ln.st:first-child{padding-top:0}
 #preview .page .mat-body .w{border-radius:.6mm;cursor:pointer}
 #preview .page .mat-body .w:hover{background:var(--acc-tint)}
-#preview .page .mat-body .w.glw{text-decoration-line:underline;text-decoration-style:dotted;text-decoration-color:var(--acc);text-decoration-thickness:.35mm;text-underline-offset:.9mm}
+/* Wörter mit Worterklärung: dezent hervorgehoben (auch im Druck) */
+.blk-mat.glhi-punkt .mat-body .w.glw{text-decoration-line:underline;text-decoration-style:dotted;text-decoration-color:var(--acc);text-decoration-thickness:.3mm;text-underline-offset:.8mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.blk-mat.glhi-marker .mat-body .w.glw{background:color-mix(in srgb,var(--acc) 14%,transparent);border-radius:.6mm;box-shadow:0 0 0 .35mm color-mix(in srgb,var(--acc) 14%,transparent);-webkit-box-decoration-break:clone;box-decoration-break:clone;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#preview .page .blk-mat.glhi-aus .mat-body .w.glw{text-decoration-line:underline;text-decoration-style:dotted;text-decoration-color:color-mix(in srgb,var(--acc) 45%,transparent);text-underline-offset:.8mm}
 .mat-tail{padding:2mm 0 0 10mm}
 /* Post-Optik: Rahmen um Kopf, Zeilen und Fuß (Zeilennummern bleiben außen) */
 .blk-mat.post .mat-body p{padding:0 3.6mm}
@@ -4199,7 +4202,7 @@ body.home-on{overflow:hidden}
 (() => {
 'use strict';
 
-const LW_BUILD = '1316190058';
+const LW_BUILD = '3401b2519d';
 /* ================= Grundlagen ================= */
 const MMPX = 96 / 25.4;
 // Digitale Fassung per Link (…/#d=ID): Die Seite zeigt nur das Blatt für Schülerinnen und Schüler
@@ -4593,6 +4596,8 @@ const RT_FL = ['b', 'i', 'u', 'm'];
 // Unterstreichungen (++…++) zählen bzw. entfernen – z. B. Links, die beim Einfügen aus Webseiten unterstrichen übernommen wurden
 const ulCount = s => Math.floor((String(s || '').match(/(?<!\\)\+\+/g) || []).length / 2);
 const ulStrip = s => String(s || '').replace(/(?<!\\)\+\+/g, '');
+const bdCount = s => Math.floor((String(s || '').match(/(?<!\\)\*\*/g) || []).length / 2);
+const bdStrip = s => String(s || '').replace(/(?<!\\)\*\*/g, '');
 const LIST_LINE = /^(?:([-•])|(\d{1,2})[.)])\s+(.*)$/;
 function inlineTokens(str) {
   str = String(str ?? '');
@@ -11475,7 +11480,7 @@ function buildBlock(b, ctx) {
       const silX = fm.silben ? silEx(fm.silx) : null; const wH = w => silX ? silHTML(w.h, silX) : w.h;
       const fsty = `--mfs:${FMT_SIZE[fm.size]}pt;--mlh:${FMT_LH[fm.lh]};--mff:${fmtFF(fm.font)}${fm.margin ? `;--mrw:${fm.mrw}mm` : ''}`;
       const isPost = !!b.post && !poem; const two = fm.cols === 2 && !isPost;
-      const n = put(`<div class="blk blk-mat${fcls}${two ? ' mc2 mc-m' : ''}${isPost ? ' post' : ''}${state.gapEdit === b.id ? ' gap-edit' : ''}" style="${fsty}"><div class="mat-head"><span class="mat-no">${matLab}</span><span class="mat-title">${inlineHTML(b.title) || (isPost ? `Beitrag von ${esc(String(b.post.name || '').trim() || '…')} (${esc(POST_PF[b.post.pf] || POST_PF[''])}${b.post.date ? ', ' + esc(b.post.date) : ''})` : '') || '&nbsp;'}</span></div><div class="mat-body" lang="de"${fm.margin && fm.mrh.trim() ? ` data-rh="${esc(fm.mrh.trim())}"` : ''}>${poem ? (verses.length ? verses : [{ t: 'Gedichttext' }]).map(v => `<p class="vs${v.st ? ' st' : ''}">${toWordsM(v.t, gapShow, b.gapW).map(w => `<span class="w${w.gl ? ' glw' : ''}${w.gp ? ' gapw' : ''}" data-t="${esc(w.t)}">${wH(w)}</span>`).join(' ')}</p>`).join('') : matParasHTML(paras.length ? paras : [['Materialtext']], seg => toWordsM(seg, gapShow, b.gapW).map(w => `<span class="w${w.gl ? ' glw' : ''}${w.gp ? ' gapw' : ''}" data-t="${esc(w.t)}">${wH(w)}</span>`).join(' '))}</div>${tail}</div>`);
+      const n = put(`<div class="blk blk-mat${fcls} glhi-${['aus', 'marker'].includes(meta.glHi) ? meta.glHi : 'punkt'}${two ? ' mc2 mc-m' : ''}${isPost ? ' post' : ''}${state.gapEdit === b.id ? ' gap-edit' : ''}" style="${fsty}"><div class="mat-head"><span class="mat-no">${matLab}</span><span class="mat-title">${inlineHTML(b.title) || (isPost ? `Beitrag von ${esc(String(b.post.name || '').trim() || '…')} (${esc(POST_PF[b.post.pf] || POST_PF[''])}${b.post.date ? ', ' + esc(b.post.date) : ''})` : '') || '&nbsp;'}</span></div><div class="mat-body" lang="de"${fm.margin && fm.mrh.trim() ? ` data-rh="${esc(fm.mrh.trim())}"` : ''}>${poem ? (verses.length ? verses : [{ t: 'Gedichttext' }]).map(v => `<p class="vs${v.st ? ' st' : ''}">${toWordsM(v.t, gapShow, b.gapW).map(w => `<span class="w${w.gl ? ' glw' : ''}${w.gp ? ' gapw' : ''}" data-t="${esc(w.t)}">${wH(w)}</span>`).join(' ')}</p>`).join('') : matParasHTML(paras.length ? paras : [['Materialtext']], seg => toWordsM(seg, gapShow, b.gapW).map(w => `<span class="w${w.gl ? ' glw' : ''}${w.gp ? ' gapw' : ''}" data-t="${esc(w.t)}">${wH(w)}</span>`).join(' '))}</div>${tail}</div>`);
       // Zeilen ermitteln
       const bodyEl = n.querySelector('.mat-body');
       if (HY.fn && !poem && fm.align !== 'left' && !fm.silben && !noHyB) hyWords(bodyEl);
@@ -12075,7 +12080,7 @@ function rtSerialize(root, opt = {}) {
     if (tn === 'I' || tn === 'EM') f.i = 1;
     if (tn === 'U' || tn === 'INS') f.u = 1;
     if (tn === 'MARK') f.m = 1;
-    if (st.fontWeight) f.b = st.fontWeight === 'bold' || st.fontWeight === 'bolder' || +st.fontWeight >= 600 ? 1 : 0;
+    if (st.fontWeight && !(tn === 'A' || (el.closest && el.closest('a[href]')))) f.b = st.fontWeight === 'bold' || st.fontWeight === 'bolder' || +st.fontWeight >= 600 ? 1 : 0;
     if (st.fontStyle) f.i = st.fontStyle === 'italic' ? 1 : 0;
     const td = (tn === 'A' || (el.closest && el.closest('a[href]'))) ? '' : (st.textDecorationLine || st.textDecoration); if (td) f.u = /underline/.test(td) ? 1 : td === 'none' ? 0 : f.u;
     const bg = st.backgroundColor; if (bg) f.m = isHighlight(bg) ? 1 : /^(transparent|rgba\(0, 0, 0, 0\))$/.test(bg) ? 0 : f.m;
@@ -12192,7 +12197,7 @@ function htmlToRaw(html, mode, opt = {}) {
     if (/^(I|EM|CITE|DFN|VAR)$/.test(tn)) f.i = 1;
     if (tn === 'U' || tn === 'INS') f.u = 1;
     if (tn === 'MARK') f.m = 1;
-    const fw = st.fontWeight; if (fw) f.b = fw === 'bold' || fw === 'bolder' || +fw >= 600 ? 1 : 0;
+    const fw = (tn === 'A' || (el.closest && el.closest('a[href]'))) ? '' : st.fontWeight; if (fw) f.b = fw === 'bold' || fw === 'bolder' || +fw >= 600 ? 1 : 0;
     if (st.fontStyle) f.i = /italic|oblique/.test(st.fontStyle) ? 1 : 0;
     const td = (tn === 'A' || (el.closest && el.closest('a[href]'))) ? '' : (st.textDecorationLine || st.textDecoration); if (td) f.u = /underline/.test(td) ? 1 : /none/.test(td) ? 0 : f.u;
     if (isHighlight(st.backgroundColor, sa)) f.m = 1;
@@ -12627,7 +12632,7 @@ function bodyFor(b, num) {
       ${poem ? fWord('text', 'Gedicht', b.text, { bid: b.id, gl: true, head: `${num[b.id] && num[b.id].tag || 'Material'} · Gedicht`, mode: 'inline', rows: 12, ph: 'Gedicht einfügen oder abtippen', cls: 'serif', hint: 'Jede Zeile ist ein Vers, eine Leerzeile beginnt eine neue Strophe. Gezählt werden Verse. Text markieren zum Hervorheben.' })
         : fWord('text', 'Text', b.text, { bid: b.id, gl: true, head: `${num[b.id] && num[b.id].tag || 'Material'} · Text`, mode: 'inline', rows: 9, ph: 'Originaltext einfügen', cls: 'serif', hd: true, hint: 'Enter = neue Zeile, Leerzeile = neuer Absatz, jede weitere Leerzeile bleibt auf dem Blatt sichtbar. „## “ am Zeilenanfang macht eine Zwischenüberschrift. Text aus PDFs wird beim Einfügen zu Fließtext zusammengezogen; Strg+Umschalt+V behält die Zeilen. Text markieren zum Hervorheben.' })}
       <div class="ocr-link"><button class="link" type="button" data-act="ocr-open">${CAM_SVG}Text aus Foto oder PDF übernehmen</button>${poem ? '' : '<button class="link" type="button" data-act="mat-h" title="Neue Zwischenüberschrift an der Schreibmarke (sonst am Ende)">+ Zwischenüberschrift</button>'}</div>
-      ${ulCount(b.text) ? `<div class="ul-hint"><button class="link" type="button" data-act="mat-noul">Alle Unterstreichungen im Text entfernen (${ulCount(b.text)})</button></div>` : ''}
+      ${ulCount(b.text) || bdCount(b.text) ? `<div class="ul-hint">${ulCount(b.text) ? `<button class="link" type="button" data-act="mat-noul">Alle Unterstreichungen im Text entfernen (${ulCount(b.text)})</button>` : ''}${bdCount(b.text) ? `<button class="link" type="button" data-act="mat-nobd">Allen Fettdruck im Text entfernen (${bdCount(b.text)})</button>` : ''}</div>` : ''}
       ${!poem && matHasH(b.text) ? `<div class="chks">${fCheck('hdCount', 'Zwischenüberschriften bei den Zeilennummern mitzählen', b.hdCount)}</div>` : ''}
       ${glossRows(b)}
       ${fText('source', 'Quelle', b.source, 'Autor: Titel. Ort: Verlag Jahr, S. …')}
@@ -12788,6 +12793,7 @@ function seiteCard() {
       ${colors}
       <div class="f"><span>Papier</span><div class="seg sm" role="group" aria-label="Papier">${[['a4', 'A4'], ['a4q', 'A4 quer'], ['buch', 'A5 als Buch'], ['a5x2', 'A5 doppelt']].map(([v, t]) => `<button type="button" data-act="paper" data-v="${v}" aria-pressed="${paper === v}">${t}</button>`).join('')}</div><small>${paper === 'buch' ? 'Zwei A5-Seiten nebeneinander auf A4 quer, wie ein aufgeschlagenes Buch.' : paper === 'a5x2' ? 'Dieselbe A5-Seite zweimal auf A4 quer, zum Schneiden.' : 'Normales A4 hoch.'}</small></div>
       <div class="row">${[['headGap', 'Abstand nach dem Kopf'], ['botGap', 'Rand unten']].map(([f, l]) => `<div class="f"><span>${l}</span><div class="seg sm" role="group" aria-label="${l}">${[['w', 'weniger'], ['n', 'normal'], ['m', 'mehr'], ['l', 'viel']].map(([v, t]) => `<button type="button" data-act="meta-set" data-f="${f}" data-v="${v}" aria-pressed="${((m[f] || 'n') === 'n' ? 'n' : m[f]) === v}">${t}</button>`).join('')}</div></div>`).join('')}</div>
+      <div class="f"><span>Wörter mit Worterklärung</span><div class="seg sm" role="group" aria-label="Wörter mit Worterklärung">${[['punkt', 'gepunktet unterstrichen'], ['marker', 'leicht hinterlegt'], ['aus', 'nur Nummer']].map(([v, t]) => `<button type="button" data-act="meta-set" data-f="glHi" data-v="${v}" aria-pressed="${(['aus', 'marker'].includes(m.glHi) ? m.glHi : 'punkt') === v}">${t}</button>`).join('')}</div></div>
 
     </div></div>`;
 }
@@ -13273,7 +13279,7 @@ function onClick(e) {
     case 'design': state.sheet.meta.design = a.dataset.v; loadDesignFonts(a.dataset.v); changed(true); return;
     case 'dz-more': state.dzMore = !(state.dzMore || !!DESIGNS[designOf(state.sheet.meta)].more); renderEditor(); return;
     case 'blk-stil': b.stil = a.dataset.v; changed(true); return;
-    case 'meta-set': { const mm = state.sheet.meta; const f = a.dataset.f; if (f === 'headGap' || f === 'botGap') { mm[f] = a.dataset.v || 'n'; changed(true); } return; }
+    case 'meta-set': { const mm = state.sheet.meta; const f = a.dataset.f; if (f === 'headGap' || f === 'botGap') { mm[f] = a.dataset.v || 'n'; changed(true); } else if (f === 'glHi') { mm.glHi = a.dataset.v; changed(true); } return; }
     case 'tb-mode': if (!state.tbPaint) state.tbPaint = {};
       if (a.dataset.v === 'farbe') { state.tbPaint[bid] = state.tbPaint[bid] || 'gelb'; state.tbEh.delete(bid); renderEditor(); return; }
       delete state.tbPaint[bid]; if (a.dataset.v) { state.tbEh.add(bid); if (state.fassung !== 'lehrer') { state.fassung = 'lehrer'; renderOut(); toast('Vorschau zeigt jetzt die Lehrerfassung'); } } else state.tbEh.delete(bid); renderEditor(); scheduleRender(); return;
@@ -13299,6 +13305,7 @@ function onClick(e) {
     case 'fold-all': state.allOpen = false; state.closed = new Set(['meta', 'seite', ...blocks.filter(x => x.type !== 'pagebreak').map(x => x.id)]); saveClosed(); renderEditor(); return;
     case 'unfold-all': state.allOpen = true; state.closed = new Set(); saveClosed(); renderEditor(); return;
     case 'wl': { const it = b.items[+a.dataset.i]; if (it) { it.wl = it.wl === a.dataset.v ? '' : a.dataset.v; changed(true); } return; }
+    case 'mat-nobd': { const n = bdCount(b.text); b.text = bdStrip(b.text); changed(true); toast(n === 1 ? '1 Fettdruck entfernt' : n + ' Fettdrucke entfernt', 'Rückgängig', histUndo); return; }
     case 'mat-noul': { const n = ulCount(b.text); b.text = ulStrip(b.text); changed(true); toast(n === 1 ? '1 Unterstreichung entfernt' : n + ' Unterstreichungen entfernt', 'Rückgängig', histUndo); return; }
     case 'bub-add': { if (!Array.isArray(b.bub)) b.bub = []; if (!b.bub.length && (+b.width || 80) > 50) b.width = 50; b.bub.push(bubNew(b, BUB_K[a.dataset.v] ? a.dataset.v : 'sprech')); changed(true); return; }
     case 'bub-k': { const o = (b.bub || [])[+a.dataset.i]; if (o) { o.k = a.dataset.v; changed(true); } return; }
