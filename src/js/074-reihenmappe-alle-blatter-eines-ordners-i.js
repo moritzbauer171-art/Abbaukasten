@@ -256,7 +256,7 @@ async function exportDOCX() {
         parts.push(xp(xr(tagsW[b.id] || 'M' + mNo, { b: 1, sz: 17, color: A }) + xr('   ') + xrInline(b.title || (pW ? `Beitrag von ${String(pW.name || '').trim() || '…'} (${POST_PF[pW.pf] || POST_PF['']}${pW.date ? ', ' + pW.date : ''})` : ''), { b: 1, sz: 20 }), { keepNext: true, after: 100 }));
         if (pW) { const h = String(pW.handle || '').trim(); parts.push(xp(xr(String(pW.name || '').trim() || 'Name', { b: 1, sz: 19 }) + xr('   ' + [h ? (h.startsWith('@') ? h : '@' + h) : '', pW.date || '', POST_PF[pW.pf] || POST_PF['']].filter(Boolean).join(' · '), { sz: 16, color: GREY }), { keepNext: true, after: 60, ind: `<w:ind w:left="${TW(4)}"/>`, bdr: `<w:pBdr><w:top w:val="single" w:sz="4" w:space="4" w:color="8E95A3"/></w:pBdr>` })); }
         if (two) closeSect(false);
-        const gmD = glossMarks(b, { gaps: true }); gmD.text = gmD.text.replace(/\ue002([^\ue003]*)\ue003/g, (m0, w) => v.lehrer ? '++' + w + '++' : '___');
+        const gmD = glossMarks(b, { gaps: true, emph: m.glHi !== 'aus' }); gmD.text = gmD.text.replace(/\ue002([^\ue003]*)\ue003/g, (m0, w) => v.lehrer ? '++' + w + '++' : '___');
         // Läuft das Material über mehrere Seiten, werden die Worterklärungen echte Fußnoten: Word setzt sie unten auf die Seite des Wortes
         const fnMap = new Map(); if (gmD.list.length && SPLIT_MATS.has(b.id)) gmD.list.forEach(x => { const id = foot.length + 1; fnMap.set(String(x.no), id); foot.push({ id, no: String(x.no), term: normTerm(x.g.term), text: x.g.text }); });
         const fn = fnMap.size ? (k => fnMap.get(k)) : null;

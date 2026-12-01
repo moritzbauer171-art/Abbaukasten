@@ -1369,8 +1369,7 @@ body{transition:background-color .3s,border-color .25s}
 #preview .page .mat-body .w{border-radius:.6mm;cursor:pointer}
 #preview .page .mat-body .w:hover{background:var(--acc-tint)}
 /* Wörter mit Worterklärung: dezent hervorgehoben (auch im Druck) */
-.blk-mat.glhi-punkt .mat-body .w.glw{text-decoration-line:underline;text-decoration-style:dotted;text-decoration-color:var(--acc);text-decoration-thickness:.3mm;text-underline-offset:.8mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.blk-mat.glhi-marker .mat-body .w.glw{background:color-mix(in srgb,var(--acc) 14%,transparent);border-radius:.6mm;box-shadow:0 0 0 .35mm color-mix(in srgb,var(--acc) 14%,transparent);-webkit-box-decoration-break:clone;box-decoration-break:clone;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.blk-mat.glhi-fett .mat-body .w.glw{font-weight:600;color:var(--acc);-webkit-print-color-adjust:exact;print-color-adjust:exact}
 #preview .page .blk-mat.glhi-aus .mat-body .w.glw{text-decoration-line:underline;text-decoration-style:dotted;text-decoration-color:color-mix(in srgb,var(--acc) 45%,transparent);text-underline-offset:.8mm}
 .mat-tail{padding:2mm 0 0 10mm}
 /* Post-Optik: Rahmen um Kopf, Zeilen und Fuß (Zeilennummern bleiben außen) */
@@ -4202,7 +4201,7 @@ body.home-on{overflow:hidden}
 (() => {
 'use strict';
 
-const LW_BUILD = '3401b2519d';
+const LW_BUILD = '49b915fbf1';
 /* ================= Grundlagen ================= */
 const MMPX = 96 / 25.4;
 // Digitale Fassung per Link (…/#d=ID): Die Seite zeigt nur das Blatt für Schülerinnen und Schüler
@@ -4899,6 +4898,8 @@ function glossMarks(b, opt) {
   const ins = list.map(x => ({ pos: x.end, s: '' + x.no + '', pri: 0 }));
   // Wortgruppen: Anfangszeichen, damit in der Vorschau die ganze Gruppe unterstrichen wird
   if (opt && opt.phrase) list.forEach(x => { if (/\s/.test(text.slice(x.start, x.end))) ins.push({ pos: x.start, s: '\ue004', pri: 3 }); });
+  // Word: Glosse halbfett (Sternchen vor der Fußnotenzahl schließen)
+  if (opt && opt.emph) list.forEach(x => { ins.push({ pos: x.start, s: '**', pri: 4 }, { pos: x.end, s: '**', pri: .5 }); });
   if (opt && opt.gaps) gapList(b).forEach(x => { ins.push({ pos: x.end, s: '', pri: 1 }, { pos: x.start, s: '', pri: 2 }); });
   ins.sort((a, c) => c.pos - a.pos || a.pri - c.pri).forEach(x => { out = out.slice(0, x.pos) + x.s + out.slice(x.pos); });
   return { text: out, list, missing };
@@ -11480,7 +11481,7 @@ function buildBlock(b, ctx) {
       const silX = fm.silben ? silEx(fm.silx) : null; const wH = w => silX ? silHTML(w.h, silX) : w.h;
       const fsty = `--mfs:${FMT_SIZE[fm.size]}pt;--mlh:${FMT_LH[fm.lh]};--mff:${fmtFF(fm.font)}${fm.margin ? `;--mrw:${fm.mrw}mm` : ''}`;
       const isPost = !!b.post && !poem; const two = fm.cols === 2 && !isPost;
-      const n = put(`<div class="blk blk-mat${fcls} glhi-${['aus', 'marker'].includes(meta.glHi) ? meta.glHi : 'punkt'}${two ? ' mc2 mc-m' : ''}${isPost ? ' post' : ''}${state.gapEdit === b.id ? ' gap-edit' : ''}" style="${fsty}"><div class="mat-head"><span class="mat-no">${matLab}</span><span class="mat-title">${inlineHTML(b.title) || (isPost ? `Beitrag von ${esc(String(b.post.name || '').trim() || '…')} (${esc(POST_PF[b.post.pf] || POST_PF[''])}${b.post.date ? ', ' + esc(b.post.date) : ''})` : '') || '&nbsp;'}</span></div><div class="mat-body" lang="de"${fm.margin && fm.mrh.trim() ? ` data-rh="${esc(fm.mrh.trim())}"` : ''}>${poem ? (verses.length ? verses : [{ t: 'Gedichttext' }]).map(v => `<p class="vs${v.st ? ' st' : ''}">${toWordsM(v.t, gapShow, b.gapW).map(w => `<span class="w${w.gl ? ' glw' : ''}${w.gp ? ' gapw' : ''}" data-t="${esc(w.t)}">${wH(w)}</span>`).join(' ')}</p>`).join('') : matParasHTML(paras.length ? paras : [['Materialtext']], seg => toWordsM(seg, gapShow, b.gapW).map(w => `<span class="w${w.gl ? ' glw' : ''}${w.gp ? ' gapw' : ''}" data-t="${esc(w.t)}">${wH(w)}</span>`).join(' '))}</div>${tail}</div>`);
+      const n = put(`<div class="blk blk-mat${fcls} glhi-${meta.glHi === 'aus' ? 'aus' : 'fett'}${two ? ' mc2 mc-m' : ''}${isPost ? ' post' : ''}${state.gapEdit === b.id ? ' gap-edit' : ''}" style="${fsty}"><div class="mat-head"><span class="mat-no">${matLab}</span><span class="mat-title">${inlineHTML(b.title) || (isPost ? `Beitrag von ${esc(String(b.post.name || '').trim() || '…')} (${esc(POST_PF[b.post.pf] || POST_PF[''])}${b.post.date ? ', ' + esc(b.post.date) : ''})` : '') || '&nbsp;'}</span></div><div class="mat-body" lang="de"${fm.margin && fm.mrh.trim() ? ` data-rh="${esc(fm.mrh.trim())}"` : ''}>${poem ? (verses.length ? verses : [{ t: 'Gedichttext' }]).map(v => `<p class="vs${v.st ? ' st' : ''}">${toWordsM(v.t, gapShow, b.gapW).map(w => `<span class="w${w.gl ? ' glw' : ''}${w.gp ? ' gapw' : ''}" data-t="${esc(w.t)}">${wH(w)}</span>`).join(' ')}</p>`).join('') : matParasHTML(paras.length ? paras : [['Materialtext']], seg => toWordsM(seg, gapShow, b.gapW).map(w => `<span class="w${w.gl ? ' glw' : ''}${w.gp ? ' gapw' : ''}" data-t="${esc(w.t)}">${wH(w)}</span>`).join(' '))}</div>${tail}</div>`);
       // Zeilen ermitteln
       const bodyEl = n.querySelector('.mat-body');
       if (HY.fn && !poem && fm.align !== 'left' && !fm.silben && !noHyB) hyWords(bodyEl);
@@ -12793,7 +12794,7 @@ function seiteCard() {
       ${colors}
       <div class="f"><span>Papier</span><div class="seg sm" role="group" aria-label="Papier">${[['a4', 'A4'], ['a4q', 'A4 quer'], ['buch', 'A5 als Buch'], ['a5x2', 'A5 doppelt']].map(([v, t]) => `<button type="button" data-act="paper" data-v="${v}" aria-pressed="${paper === v}">${t}</button>`).join('')}</div><small>${paper === 'buch' ? 'Zwei A5-Seiten nebeneinander auf A4 quer, wie ein aufgeschlagenes Buch.' : paper === 'a5x2' ? 'Dieselbe A5-Seite zweimal auf A4 quer, zum Schneiden.' : 'Normales A4 hoch.'}</small></div>
       <div class="row">${[['headGap', 'Abstand nach dem Kopf'], ['botGap', 'Rand unten']].map(([f, l]) => `<div class="f"><span>${l}</span><div class="seg sm" role="group" aria-label="${l}">${[['w', 'weniger'], ['n', 'normal'], ['m', 'mehr'], ['l', 'viel']].map(([v, t]) => `<button type="button" data-act="meta-set" data-f="${f}" data-v="${v}" aria-pressed="${((m[f] || 'n') === 'n' ? 'n' : m[f]) === v}">${t}</button>`).join('')}</div></div>`).join('')}</div>
-      <div class="f"><span>Wörter mit Worterklärung</span><div class="seg sm" role="group" aria-label="Wörter mit Worterklärung">${[['punkt', 'gepunktet unterstrichen'], ['marker', 'leicht hinterlegt'], ['aus', 'nur Nummer']].map(([v, t]) => `<button type="button" data-act="meta-set" data-f="glHi" data-v="${v}" aria-pressed="${(['aus', 'marker'].includes(m.glHi) ? m.glHi : 'punkt') === v}">${t}</button>`).join('')}</div></div>
+      <div class="f"><span>Wörter mit Worterklärung</span><div class="seg sm" role="group" aria-label="Wörter mit Worterklärung">${[['fett', 'halbfett in Blattfarbe'], ['aus', 'nur Nummer']].map(([v, t]) => `<button type="button" data-act="meta-set" data-f="glHi" data-v="${v}" aria-pressed="${(m.glHi === 'aus' ? 'aus' : 'fett') === v}">${t}</button>`).join('')}</div></div>
 
     </div></div>`;
 }
@@ -17185,7 +17186,7 @@ async function exportDOCX() {
         parts.push(xp(xr(tagsW[b.id] || 'M' + mNo, { b: 1, sz: 17, color: A }) + xr('   ') + xrInline(b.title || (pW ? `Beitrag von ${String(pW.name || '').trim() || '…'} (${POST_PF[pW.pf] || POST_PF['']}${pW.date ? ', ' + pW.date : ''})` : ''), { b: 1, sz: 20 }), { keepNext: true, after: 100 }));
         if (pW) { const h = String(pW.handle || '').trim(); parts.push(xp(xr(String(pW.name || '').trim() || 'Name', { b: 1, sz: 19 }) + xr('   ' + [h ? (h.startsWith('@') ? h : '@' + h) : '', pW.date || '', POST_PF[pW.pf] || POST_PF['']].filter(Boolean).join(' · '), { sz: 16, color: GREY }), { keepNext: true, after: 60, ind: `<w:ind w:left="${TW(4)}"/>`, bdr: `<w:pBdr><w:top w:val="single" w:sz="4" w:space="4" w:color="8E95A3"/></w:pBdr>` })); }
         if (two) closeSect(false);
-        const gmD = glossMarks(b, { gaps: true }); gmD.text = gmD.text.replace(/\ue002([^\ue003]*)\ue003/g, (m0, w) => v.lehrer ? '++' + w + '++' : '___');
+        const gmD = glossMarks(b, { gaps: true, emph: m.glHi !== 'aus' }); gmD.text = gmD.text.replace(/\ue002([^\ue003]*)\ue003/g, (m0, w) => v.lehrer ? '++' + w + '++' : '___');
         // Läuft das Material über mehrere Seiten, werden die Worterklärungen echte Fußnoten: Word setzt sie unten auf die Seite des Wortes
         const fnMap = new Map(); if (gmD.list.length && SPLIT_MATS.has(b.id)) gmD.list.forEach(x => { const id = foot.length + 1; fnMap.set(String(x.no), id); foot.push({ id, no: String(x.no), term: normTerm(x.g.term), text: x.g.text }); });
         const fn = fnMap.size ? (k => fnMap.get(k)) : null;

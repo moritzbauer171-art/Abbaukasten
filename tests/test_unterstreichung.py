@@ -34,15 +34,19 @@ def test_fettdruck_entfernen(lw):
     assert pg.evaluate("__S.sheet.blocks[0].text") == 'im NS-Regime und Goebbels'
 
 def test_glossar_hervorheben(lw):
-    from conftest import OUT
     pg = lw.open(); lw.new_lesson(pg)
-    lw.setup(pg, [{'id': 'm1', 'type': 'material', 'title': 'Volksempfänger', 'text': 'Der Volksempfänger fand im NS-Regime rasche Verbreitung. Das Propagandaministerium entwickelte den Apparat.', 'source': '', 'glossary': [{'term': 'Volksempfänger', 'def': 'Radiogerät ab 1933'}, {'term': 'Propagandaministerium', 'def': 'Behörde für Propaganda'}]}]); pg.evaluate("__RP()"); pg.wait_for_timeout(500)
-    blk = pg.locator('#pages .blk-mat').first
-    assert 'glhi-punkt' in blk.get_attribute('class')
-    deco = pg.evaluate("getComputedStyle(document.querySelector('#pages .mat-body .w.glw')).textDecorationStyle")
-    assert deco == 'dotted'
-    blk.screenshot(path=str(OUT / 'gl_punkt.png'))
-    pg.evaluate("__S.sheet.meta.glHi = 'marker'; __RP()"); pg.wait_for_timeout(500)
-    assert 'glhi-marker' in pg.locator('#pages .blk-mat').first.get_attribute('class')
-    assert pg.evaluate("getComputedStyle(document.querySelector('#pages .mat-body .w.glw')).backgroundColor") != 'rgba(0, 0, 0, 0)'
-    pg.locator('#pages .blk-mat').first.screenshot(path=str(OUT / 'gl_marker.png'))
+    lw.setup(pg, [{'id': 'm1', 'type': 'material', 'title': 'Volksempfänger', 'text': 'Der Volksempfänger fand im NS-Regime rasche Verbreitung.', 'source': '', 'glossary': [{'term': 'Volksempfänger', 'text': 'Radiogerät ab 1933'}]}]); pg.evaluate("__RP()"); pg.wait_for_timeout(500)
+    assert 'glhi-fett' in pg.locator('#pages .blk-mat').first.get_attribute('class')
+    st = pg.evaluate("(() => { const s = getComputedStyle(document.querySelector('#pages .mat-body .w.glw')); const n = getComputedStyle(document.querySelector('#pages .mat-body .w:not(.glw)')); return [s.fontWeight, s.color, n.color, s.textDecorationLine]; })()")
+    assert st[0] == '600' and st[1] != st[2] and st[3] == 'none', st
+    pg.evaluate("__S.sheet.meta.glHi = 'aus'; __RP()"); pg.wait_for_timeout(500)
+    assert pg.evaluate("getComputedStyle(document.querySelector('#pages .mat-body .w.glw')).fontWeight") == '400'
+
+def test_glossar_word_halbfett(lw):
+    from test_quer_beschriftung import docx
+    pg = lw.open(); lw.new_lesson(pg)
+    lw.setup(pg, [{'id': 'm1', 'type': 'material', 'title': 'V', 'text': 'Der Volksempfänger fand im NS-Regime rasche Verbreitung.', 'source': '', 'glossary': [{'term': 'Volksempfänger', 'text': 'Radiogerät ab 1933'}]}]); pg.evaluate("__RP()"); pg.wait_for_timeout(400)
+    x = docx(pg, 'gl.docx'); i = x.index('Volksempfänger')
+    run = x[x.rindex('<w:r>', 0, i):i]
+    assert '<w:b/>' in run, run
+    assert 'fand im' in x and '**' not in x

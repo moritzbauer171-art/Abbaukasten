@@ -35,6 +35,8 @@ function glossMarks(b, opt) {
   const ins = list.map(x => ({ pos: x.end, s: '' + x.no + '', pri: 0 }));
   // Wortgruppen: Anfangszeichen, damit in der Vorschau die ganze Gruppe unterstrichen wird
   if (opt && opt.phrase) list.forEach(x => { if (/\s/.test(text.slice(x.start, x.end))) ins.push({ pos: x.start, s: '\ue004', pri: 3 }); });
+  // Word: Glosse halbfett (Sternchen vor der Fußnotenzahl schließen)
+  if (opt && opt.emph) list.forEach(x => { ins.push({ pos: x.start, s: '**', pri: 4 }, { pos: x.end, s: '**', pri: .5 }); });
   if (opt && opt.gaps) gapList(b).forEach(x => { ins.push({ pos: x.end, s: '', pri: 1 }, { pos: x.start, s: '', pri: 2 }); });
   ins.sort((a, c) => c.pos - a.pos || a.pri - c.pri).forEach(x => { out = out.slice(0, x.pos) + x.s + out.slice(x.pos); });
   return { text: out, list, missing };

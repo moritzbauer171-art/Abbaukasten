@@ -6,7 +6,7 @@ Arbeitsblätter für den Deutschunterricht aus Bausteinen setzen, als A4 ansehen
 
 ## Was die Seite kann
 
-- **Wörter mit Worterklärung hervorheben** (Baustein „Seite“): gepunktet unterstrichen (Standard), leicht hinterlegt oder nur Nummer – auch im Druck. **Fettdruck von Links** (z. B. bpb-Lexikon) wird beim Einfügen nicht mehr übernommen; im Material „Allen Fettdruck im Text entfernen“.
+- **Wörter mit Worterklärung hervorheben** (Baustein „Seite“): halbfett in Blattfarbe (Standard, auch im Druck; in Word halbfett) oder nur Nummer. **Fettdruck von Links** (z. B. bpb-Lexikon) wird beim Einfügen nicht mehr übernommen; im Material „Allen Fettdruck im Text entfernen“.
 - **Formulierungshilfen Inhaltszusammenfassung** (Deutsch): Einleitung, Hauptteil mit Konnektoren, Sachtext zusammenfassen, Redewiedergabe statt Zitat, „Darauf achten“; erscheinen auch automatisch bei Aufgaben mit „Fasse … zusammen“.
 - **Zeit der Stunde in der Präsentation**: Die Uhr in der Leiste ist ein Knopf – Zeitfenster der Schule wählen oder Beginn und Länge eintragen; Stundenende, Uhr und Timer richten sich sofort danach.
 - **Schriftgröße der Arbeitsaufträge** je Aufgabenbaustein (9–24 pt, unter „Mehr“), auf Wunsch für alle Aufgaben des Blatts; gilt für Blatt und Word.
