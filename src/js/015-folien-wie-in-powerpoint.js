@@ -158,10 +158,14 @@ function ppUnlinkDo(s) {
   changed(true); ppSelectBlock(nb); ppRefresh(true);
   toast('Verknüpfung gelöst: Die Folie ist jetzt eine eigene Folie. Das Arbeitsblatt bleibt unverändert.', 'Rückgängig', () => { histUndo(); ppRefresh(true); });
 }
+// Baustein in irgendeinem AB der Stunde
+function ppAnyBlock(id) { const P = state.sheet; return (P.blocks || []).find(b => b.id === id) || (P.abs || []).flatMap(a => a.blocks || []).find(b => b.id === id) || null; }
 function ppHide(s) {
   const P = state.sheet; const off = new Set(Array.isArray(P.meta.presOff) ? P.meta.presOff : []); const blk = ppBlockOf(s);
   if (s.k === 'title') off.add('title');
-  else if (s.k === 'abhead') { const A = stABs().find(x => abLabel(x.meta, x.k) === s.lab); if (A) off.add('ab:' + A.id); }
+  else if (s.k === 'abhead') { const labs = Array.isArray(s.par) ? s.par.map(p => p.lab) : [s.lab]; stABs().filter(x => labs.includes(abLabel(x.meta, x.k))).forEach(A => off.add('ab:' + A.id)); }
+  // zusammengeführte Aufgabenfolie (arbeitsteilig): alle beteiligten Aufgabenbausteine ausblenden
+  else if (s.k === 'tasks' && Array.isArray(s.mbids) && s.mbids.length > 1) s.mbids.forEach(id => { const b = ppAnyBlock(id); if (b && b.items) b.items.forEach((it, k) => off.add(b.id + ':' + k)); });
   else if (s.k === 'qr') off.add(P.abs ? 'qr:' + (stABs()[P.abActive || 0] || {}).id : 'qr');
   else if (s.k === 'tasks' && blk) s.items.forEach(x => { const k = blk.items.indexOf(x.it); if (k >= 0) off.add(blk.id + ':' + k); });
   else if (blk) { if (PRES_OPT.has(blk.type)) delete blk.pres; else off.add(blk.id); }

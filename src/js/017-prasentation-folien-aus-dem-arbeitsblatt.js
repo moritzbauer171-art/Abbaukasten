@@ -61,7 +61,7 @@ function presParallel(G, off) {
     P.forEach(p => (p.segs[n] || []).forEach(x => out.push(x)));
     if (n === N) break;
     const here = P.filter(p => p.T[n]);
-    if (here.length > 1) { const cols = here.map(p => ({ g: '', name: p.g.lab, sub: p.g.title, items: p.T[n].items.map(it => ({ ...it, abl: p.g.lab })) })); const items = cols.flatMap(c => c.items); out.push({ k: 'tasks', bid: items[0].bid, items, segs: [{ t: 'cols', cols }], abpar: true }); }
+    if (here.length > 1) { const cols = here.map(p => ({ g: '', name: p.g.lab, sub: p.g.title, items: p.T[n].items.map(it => ({ ...it, abl: p.g.lab })) })); const items = cols.flatMap(c => c.items); out.push({ k: 'tasks', bid: items[0].bid, mbids: here.map(p => p.T[n].bid), items, segs: [{ t: 'cols', cols }], abpar: true }); }
     else here.forEach(p => out.push(p.T[n]));
   }
   out.forEach(x => { x.ab = labs; }); return out;
@@ -148,8 +148,8 @@ function presParMerge(S, sh) {
     if (s.k === 'tasks' && !s.abpar) {
       const b = B[at(s.bid)];
       if (parB(b) && host) { host.cols.push(colOf(s, host.cols.length)); const items = host.cols.flatMap(c => c.items);
-        R[host.i] = { ...host.s, ...parSegs(host.cols), abpar: true, parIn: true, ngr: host.cols.length }; return; }
-      if (!parB(b)) host = { i: R.length, s, cols: [colOf(s, 0)] };
+        host.bids.push(s.bid); R[host.i] = { ...host.s, ...parSegs(host.cols), mbids: host.bids.slice(), abpar: true, parIn: true, ngr: host.cols.length }; return; }
+      if (!parB(b)) host = { i: R.length, s, cols: [colOf(s, 0)], bids: [s.bid] };
     }
     R.push(s);
   });

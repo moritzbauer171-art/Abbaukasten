@@ -4208,7 +4208,7 @@ body.home-on{overflow:hidden}
 (() => {
 'use strict';
 
-const LW_BUILD = 'c3ded78bde';
+const LW_BUILD = '4fb0a5d768';
 /* ================= Grundlagen ================= */
 const MMPX = 96 / 25.4;
 // Digitale Fassung per Link (…/#d=ID): Die Seite zeigt nur das Blatt für Schülerinnen und Schüler
@@ -6717,10 +6717,14 @@ function ppUnlinkDo(s) {
   changed(true); ppSelectBlock(nb); ppRefresh(true);
   toast('Verknüpfung gelöst: Die Folie ist jetzt eine eigene Folie. Das Arbeitsblatt bleibt unverändert.', 'Rückgängig', () => { histUndo(); ppRefresh(true); });
 }
+// Baustein in irgendeinem AB der Stunde
+function ppAnyBlock(id) { const P = state.sheet; return (P.blocks || []).find(b => b.id === id) || (P.abs || []).flatMap(a => a.blocks || []).find(b => b.id === id) || null; }
 function ppHide(s) {
   const P = state.sheet; const off = new Set(Array.isArray(P.meta.presOff) ? P.meta.presOff : []); const blk = ppBlockOf(s);
   if (s.k === 'title') off.add('title');
-  else if (s.k === 'abhead') { const A = stABs().find(x => abLabel(x.meta, x.k) === s.lab); if (A) off.add('ab:' + A.id); }
+  else if (s.k === 'abhead') { const labs = Array.isArray(s.par) ? s.par.map(p => p.lab) : [s.lab]; stABs().filter(x => labs.includes(abLabel(x.meta, x.k))).forEach(A => off.add('ab:' + A.id)); }
+  // zusammengeführte Aufgabenfolie (arbeitsteilig): alle beteiligten Aufgabenbausteine ausblenden
+  else if (s.k === 'tasks' && Array.isArray(s.mbids) && s.mbids.length > 1) s.mbids.forEach(id => { const b = ppAnyBlock(id); if (b && b.items) b.items.forEach((it, k) => off.add(b.id + ':' + k)); });
   else if (s.k === 'qr') off.add(P.abs ? 'qr:' + (stABs()[P.abActive || 0] || {}).id : 'qr');
   else if (s.k === 'tasks' && blk) s.items.forEach(x => { const k = blk.items.indexOf(x.it); if (k >= 0) off.add(blk.id + ':' + k); });
   else if (blk) { if (PRES_OPT.has(blk.type)) delete blk.pres; else off.add(blk.id); }
@@ -7100,7 +7104,7 @@ function presParallel(G, off) {
     P.forEach(p => (p.segs[n] || []).forEach(x => out.push(x)));
     if (n === N) break;
     const here = P.filter(p => p.T[n]);
-    if (here.length > 1) { const cols = here.map(p => ({ g: '', name: p.g.lab, sub: p.g.title, items: p.T[n].items.map(it => ({ ...it, abl: p.g.lab })) })); const items = cols.flatMap(c => c.items); out.push({ k: 'tasks', bid: items[0].bid, items, segs: [{ t: 'cols', cols }], abpar: true }); }
+    if (here.length > 1) { const cols = here.map(p => ({ g: '', name: p.g.lab, sub: p.g.title, items: p.T[n].items.map(it => ({ ...it, abl: p.g.lab })) })); const items = cols.flatMap(c => c.items); out.push({ k: 'tasks', bid: items[0].bid, mbids: here.map(p => p.T[n].bid), items, segs: [{ t: 'cols', cols }], abpar: true }); }
     else here.forEach(p => out.push(p.T[n]));
   }
   out.forEach(x => { x.ab = labs; }); return out;
@@ -7187,8 +7191,8 @@ function presParMerge(S, sh) {
     if (s.k === 'tasks' && !s.abpar) {
       const b = B[at(s.bid)];
       if (parB(b) && host) { host.cols.push(colOf(s, host.cols.length)); const items = host.cols.flatMap(c => c.items);
-        R[host.i] = { ...host.s, ...parSegs(host.cols), abpar: true, parIn: true, ngr: host.cols.length }; return; }
-      if (!parB(b)) host = { i: R.length, s, cols: [colOf(s, 0)] };
+        host.bids.push(s.bid); R[host.i] = { ...host.s, ...parSegs(host.cols), mbids: host.bids.slice(), abpar: true, parIn: true, ngr: host.cols.length }; return; }
+      if (!parB(b)) host = { i: R.length, s, cols: [colOf(s, 0)], bids: [s.bid] };
     }
     R.push(s);
   });

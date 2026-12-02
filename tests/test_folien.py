@@ -82,6 +82,13 @@ def test_arbeitsteilige_abs_auf_einer_folie(lw):
     t2 = pg.locator('.pr .pr-slide').inner_text()
     assert pg.locator('.pr .pr-slide .pr-col').count() == 2 and 'Deuten Sie' in t2 and 'Bewerten Sie' in t2 and 'Panels' not in t2 and '10' in t2 and 'aufgaben 3–4' in t2.lower()
     pg.locator('.pr .pr-slide').screenshot(path=str(__import__('conftest').OUT / 'par_folie.png'))
+    pg.keyboard.press('Escape'); pg.wait_for_timeout(400)
+    # beide Folien lassen sich ausblenden: Titel „Arbeitsteilige Phase“ und die gemeinsame Aufgabenfolie
+    pg.evaluate("(() => { const S = __PS(true); __PH(S.find(x => x.k === 'abhead' && x.par)); })()"); pg.wait_for_timeout(300)
+    assert not pg.evaluate("__PS(true).some(x => x.k === 'abhead')")
+    pg.evaluate("(() => { const S = __PS(true); __PH(S.find(x => x.k === 'tasks' && x.abpar)); })()"); pg.wait_for_timeout(300)
+    T = pg.evaluate("__PS(true).filter(x => x.k === 'tasks').map(x => x.items.map(i => i.it.text).join(' | '))")
+    assert not any('Panels' in t or 'Farbgebung' in t for t in T), T
 
 def test_seite_arbeitsteilig_fenster_wand(lw):
     pg = lw.open(); lw.new_lesson(pg)
@@ -155,3 +162,13 @@ def test_video_auftrag_zwei_gruppen(lw):
     pg.locator('.pr .pr-bar button', has_text='Video groß').click(); pg.wait_for_timeout(400)
     pg.locator('.pr .pr-bar button', has_text='Auftrag').click(); pg.wait_for_timeout(600)
     pg.screenshot(path=str(OUT / 'vid_auf_big.png'))
+
+
+def test_arbeitsteilig_folie_ausblenden(lw):
+    pg = lw.open(); lw.new_lesson(pg)
+    tF = {'id': 'tf', 'type': 'tasks', 'title': '', 'items': [{'text': 'Analysieren Sie den Chatbot.'}, {'text': 'Rakete MyAI', 'rk': True}]}
+    tW = {'id': 'tw', 'type': 'tasks', 'title': '', 'par': True, 'items': [{'text': 'Analysieren Sie den Chatbot.'}, {'text': 'Rakete MetaAI', 'rk': True}]}
+    lw.setup(pg, [{'id': 'h1', 'type': 'heading', 'text': 'Fensterseite'}, tF, {'id': 'p1', 'type': 'pagebreak'}, {'id': 'h2', 'type': 'heading', 'text': 'Wandseite'}, tW])
+    assert pg.evaluate("__PS(true).filter(x => x.k === 'tasks' && x.abpar).length") == 1
+    pg.evaluate("__PH(__PS(true).find(x => x.k === 'tasks' && x.abpar))"); pg.wait_for_timeout(300)
+    assert pg.evaluate("__PS(true).filter(x => x.k === 'tasks').length") == 0
