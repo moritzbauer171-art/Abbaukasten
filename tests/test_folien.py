@@ -135,3 +135,23 @@ def test_video_ard_mediathek(lw):
     assert 'ARD Mediathek' in pg.locator('.pr .pr-slide .pr-yt').inner_text()
     pg.locator('.pr .pr-slide .pr-yt-go').click(); pg.wait_for_timeout(800)
     assert pg.locator('.pr .pr-slide .pr-yt iframe').get_attribute('src').startswith('https://www.ardmediathek.de/embed/Y3JpZDovL')
+
+def test_video_auftrag_zwei_gruppen(lw):
+    from conftest import OUT
+    pg = lw.open(); lw.new_lesson(pg); b = blocks_standard()
+    b.insert(1, {'id': 'v1', 'type': 'step', 'tpl': 'video', 'title': '', 'ph': 'ein', 'min': '5', 'soz': 'pl', 'fol': 'video', 'head': '', 'cap': 'Wo ist Anne Frank – Ausschnitt', 'text': 'Achten Sie darauf, wie Kitty die Gegenwart erlebt.', 'text2': 'Achten Sie darauf, wie die Vergangenheit erzählt wird.', 'audt': True, 'audA': '', 'audB': '', 'yt': 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'quote': '', 'author': '', 'src': '', 'note': '', 'eh': '', 'media': ''})
+    lw.setup(pg, b)
+    pg.route('https://www.youtube.com/**', lambda r: r.fulfill(status=200, body='<html><body style="background:#000"></body></html>', content_type='text/html'))
+    pg.evaluate("__OP(0)"); pg.wait_for_timeout(1000)
+    for _ in range(8):
+        if pg.locator('.pr .pr-slide .pr-yt').count(): break
+        pg.keyboard.press('ArrowRight'); pg.wait_for_timeout(300)
+    a = pg.locator('.pr .pr-slide .pr-yt-auf2')
+    assert a.count() == 1 and a.locator('.pr-aufg').count() == 2
+    t = a.inner_text()
+    assert 'FENSTERSEITE' in t.upper() and 'WANDSEITE' in t.upper() and 'Kitty' in t and 'Vergangenheit' in t
+    pg.screenshot(path=str(OUT / 'vid_auf.png'))
+    pg.locator('.pr .pr-slide .pr-yt-go').click(); pg.wait_for_timeout(900)
+    pg.locator('.pr .pr-bar button', has_text='Video groß').click(); pg.wait_for_timeout(400)
+    pg.locator('.pr .pr-bar button', has_text='Auftrag').click(); pg.wait_for_timeout(600)
+    pg.screenshot(path=str(OUT / 'vid_auf_big.png'))

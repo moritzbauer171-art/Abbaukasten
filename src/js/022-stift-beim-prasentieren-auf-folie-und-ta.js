@@ -809,6 +809,8 @@ async function exportPPTX() {
         if (s.fol === 'video' && yv) {
           head(sl, '', b.cap ? plainText(b.cap) : 'Video', chipsOf(b, ph, mn, b.timer));
           sl.addText([{ text: yv.kind === 'ard' ? '▶  Video in der ARD Mediathek öffnen' : '▶  Video auf YouTube öffnen', options: { hyperlink: { url: link }, bold: true, color: ACC } }, { text: (yv.st || yv.en ? `Ausschnitt ${yv.st ? ytFmt(yv.st) : '0:00'}${yv.en ? '–' + ytFmt(yv.en) : ''}` : ''), options: { breakLine: false, color: GREY, fontSize: 18 } }], { x: X, y: Y0 + 0.4, w: tw, h: 1.4, fontFace: F, fontSize: 28, valign: 'middle', margin: 0 });
+          { const A = b.audt ? [[tfStr(b.audA).trim() || 'Fensterseite', b.text], [tfStr(b.audB).trim() || 'Wandseite', b.text2]] : [['', b.text]]; const runs = []; A.filter(([, t]) => tfStr(t).trim()).forEach(([n, t], i) => { if (i) runs.push({ text: '', options: { breakLine: true } }); if (n) runs.push({ text: n + ': ', options: { bold: true, color: ACC } }); runs.push({ text: plainText(t), options: { breakLine: true } }); });
+            if (runs.length) sl.addText(runs, { x: X, y: Y0 + 2.0, w: tw, h: BOT - Y0 - 2.1, fontFace: F, fontSize: 20, valign: 'top', margin: 0, color: '1C1F27' }); }
           addQR(Y0, BOT - Y0);
         } else if (s.fol === 'quiz') {
           const x = s.qz; const open = x.t === 'open'; const O = x.o.map((o, j) => [plainText(o).trim(), j]).filter(([o]) => o);

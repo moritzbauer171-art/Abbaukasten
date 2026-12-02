@@ -3598,6 +3598,13 @@ html[data-prvt]::view-transition-old(root){display:none}html[data-prvt]::view-tr
 .pr-slotc label{display:flex;align-items:center;gap:6px;color:#C9CED8}
 .pr-slotc input{width:62px;background:#2C313C;color:#fff;border:1px solid #3A3F4B;border-radius:6px;padding:5px 6px;font:inherit}
 .pr-sloto{margin-left:auto;background:var(--acc,#6E8BFF);color:#fff;border:0;border-radius:8px;padding:6px 12px;font:600 13px var(--f-ui);cursor:pointer}
+/* Beobachtungsauftrag für zwei Gruppen */
+.pr-yt-auf.pr-yt-auf2{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:14px 28px;border-left:0;padding:12px 16px}
+.pr-aufg{display:flex;flex-direction:column;gap:2px;padding-left:14px;border-left:6px solid var(--acc,var(--tinte))}
+.pr-aufg-n{font-size:.72em;letter-spacing:.06em;text-transform:uppercase;color:var(--acc,var(--tinte))}
+.pr-ytbig .pr-slide .pr-yt-auf.pr-yt-auf2{max-width:82%;border-left:0}
+.pr-ytbig .pr-slide .pr-aufg-n{color:#BFD0FF}
+.aud2{display:grid;grid-template-columns:1fr;gap:2px;padding:8px 10px;border-radius:10px;background:var(--tinte-soft,#EEF1FB);margin-bottom:6px}
 /* ===== Startseite ===== */
 #home-root:empty{display:none}
 .hm{position:fixed;inset:0;z-index:38;background:var(--desk);overflow:auto;-webkit-overflow-scrolling:touch;contain:layout paint}
@@ -4201,7 +4208,7 @@ body.home-on{overflow:hidden}
 (() => {
 'use strict';
 
-const LW_BUILD = '49b915fbf1';
+const LW_BUILD = 'c3ded78bde';
 /* ================= Grundlagen ================= */
 const MMPX = 96 / 25.4;
 // Digitale Fassung per Link (…/#d=ID): Die Seite zeigt nur das Blatt für Schülerinnen und Schüler
@@ -6032,7 +6039,8 @@ function stepEditor(b, pp) {
     ${fol === 'video' ? (() => { const v = ytInfo(b); return `${fText('yt', 'Video-Link (YouTube oder ARD Mediathek)', b.yt, 'https://www.youtube.com/watch?v=… oder https://www.ardmediathek.de/video/…')}${tfStr(b.yt).trim() && !v ? '<small class="hint warn">Das sieht weder nach YouTube noch nach einem Video der ARD Mediathek aus. Kopiere die Adresse aus der Adresszeile, während das Video geöffnet ist.</small>' : ''}
       ${v && v.kind === 'ard' ? '<small class="hint">ARD Mediathek erkannt – spielt im ARD-Player auf der Folie. Start und Ende lassen sich hier nicht festlegen; spule im Player vor.</small>' : `<div class="row2">${fText('ytS', 'Start (optional, z. B. 1:30)', b.ytS, '0:00')}${fText('ytE', 'Ende (optional)', b.ytE, '')}</div>`}
       ${fText('cap', 'Überschrift auf der Folie (optional)', b.cap, 'z. B. Erklärvideo: Die Weimarer Verfassung')}
-      ${ta('text', 'Beobachtungsauftrag (optional, steht über dem Video)', 2, m.anrede === 'du' ? 'z. B. Achte darauf, wie …' : 'z. B. Achten Sie darauf, wie …')}
+      ${b.audt ? `<div class="aud2">${fText('audA', 'Gruppe 1', b.audA, 'Fensterseite')}${ta('text', 'Beobachtungsauftrag Gruppe 1', 2, m.anrede === 'du' ? 'z. B. Achte darauf, wie …' : 'z. B. Achten Sie darauf, wie …')}${fText('audB', 'Gruppe 2', b.audB, 'Wandseite')}${ta('text2', 'Beobachtungsauftrag Gruppe 2', 2, m.anrede === 'du' ? 'z. B. Achte darauf, was …' : 'z. B. Achten Sie darauf, was …')}</div>` : ta('text', 'Beobachtungsauftrag (optional, steht über dem Video)', 2, m.anrede === 'du' ? 'z. B. Achte darauf, wie …' : 'z. B. Achten Sie darauf, wie …')}
+      <div class="chks">${fCheck('audt', 'Beobachtungsauftrag auf zwei Gruppen aufteilen (z. B. Fenster- und Wandseite)', b.audt)}</div>
       <small class="hint">${v ? `Erkannt: Video ${esc(v.id)}${v.st ? ', ab ' + ytFmt(v.st) : ''}${v.en ? ' bis ' + ytFmt(v.en) : ''}. ` : ''}Das Video läuft in der Präsentation direkt auf der Folie, sobald du auf den Play-Knopf klickst. Es braucht Internet und lädt erst beim Klick. Bist du im selben Browser bei YouTube angemeldet, erkennt der Player das meist (in Chrome und Edge, in Safari kaum), etwa für Premium ohne Werbung.</small>`; })() : ''}
     ${fol === 'aus' || fol === 'video' ? '' : fText('link', 'Link, z. B. zu einem Video (erscheint als QR-Code auf der Folie)', b.link, 'https://…')}`;
   const pD = `    ${ta('note', 'Was ich tue (Notiz, auch in den PowerPoint-Notizen)', 2, 'z. B. Bild kommentarlos zeigen, Äußerungen sammeln')}
@@ -7725,13 +7733,17 @@ function presSlideHTML(s, bar) {
         + prPops(tips, s.items.map(x => [tsLab(x, s, m), ehLines(x.it)]));
     }
     case 'step': {
+      // Beobachtungsauftrag – auf Wunsch aufgeteilt auf zwei benannte Gruppen (z. B. Fenster- und Wandseite)
+      const vidAuf = b => { if (!b.audt) return tfStr(b.text).trim() ? `<div class="pr-yt-auf">${inlineHTML(b.text)}</div>` : '';
+        const G = [[tfStr(b.audA).trim() || 'Fensterseite', b.text], [tfStr(b.audB).trim() || 'Wandseite', b.text2]].filter(([, t]) => tfStr(t).trim());
+        return G.length ? `<div class="pr-yt-auf pr-yt-auf2">${G.map(([n, t]) => `<div class="pr-aufg"><b class="pr-aufg-n">${esc(n)}</b><span>${inlineHTML(t)}</span></div>`).join('')}</div>` : ''; };
       const b = s.b, ph = itPh(b), mn = itMin(b); const later = s.fol === 'quiz' && s.qi > 0; const chips = later ? '' : sozChip(b) + phChip(ph) + minChip(mn, b.timer); const pops = later ? '' : prPops([], [['', ehLines(b)]]);
       const qr = tfStr(b.link).trim() ? `<div class="pr-st-qr"><img src="${QR.dataURL(tfStr(b.link).trim(), 8)}" alt="QR-Code"><span>${esc(linkShort(b.link))}</span></div>` : ''; const hq = qr ? ' has-qr' : '';
       const head = tfStr(b.head).trim() ? inlineHTML(b.head) : esc(stepHeadDef(b));
       if (s.fol === 'titel') return (chips ? presHead('', '', chips) : '') + `<div class="pr-body pr-zw${hq}"><div class="pr-zw-h">${head}</div>${tfStr(b.text).trim() ? `<div class="pr-zw-t">${inlineHTML(b.text)}</div>` : ''}${qr}</div>` + pops;
       if (s.fol === 'zitat') return `<div class="pr-body st-zitat${hq}"><div class="pr-fit pr-quote"><div class="pr-q">${parasHTML(b.quote)}</div>${b.author ? `<div class="pr-auth">${inlineHTML(b.author)}</div>` : ''}</div>${qr}</div>` + pops;
       if (s.fol === 'video') { const v = ytInfo(b);
-        return presHead('', b.cap ? inlineHTML(b.cap) : 'Video', chips) + `<div class="pr-body pr-vidb">${tfStr(b.text).trim() ? `<div class="pr-yt-auf">${inlineHTML(b.text)}</div>` : ''}<div class="pr-yt${v.kind === 'ard' ? ' ard' : ''}" data-yt="${esc(v.id)}" data-kind="${v.kind}" data-src="${esc(ytEmbed(v, true))}"><div class="pr-yt-ph"><span class="pr-yt-go" role="button" tabindex="0" aria-label="Video abspielen">${v.kind === 'ard' ? '<svg viewBox="0 0 68 48" aria-hidden="true"><rect width="68" height="48" rx="10" fill="#003480"/><path d="M45 24 27 14v20" fill="#fff"/></svg>' : '<svg viewBox="0 0 68 48" aria-hidden="true"><path d="M66.5 7.7c-.8-2.9-2.5-5.4-5.4-6.2C55.8.1 34 0 34 0S12.2.1 6.9 1.5C4 2.3 2.3 4.8 1.5 7.7.1 13 0 24 0 24s.1 11 1.5 16.3c.8 2.9 2.5 5.4 5.4 6.2C12.2 47.9 34 48 34 48s21.8-.1 27.1-1.5c2.9-.8 4.6-3.3 5.4-6.2C67.9 35 68 24 68 24s-.1-11-1.5-16.3z" fill="#E33"/><path d="M45 24 27 14v20" fill="#fff"/></svg>'}</span><span class="pr-yt-t">Video abspielen${v.st || v.en ? ` <small>${v.st ? ytFmt(v.st) : '0:00'}${v.en ? '–' + ytFmt(v.en) : ''}</small>` : ''}</span><span class="pr-yt-s">Lädt erst beim Klick ${v.kind === 'ard' ? 'aus der ARD Mediathek' : 'von YouTube'}</span></div><div class="pr-yt-qr"><img src="${QR.dataURL(v.watch, 8)}" alt="QR-Code zum Video"><span>${esc(linkShort(v.watch))}</span></div></div></div>` + pops; }
+        return presHead('', b.cap ? inlineHTML(b.cap) : 'Video', chips) + `<div class="pr-body pr-vidb">${vidAuf(b)}<div class="pr-yt${v.kind === 'ard' ? ' ard' : ''}" data-yt="${esc(v.id)}" data-kind="${v.kind}" data-src="${esc(ytEmbed(v, true))}"><div class="pr-yt-ph"><span class="pr-yt-go" role="button" tabindex="0" aria-label="Video abspielen">${v.kind === 'ard' ? '<svg viewBox="0 0 68 48" aria-hidden="true"><rect width="68" height="48" rx="10" fill="#003480"/><path d="M45 24 27 14v20" fill="#fff"/></svg>' : '<svg viewBox="0 0 68 48" aria-hidden="true"><path d="M66.5 7.7c-.8-2.9-2.5-5.4-5.4-6.2C55.8.1 34 0 34 0S12.2.1 6.9 1.5C4 2.3 2.3 4.8 1.5 7.7.1 13 0 24 0 24s.1 11 1.5 16.3c.8 2.9 2.5 5.4 5.4 6.2C12.2 47.9 34 48 34 48s21.8-.1 27.1-1.5c2.9-.8 4.6-3.3 5.4-6.2C67.9 35 68 24 68 24s-.1-11-1.5-16.3z" fill="#E33"/><path d="M45 24 27 14v20" fill="#fff"/></svg>'}</span><span class="pr-yt-t">Video abspielen${v.st || v.en ? ` <small>${v.st ? ytFmt(v.st) : '0:00'}${v.en ? '–' + ytFmt(v.en) : ''}</small>` : ''}</span><span class="pr-yt-s">Lädt erst beim Klick ${v.kind === 'ard' ? 'aus der ARD Mediathek' : 'von YouTube'}</span></div><div class="pr-yt-qr"><img src="${QR.dataURL(v.watch, 8)}" alt="QR-Code zum Video"><span>${esc(linkShort(v.watch))}</span></div></div></div>` + pops; }
       if (s.fol === 'bild') return (b.cap ? presHead('', inlineHTML(b.cap), chips) : '') + `<div class="pr-body pr-imgb${hq}"><img class="pr-img" src="${esc(b.src)}" alt="${esc(plainText(b.cap || 'Bild'))}">${qr}</div>` + pops;
       if (s.fol === 'quiz') { const x = s.qz; const open = x.t === 'open'; const O = x.o.map((o, j) => [o, j]).filter(([o]) => tfStr(o).trim());
         const body = open ? `<div class="qz-q">${inlineHTML(x.q)}</div>${tfStr(x.a).trim() ? `<div class="qz-a" data-st="1"><small>Lösung</small>${parasHTML(x.a)}</div>` : ''}`
@@ -9340,6 +9352,8 @@ async function exportPPTX() {
         if (s.fol === 'video' && yv) {
           head(sl, '', b.cap ? plainText(b.cap) : 'Video', chipsOf(b, ph, mn, b.timer));
           sl.addText([{ text: yv.kind === 'ard' ? '▶  Video in der ARD Mediathek öffnen' : '▶  Video auf YouTube öffnen', options: { hyperlink: { url: link }, bold: true, color: ACC } }, { text: (yv.st || yv.en ? `Ausschnitt ${yv.st ? ytFmt(yv.st) : '0:00'}${yv.en ? '–' + ytFmt(yv.en) : ''}` : ''), options: { breakLine: false, color: GREY, fontSize: 18 } }], { x: X, y: Y0 + 0.4, w: tw, h: 1.4, fontFace: F, fontSize: 28, valign: 'middle', margin: 0 });
+          { const A = b.audt ? [[tfStr(b.audA).trim() || 'Fensterseite', b.text], [tfStr(b.audB).trim() || 'Wandseite', b.text2]] : [['', b.text]]; const runs = []; A.filter(([, t]) => tfStr(t).trim()).forEach(([n, t], i) => { if (i) runs.push({ text: '', options: { breakLine: true } }); if (n) runs.push({ text: n + ': ', options: { bold: true, color: ACC } }); runs.push({ text: plainText(t), options: { breakLine: true } }); });
+            if (runs.length) sl.addText(runs, { x: X, y: Y0 + 2.0, w: tw, h: BOT - Y0 - 2.1, fontFace: F, fontSize: 20, valign: 'top', margin: 0, color: '1C1F27' }); }
           addQR(Y0, BOT - Y0);
         } else if (s.fol === 'quiz') {
           const x = s.qz; const open = x.t === 'open'; const O = x.o.map((o, j) => [plainText(o).trim(), j]).filter(([o]) => o);
@@ -13029,7 +13043,7 @@ function onChange(e) {
   if (/^items\.\d+\.grp$/.test(k) && !v) { const it = target(card.dataset.bid).items[+k.split('.')[1]]; if (it) delete it.grp; }
   if (k === 'levelsOn' && !v) state.lvl = 'all';
   if (k === 'wahl' && v) { const bb = target(card.dataset.bid); const C = (bb.items || []).filter(x => itCnt0(x)); if (!C.some(x => x.wl)) C.forEach((x, i) => { x.wl = ['b', 's', 'e'][Math.min(i, 2)]; }); }
-  changed((t.type === 'checkbox' && (k === 'restart' || k === 'par' || k === 'wahl' || k === 'rowEach' || k === 'lineNumbers' || k.startsWith('fmt.') || k === 'groupsOn' || k === 'gapBank' || k === 'post.fiktiv' || k === 'levelsOn' || k === 'lvTip' || k === 'showName' || k === 'showDate')) || k === 'anrede' || k === 'lesson' || k === 'taskRef' || k === 'yt' || k === 'ytS' || k === 'ytE' || /^items\.\d+\.(ph|min|grp)$/.test(k) || ((k === 'ph' || k === 'soz' || k === 'exit' || k === 'min') && target(card.dataset.bid) && (target(card.dataset.bid).type === 'step' || (k === 'min' && target(card.dataset.bid).type === 'tasks'))));
+  changed((t.type === 'checkbox' && (k === 'restart' || k === 'par' || k === 'audt' || k === 'wahl' || k === 'rowEach' || k === 'lineNumbers' || k.startsWith('fmt.') || k === 'groupsOn' || k === 'gapBank' || k === 'post.fiktiv' || k === 'levelsOn' || k === 'lvTip' || k === 'showName' || k === 'showDate')) || k === 'anrede' || k === 'lesson' || k === 'taskRef' || k === 'yt' || k === 'ytS' || k === 'ytE' || /^items\.\d+\.(ph|min|grp)$/.test(k) || ((k === 'ph' || k === 'soz' || k === 'exit' || k === 'min') && target(card.dataset.bid) && (target(card.dataset.bid).type === 'step' || (k === 'min' && target(card.dataset.bid).type === 'tasks'))));
 }
 /* Karten ziehen: an der Kopfzeile greifen, zwischen andere Karten fallen lassen */
 let edDrag = null;
