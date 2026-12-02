@@ -143,7 +143,7 @@ function stepAdderHTML() {
     <small class="hint">Ein Einstieg kommt vor das Material, eine Sicherung hinter die letzten Aufgaben (vor den Schluss), ein Schluss ans Ende der Stunde. Unterrichtsschritte stehen nicht auf dem Arbeitsblatt; verschieben lassen sie sich im Ablauf.</small></div>`;
 }
 // Nach Erarbeitung, Vertiefung oder Transfer folgt eine Sicherung; fehlt sie, wird ein Unterrichtsschritt „Ergebnisse vergleichen“ (bei Gruppenarbeit „Ergebnisse vorstellen“) eingefügt
-const SICH_AFTER = ['era', 'anw', 'vert', 'trans', 'urt'];
+const SICH_AFTER = ['era', 'anw', 'vert', 'trans', 'urt', 'urteil'];
 const sichAutoOn = () => !state.prefs || state.prefs.sichAuto !== false;
 const sichLastOn = () => !state.prefs || state.prefs.sichLast !== false;
 function blkPhs(b) {

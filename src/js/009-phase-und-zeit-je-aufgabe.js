@@ -8,6 +8,7 @@ const PHASEN = {
   vert: { label: 'Vertiefung', c: '#7B3FB0' },
   trans: { label: 'Transfer', c: '#0E7C86' },
   urt: { label: 'Urteil/Transfer', c: '#B4532A' },
+  urteil: { label: 'Urteil', c: '#8A3A14' },
   refl: { label: 'Reflexion', c: '#9D2F6E' },
   ha: { label: 'Hausaufgabe', c: '#6B7280' }
 };
