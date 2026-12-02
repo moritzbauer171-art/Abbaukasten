@@ -1743,6 +1743,10 @@ body.tbm-on #pv-tools,body.tbm-on #pv-ins{display:none!important}
 .ch-infed{padding:8px 10px;border-radius:10px;background:var(--tinte-soft,#EEF1FB)}.ch-infed .f{margin-top:6px}
 .ch-ip .ch-row .ch-ph{flex:none;width:23em;min-width:0}
 .ch-ip .ch-row .ch-info{align-self:center}
+/* Worterklärungen in Spalten */
+.notes.c2,.notes.c3{max-width:none;column-gap:6mm;column-rule:.2mm solid var(--paper-hair)}
+.notes.c2{column-count:2}.notes.c3{column-count:3;column-gap:5mm}
+.notes.c2 div,.notes.c3 div{break-inside:avoid}
 /* ===== Design: Akte ===== */
 .page.d-akte{--f-ui:"Courier Prime","Courier New",Courier,monospace,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";--f-text:"Courier Prime","Courier New",Courier,monospace,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";--f-disp:"Special Elite","Courier New",Courier,monospace,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";--paper-rule:#6F6A60;--paper-hair:#B9B2A2;--paper-muted:#5E5A52;font-size:10pt}
 .page.d-akte.tone{background:#F5EEDD}
@@ -4219,7 +4223,7 @@ body.home-on{overflow:hidden}
 (() => {
 'use strict';
 
-const LW_BUILD = '031561dbac';
+const LW_BUILD = '5d9bb884eb';
 /* ================= Grundlagen ================= */
 const MMPX = 96 / 25.4;
 // Digitale Fassung per Link (…/#d=ID): Die Seite zeigt nur das Blatt für Schülerinnen und Schüler
@@ -5853,6 +5857,8 @@ const PHASEN = {
   refl: { label: 'Reflexion', c: '#9D2F6E' },
   ha: { label: 'Hausaufgabe', c: '#6B7280' }
 };
+// Spalten der Worterklärungen unter einem Material (Option): meta.glCols '1' (Standard, untereinander) | '2' | '3'; eine einzelne Erklärung steht immer allein
+const glColsOf = (m, n) => { const c = ['2', '3'].includes(m && m.glCols) ? +m.glCols : 1; return n < 2 ? 1 : Math.min(c, n); };
 const itMin = it => { const n = parseInt(String((it && it.min) || '').replace(/\D/g, ''), 10); return n > 0 && n < 1000 ? n : 0; };
 const itPh = it => (it && PHASEN[it.ph] ? it.ph : '');
 const isRes = b => !!(b && b.res);
@@ -11536,7 +11542,7 @@ function buildBlock(b, ctx) {
       const hdK = gapHdOn(b) && b.gapHd === 'kasten' && !(ctx.view && ctx.view.lehrer) ? matHeads(b).sort((a, c) => a.localeCompare(c, 'de', { sensitivity: 'base' })) : [];
       const bankH = (gaps.length && b.gapBank !== false ? `<div class="gap-bank"><b>Wortspeicher</b><span>${[...new Set(gaps.map(x => normTerm(x.w)))].sort((a, c) => a.localeCompare(c, 'de', { sensitivity: 'base' })).map(w => esc(w)).join('<i>·</i>')}</span></div>` : '')
         + (hdK.length ? `<div class="gap-bank hd-bank"><b>Zwischenüberschriften</b><span>${hdK.map(h => `<em>${inlineHTML(h)}</em>`).join('')}</span></div>` : '');
-      const tailFor = (list, src, bank) => (list.length || src || (bank && bankH)) ? `<div class="mat-tail">${bank ? bankH : ''}${list.length ? `<div class="notes">${list.map(x => `<div><sup>${x.no}</sup> ${esc(normTerm(x.g.term))}: ${inlineHTML(x.g.text)}</div>`).join('')}</div>` : ''}${src ? `<div class="src">${inlineHTML(b.source)}</div>` : ''}</div>` : '';
+      const tailFor = (list, src, bank) => (list.length || src || (bank && bankH)) ? `<div class="mat-tail">${bank ? bankH : ''}${list.length ? `<div class="notes${glColsOf(meta, list.length) > 1 ? ' c' + glColsOf(meta, list.length) : ''}">${list.map(x => `<div><sup>${x.no}</sup> ${esc(normTerm(x.g.term))}: ${inlineHTML(x.g.text)}</div>`).join('')}</div>` : ''}${src ? `<div class="src">${inlineHTML(b.source)}</div>` : ''}</div>` : '';
       const tail = tailFor(notes, !!b.source, true);
       const poem = b.form === 'gedicht'; const paras = poem ? [] : hdGapParas(matParas(gm.text), b, !!(ctx.view && ctx.view.lehrer) || state.gapEdit === b.id); const verses = poem ? poemVerses(gm.text) : null;
       const noHyB = b.hy != null ? !b.hy : !!meta.noHy;
@@ -12857,6 +12863,7 @@ function seiteCard() {
       ${colors}
       <div class="f"><span>Papier</span><div class="seg sm" role="group" aria-label="Papier">${[['a4', 'A4'], ['a4q', 'A4 quer'], ['buch', 'A5 als Buch'], ['a5x2', 'A5 doppelt']].map(([v, t]) => `<button type="button" data-act="paper" data-v="${v}" aria-pressed="${paper === v}">${t}</button>`).join('')}</div><small>${paper === 'buch' ? 'Zwei A5-Seiten nebeneinander auf A4 quer, wie ein aufgeschlagenes Buch.' : paper === 'a5x2' ? 'Dieselbe A5-Seite zweimal auf A4 quer, zum Schneiden.' : 'Normales A4 hoch.'}</small></div>
       <div class="row">${[['headGap', 'Abstand nach dem Kopf'], ['botGap', 'Rand unten']].map(([f, l]) => `<div class="f"><span>${l}</span><div class="seg sm" role="group" aria-label="${l}">${[['w', 'weniger'], ['n', 'normal'], ['m', 'mehr'], ['l', 'viel']].map(([v, t]) => `<button type="button" data-act="meta-set" data-f="${f}" data-v="${v}" aria-pressed="${((m[f] || 'n') === 'n' ? 'n' : m[f]) === v}">${t}</button>`).join('')}</div></div>`).join('')}</div>
+      <div class="f"><span>Worterklärungen unter dem Material</span><div class="seg sm" role="group" aria-label="Worterklärungen unter dem Material">${[['1', 'untereinander'], ['2', '2 Spalten'], ['3', '3 Spalten']].map(([v, t]) => `<button type="button" data-act="meta-set" data-f="glCols" data-v="${v}" aria-pressed="${(['2', '3'].includes(m.glCols) ? m.glCols : '1') === v}">${t}</button>`).join('')}</div></div>
       <div class="f"><span>Wörter mit Worterklärung</span><div class="seg sm" role="group" aria-label="Wörter mit Worterklärung">${[['fett', 'halbfett in Blattfarbe'], ['aus', 'nur Nummer']].map(([v, t]) => `<button type="button" data-act="meta-set" data-f="glHi" data-v="${v}" aria-pressed="${(m.glHi === 'aus' ? 'aus' : 'fett') === v}">${t}</button>`).join('')}</div></div>
 
     </div></div>`;
@@ -13348,7 +13355,7 @@ function onClick(e) {
     case 'design': state.sheet.meta.design = a.dataset.v; loadDesignFonts(a.dataset.v); changed(true); return;
     case 'dz-more': state.dzMore = !(state.dzMore || !!DESIGNS[designOf(state.sheet.meta)].more); renderEditor(); return;
     case 'blk-stil': b.stil = a.dataset.v; changed(true); return;
-    case 'meta-set': { const mm = state.sheet.meta; const f = a.dataset.f; if (f === 'headGap' || f === 'botGap') { mm[f] = a.dataset.v || 'n'; changed(true); } else if (f === 'glHi') { mm.glHi = a.dataset.v; changed(true); } return; }
+    case 'meta-set': { const mm = state.sheet.meta; const f = a.dataset.f; if (f === 'headGap' || f === 'botGap') { mm[f] = a.dataset.v || 'n'; changed(true); } else if (f === 'glHi' || f === 'glCols') { mm[f] = a.dataset.v; changed(true); } return; }
     case 'tb-mode': if (!state.tbPaint) state.tbPaint = {};
       if (a.dataset.v === 'farbe') { state.tbPaint[bid] = state.tbPaint[bid] || 'gelb'; state.tbEh.delete(bid); renderEditor(); return; }
       delete state.tbPaint[bid]; if (a.dataset.v) { state.tbEh.add(bid); if (state.fassung !== 'lehrer') { state.fassung = 'lehrer'; renderOut(); toast('Vorschau zeigt jetzt die Lehrerfassung'); } } else state.tbEh.delete(bid); renderEditor(); scheduleRender(); return;
@@ -17265,7 +17272,11 @@ async function exportDOCX() {
         else { let prevH = false; hdGapParas(matParas(gmD.text), b, !!v.lehrer).forEach((p, i) => p.forEach((seg, j) => { if (seg === MAT_BL) { parts.push(xp(xrInline('', { font: FMT_WF[fm.font] || SERIF, sz: FMT_WSZ[fm.size], fn }), { style: 'Materialtext', noLn: true, line: FMT_WLINE[fm.lh] })); prevH = true; return; } const hd = MH_RE.test(seg); let tx = hd ? seg.replace(MH_RE, '') : seg; const hgW = hd && tx === MAT_HG; if (hd && tx.startsWith(MAT_HS)) tx = tx.slice(1); if (hd && !hgW && !tx.trim()) return; parts.push(xp(hgW ? xr('Zwischenüberschrift  ', { sz: 15, color: '8E95A3' }) + xr('\u00a0'.repeat(44), { u: 1, font: FMT_WF[fm.font] || SERIF, sz: 34 }) : xrInline(tx, { ...(hd ? { b: 1 } : {}), font: FMT_WF[fm.font] || SERIF, sz: FMT_WSZ[fm.size], fn }), { style: 'Materialtext', noLn: hd && !b.hdCount, line: FMT_WLINE[fm.lh], jc: hd || fm.align === 'left' ? 'left' : 'both', ...(hd && (i || j) ? { before: 140, keepNext: true } : hd ? { keepNext: true } : {}), ind: mInd(hd || prevH || j ? 0 : i), bdr: mBdr })); prevH = hd; })); }
         if (two) closeSect(ln, true);
         const notes = fn ? [] : gmD.list.map(x => ({ n: String(x.no), term: normTerm(x.g.term), text: x.g.text }));
-        if (notes.length) { parts.push(xp('', { line: 120, rule: 'exact', mark: 2 })); notes.forEach((x, i) => parts.push(xp(xr(x.n, { sz: 16, sup: 1 }) + xr(' ' + x.term + ': ', { sz: 16 }) + xrInline(x.text, { sz: 16 }), { bdr: i === 0 ? `<w:pBdr><w:top w:val="single" w:sz="4" w:space="2" w:color="C8CCD5"/></w:pBdr>` : '', ind: `<w:ind w:right="${TW(50)}"/>` }))); }
+        const gc = glColsOf(m, notes.length);
+        if (notes.length && gc > 1) { parts.push(xp('', { line: 120, rule: 'exact', mark: 2, bdr: `<w:pBdr><w:bottom w:val="single" w:sz="4" w:space="2" w:color="C8CCD5"/></w:pBdr>` }));
+          const per = Math.ceil(notes.length / gc), cw = Math.floor(CW / gc); const cols = Array.from({ length: gc }, (_, c) => notes.slice(c * per, (c + 1) * per));
+          parts.push(xtbl(Array(gc).fill(cw), xtr(cols.map(L => xtc(L.length ? L.map(x => xp(xr(x.n, { sz: 16, sup: 1 }) + xr(' ' + x.term + ': ', { sz: 16 }) + xrInline(x.text, { sz: 16 }), { after: 40 })).join('') : xp(''), { w: cw, mar: `<w:left w:w="0" w:type="dxa"/><w:right w:w="${TW(4)}" w:type="dxa"/>` })).join('')), NOB)); }
+        else if (notes.length) { parts.push(xp('', { line: 120, rule: 'exact', mark: 2 })); notes.forEach((x, i) => parts.push(xp(xr(x.n, { sz: 16, sup: 1 }) + xr(' ' + x.term + ': ', { sz: 16 }) + xrInline(x.text, { sz: 16 }), { bdr: i === 0 ? `<w:pBdr><w:top w:val="single" w:sz="4" w:space="2" w:color="C8CCD5"/></w:pBdr>` : '', ind: `<w:ind w:right="${TW(50)}"/>` }))); }
         if (pW) { const rr = [['re', 'Antworten'], ['rp', 'Geteilt'], ['li', 'Gefällt']].filter(([k]) => String(pW[k] || '').trim()).map(([k, l]) => `${l} ${pW[k]}`).join('   ·   '); parts.push(xp(xr(rr || ' ', { sz: 16, color: GREY }) + (pW.fiktiv !== false ? xr('      fiktiver Beitrag', { sz: 14, color: 'A0A6B2' }) : ''), { before: 60, ind: `<w:ind w:left="${TW(4)}"/>`, bdr: `<w:pBdr><w:bottom w:val="single" w:sz="4" w:space="4" w:color="8E95A3"/></w:pBdr>` })); }
         { const hdW = gapHdOn(b) && b.gapHd === 'kasten' ? matHeads(b).sort((x1, x2) => x1.localeCompare(x2, 'de', { sensitivity: 'base' })) : []; if (hdW.length) parts.push(xp(xr('ZWISCHENÜBERSCHRIFTEN   ', { b: 1, sz: 14, color: A, sp: 10 }) + xrInline(hdW.map(h => '☐ ' + h).join('   '), { sz: 19 }), { before: 80, after: 40, bdr: ['top', 'left', 'bottom', 'right'].map(x => `<w:${x} w:val="single" w:sz="4" w:space="4" w:color="8E95A3"/>`).join('').replace(/^/, '<w:pBdr>') + '</w:pBdr>', ind: `<w:ind w:left="${TW(1.5)}" w:right="${TW(30)}"/>` })); }
         { const gsW = gapList(b); if (gsW.length && b.gapBank !== false) parts.push(xp(xr('WORTSPEICHER   ', { b: 1, sz: 14, color: A, sp: 10 }) + xrInline([...new Set(gsW.map(x => normTerm(x.w)))].sort((x1, x2) => x1.localeCompare(x2, 'de', { sensitivity: 'base' })).join('  ·  '), { sz: 19 }), { before: 80, after: 40, bdr: ['top', 'left', 'bottom', 'right'].map(x => `<w:${x} w:val="single" w:sz="4" w:space="4" w:color="8E95A3"/>`).join('').replace(/^/, '<w:pBdr>') + '</w:pBdr>', ind: `<w:ind w:left="${TW(1.5)}" w:right="${TW(30)}"/>` })); }

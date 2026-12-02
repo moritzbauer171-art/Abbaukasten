@@ -9,6 +9,8 @@ const PHASEN = {
   refl: { label: 'Reflexion', c: '#9D2F6E' },
   ha: { label: 'Hausaufgabe', c: '#6B7280' }
 };
+// Spalten der Worterklärungen unter einem Material (Option): meta.glCols '1' (Standard, untereinander) | '2' | '3'; eine einzelne Erklärung steht immer allein
+const glColsOf = (m, n) => { const c = ['2', '3'].includes(m && m.glCols) ? +m.glCols : 1; return n < 2 ? 1 : Math.min(c, n); };
 const itMin = it => { const n = parseInt(String((it && it.min) || '').replace(/\D/g, ''), 10); return n > 0 && n < 1000 ? n : 0; };
 const itPh = it => (it && PHASEN[it.ph] ? it.ph : '');
 const isRes = b => !!(b && b.res);

@@ -50,3 +50,24 @@ def test_glossar_word_halbfett(lw):
     run = x[x.rindex('<w:r>', 0, i):i]
     assert '<w:b/>' in run, run
     assert 'fand im' in x and '**' not in x
+
+def test_glossar_spalten(lw):
+    from conftest import OUT
+    from test_quer_beschriftung import docx
+    pg = lw.open(); lw.new_lesson(pg)
+    G = [{'term': 'Volksempfänger', 'text': 'historisch: schlichtes Radiogerät, ab 1933'}, {'term': 'Propagandaministerium', 'text': 'Behörde zur Verbreitung politischer oder weltanschaulicher Ideen'},
+         {'term': 'Standardisierung', 'text': 'Normung oder Vereinheitlichung'}, {'term': 'Nationalsozialisten', 'text': 'Anhänger des Nationalsozialismus'}, {'term': 'Wehrmachtsberichte', 'text': 'Rundfunksendung über die militärische Lage'}]
+    txt = 'Der Volksempfänger fand rasch Verbreitung. Das Propagandaministerium wollte Standardisierung. Die Nationalsozialisten nutzten Wehrmachtsberichte.'
+    lw.setup(pg, [{'id': 'm1', 'type': 'material', 'title': 'Arnulf Scriba: Der Volksempfänger', 'text': txt, 'source': 'Quelle: LeMO', 'glossary': G}]); pg.evaluate("__RP()"); pg.wait_for_timeout(500)
+    assert pg.locator('#pages .notes').first.get_attribute('class') == 'notes'  # Standard: untereinander
+    pg.evaluate("__S.sheet.meta.glCols = '2'; __RP()"); pg.wait_for_timeout(500)
+    n = pg.locator('#pages .notes').first
+    assert 'c2' in n.get_attribute('class')
+    h2 = n.bounding_box()['height']
+    pg.evaluate("__S.sheet.meta.glCols = '1'; __RP()"); pg.wait_for_timeout(500)
+    h1 = pg.locator('#pages .notes').first.bounding_box()['height']
+    assert h2 < h1 * .75, (h1, h2)
+    pg.evaluate("__S.sheet.meta.glCols = '3'; __RP()"); pg.wait_for_timeout(500)
+    assert 'c3' in pg.locator('#pages .notes').first.get_attribute('class')
+    pg.evaluate("__S.sheet.meta.glCols = '2'; __RP()"); pg.wait_for_timeout(400)
+    x = docx(pg, 'glsp.docx'); assert x.count('Wehrmachtsberichte:') == 1 and 'Volksempfänger:' in x
