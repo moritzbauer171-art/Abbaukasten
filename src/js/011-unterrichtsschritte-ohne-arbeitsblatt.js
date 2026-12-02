@@ -93,7 +93,10 @@ function stepSlideFol(b) {
 function stepEditor(b, pp) {
   const m = state.sheet.meta; const fol = stepFol(b);
   const tiles = g => Object.entries(STEP_TPL).filter(([, x]) => x.g === g).map(([k, x]) => `<button type="button" class="st-tp" data-act="st-tpl" data-v="${k}" aria-pressed="${b.tpl === k}">${x.label}</button>`).join('');
-  const ta = (k, label, rows, ph, hint) => `<label class="f"><span>${label}</span><textarea data-k="${k}" rows="${rows}" placeholder="${esc(ph || '')}">${esc(tfStr(b[k]))}</textarea>${hint ? `<small class="hint">${hint}</small>` : ''}</label>`;
+  // Folientexte mit Formatierung (Strg+B fett, Strg+I kursiv, Leiste beim Markieren); Notizen und Listen bleiben schlichte Felder
+  const RICH = new Set(['text', 'text2', 'quote']);
+  const ta = (k, label, rows, ph, hint) => RICH.has(k) ? `<div class="f tx-f"><span>${label}</span>${rtField(k, tfStr(b[k]), { rows, ph: ph || '', aria: label })}${hint ? `<small class="hint">${hint}</small>` : ''}</div>`
+    : `<label class="f"><span>${label}</span><textarea data-k="${k}" rows="${rows}" placeholder="${esc(ph || '')}">${esc(tfStr(b[k]))}</textarea>${hint ? `<small class="hint">${hint}</small>` : ''}</label>`;
   const pA = `  <div class="memo-flag">Zwischenfolie: steht nicht auf dem Arbeitsblatt, nur in der Präsentation, und zählt im Stundenablauf.</div>
     <div class="f"><span>Vorlage</span><div class="st-tpls"><div class="st-g"><small>Einstieg</small><div class="st-ts">${tiles('ein')}</div></div><div class="st-g"><small>Sicherung</small><div class="st-ts">${tiles('sich')}</div></div><div class="st-g"><small>Schluss</small><div class="st-ts">${tiles('end')}</div></div><div class="st-g"><small>Frei</small><div class="st-ts"><button type="button" class="st-tp" data-act="st-tpl" data-v="frei" aria-pressed="${b.tpl === 'frei'}">Eigener Schritt</button></div></div></div></div>`;
   const pB = `    ${fText('title', 'Bezeichnung', b.title, 'z. B. Stummer Impuls')}

@@ -172,3 +172,21 @@ def test_arbeitsteilig_folie_ausblenden(lw):
     assert pg.evaluate("__PS(true).filter(x => x.k === 'tasks' && x.abpar).length") == 1
     pg.evaluate("__PH(__PS(true).find(x => x.k === 'tasks' && x.abpar))"); pg.wait_for_timeout(300)
     assert pg.evaluate("__PS(true).filter(x => x.k === 'tasks').length") == 0
+
+def test_eigene_folie_fett(lw):
+    pg = lw.open(); lw.new_lesson(pg); b = blocks_standard()
+    b.insert(1, {'id': 's1', 'type': 'step', 'tpl': 'frei', 'title': 'Impuls', 'ph': 'ein', 'min': '5', 'soz': 'pl', 'fol': 'text', 'head': 'Impuls', 'text': '', 'quote': '', 'author': '', 'src': '', 'note': '', 'eh': '', 'media': ''})
+    lw.setup(pg, b)
+    pg.locator('[data-act="area-set"][data-v="pres"]').first.click(); pg.wait_for_timeout(800)
+    pg.locator('.pp-th').nth(1).click(); pg.wait_for_timeout(600)
+    f = pg.locator('.rtx[data-k="text"]')
+    assert f.count() == 1
+    f.click(); pg.keyboard.type('Achten Sie auf '); pg.keyboard.press('Control+b'); pg.keyboard.type('die Wortwahl'); pg.keyboard.press('Control+b'); pg.keyboard.type('.')
+    pg.wait_for_timeout(600)
+    assert pg.evaluate("__S.sheet.blocks[1].text") == 'Achten Sie auf **die Wortwahl**.'
+    h = pg.evaluate("__PS(true).find(s => s.b && s.b.id === 's1') ? 1 : 0")
+    pg.evaluate("__OP(0)"); pg.wait_for_timeout(1000)
+    for _ in range(8):
+        if 'Wortwahl' in pg.locator('.pr .pr-slide').inner_text(): break
+        pg.keyboard.press('ArrowRight'); pg.wait_for_timeout(300)
+    assert pg.locator('.pr .pr-slide .pr-task b', has_text='die Wortwahl').count() == 1
