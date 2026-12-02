@@ -3,9 +3,11 @@ const PHASEN = {
   ein: { label: 'Einstieg', c: '#C2410C' },
   era: { label: 'Erarbeitung', c: '#2741B5' },
   plat: { label: 'Plateau', c: '#A16207' },
+  anw: { label: 'Anwendung', c: '#0369A1' },
   sich: { label: 'Sicherung', c: '#1E7A46' },
   vert: { label: 'Vertiefung', c: '#7B3FB0' },
   trans: { label: 'Transfer', c: '#0E7C86' },
+  urt: { label: 'Urteil/Transfer', c: '#B4532A' },
   refl: { label: 'Reflexion', c: '#9D2F6E' },
   ha: { label: 'Hausaufgabe', c: '#6B7280' }
 };
