@@ -1732,6 +1732,17 @@ body.tbm-on #pv-tools,body.tbm-on #pv-ins{display:none!important}
 .bub-add{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.bub-add .btn{display:inline-flex;align-items:center;gap:5px}
 /* eigene Schriftgröße für einen Aufgabenbaustein */
 .blk-tasks.tfs .task-body{font-size:var(--tfs)!important}
+/* Chat mit Infofenster daneben */
+.ch-row{display:flex;align-items:flex-start;gap:5mm;justify-content:center}
+.ch-row.ch-inf-l{flex-direction:row-reverse}
+.ch-row .ch-ph{flex:0 1 var(--chw,62%);width:auto;min-width:52%;margin:0}
+.ch-info{flex:1 1 0;min-width:30%;box-sizing:border-box;padding:3mm 3.5mm;border-left:1.2mm solid var(--acc);background:color-mix(in srgb,var(--acc) 7%,#fff);border-radius:0 2mm 2mm 0;font-size:9.5pt;line-height:1.4;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.ch-info-t{display:block;margin-bottom:1.5mm;color:var(--acc);font-size:8.5pt;letter-spacing:.05em;text-transform:uppercase}
+.ch-info p{margin:0 0 1.6mm}.ch-info p:last-child{margin-bottom:0}
+.pr-chatw .ch-row{justify-content:center;gap:2.2em}.pr-chatw .ch-info{flex:0 1 40%;min-width:0;font-size:1.3em;padding:.8em 1em;align-self:center}.pr-chatw .ch-info-t{font-size:.8em}
+.ch-infed{padding:8px 10px;border-radius:10px;background:var(--tinte-soft,#EEF1FB)}.ch-infed .f{margin-top:6px}
+.ch-ip .ch-row .ch-ph{flex:none;width:23em;min-width:0}
+.ch-ip .ch-row .ch-info{align-self:center}
 /* ===== Design: Akte ===== */
 .page.d-akte{--f-ui:"Courier Prime","Courier New",Courier,monospace,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";--f-text:"Courier Prime","Courier New",Courier,monospace,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";--f-disp:"Special Elite","Courier New",Courier,monospace,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";--paper-rule:#6F6A60;--paper-hair:#B9B2A2;--paper-muted:#5E5A52;font-size:10pt}
 .page.d-akte.tone{background:#F5EEDD}
@@ -4208,7 +4219,7 @@ body.home-on{overflow:hidden}
 (() => {
 'use strict';
 
-const LW_BUILD = '014bcddce8';
+const LW_BUILD = '47e4c74869';
 /* ================= Grundlagen ================= */
 const MMPX = 96 / 25.4;
 // Digitale Fassung per Link (…/#d=ID): Die Seite zeigt nur das Blatt für Schülerinnen und Schüler
@@ -10257,7 +10268,9 @@ function chatHTML(b, tag) {
   const sb = ip ? `<div class="ch-sb"><b>9:41</b><span class="ch-isl"></span><span class="ch-sbi"><svg viewBox="0 0 18 12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx=".8"/><rect x="5" y="5.5" width="3" height="6.5" rx=".8"/><rect x="10" y="3" width="3" height="9" rx=".8"/><rect x="15" y="0" width="3" height="12" rx=".8"/></svg><svg viewBox="0 0 16 12" aria-hidden="true"><path d="M8 11.5 5.6 9a3.4 3.4 0 0 1 4.8 0zM3.5 6.9a6.4 6.4 0 0 1 9 0l-1.5 1.5a4.3 4.3 0 0 0-6 0zM1.2 4.6a9.6 9.6 0 0 1 13.6 0l-1.5 1.5a7.5 7.5 0 0 0-10.6 0z"/></svg><svg viewBox="0 0 27 12" aria-hidden="true"><rect x=".6" y=".6" width="22.5" height="10.8" rx="3.2" fill="none" stroke="currentColor" stroke-width="1.1" opacity=".45"/><rect x="2.3" y="2.3" width="16" height="7.4" rx="1.8"/><path d="M24.6 4.2v3.6a1.9 1.9 0 0 0 0-3.6z" opacity=".5"/></svg></span></div>` : '';
   const home = ip ? '<div class="ch-home"><span></span></div>' : '';
   const w = Math.max(40, Math.min(100, +b.width || 72));
-  return `<div class="blk blk-chat cs-${st}${ip ? ' ch-ip' : o.frame !== false ? ' frm' : ''}${o.ln ? ' ch-ln' : ''}" data-step="${Math.max(1, +(state.sheet && state.sheet.meta && state.sheet.meta.lineStep) || 5)}" style="--chw:${w}%;--chs:${(w / 72).toFixed(3)}">${tag || b.title ? `<div class="mat-head">${tag ? `<span class="mat-no">${tag}</span>` : ''}<span class="mat-title">${inlineHTML(b.title || '') || '&nbsp;'}</span></div>` : ''}<div class="ch-ph">${sb}${head}<div class="ch-b">${body || '<div class="ch-sys"><span>Noch keine Nachrichten</span></div>'}</div>${bar}${home}</div>${b.fiktiv !== false || String(b.source || '').trim() ? `<div class="ch-fk">${[b.fiktiv !== false ? 'Fiktiver Chatverlauf' : '', String(b.source || '').trim() ? 'Quelle: ' + inlineHTML(String(b.source).trim()) : ''].filter(Boolean).join(' · ')}</div>` : ''}</div>`;
+  // Infofenster neben dem Chat, z. B. zu den Beteiligten
+  const inf = !!tfStr(b.info).trim();
+  return `<div class="blk blk-chat cs-${st}${ip ? ' ch-ip' : o.frame !== false ? ' frm' : ''}${o.ln ? ' ch-ln' : ''}" data-step="${Math.max(1, +(state.sheet && state.sheet.meta && state.sheet.meta.lineStep) || 5)}" style="--chw:${w}%;--chs:${(w / 72).toFixed(3)}">${tag || b.title ? `<div class="mat-head">${tag ? `<span class="mat-no">${tag}</span>` : ''}<span class="mat-title">${inlineHTML(b.title || '') || '&nbsp;'}</span></div>` : ''}${inf ? `<div class="ch-row ch-inf-${b.infoSide === 'links' ? 'l' : 'r'}">` : ''}<div class="ch-ph">${sb}${head}<div class="ch-b">${body || '<div class="ch-sys"><span>Noch keine Nachrichten</span></div>'}</div>${bar}${home}</div>${inf ? `<aside class="ch-info"><b class="ch-info-t">${inlineHTML(tfStr(b.infoTitle).trim() || 'Zu den Beteiligten')}</b>${parasHTML(b.info)}</aside></div>` : ''}${b.fiktiv !== false || String(b.source || '').trim() ? `<div class="ch-fk">${[b.fiktiv !== false ? 'Fiktiver Chatverlauf' : '', String(b.source || '').trim() ? 'Quelle: ' + inlineHTML(String(b.source).trim()) : ''].filter(Boolean).join(' · ')}</div>` : ''}</div>`;
 }
 
 // Zeilenangaben im Chat: nach dem Setzen die gedruckten Zeilen in den Blasen zählen, jede 5. am Rand vermerken.
@@ -12943,6 +12956,10 @@ function chatEdHTML(b) {
       <div class="ch-mr-h">${m.sys ? '<b style="font-size:12.5px">Hinweis in der Mitte</b>' : pseg(i, Math.max(0, Math.min(P.length - 1, +m.p || 0)))}<span class="sp"></span>${m.sys ? '' : `<input class="ch-zi" data-k="msgs.${i}.z" value="${esc(m.z || '')}" placeholder="Zeit" aria-label="Uhrzeit Nachricht ${i + 1}">`}<button class="ib" type="button" data-act="chat-mv" data-i="${i}" data-d="-1" title="nach oben" aria-label="Nachricht nach oben"${i === 0 ? ' disabled' : ''}>↑</button><button class="ib" type="button" data-act="chat-mv" data-i="${i}" data-d="1" title="nach unten" aria-label="Nachricht nach unten"${i === M.length - 1 ? ' disabled' : ''}>↓</button><button class="ib" type="button" data-act="chat-del" data-i="${i}" title="Nachricht löschen" aria-label="Nachricht ${i + 1} löschen">${I.x}</button></div>
       ${rtField(`msgs.${i}.t`, m.t || '', { mode: 'inline', rows: 2, ph: m.sys ? 'z. B. Heute · Tom wurde hinzugefügt' : 'Nachricht … (leer = Linien zum Ausfüllen)', aria: `Nachricht ${i + 1}` })}</div>`).join('')}</div>
       <div class="row" style="gap:14px"><button class="link" type="button" data-act="chat-add">+ Nachricht</button><button class="link" type="button" data-act="chat-sys">+ Hinweis in der Mitte</button></div></div>
+    <div class="f ch-infed"><span>Infofenster neben dem Chat (optional)</span>
+      ${fText('infoTitle', 'Überschrift', b.infoTitle, 'Zu den Beteiligten')}
+      <div class="f tx-f"><span>Text</span>${rtField('info', tfStr(b.info), { rows: 3, ph: 'z. B. **Lou** (14) nutzt My AI täglich nach der Schule …\n**My AI** – Chatbot in Snapchat, seit 2023', aria: 'Infofenster' })}</div>
+      <div class="f"><span>Seite</span><div class="seg sm" role="group" aria-label="Seite des Infofensters">${[['rechts', 'rechts'], ['links', 'links']].map(([v, t]) => `<button type="button" data-act="chat-infs" data-v="${v}" aria-pressed="${(b.infoSide === 'links' ? 'links' : 'rechts') === v}">${t}</button>`).join('')}</div></div></div>
     ${fText('source', 'Quelle (optional)', b.source, 'z. B. nachgestellt nach: Instagram-Kommentare zu …, abgerufen am 26.11.2026')}
     <div class="f"><span>Format</span><div class="seg sm" role="group" aria-label="Format"><button type="button" data-act="chat-dev" data-v="" aria-pressed="${o.dev !== 'iphone'}">Frei – Höhe nach Inhalt</button><button type="button" data-act="chat-dev" data-v="iphone" aria-pressed="${o.dev === 'iphone'}">iPhone</button></div>${o.dev === 'iphone' ? '<small class="hint">Wie ein echter Bildschirm: Passen nicht alle Nachrichten hinein, werden oben die älteren abgeschnitten – wie beim Scrollen.</small>' : ''}</div>
     <label class="f"><span>${o.dev === 'iphone' ? 'Größe' : 'Breite'}: ${Math.round(+b.width || 72)} %</span><input type="range" min="40" max="100" step="2" value="${+b.width || 72}" data-k="width" data-num="1"></label>
@@ -13335,6 +13352,7 @@ function onClick(e) {
     case 'bub-k': { const o = (b.bub || [])[+a.dataset.i]; if (o) { o.k = a.dataset.v; changed(true); } return; }
     case 'bub-del': { (b.bub || []).splice(+a.dataset.i, 1); changed(true); return; }
     case 'tfs-all': { state.sheet.blocks.forEach(x => { if (x.type === 'tasks') { if (b.fs) x.fs = b.fs; else delete x.fs; } }); changed(true); toast('Schriftgröße für alle Aufgaben übernommen', 'Rückgängig', histUndo); return; }
+    case 'chat-infs': { b.infoSide = a.dataset.v; changed(true); return; }
     case 'soz': { const it = b.items[+a.dataset.i]; if (it) { it.soz = it.soz === a.dataset.v ? '' : a.dataset.v; changed(true); } return; }
     case 'arb': { const it = b.items[+a.dataset.i]; if (it) { const k = a.dataset.v, L = arbOf(it); it.arb = L.includes(k) ? L.filter(x => x !== k) : [...L, k]; if (!it.arb.length) delete it.arb; changed(true); } return; }
     case 'fmt': b.fmt = { ...(b.fmt || {}), [a.dataset.f]: a.dataset.v }; changed(true); return;
@@ -17322,8 +17340,8 @@ async function exportDOCX() {
         case 'chat': {
           // Chat in Word: je Nachricht eine eingefärbte Zelle, eigene rechts, andere links; ohne Handyrahmen
           const st = chatSt(b), P = chatPeople(b), o = b.opt || {}, h = b.head || {};
-          const C = { gruen: ['075E54', 'D9FDD3', 'FFFFFF', 'EFE7DD'], blau: ['F6F6F6', 'DCEBFF', 'E9E9EB', 'FFFFFF'], verlauf: ['FFFFFF', 'E7DCFA', 'EFEFEF', 'FFFFFF'], hell: ['517DA2', 'EFFDDE', 'FFFFFF', 'DDEBD3'], dunkel: ['2B2D31', 'E9EAFD', 'F2F3F5', 'FFFFFF'], sms: ['FFFFFF', 'EDEDED', 'FFFFFF', 'FFFFFF'], ki: ['FFFFFF', 'F0F0F0', 'FFFFFF', 'FFFFFF'] }[st];
-          const hdDark = ['gruen', 'hell', 'dunkel'].includes(st);
+          const C = { gruen: ['075E54', 'D9FDD3', 'FFFFFF', 'EFE7DD'], blau: ['F6F6F6', 'DCEBFF', 'E9E9EB', 'FFFFFF'], verlauf: ['FFFFFF', 'E7DCFA', 'EFEFEF', 'FFFFFF'], hell: ['517DA2', 'EFFDDE', 'FFFFFF', 'DDEBD3'], dunkel: ['2B2D31', 'E9EAFD', 'F2F3F5', 'FFFFFF'], sms: ['FFFFFF', 'EDEDED', 'FFFFFF', 'FFFFFF'], ki: ['FFFFFF', 'F0F0F0', 'FFFFFF', 'FFFFFF'], snap: ['FFFC00', 'FFE5EA', 'E3F6FF', 'FFFFFF'] }[st] || ['075E54', 'D9FDD3', 'FFFFFF', 'EFE7DD'];
+          const hdDark = ['gruen', 'hell', 'dunkel'].includes(st) || !['blau', 'verlauf', 'sms', 'ki', 'snap'].includes(st);
           if (b.title || tagsW[b.id]) parts.push(xp((tagsW[b.id] ? xr(tagsW[b.id], { b: 1, sz: 17, color: A }) + xr('   ') : '') + xrInline(b.title || '', { b: 1, sz: 22 }), { keepNext: true, after: 80 }));
           const name = String(h.name || '').trim() || (P.length > 2 ? 'Gruppe' : (P[1] && P[1].n) || 'Chat');
           const W = Math.round(CW * Math.max(40, Math.min(100, +b.width || 72)) / 100), bw = Math.round(W * 0.74), gap = W - bw, ind = Math.round((CW - W) / 2);
@@ -17344,6 +17362,8 @@ async function exportDOCX() {
             rows.push(xtr(me && st !== 'dunkel' ? sp + bub : bub + sp, { cant: 1 }));
           });
           parts.push(xtbl([bw, gap], rows.join(''), NOB, '', ind));
+          if (tfStr(b.info).trim()) { const inner = xp(xrInline(tfStr(b.infoTitle).trim() || 'Zu den Beteiligten', { b: 1, sz: 19, color: A }), { keepNext: true, after: 40 }) + xpRich(b.info, { sz: 19 }, { gap: 60 });
+            parts.push(xp('', { after: 0, line: 120, rule: 'exact' })); parts.push(xtbl([W], xtr(xtc(inner, { w: W, shd: AT, borders: `<w:top w:val="nil"/><w:left w:val="single" w:sz="24" w:space="0" w:color="${A}"/><w:bottom w:val="nil"/><w:right w:val="nil"/>`, mar: `<w:top w:w="${TW(2.5)}" w:type="dxa"/><w:left w:w="${TW(3.5)}" w:type="dxa"/><w:bottom w:w="${TW(2.5)}" w:type="dxa"/><w:right w:w="${TW(3.5)}" w:type="dxa"/>` }), { cant: 1 }), NOB, '', ind)); }
           if (b.fiktiv !== false || String(b.source || '').trim()) parts.push(xp((b.fiktiv !== false ? xr('Fiktiver Chatverlauf', { i: 1, sz: 18, color: '4A4F5A' }) : '') + (b.fiktiv !== false && String(b.source || '').trim() ? xr(' · ', { sz: 18, color: '4A4F5A' }) : '') + (String(b.source || '').trim() ? xr('Quelle: ', { i: 1, sz: 18, color: '4A4F5A' }) + xrInline(String(b.source).trim(), { i: 1, sz: 18, color: '4A4F5A' }) : ''), { jc: 'center', before: 40 }));
           break;
         }

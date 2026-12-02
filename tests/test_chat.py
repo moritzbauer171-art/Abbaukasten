@@ -120,3 +120,28 @@ def test_bild_aus_zwischenablage(lw):
     # leerer, gewählter Bild-Baustein wird gefüllt
     pg.evaluate("__S.sheet.blocks.push({ id: 'im', type: 'image', src: '', caption: '' }); __S.sel = 'im'"); pg.evaluate(PASTE); pg.wait_for_timeout(900)
     assert pg.evaluate("__S.sheet.blocks.length") == 4 and pg.evaluate("__S.sheet.blocks[3].src.startsWith('data:image')")
+
+def test_chat_infofenster(lw):
+    from conftest import OUT
+    from test_quer_beschriftung import docx
+    pg = lw.open(); lw.new_lesson(pg)
+    C = {'id': 'c1', 'type': 'chat', 'title': 'Lou und My AI', 'style': 'snap', 'head': {'name': 'My AI', 'sub': ''}, 'people': [{'n': 'Lou'}, {'n': 'My AI'}], 'pres': True,
+         'msgs': [{'p': 0, 't': 'Ich fühl mich heute so allein.'}, {'p': 1, 't': 'Ich bin für dich da! Erzähl mir alles 💛'}, {'p': 0, 't': 'Danke, du bist echt die Einzige.'}, {'p': 1, 't': ''}],
+         'info': '**Lou** (14) nutzt My AI fast jeden Tag nach der Schule.\n**My AI** ist der Chatbot in Snapchat, für alle Nutzer:innen oben angepinnt.', 'infoTitle': '', 'source': 'nachgestellt nach CORRECTIV 2025'}
+    lw.setup(pg, [C]); pg.evaluate("__RP()"); pg.wait_for_timeout(600)
+    i = pg.locator('#pages .ch-row .ch-info'); assert i.count() == 1
+    assert 'ZU DEN BETEILIGTEN' in i.inner_text().upper() and 'Lou' in i.inner_text()
+    g = pg.evaluate("(() => { const a = document.querySelector('#pages .ch-ph').getBoundingClientRect(), b = document.querySelector('#pages .ch-info').getBoundingClientRect(); return [a.right <= b.left + 1, Math.round(b.width)]; })()")
+    assert g[0] and g[1] > 120, g
+    pg.locator('#pages .blk-chat').screenshot(path=str(OUT / 'chinfo.png'))
+    pg.evaluate("__S.sheet.blocks[0].opt = { dev: 'iphone' }; __S.sheet.blocks[0].infoSide = 'links'; __RP()"); pg.wait_for_timeout(600)
+    g = pg.evaluate("(() => { const a = document.querySelector('#pages .ch-ph').getBoundingClientRect(), b = document.querySelector('#pages .ch-info').getBoundingClientRect(); return b.right <= a.left + 1; })()")
+    assert g
+    pg.locator('#pages .blk-chat').screenshot(path=str(OUT / 'chinfo_ip.png'))
+    x = docx(pg, 'chinfo.docx'); assert 'Zu den Beteiligten' in x and 'fast jeden Tag' in x
+    pg.evaluate("__OP(0)"); pg.wait_for_timeout(1000)
+    for _ in range(6):
+        if pg.locator('.pr .pr-slide .ch-info').count(): break
+        pg.keyboard.press('ArrowRight'); pg.wait_for_timeout(300)
+    assert pg.locator('.pr .pr-slide .ch-info').count() == 1
+    pg.screenshot(path=str(OUT / 'chinfo_folie.png'))

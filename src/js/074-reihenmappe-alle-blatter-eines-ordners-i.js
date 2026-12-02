@@ -369,8 +369,8 @@ async function exportDOCX() {
         case 'chat': {
           // Chat in Word: je Nachricht eine eingefärbte Zelle, eigene rechts, andere links; ohne Handyrahmen
           const st = chatSt(b), P = chatPeople(b), o = b.opt || {}, h = b.head || {};
-          const C = { gruen: ['075E54', 'D9FDD3', 'FFFFFF', 'EFE7DD'], blau: ['F6F6F6', 'DCEBFF', 'E9E9EB', 'FFFFFF'], verlauf: ['FFFFFF', 'E7DCFA', 'EFEFEF', 'FFFFFF'], hell: ['517DA2', 'EFFDDE', 'FFFFFF', 'DDEBD3'], dunkel: ['2B2D31', 'E9EAFD', 'F2F3F5', 'FFFFFF'], sms: ['FFFFFF', 'EDEDED', 'FFFFFF', 'FFFFFF'], ki: ['FFFFFF', 'F0F0F0', 'FFFFFF', 'FFFFFF'] }[st];
-          const hdDark = ['gruen', 'hell', 'dunkel'].includes(st);
+          const C = { gruen: ['075E54', 'D9FDD3', 'FFFFFF', 'EFE7DD'], blau: ['F6F6F6', 'DCEBFF', 'E9E9EB', 'FFFFFF'], verlauf: ['FFFFFF', 'E7DCFA', 'EFEFEF', 'FFFFFF'], hell: ['517DA2', 'EFFDDE', 'FFFFFF', 'DDEBD3'], dunkel: ['2B2D31', 'E9EAFD', 'F2F3F5', 'FFFFFF'], sms: ['FFFFFF', 'EDEDED', 'FFFFFF', 'FFFFFF'], ki: ['FFFFFF', 'F0F0F0', 'FFFFFF', 'FFFFFF'], snap: ['FFFC00', 'FFE5EA', 'E3F6FF', 'FFFFFF'] }[st] || ['075E54', 'D9FDD3', 'FFFFFF', 'EFE7DD'];
+          const hdDark = ['gruen', 'hell', 'dunkel'].includes(st) || !['blau', 'verlauf', 'sms', 'ki', 'snap'].includes(st);
           if (b.title || tagsW[b.id]) parts.push(xp((tagsW[b.id] ? xr(tagsW[b.id], { b: 1, sz: 17, color: A }) + xr('   ') : '') + xrInline(b.title || '', { b: 1, sz: 22 }), { keepNext: true, after: 80 }));
           const name = String(h.name || '').trim() || (P.length > 2 ? 'Gruppe' : (P[1] && P[1].n) || 'Chat');
           const W = Math.round(CW * Math.max(40, Math.min(100, +b.width || 72)) / 100), bw = Math.round(W * 0.74), gap = W - bw, ind = Math.round((CW - W) / 2);
@@ -391,6 +391,8 @@ async function exportDOCX() {
             rows.push(xtr(me && st !== 'dunkel' ? sp + bub : bub + sp, { cant: 1 }));
           });
           parts.push(xtbl([bw, gap], rows.join(''), NOB, '', ind));
+          if (tfStr(b.info).trim()) { const inner = xp(xrInline(tfStr(b.infoTitle).trim() || 'Zu den Beteiligten', { b: 1, sz: 19, color: A }), { keepNext: true, after: 40 }) + xpRich(b.info, { sz: 19 }, { gap: 60 });
+            parts.push(xp('', { after: 0, line: 120, rule: 'exact' })); parts.push(xtbl([W], xtr(xtc(inner, { w: W, shd: AT, borders: `<w:top w:val="nil"/><w:left w:val="single" w:sz="24" w:space="0" w:color="${A}"/><w:bottom w:val="nil"/><w:right w:val="nil"/>`, mar: `<w:top w:w="${TW(2.5)}" w:type="dxa"/><w:left w:w="${TW(3.5)}" w:type="dxa"/><w:bottom w:w="${TW(2.5)}" w:type="dxa"/><w:right w:w="${TW(3.5)}" w:type="dxa"/>` }), { cant: 1 }), NOB, '', ind)); }
           if (b.fiktiv !== false || String(b.source || '').trim()) parts.push(xp((b.fiktiv !== false ? xr('Fiktiver Chatverlauf', { i: 1, sz: 18, color: '4A4F5A' }) : '') + (b.fiktiv !== false && String(b.source || '').trim() ? xr(' · ', { sz: 18, color: '4A4F5A' }) : '') + (String(b.source || '').trim() ? xr('Quelle: ', { i: 1, sz: 18, color: '4A4F5A' }) + xrInline(String(b.source).trim(), { i: 1, sz: 18, color: '4A4F5A' }) : ''), { jc: 'center', before: 40 }));
           break;
         }
