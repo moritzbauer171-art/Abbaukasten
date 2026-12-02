@@ -6,6 +6,7 @@ Arbeitsblätter für den Deutschunterricht aus Bausteinen setzen, als A4 ansehen
 
 ## Was die Seite kann
 
+- **Durchzählen über alle Arbeitsblätter einer Stunde** (Haken in der AB-Leiste): Aufgaben und Materialien (M, Q, D …) laufen von AB zu AB weiter; parallele ABs beginnen mit derselben Nummer, danach geht es hinter der höchsten weiter; „Nummerierung neu bei 1“ bleibt als Ausnahme. Gilt für Blatt, Folien, Verlaufsplan, Word, Tippkarten und Erwartungshorizont.
 - **Infofenster neben dem Chat** (z. B. „Zu den Beteiligten“): Überschrift, formatierter Text, rechts oder links; auf Blatt, Folie (auch im iPhone-Format) und in Word als Kasten unter dem Chat. Word-Export von Chats im Snapchat-Stil repariert.
 - **Phase „Plateau“** (zwischen Erarbeitung und Sicherung, eigene Farbe) in Aufgaben, Unterrichtsschritten, Folien und Verlaufsplan; Vorlage „Plateau“ für Unterrichtsschritte; zählt bei der automatischen Sicherungsprüfung als Sicherung.
 - **Formatierung auf eigenen Folien**: Impuls/Auftrag, Beobachtungsaufträge und Zitat in Unterrichtsschritten sind Textfelder mit Formatierung (Strg+B fett, Strg+I kursiv, Leiste beim Markieren); fett erscheint auf der Folie in der Akzentfarbe.

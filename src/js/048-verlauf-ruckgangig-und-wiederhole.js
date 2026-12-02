@@ -38,6 +38,7 @@ function onInput(e) {
   if (t.dataset && t.dataset.bkq != null) { state.bkQ = t.value; const l = $('#bk-list'); if (l) l.innerHTML = bkList(); return; }
   if (t.dataset && t.dataset.sf != null) { state.sheet.meta.frage = t.value; changed(false); return; }
   if (t.dataset && t.dataset.rkh != null) { state.sheet.meta.rkHead = t.value; changed(false); return; }
+  if (t.dataset && t.dataset.st === 'numCont') { if (!state.sheet.stunde) state.sheet.stunde = {}; state.sheet.stunde.numCont = t.checked; changed(true); return; }
   if (t.dataset && t.dataset.st === 'title') { if (!state.sheet.stunde) state.sheet.stunde = {}; state.sheet.stunde.title = t.value; changed(false); return; }
   if (t.dataset && t.dataset.rlpq != null) { state.rlpQ = t.value; rlpFilter(t.closest('.rlp-f')); return; }
   if (isRt && rtAuto(e, t)) return;

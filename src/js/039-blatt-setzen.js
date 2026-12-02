@@ -2,10 +2,22 @@
 const MK_LETTER = { m: 'M', q: 'Q', d: 'D', a: 'Abb.' };
 const matLetter = b => b.type === 'chat' ? 'M' : b.type === 'material' ? (MK_LETTER[b.mk] || 'M') : (b.type === 'image' && MK_LETTER[b.mk] ? MK_LETTER[b.mk] : '');
 // Nummern je Art: M1, M2 …, Q1, Q2 …, D1 … in der Reihenfolge auf dem Blatt
-function matTags(blocks) { const c = {}, map = {}; for (const b of blocks) { const L = matLetter(b); if (!L) continue; c[L] = (c[L] || 0) + 1; map[b.id] = L + (L.endsWith('.') ? ' ' : '') + c[L]; } return map; }
+// Materialnummern (M1, Q1, D1 …) laufen bei „durchzählen“ über die ABs der Stunde weiter; parallele ABs beginnen gleich
+function mtStart(blocks) {
+  const P = state.sheet; if (!P || !P.abs || !(P.stunde && P.stunde.numCont) || !blocks || !blocks.length) return {};
+  const A = stABs(); const ids = new Set(blocks.map(b => b.id)); const k = A.findIndex(x => x.blocks === blocks || (x.blocks || []).some(b => ids.has(b.id))); if (k <= 0) return {};
+  const par = a => !!(a.meta && a.meta.par); let gS = {}, gE = {};
+  for (let i = 0; i <= k; i++) {
+    const same = i > 0 && par(A[i]) && par(A[i - 1]); const s = same ? gS : { ...gE }; if (!same) { gS = s; gE = { ...s }; }
+    if (i === k) return { ...s };
+    const c = { ...s }; (A[i].blocks || []).forEach(b => { const L = matLetter(b); if (L) c[L] = (c[L] || 0) + 1; }); Object.keys(c).forEach(L => { gE[L] = Math.max(gE[L] || 0, c[L]); });
+  }
+  return {};
+}
+function matTags(blocks) { const c = mtStart(blocks), map = {}; for (const b of blocks) { const L = matLetter(b); if (!L) continue; c[L] = (c[L] || 0) + 1; map[b.id] = L + (L.endsWith('.') ? ' ' : '') + c[L]; } return map; }
 const matTitle = b => b.type === 'image' ? b.caption : b.type === 'chat' ? (b.title || 'Chat' + (b.head && b.head.name ? ': ' + b.head.name : '')) : b.title;
 function numbering(sheet) {
-  const map = {}; let m = 0, t = 0; const TN = {}; const tags = matTags(sheet.blocks);
+  const map = {}; let m = 0, t = tnStart(sheet.blocks); const TN = {}; const tags = matTags(sheet.blocks);
   for (const b of sheet.blocks) {
     if (b.type === 'material') map[b.id] = { m: ++m, tag: tags[b.id] };
     if (b.type === 'image' && tags[b.id]) map[b.id] = { tag: tags[b.id] };
@@ -510,7 +522,7 @@ function layout() {
   const buch = meta.paper === 'buch'; const a5 = meta.paper === 'a5x2' || buch; const q = meta.paper === 'a4q'; AVAIL = (GEO[a5 ? 'a5' : q ? 'a4q' : 'a4'].avail - (BOT_GAP[a5 ? 'a5' : 'a4'][meta.botGap] ?? BOT_GAP[a5 ? 'a5' : 'a4'][''])) * MMPX;
   const mp = $('#measure'); setAccent(mp, meta); mp.classList.toggle('a5', a5); mp.classList.toggle('a4q', q); ZL_MAP = {};
   const body = mp.querySelector('.pg-body'); body.innerHTML = '';
-  const ctx = { m: 0, t: 0, meta, body, acc: pageAcc(meta).c, bg: pageBg(meta), view: v, mt: matTags(sh.blocks.filter(b => blockVisible(b, v))) };
+  const ctx = { m: 0, t: tnStart(sh.blocks), meta, body, acc: pageAcc(meta).c, bg: pageBg(meta), view: v, mt: matTags(sh.blocks.filter(b => blockVisible(b, v))) };
   const items = [];
   if (meta.mode === 'klausur') items.push(buildCover(meta, sh, v, body), { type: 'pagebreak' }, buildRunHead(meta, body));
   else { items.push(buildHead(meta, body)); if (v.lvl !== 'all') { const hd = items[items.length - 1].el; if (hd) hd.insertAdjacentHTML('beforeend', `<span class="lv-mark" title="Niveau ${LV[v.lvl].name}">${LV[v.lvl].sym}</span>`); } }

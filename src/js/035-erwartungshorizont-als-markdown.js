@@ -6,7 +6,7 @@ function ehMarkdown() {
   if (m.topic && !isK) L.push('', `Thema: ${m.topic}`);
   const mtags = matTags(sh.blocks); const mats = sh.blocks.filter(b => mtags[b.id]);
   if (mats.length) { L.push('', '## Materialien', ''); mats.forEach(b => L.push(`- **${mtags[b.id]}:** ${plainMd(matTitle(b)) || 'ohne Titel'}${b.source ? ` (${plainMd(b.source)})` : ''}`)); }
-  L.push('', '## Aufgaben'); let t = 0; const TN = {};
+  L.push('', '## Aufgaben'); let t = tnStart(sh.blocks); const TN = {};
   sh.blocks.forEach(b => {
     if (b.type === 'table' && tbEhCount(b)) {
       L.push('', `### Tabelle${b.title ? ': ' + plainMd(b.title) : ''}`, '');

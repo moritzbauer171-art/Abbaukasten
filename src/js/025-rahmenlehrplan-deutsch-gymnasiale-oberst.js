@@ -259,6 +259,20 @@ const wxLet = (b, it, m, L) => { const i = wxIdx(b, it, m, L); return i >= 0 ? S
 const WL = { b: { s: '★☆☆', n: 'leicht' }, s: { s: '★★☆', n: 'mittel' }, e: { s: '★★★', n: 'schwer' } };
 const wlTag = (b, it) => (wahlB(b) && WL[it.wl] ? WL[it.wl] : null);
 const wahlIntro = (b, m) => String(b.wahlText || '').trim() || (m && m.anrede === 'du' ? 'Wähle eine der folgenden Aufgaben aus.' : 'Wählen Sie eine der folgenden Aufgaben aus.');
+// Stunde mit mehreren ABs: auf Wunsch (P.stunde.numCont) zählt jedes AB hinter dem vorigen weiter.
+// Parallele ABs (meta.par, nebeneinander) beginnen mit derselben Nummer; danach geht es hinter der höchsten Nummer weiter.
+function tnStart(blocks) {
+  const P = state.sheet; if (!P || !P.abs || !(P.stunde && P.stunde.numCont) || !blocks || !blocks.length) return 0;
+  const A = stABs(); const f = blocks[0] && blocks[0].id; const k = A.findIndex(x => x.blocks === blocks || (f && (x.blocks || []).some(b => b.id === f))); if (k <= 0) return 0;
+  const par = a => !!(a.meta && a.meta.par); let gS = 0, gE = 0;
+  for (let i = 0; i <= k; i++) {
+    const same = i > 0 && par(A[i]) && par(A[i - 1]); const s = same ? gS : gE; if (!same) { gS = s; gE = s; }
+    if (i === k) return s;
+    let t = s; const TN = {}; (A[i].blocks || []).forEach(b => { if (b.type !== 'tasks') return; t = tnAt(b, t, TN); t += (b.items || []).filter(it => itCnt(b, it, A[i].meta)).length; }); if (TN.hi != null) t = Math.max(t, TN.hi);
+    gE = Math.max(gE, t);
+  }
+  return 0;
+}
 function tnAt(b, t, TN) {
   if (rst(b)) { t = 0; TN.s = null; TN.hi = null; }
   if (parB(b) && TN.s != null) { TN.hi = Math.max(TN.hi || 0, t); return TN.s; }
@@ -291,7 +305,7 @@ function taskEH(it, v) {
 function buildCover(meta, sh, v, body) {
   const ex = meta.exam || {};
   const vis = sh.blocks.filter(b => blockVisible(b, v)); const mtags = matTags(vis); const mats = vis.filter(b => mtags[b.id]);
-  const tasks = []; let t = 0; const TN = {};
+  const tasks = []; let t = tnStart(sh.blocks); const TN = {};
   sh.blocks.forEach(b => { if (b.type !== 'tasks' || !blockVisible(b, v)) return; t = tnAt(b, t, TN); { const IT = itemsFor(b, v); IT.forEach(it => { if (wxIdx(b, it, sh.meta, IT) <= 0) t++; tasks.push({ no: t, pts: it.pts || '' }); }); } });
   const sub = [meta.course, ex.halbjahr].filter(Boolean).map(esc).join(' · ');
   const node = el(`<div class="blk blk-cover" data-bid="meta">

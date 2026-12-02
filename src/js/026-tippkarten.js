@@ -1,6 +1,6 @@
 /* ================= Tippkarten (gestufte Hilfen) ================= */
 function tipCards() {
-  const sh = state.sheet, meta = sh.meta; const cards = []; let t = 0; const TN = {};
+  const sh = state.sheet, meta = sh.meta; const cards = []; let t = tnStart(sh.blocks); const TN = {};
   for (const b of sh.blocks) {
     if (b.type !== 'tasks') continue; t = tnAt(b, t, TN);
     const v = sheetView(); if (!blockVisible(b, v)) continue;

@@ -4219,7 +4219,7 @@ body.home-on{overflow:hidden}
 (() => {
 'use strict';
 
-const LW_BUILD = '47e4c74869';
+const LW_BUILD = 'a7a7891a2c';
 /* ================= Grundlagen ================= */
 const MMPX = 96 / 25.4;
 // Digitale Fassung per Link (…/#d=ID): Die Seite zeigt nur das Blatt für Schülerinnen und Schüler
@@ -5757,6 +5757,7 @@ function abBarHTML() {
   return `<div class="ab-bar">${multi ? `<label class="ab-st"><span>Stunde</span><input type="text" data-st="title" value="${esc(stTitle(P))}" placeholder="Titel der Stunde" aria-label="Titel der Stunde"></label>` : ''}
     <div class="ab-tabs" role="tablist" aria-label="Arbeitsblätter dieser Stunde">${A.map(x => `<button type="button" role="tab" class="ab-tab" data-act="abx-go" data-abk="${x.k}" aria-selected="${x.k === (P.abActive || 0)}" title="${esc(plainText(x.meta.title || '') || 'ohne Titel')}"><b>${esc(abLabel(x.meta, x.k))}</b><span>${esc(plainText(x.meta.title || '') || 'ohne Titel')}</span></button>`).join('')}<button type="button" class="ab-add" data-act="abx-add" title="Weiteres Arbeitsblatt in dieser Stunde anlegen, z. B. Hausaufgabe oder Differenzierung">+ Arbeitsblatt</button></div>
     ${multi ? `<label class="ab-par" title="Arbeitsteilig: Nebeneinanderliegende ABs mit diesem Haken laufen gleichzeitig. In der Präsentation stehen ihre Aufgaben auf einer gemeinsamen Folie, je AB eine Spalte."><input type="checkbox" data-act="abx-par"${P.meta.par ? ' checked' : ''}> <span><b>Arbeitsteilig</b> – läuft parallel zu ${(() => { const k = P.abActive || 0, nb = A.filter(x => x.k !== k && Math.abs(x.k - k) === 1 && x.meta.par); return nb.length ? nb.map(x => esc(abLabel(x.meta, x.k))).join(' und ') : 'den Nachbar-ABs mit Haken'; })()}</span></label>` : ''}
+    ${multi ? `<label class="ab-par" title="Aufgaben- und Materialnummern laufen über alle Arbeitsblätter der Stunde weiter: AB 2 beginnt hinter der letzten Aufgabe bzw. dem letzten Material von AB 1. Parallele ABs beginnen mit derselben Nummer. Ein AB, das doch bei 1 beginnen soll: im ersten Aufgabenbaustein „Nummerierung neu bei 1 beginnen“."><input type="checkbox" data-st="numCont"${P.stunde && P.stunde.numCont ? ' checked' : ''}> <span><b>Durchzählen</b> – Aufgaben und Materialien über alle Arbeitsblätter der Stunde</span></label>` : ''}
     <div class="ab-acts">${multi ? `<button class="link" type="button" data-act="abx-left"${P.abActive ? '' : ' disabled'}>← nach vorn</button><button class="link" type="button" data-act="abx-right"${P.abActive < A.length - 1 ? '' : ' disabled'}>nach hinten →</button><button class="link" type="button" data-act="abx-dup">Duplizieren</button><button class="link danger" type="button" data-act="abx-del">Dieses AB löschen</button>` : '<small class="hint">Eine Stunde kann mehrere Arbeitsblätter haben.</small>'}${isBasis() ? '' : '<button class="link" type="button" data-act="abx-out" style="margin-left:auto" title="Alle ABs, Tafelkarten, Tafelbild, A3-Vorlagen und Präsentation in einen Ordner">Ganze Stunde ausgeben</button>'}</div></div>`;
 }
 function abGo(k) {
@@ -5857,7 +5858,7 @@ const itPh = it => (it && PHASEN[it.ph] ? it.ph : '');
 const isRes = b => !!(b && b.res);
 // Alle Aufgaben des Blatts mit Nummer, Phase und Minuten
 function ablaufOf(sh) {
-  const rows = []; let t = 0; const TN = {}; const m = sh.meta || {};
+  const rows = []; let t = tnStart(sh.blocks); const TN = {}; const m = sh.meta || {};
   (sh.blocks || []).forEach(b => { if (b.type === 'step') { rows.push({ no: 0, it: b, b, ph: itPh(b), min: itMin(b), g: '', res: isRes(b) }); return; } if (b.type !== 'tasks') { if (!PHT_NO.has(b.type) && (itPh(b) || itMin(b))) rows.push({ no: 0, it: b, b, ph: itPh(b), min: itMin(b), g: '', res: false }); return; } t = tnAt(b, t, TN); const its = b.items || []; const nAb = its.filter(it => itCnt(b, it, sh.meta)).length; const n0 = nAb ? t + 1 : 0; t += nAb; if (!its.length) return;
     const phs = its.map(it => itPh(it)); const ph = phs.every(p => p === 'ha') ? 'ha' : (phs.find(p => p && p !== 'ha') || ''); const gs = [...new Set(its.map(it => itGrp(b, it, m)))];
     // Zeit eines Bausteins mit Aufgaben verschiedener Phasen: zu gleichen Teilen auf die Phasen seiner Aufgaben verteilt
@@ -7229,7 +7230,7 @@ const presOn = b => b.pres === true;
 const presBtn = b => PRES_OPT.has(b.type) ? `<button type="button" class="pres-tg${presOn(b) ? ' on' : ''}" data-act="pres-tg" aria-pressed="${presOn(b)}" title="${presOn(b) ? 'Steht in der Präsentation auf einer eigenen Folie · klicken zum Entfernen' : 'Steht nicht in der Präsentation · klicken, um ihn auf eine Folie zu bringen'}"><svg viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="1.5" width="17" height="10" rx="1.2"/><path d="M10 11.5v3M7 14.5h6"/>${presOn(b) ? '<path d="m7 6.5 2 2 4-4"/>' : ''}</svg><span>${presOn(b) ? 'Auf der Folie' : 'Auf die Folie'}</span></button>` : '';
 function presSlidesAB(off, lab, abId) {
   const sh = state.sheet, m = sh.meta; const v = { ...sheetView(), lehrer: false, grp: 'all', pres: true };
-  const mats = presCollect(true); const S = []; let t = 0; const TN = {};
+  const mats = presCollect(true); const S = []; let t = tnStart(sh.blocks); const TN = {};
   sh.blocks.forEach(b => {
     if (!blockVisible(b, v)) return;
     if (b.type === 'tasks') { t = tnAt(b, t, TN); const its = itemsFor(b, v); const idx = b.items.map((it, i) => (itOk(it, v) ? i : -1)).filter(i => i >= 0); const L = []; its.forEach((it, k) => { const fo = itFo(it), rkn = itRkN(it, m); if (itCnt(b, it, m, its)) t++; if (tfStr(it.text).trim() && !off.has(b.id + ':' + idx[k])) L.push({ no: fo || rkn ? 0 : t, wx: wxLet(b, it, m, its), wl: wlTag(b, it), wxi: wahlB(b) ? wahlIntro(b, m) : '', fo, rkn, it, g: itGrp(b, it, m), bid: b.id, bmin: itMin(b), btimer: b.timer || '' }); }); if (L.length) S.push(presTaskSlide(L, b.id, m)); return; }
@@ -7258,7 +7259,7 @@ function presPick() {
   const P = state.sheet; const multi = !!P.abs; const L = [{ key: 'title', label: 'Titelfolie' }];
   const short = (x, n) => { const p = plainText(x || '').replace(/\s+/g, ' ').trim(); return p.length > n ? p.slice(0, n - 1).replace(/\s+\S*$/, '') + ' …' : p; };
   stABs().forEach(A => {
-    const m = A.meta; const num = numbering({ ...P, meta: m, blocks: A.blocks }); let t = 0; const TN = {};
+    const m = A.meta; const num = numbering({ ...P, meta: m, blocks: A.blocks }); let t = tnStart(A.blocks); const TN = {};
     if (multi) L.push({ key: 'ab:' + A.id, label: `${abLabel(m, A.k)} · ${short(m.title, 50) || 'ohne Titel'} (Zwischenfolie)`, head: true });
     A.blocks.forEach(b => {
       if (b.type === 'material') { const z = num[b.id] || {}; L.push({ key: b.id, opt: b, label: `${z.tag || 'M' + (z.m || '')} · ${short(b.title, 60) || (b.post ? 'Post' : 'ohne Titel')}` }); }
@@ -7358,7 +7359,7 @@ function a3Norm(b) {
   return b;
 }
 function a3TaskList() {
-  const L = []; let t = 0; const TN = {};
+  const L = []; let t = tnStart(state.sheet.blocks); const TN = {};
   state.sheet.blocks.forEach(b => { if (b.type !== 'tasks') return; t = tnAt(b, t, TN); b.items.forEach((it, i) => { const rkn = itRkN(it); if (itCnt(b, it)) t++; if (tfStr(it.text).trim()) { const p = plainText(it.text).replace(/\s+/g, ' ').trim(); L.push([b.id + ':' + i, `${itFo(it) ? 'Auftrag (Folie)' : rkn ? 'Raketenaufgabe' : 'Aufgabe ' + t + wxLet(b, it)}: ${p.length > 70 ? p.slice(0, 68) + ' …' : p}`]); } }); });
   return L;
 }
@@ -7581,7 +7582,7 @@ function a4Fill(b, v) {
   const sh = state.sheet, du = sh.meta.anrede === 'du'; const mats = sh.blocks.filter(x => x.type === 'material' && plainText(x.text || '').trim());
   const keep = arr => arr.filter(x => Object.values(x).some(y => tfStr(y).trim()));
   if (v === 'rollen') { b.cards = [...keep(b.cards), ...A4_ROLES(du)]; if (!tfStr(b.cardHead).trim()) b.cardHead = 'Rollenkarte'; return 'Vier Gruppenrollen angefügt.'; }
-  if (v === 'aufgaben') { const L = []; let t = 0; const TN = {}; sh.blocks.forEach(x => { if (x.type !== 'tasks') return; t = tnAt(x, t, TN); x.items.forEach(it => { const rkn = itRkN(it, sh.meta); if (itCnt(x, it, sh.meta)) t++; if (tfStr(it.text).trim()) L.push({ h: itFo(it) ? 'Auftrag' : rkn ? 'Raketenaufgabe' : 'Aufgabe ' + t + wxLet(x, it, sh.meta), t: taskText(it, sh.meta) }); }); }); if (!L.length) return 'Das Blatt hat noch keine Aufgaben.'; if (b.cardHead === 'Rollenkarte' && !keep(b.cards).length) b.cardHead = ''; b.cards = [...keep(b.cards), ...L]; return L.length + ' Aufgaben als Karten angefügt.'; }
+  if (v === 'aufgaben') { const L = []; let t = tnStart(sh.blocks); const TN = {}; sh.blocks.forEach(x => { if (x.type !== 'tasks') return; t = tnAt(x, t, TN); x.items.forEach(it => { const rkn = itRkN(it, sh.meta); if (itCnt(x, it, sh.meta)) t++; if (tfStr(it.text).trim()) L.push({ h: itFo(it) ? 'Auftrag' : rkn ? 'Raketenaufgabe' : 'Aufgabe ' + t + wxLet(x, it, sh.meta), t: taskText(it, sh.meta) }); }); }); if (!L.length) return 'Das Blatt hat noch keine Aufgaben.'; if (b.cardHead === 'Rollenkarte' && !keep(b.cards).length) b.cardHead = ''; b.cards = [...keep(b.cards), ...L]; return L.length + ' Aufgaben als Karten angefügt.'; }
   if (v === 'absatz' || v === 'saetze') {
     const mb = mats[0]; if (!mb) return 'Das Blatt hat noch kein Material mit Text.';
     const paras = matParas(mb.text).map(p => p.filter(l => !MH_RE.test(l) && l !== MAT_BL).join(' ').replace(/\s+/g, ' ').trim()).filter(Boolean);
@@ -7794,7 +7795,7 @@ function vpRows() {
   const rows = []; let imp = null;
   stABs().forEach(A => withAB(A.k, () => {
     const sh = state.sheet, m = sh.meta; const tags = matTags(sh.blocks); const mats = sh.blocks.filter(b => tags[b.id]); const ab = abLabel(m, A.k); const abLab = multi ? ab : '';
-    let t = 0, firstTask = -1; const TN = {};
+    let t = tnStart(sh.blocks), firstTask = -1; const TN = {};
     sh.blocks.forEach((b, bi) => {
       if (b.type === 'step') { if (blockVisible(b, v)) rows.push({ ...stepRow(b, tafel), res: isRes(b) }); return; }
       if (b.type !== 'tasks' || !blockVisible(b, v)) return; t = tnAt(b, t, TN); if (firstTask < 0) firstTask = bi;
@@ -9873,6 +9874,20 @@ const wxLet = (b, it, m, L) => { const i = wxIdx(b, it, m, L); return i >= 0 ? S
 const WL = { b: { s: '★☆☆', n: 'leicht' }, s: { s: '★★☆', n: 'mittel' }, e: { s: '★★★', n: 'schwer' } };
 const wlTag = (b, it) => (wahlB(b) && WL[it.wl] ? WL[it.wl] : null);
 const wahlIntro = (b, m) => String(b.wahlText || '').trim() || (m && m.anrede === 'du' ? 'Wähle eine der folgenden Aufgaben aus.' : 'Wählen Sie eine der folgenden Aufgaben aus.');
+// Stunde mit mehreren ABs: auf Wunsch (P.stunde.numCont) zählt jedes AB hinter dem vorigen weiter.
+// Parallele ABs (meta.par, nebeneinander) beginnen mit derselben Nummer; danach geht es hinter der höchsten Nummer weiter.
+function tnStart(blocks) {
+  const P = state.sheet; if (!P || !P.abs || !(P.stunde && P.stunde.numCont) || !blocks || !blocks.length) return 0;
+  const A = stABs(); const f = blocks[0] && blocks[0].id; const k = A.findIndex(x => x.blocks === blocks || (f && (x.blocks || []).some(b => b.id === f))); if (k <= 0) return 0;
+  const par = a => !!(a.meta && a.meta.par); let gS = 0, gE = 0;
+  for (let i = 0; i <= k; i++) {
+    const same = i > 0 && par(A[i]) && par(A[i - 1]); const s = same ? gS : gE; if (!same) { gS = s; gE = s; }
+    if (i === k) return s;
+    let t = s; const TN = {}; (A[i].blocks || []).forEach(b => { if (b.type !== 'tasks') return; t = tnAt(b, t, TN); t += (b.items || []).filter(it => itCnt(b, it, A[i].meta)).length; }); if (TN.hi != null) t = Math.max(t, TN.hi);
+    gE = Math.max(gE, t);
+  }
+  return 0;
+}
 function tnAt(b, t, TN) {
   if (rst(b)) { t = 0; TN.s = null; TN.hi = null; }
   if (parB(b) && TN.s != null) { TN.hi = Math.max(TN.hi || 0, t); return TN.s; }
@@ -9905,7 +9920,7 @@ function taskEH(it, v) {
 function buildCover(meta, sh, v, body) {
   const ex = meta.exam || {};
   const vis = sh.blocks.filter(b => blockVisible(b, v)); const mtags = matTags(vis); const mats = vis.filter(b => mtags[b.id]);
-  const tasks = []; let t = 0; const TN = {};
+  const tasks = []; let t = tnStart(sh.blocks); const TN = {};
   sh.blocks.forEach(b => { if (b.type !== 'tasks' || !blockVisible(b, v)) return; t = tnAt(b, t, TN); { const IT = itemsFor(b, v); IT.forEach(it => { if (wxIdx(b, it, sh.meta, IT) <= 0) t++; tasks.push({ no: t, pts: it.pts || '' }); }); } });
   const sub = [meta.course, ex.halbjahr].filter(Boolean).map(esc).join(' · ');
   const node = el(`<div class="blk blk-cover" data-bid="meta">
@@ -9941,7 +9956,7 @@ function fitUp(inner, frame, maxPx) {
 
 /* ================= Tippkarten (gestufte Hilfen) ================= */
 function tipCards() {
-  const sh = state.sheet, meta = sh.meta; const cards = []; let t = 0; const TN = {};
+  const sh = state.sheet, meta = sh.meta; const cards = []; let t = tnStart(sh.blocks); const TN = {};
   for (const b of sh.blocks) {
     if (b.type !== 'tasks') continue; t = tnAt(b, t, TN);
     const v = sheetView(); if (!blockVisible(b, v)) continue;
@@ -10763,7 +10778,7 @@ function ehMarkdown() {
   if (m.topic && !isK) L.push('', `Thema: ${m.topic}`);
   const mtags = matTags(sh.blocks); const mats = sh.blocks.filter(b => mtags[b.id]);
   if (mats.length) { L.push('', '## Materialien', ''); mats.forEach(b => L.push(`- **${mtags[b.id]}:** ${plainMd(matTitle(b)) || 'ohne Titel'}${b.source ? ` (${plainMd(b.source)})` : ''}`)); }
-  L.push('', '## Aufgaben'); let t = 0; const TN = {};
+  L.push('', '## Aufgaben'); let t = tnStart(sh.blocks); const TN = {};
   sh.blocks.forEach(b => {
     if (b.type === 'table' && tbEhCount(b)) {
       L.push('', `### Tabelle${b.title ? ': ' + plainMd(b.title) : ''}`, '');
@@ -11333,10 +11348,22 @@ const canPrint = location.protocol === 'file:' || (!isFramed && !window.claude);
 const MK_LETTER = { m: 'M', q: 'Q', d: 'D', a: 'Abb.' };
 const matLetter = b => b.type === 'chat' ? 'M' : b.type === 'material' ? (MK_LETTER[b.mk] || 'M') : (b.type === 'image' && MK_LETTER[b.mk] ? MK_LETTER[b.mk] : '');
 // Nummern je Art: M1, M2 …, Q1, Q2 …, D1 … in der Reihenfolge auf dem Blatt
-function matTags(blocks) { const c = {}, map = {}; for (const b of blocks) { const L = matLetter(b); if (!L) continue; c[L] = (c[L] || 0) + 1; map[b.id] = L + (L.endsWith('.') ? ' ' : '') + c[L]; } return map; }
+// Materialnummern (M1, Q1, D1 …) laufen bei „durchzählen“ über die ABs der Stunde weiter; parallele ABs beginnen gleich
+function mtStart(blocks) {
+  const P = state.sheet; if (!P || !P.abs || !(P.stunde && P.stunde.numCont) || !blocks || !blocks.length) return {};
+  const A = stABs(); const ids = new Set(blocks.map(b => b.id)); const k = A.findIndex(x => x.blocks === blocks || (x.blocks || []).some(b => ids.has(b.id))); if (k <= 0) return {};
+  const par = a => !!(a.meta && a.meta.par); let gS = {}, gE = {};
+  for (let i = 0; i <= k; i++) {
+    const same = i > 0 && par(A[i]) && par(A[i - 1]); const s = same ? gS : { ...gE }; if (!same) { gS = s; gE = { ...s }; }
+    if (i === k) return { ...s };
+    const c = { ...s }; (A[i].blocks || []).forEach(b => { const L = matLetter(b); if (L) c[L] = (c[L] || 0) + 1; }); Object.keys(c).forEach(L => { gE[L] = Math.max(gE[L] || 0, c[L]); });
+  }
+  return {};
+}
+function matTags(blocks) { const c = mtStart(blocks), map = {}; for (const b of blocks) { const L = matLetter(b); if (!L) continue; c[L] = (c[L] || 0) + 1; map[b.id] = L + (L.endsWith('.') ? ' ' : '') + c[L]; } return map; }
 const matTitle = b => b.type === 'image' ? b.caption : b.type === 'chat' ? (b.title || 'Chat' + (b.head && b.head.name ? ': ' + b.head.name : '')) : b.title;
 function numbering(sheet) {
-  const map = {}; let m = 0, t = 0; const TN = {}; const tags = matTags(sheet.blocks);
+  const map = {}; let m = 0, t = tnStart(sheet.blocks); const TN = {}; const tags = matTags(sheet.blocks);
   for (const b of sheet.blocks) {
     if (b.type === 'material') map[b.id] = { m: ++m, tag: tags[b.id] };
     if (b.type === 'image' && tags[b.id]) map[b.id] = { tag: tags[b.id] };
@@ -11841,7 +11868,7 @@ function layout() {
   const buch = meta.paper === 'buch'; const a5 = meta.paper === 'a5x2' || buch; const q = meta.paper === 'a4q'; AVAIL = (GEO[a5 ? 'a5' : q ? 'a4q' : 'a4'].avail - (BOT_GAP[a5 ? 'a5' : 'a4'][meta.botGap] ?? BOT_GAP[a5 ? 'a5' : 'a4'][''])) * MMPX;
   const mp = $('#measure'); setAccent(mp, meta); mp.classList.toggle('a5', a5); mp.classList.toggle('a4q', q); ZL_MAP = {};
   const body = mp.querySelector('.pg-body'); body.innerHTML = '';
-  const ctx = { m: 0, t: 0, meta, body, acc: pageAcc(meta).c, bg: pageBg(meta), view: v, mt: matTags(sh.blocks.filter(b => blockVisible(b, v))) };
+  const ctx = { m: 0, t: tnStart(sh.blocks), meta, body, acc: pageAcc(meta).c, bg: pageBg(meta), view: v, mt: matTags(sh.blocks.filter(b => blockVisible(b, v))) };
   const items = [];
   if (meta.mode === 'klausur') items.push(buildCover(meta, sh, v, body), { type: 'pagebreak' }, buildRunHead(meta, body));
   else { items.push(buildHead(meta, body)); if (v.lvl !== 'all') { const hd = items[items.length - 1].el; if (hd) hd.insertAdjacentHTML('beforeend', `<span class="lv-mark" title="Niveau ${LV[v.lvl].name}">${LV[v.lvl].sym}</span>`); } }
@@ -12586,7 +12613,7 @@ function pruefList() {
   const sh = state.sheet, m = sh.meta, num = numbering(sh), L = [];
   const add = (bid, t, k = 'w') => L.push({ bid, t, k });
   if (!String(m.title || '').trim() || m.title === 'Neues Arbeitsblatt') add('meta', 'Das Blatt hat noch keinen Titel.');
-  let tno = 0; const TN = {};
+  let tno = tnStart(state.sheet.blocks); const TN = {};
   sh.blocks.forEach(b => {
     if (blockArea(b) !== 'blatt') return;
     if (b.type === 'tasks') tno = tnAt(b, tno, TN);
@@ -13008,6 +13035,7 @@ function onInput(e) {
   if (t.dataset && t.dataset.bkq != null) { state.bkQ = t.value; const l = $('#bk-list'); if (l) l.innerHTML = bkList(); return; }
   if (t.dataset && t.dataset.sf != null) { state.sheet.meta.frage = t.value; changed(false); return; }
   if (t.dataset && t.dataset.rkh != null) { state.sheet.meta.rkHead = t.value; changed(false); return; }
+  if (t.dataset && t.dataset.st === 'numCont') { if (!state.sheet.stunde) state.sheet.stunde = {}; state.sheet.stunde.numCont = t.checked; changed(true); return; }
   if (t.dataset && t.dataset.st === 'title') { if (!state.sheet.stunde) state.sheet.stunde = {}; state.sheet.stunde.title = t.value; changed(false); return; }
   if (t.dataset && t.dataset.rlpq != null) { state.rlpQ = t.value; rlpFilter(t.closest('.rlp-f')); return; }
   if (isRt && rtAuto(e, t)) return;
@@ -17196,7 +17224,7 @@ async function exportDOCX() {
       parts.push(xtbl([TW(44), CW - TW(44)], frow('Name', '') + frow('Datum', ex.datum) + (ex.zeit ? frow('Bearbeitungszeit', ex.zeit) : '') + (ex.hilfsmittel ? frow('Hilfsmittel', ex.hilfsmittel) : ''), fbd));
       const matsC = blocksV.filter(b => tagsW[b.id]);
       if (matsC.length) { parts.push(xp(xr('Materialgrundlage', { b: 1, caps: 1, sz: 16, color: A, sp: 14 }), { before: 360, after: 80 })); matsC.forEach(b => parts.push(xp(xr(tagsW[b.id] + '   ', { b: 1, sz: 20, color: A }) + xrInline(matTitle(b) || 'ohne Titel', { sz: 20 }), { after: 40 }))); }
-      const tl = []; let tt = 0; const TN = {}; blocksV.forEach(b => { if (b.type !== 'tasks') return; tt = tnAt(b, tt, TN); itemsFor(b, v).forEach(it => { if (wxIdx(b, it, m) <= 0) tt++; tl.push([String(tt), it.pts || '']); }); });
+      const tl = []; let tt = tnStart(blocksV); const TN = {}; blocksV.forEach(b => { if (b.type !== 'tasks') return; tt = tnAt(b, tt, TN); itemsFor(b, v).forEach(it => { if (wxIdx(b, it, m) <= 0) tt++; tl.push([String(tt), it.pts || '']); }); });
       if (tl.length) {
         parts.push(xp(xr('Aufgaben', { b: 1, caps: 1, sz: 16, color: A, sp: 14 }), { before: 360, after: 80 }));
         const bd = ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(q => LINE(q, 4, RULE)).join('');
@@ -17214,7 +17242,7 @@ async function exportDOCX() {
     if (tagW) parts.push(xp(xr(tagW, { b: 1, sz: 18, color: v.lehrer ? 'B3261E' : A }) + (v.grp !== 'all' && grpAdd(m, v.grp) ? xr('   ' + grpAdd(m, v.grp), { sz: 18, color: GREY }) : ''), { before: 120 }));
     secOpen = true;
 
-    let mNo = 0, tNo = 0; const TN = {}; const foot = [];
+    let mNo = 0, tNo = tnStart(blocksV); const TN = {}; const foot = [];
     for (const b of blocksV) {
       if (b.type === 'tasks') tNo = tnAt(b, tNo, TN);
       if (b.type === 'pagebreak') { parts.push('<w:p><w:pPr><w:suppressLineNumbers/></w:pPr><w:r><w:br w:type="page"/></w:r></w:p>'); continue; }

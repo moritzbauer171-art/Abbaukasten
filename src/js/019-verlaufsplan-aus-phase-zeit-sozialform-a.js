@@ -7,7 +7,7 @@ function vpRows() {
   const rows = []; let imp = null;
   stABs().forEach(A => withAB(A.k, () => {
     const sh = state.sheet, m = sh.meta; const tags = matTags(sh.blocks); const mats = sh.blocks.filter(b => tags[b.id]); const ab = abLabel(m, A.k); const abLab = multi ? ab : '';
-    let t = 0, firstTask = -1; const TN = {};
+    let t = tnStart(sh.blocks), firstTask = -1; const TN = {};
     sh.blocks.forEach((b, bi) => {
       if (b.type === 'step') { if (blockVisible(b, v)) rows.push({ ...stepRow(b, tafel), res: isRes(b) }); return; }
       if (b.type !== 'tasks' || !blockVisible(b, v)) return; t = tnAt(b, t, TN); if (firstTask < 0) firstTask = bi;

@@ -132,7 +132,7 @@ function pruefList() {
   const sh = state.sheet, m = sh.meta, num = numbering(sh), L = [];
   const add = (bid, t, k = 'w') => L.push({ bid, t, k });
   if (!String(m.title || '').trim() || m.title === 'Neues Arbeitsblatt') add('meta', 'Das Blatt hat noch keinen Titel.');
-  let tno = 0; const TN = {};
+  let tno = tnStart(state.sheet.blocks); const TN = {};
   sh.blocks.forEach(b => {
     if (blockArea(b) !== 'blatt') return;
     if (b.type === 'tasks') tno = tnAt(b, tno, TN);
