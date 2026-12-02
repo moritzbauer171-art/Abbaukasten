@@ -6,6 +6,7 @@ Arbeitsblätter für den Deutschunterricht aus Bausteinen setzen, als A4 ansehen
 
 ## Was die Seite kann
 
+- **Phase „Plateau“** (zwischen Erarbeitung und Sicherung, eigene Farbe) in Aufgaben, Unterrichtsschritten, Folien und Verlaufsplan; Vorlage „Plateau“ für Unterrichtsschritte; zählt bei der automatischen Sicherungsprüfung als Sicherung.
 - **Formatierung auf eigenen Folien**: Impuls/Auftrag, Beobachtungsaufträge und Zitat in Unterrichtsschritten sind Textfelder mit Formatierung (Strg+B fett, Strg+I kursiv, Leiste beim Markieren); fett erscheint auf der Folie in der Akzentfarbe.
 - **Beobachtungsauftrag für zwei Gruppen** im Video-Schritt: Haken „aufteilen“, Gruppen benennen (vorgegeben Fensterseite/Wandseite), Aufträge stehen nebeneinander über dem Video, auch im großen Videomodus und in PowerPoint.
 - **Wörter mit Worterklärung hervorheben** (Baustein „Seite“): halbfett in Blattfarbe (Standard, auch im Druck; in Word halbfett) oder nur Nummer. **Fettdruck von Links** (z. B. bpb-Lexikon) wird beim Einfügen nicht mehr übernommen; im Material „Allen Fettdruck im Text entfernen“.

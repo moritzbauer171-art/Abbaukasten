@@ -159,7 +159,7 @@ function sichFill(quiet) {
   for (let i = 0; i < blocks.length; i++) {
     const P = blkPhs(blocks[i]); if (!P || !SICH_AFTER.includes(P[1])) continue;
     let j = i + 1, nx = null; for (; j < blocks.length; j++) { nx = blkPhs(blocks[j]); if (nx) break; }
-    if (nx && (!nx[0] || nx[0] === P[1] || nx[0] === 'sich')) continue;
+    if (nx && (!nx[0] || nx[0] === P[1] || nx[0] === 'sich' || nx[0] === 'plat')) continue;
     if (!nx && j < blocks.length) continue;
     const b = blocks[i]; const its = b.type === 'tasks' ? (b.items || []).filter(it => itPh(it) !== 'ha') : [b];
     const ga = its.some(it => it.soz === 'ga') || (b.type === 'tasks' && state.sheet.meta.groupsOn && its.some(it => it.grp));
