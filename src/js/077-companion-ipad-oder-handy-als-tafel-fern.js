@@ -127,6 +127,10 @@ function lfcStart(O = {}) {
   });
   const tflUpd = () => { const t = main.querySelector('.lfc-prw .pr-stage > .tfl'); if (!t || !TF) return false; t.className = TF.cls; t.innerHTML = TF.html; main.querySelector('.lfc-prw').style.setProperty('--tbg', TF.bg); return true; };
   // Notizen der aktuellen Folie für die Referentenansicht (nur auf diesem Gerät)
+  const impOf = i => (SL.S && SL.S[i] && SL.sh ? slImp(SL.sh, SL.S[i]) : '');
+  const IMP_IC = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>';
+  const impShow = () => { const t = impOf(PR.i); if (!t) return; impHide(); main.insertAdjacentHTML('beforeend', `<div class="lfc-imp" role="dialog" aria-label="Impuls"><div class="lfc-imp-h"><small>Impuls · Folie ${PR.i + 1}</small><button type="button" data-l="impx">Schließen</button></div><div class="lfc-imp-t">${parasHTML(t)}</div></div>`); };
+  const impHide = () => { const o = main.querySelector('.lfc-imp'); if (o) o.remove(); };
   const notesOf = i => { if (!SL.S || !SL.S[i]) return []; const x = SL.S[i];
     if (x.k === 'tasks') return x.items.flatMap(y => ehLines(y.it).map(t => (x.items.length > 1 && y.no ? y.no + ': ' : '') + t));
     if (x.k === 'step' && x.b) return [tfStr(x.b.note).trim(), ...String(x.b.eh || '').split('\n').map(t => t.trim())].filter(Boolean);
@@ -140,9 +144,11 @@ function lfcStart(O = {}) {
     if (tab === 'fol') { slLoad(); if (B.sl.i !== PR.i) { B.sl = { ink: [], h: 900, sy: 0, i: PR.i }; T.undo.sl = []; } }
     const nx = tab === 'fol' && REF;
     const notes = nx ? notesOf(PR.i) : [];
-    main.innerHTML = `<div class="lfc-wrap${nx ? ' ref' : ''}"><div class="lfc-stage">${PR.bl ? `<div class="lfc-blon" role="status">${lfcIc('black', 18)}<span>Der Beamer ist schwarz</span><button type="button" data-nav="black">Wieder einschalten</button></div>` : ''}<div class="lfc-board${tab === 'fol' ? ' fol' : ''}"><div class="lfc-sl"></div><canvas class="lfc-cv" width="2400" height="1350"></canvas><i class="lfc-dot" hidden></i><div class="lfc-vs" hidden><i></i></div></div>${pal()}${tab === 'fol' && PR.yt ? `<div class="lfc-ytf">${ytBtns()}</div>` : ''}${tab !== 'fol' && tab !== 'cam' ? fxHTML() : ''}</div>
+    const imp = tab === 'fol' ? impOf(PR.i) : '';
+    main.innerHTML = `<div class="lfc-wrap${nx ? ' ref' : ''}"><div class="lfc-stage">${!nx && imp ? `<button type="button" class="lfc-impf" data-l="imp">${IMP_IC}<span>Impuls</span></button>` : ''}${PR.bl ? `<div class="lfc-blon" role="status">${lfcIc('black', 18)}<span>Der Beamer ist schwarz</span><button type="button" data-nav="black">Wieder einschalten</button></div>` : ''}<div class="lfc-board${tab === 'fol' ? ' fol' : ''}"><div class="lfc-sl"></div><canvas class="lfc-cv" width="2400" height="1350"></canvas><i class="lfc-dot" hidden></i><div class="lfc-vs" hidden><i></i></div></div>${pal()}${tab === 'fol' && PR.yt ? `<div class="lfc-ytf">${ytBtns()}</div>` : ''}${tab !== 'fol' && tab !== 'cam' ? fxHTML() : ''}</div>
       ${nx ? `<aside class="lfc-side"><div class="lfc-nx"><small>Als Nächstes</small>${PR.i + 1 < PR.n ? `<div class="lfc-nxs"></div><span>${esc(PR.nx || '')}</span>` : '<span>Das ist die letzte Folie.</span>'}</div>
         <div class="lfc-notes"><small>Notizen</small>${notes.length ? `<ul>${notes.map(t => `<li>${inlineHTML(t)}</li>`).join('')}</ul>` : '<span>Keine Notizen zu dieser Folie.</span>'}</div>
+        ${imp ? `<button type="button" class="lfc-impb" data-l="imp">${IMP_IC}<span>Impuls ablesen</span></button>` : ''}
         <div class="lfc-fb"><button type="button" class="lfc-big" data-nav="prev" ${PR.i <= 0 && !PR.cur ? 'disabled' : ''}>${lfcIc('prev', 30)}<span>Zurück</span></button><button type="button" class="lfc-big pri" data-nav="next">${lfcIc('next', 30)}<span>Weiter</span></button></div></aside>` : ''}</div>`;
     lay(); bindBoard(); drawSl(); drawInk(); sinkSoon(4000);
     if (nx) { const n = main.querySelector('.lfc-nxs'); if (n && slOk()) slPaint(n, PR.i + 1, n.clientWidth || 260, 99); }
@@ -312,6 +318,8 @@ function lfcStart(O = {}) {
     if (e.target.closest('.lfc-back')) { if (SHEET) sheet(''); if (PR && PR.board) send({ t: 'board', kind: PR.board, on: false }); nav('slide'); if (PR) { PR.board = ''; PR.bl = ''; } MODO = false; if (tab !== 'fol') { tab = 'fol'; T.tool = 'nav'; } render(); return; }
     const nv = e.target.closest('[data-nav]'); if (nv) { if (SHEET) sheet(''); nav(nv.dataset.nav); return; }
     const b = e.target.closest('[data-l]'); if (!b) return; const a = b.dataset.l;
+    if (a === 'imp') { impShow(); return; }
+    if (a === 'impx') { impHide(); return; }
     if (a === 'exit') close(true);
     else if (a === 'fs') { sheet(''); const on = !fsEl(); try { localStorage.setItem('abw.camfs', on ? '1' : '0'); } catch {} fsGo(on); }
     else if (a === 'beam') { const on = !boardOn(tab); send({ t: 'board', kind: tab, on }); if (PR) PR.board = on ? tab : ''; renderTop(); fxSync(); }

@@ -2342,6 +2342,21 @@ body.lfc-on{overflow:hidden}
 .lfc-back small{font-weight:500;font-size:11.5px;opacity:.65;padding-left:7px;border-left:1px solid rgba(255,255,255,.25)}
 .lfc-back:active{transform:translateX(-50%) scale(.97)}
 .lfc-back svg{flex:none}
+/* Impuls zum Ablesen (Companion) – auf iPad mini gut lesbar */
+.lfc-impb{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:64px;margin:4px 0 10px;border:0;border-radius:16px;background:#FDE68A;color:#1C1F27;font:700 17px/1.2 system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.lfc-impb:active{transform:scale(.98)}
+.lfc-stage{position:relative}
+.lfc-impf{position:absolute;top:10px;left:10px;z-index:6;display:flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;border:0;border-radius:999px;background:#FDE68A;color:#1C1F27;font:700 16px/1 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer}
+.lfc-imp{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;background:#FFFBEB;color:#111318;padding:max(16px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+.lfc-imp-h{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none;margin-bottom:10px}
+.lfc-imp-h small{font:700 13px/1 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#92400E}
+.lfc-imp-h button{min-height:52px;min-width:120px;padding:0 20px;border:0;border-radius:14px;background:#1C1F27;color:#fff;font:700 17px/1 system-ui,sans-serif;cursor:pointer}
+.lfc-imp-t{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;max-width:36em;width:100%;margin:0 auto;font:500 clamp(28px,2.4vw + 12px,36px)/1.42 system-ui,-apple-system,sans-serif;hyphens:manual;overflow-wrap:break-word}
+.lfc-imp-t p{margin:0 0 .7em}.lfc-imp-t b,.lfc-imp-t strong{font-weight:800;color:#7C2D12}
+.prs-imp{margin-bottom:10px;padding:10px 12px;border-radius:8px;background:#FEF3C7;color:#1C1F27;font-size:15px;line-height:1.45}.prs-imp b:first-child{display:block;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:#92400E;margin-bottom:4px}.prs-imp p{margin:0 0 .4em}
+.pp-imp{margin:10px 0 12px;padding:10px 12px;border-radius:10px;background:#FFFBEB;border:1px solid #FDE68A}
+.pp-imp label{display:flex;flex-direction:column;gap:2px;margin-bottom:6px}.pp-imp label small{color:var(--muted,#6B7280);font-size:12px}
+.pp-imp textarea{width:100%;box-sizing:border-box;font:inherit;font-size:14px;line-height:1.45;padding:8px 10px;border:1px solid var(--line,#D8DCE3);border-radius:8px;resize:vertical}
 /* ===== Kanban ===== */
 .kb-ov{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;color:var(--ink);font:15px/1.4 var(--f-ui);outline:none;background:radial-gradient(1200px 600px at 10% -10%,rgba(47,111,219,.14),transparent 60%),radial-gradient(900px 500px at 100% 110%,rgba(142,78,198,.13),transparent 60%),var(--desk);animation:kbIn .22s ease-out}
 .kb-ov.kb-out{animation:kbOut .18s ease-in forwards}
@@ -4223,7 +4238,7 @@ body.home-on{overflow:hidden}
 (() => {
 'use strict';
 
-const LW_BUILD = 'f4d6e5a3af';
+const LW_BUILD = '1013101d4e';
 /* ================= Grundlagen ================= */
 const MMPX = 96 / 25.4;
 // Digitale Fassung per Link (…/#d=ID): Die Seite zeigt nur das Blatt für Schülerinnen und Schüler
@@ -6654,8 +6669,13 @@ function ppSetPh(v) {
 }
 function ppPanelHTML() {
   const s = PP.S[PP.cur]; if (!s) return '';
-  return ppPhaseHTML(s) + ppPanelBody(s);
+  return ppPhaseHTML(s) + ppImpHTML(s) + ppPanelBody(s);
 }
+function ppImpHTML(s) {
+  const k = slImpKey(s); if (!k) return '';
+  return `<div class="pp-imp"><label for="pp-imp-t"><b>Impuls zum Ablesen</b><small>nur für dich – in der Companion-App per Knopf „Impuls“ und in der Referentenansicht, nie auf dem Beamer</small></label><textarea id="pp-imp-t" data-imp="${esc(k)}" rows="4" placeholder="z. B. „Schauen Sie sich die Antwort von My AI noch einmal genau an: Wer spricht hier eigentlich – und zu wem?“">${esc((state.sheet.imp || {})[k] || '')}</textarea></div>`;
+}
+document.addEventListener('input', e => { const t = e.target.closest && e.target.closest('[data-imp]'); if (!t || !state.sheet) return; const P = state.sheet; P.imp = P.imp || {}; if (t.value.trim()) P.imp[t.dataset.imp] = t.value; else delete P.imp[t.dataset.imp]; changed(false); });
 function ppPanelBody(s) {
   if (ppOwn(s)) {
     const b = s.b; const i = state.sheet.blocks.indexOf(b); if (i < 0) return '<div class="pp-pn-h"><b>Diese Folie gehört zu einem anderen Arbeitsblatt.</b></div>';
@@ -7190,6 +7210,9 @@ function presTaskSlide(L, bid, m) {
   }
   return { k: 'tasks', bid, items: L, segs };
 }
+// Impuls zum Ablesen je Folie (P.imp[key]): nur für die Lehrkraft – Companion und Referentenansicht, nie auf dem Beamer
+const slImpKey = s => { if (!s) return ''; const id = (Array.isArray(s.mbids) && s.mbids[0]) || s.bid || (s.b && s.b.id) || s.id || s.tag || s.lab || ''; return s.k + ':' + id + (s.part ? ':' + s.part : ''); };
+const slImp = (sh, s) => { const P = sh || state.sheet; const k = slImpKey(s); return k && P && P.imp ? tfStr(P.imp[k]).trim() : ''; };
 // Arbeitsteilige Aufgabenbausteine (b.par) kommen auf die Folie des Aufgabenbausteins davor: je Baustein eine Spalte,
 // Spaltenkopf = Überschrift des Bausteins oder die Überschrift davor („Fensterseite – MyAI in Snapchat“)
 // Gleiche Aufträge (gleicher Text, Sozialform, Art) an derselben Stelle in allen Gruppen stehen einmal über die ganze Breite,
@@ -8871,6 +8894,7 @@ function openPres(start, opts = {}) {
   const refSide = () => {
     if (!ov.classList.contains('pr-ref')) return; const sd = $p('.pr-side'); const nx = S[P.i + 1];
     const notes = []; const eh = slide.querySelector('.pr-eh'), tp = slide.querySelector('.pr-tips');
+    { const im = slImp(state.sheet, S[P.i]); if (im) notes.push(`<div class="prs-imp"><b>Impuls</b>${parasHTML(im)}</div>`); }
     [tp, eh].forEach(n => { if (!n) return; const c = n.cloneNode(true); c.hidden = false; c.classList.remove('pr-pop'); c.querySelectorAll('[hidden]').forEach(x => { x.hidden = false; x.classList.add('prs-later'); }); notes.push(c.outerHTML); });
     const key = P.i + '|' + P.cur + '|' + S.length + '|' + sd.clientWidth;
     if (key !== sideKey) {
@@ -18156,6 +18180,10 @@ function lfcStart(O = {}) {
   });
   const tflUpd = () => { const t = main.querySelector('.lfc-prw .pr-stage > .tfl'); if (!t || !TF) return false; t.className = TF.cls; t.innerHTML = TF.html; main.querySelector('.lfc-prw').style.setProperty('--tbg', TF.bg); return true; };
   // Notizen der aktuellen Folie für die Referentenansicht (nur auf diesem Gerät)
+  const impOf = i => (SL.S && SL.S[i] && SL.sh ? slImp(SL.sh, SL.S[i]) : '');
+  const IMP_IC = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>';
+  const impShow = () => { const t = impOf(PR.i); if (!t) return; impHide(); main.insertAdjacentHTML('beforeend', `<div class="lfc-imp" role="dialog" aria-label="Impuls"><div class="lfc-imp-h"><small>Impuls · Folie ${PR.i + 1}</small><button type="button" data-l="impx">Schließen</button></div><div class="lfc-imp-t">${parasHTML(t)}</div></div>`); };
+  const impHide = () => { const o = main.querySelector('.lfc-imp'); if (o) o.remove(); };
   const notesOf = i => { if (!SL.S || !SL.S[i]) return []; const x = SL.S[i];
     if (x.k === 'tasks') return x.items.flatMap(y => ehLines(y.it).map(t => (x.items.length > 1 && y.no ? y.no + ': ' : '') + t));
     if (x.k === 'step' && x.b) return [tfStr(x.b.note).trim(), ...String(x.b.eh || '').split('\n').map(t => t.trim())].filter(Boolean);
@@ -18169,9 +18197,11 @@ function lfcStart(O = {}) {
     if (tab === 'fol') { slLoad(); if (B.sl.i !== PR.i) { B.sl = { ink: [], h: 900, sy: 0, i: PR.i }; T.undo.sl = []; } }
     const nx = tab === 'fol' && REF;
     const notes = nx ? notesOf(PR.i) : [];
-    main.innerHTML = `<div class="lfc-wrap${nx ? ' ref' : ''}"><div class="lfc-stage">${PR.bl ? `<div class="lfc-blon" role="status">${lfcIc('black', 18)}<span>Der Beamer ist schwarz</span><button type="button" data-nav="black">Wieder einschalten</button></div>` : ''}<div class="lfc-board${tab === 'fol' ? ' fol' : ''}"><div class="lfc-sl"></div><canvas class="lfc-cv" width="2400" height="1350"></canvas><i class="lfc-dot" hidden></i><div class="lfc-vs" hidden><i></i></div></div>${pal()}${tab === 'fol' && PR.yt ? `<div class="lfc-ytf">${ytBtns()}</div>` : ''}${tab !== 'fol' && tab !== 'cam' ? fxHTML() : ''}</div>
+    const imp = tab === 'fol' ? impOf(PR.i) : '';
+    main.innerHTML = `<div class="lfc-wrap${nx ? ' ref' : ''}"><div class="lfc-stage">${!nx && imp ? `<button type="button" class="lfc-impf" data-l="imp">${IMP_IC}<span>Impuls</span></button>` : ''}${PR.bl ? `<div class="lfc-blon" role="status">${lfcIc('black', 18)}<span>Der Beamer ist schwarz</span><button type="button" data-nav="black">Wieder einschalten</button></div>` : ''}<div class="lfc-board${tab === 'fol' ? ' fol' : ''}"><div class="lfc-sl"></div><canvas class="lfc-cv" width="2400" height="1350"></canvas><i class="lfc-dot" hidden></i><div class="lfc-vs" hidden><i></i></div></div>${pal()}${tab === 'fol' && PR.yt ? `<div class="lfc-ytf">${ytBtns()}</div>` : ''}${tab !== 'fol' && tab !== 'cam' ? fxHTML() : ''}</div>
       ${nx ? `<aside class="lfc-side"><div class="lfc-nx"><small>Als Nächstes</small>${PR.i + 1 < PR.n ? `<div class="lfc-nxs"></div><span>${esc(PR.nx || '')}</span>` : '<span>Das ist die letzte Folie.</span>'}</div>
         <div class="lfc-notes"><small>Notizen</small>${notes.length ? `<ul>${notes.map(t => `<li>${inlineHTML(t)}</li>`).join('')}</ul>` : '<span>Keine Notizen zu dieser Folie.</span>'}</div>
+        ${imp ? `<button type="button" class="lfc-impb" data-l="imp">${IMP_IC}<span>Impuls ablesen</span></button>` : ''}
         <div class="lfc-fb"><button type="button" class="lfc-big" data-nav="prev" ${PR.i <= 0 && !PR.cur ? 'disabled' : ''}>${lfcIc('prev', 30)}<span>Zurück</span></button><button type="button" class="lfc-big pri" data-nav="next">${lfcIc('next', 30)}<span>Weiter</span></button></div></aside>` : ''}</div>`;
     lay(); bindBoard(); drawSl(); drawInk(); sinkSoon(4000);
     if (nx) { const n = main.querySelector('.lfc-nxs'); if (n && slOk()) slPaint(n, PR.i + 1, n.clientWidth || 260, 99); }
@@ -18341,6 +18371,8 @@ function lfcStart(O = {}) {
     if (e.target.closest('.lfc-back')) { if (SHEET) sheet(''); if (PR && PR.board) send({ t: 'board', kind: PR.board, on: false }); nav('slide'); if (PR) { PR.board = ''; PR.bl = ''; } MODO = false; if (tab !== 'fol') { tab = 'fol'; T.tool = 'nav'; } render(); return; }
     const nv = e.target.closest('[data-nav]'); if (nv) { if (SHEET) sheet(''); nav(nv.dataset.nav); return; }
     const b = e.target.closest('[data-l]'); if (!b) return; const a = b.dataset.l;
+    if (a === 'imp') { impShow(); return; }
+    if (a === 'impx') { impHide(); return; }
     if (a === 'exit') close(true);
     else if (a === 'fs') { sheet(''); const on = !fsEl(); try { localStorage.setItem('abw.camfs', on ? '1' : '0'); } catch {} fsGo(on); }
     else if (a === 'beam') { const on = !boardOn(tab); send({ t: 'board', kind: tab, on }); if (PR) PR.board = on ? tab : ''; renderTop(); fxSync(); }

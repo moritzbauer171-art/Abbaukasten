@@ -121,6 +121,9 @@ function presTaskSlide(L, bid, m) {
   }
   return { k: 'tasks', bid, items: L, segs };
 }
+// Impuls zum Ablesen je Folie (P.imp[key]): nur für die Lehrkraft – Companion und Referentenansicht, nie auf dem Beamer
+const slImpKey = s => { if (!s) return ''; const id = (Array.isArray(s.mbids) && s.mbids[0]) || s.bid || (s.b && s.b.id) || s.id || s.tag || s.lab || ''; return s.k + ':' + id + (s.part ? ':' + s.part : ''); };
+const slImp = (sh, s) => { const P = sh || state.sheet; const k = slImpKey(s); return k && P && P.imp ? tfStr(P.imp[k]).trim() : ''; };
 // Arbeitsteilige Aufgabenbausteine (b.par) kommen auf die Folie des Aufgabenbausteins davor: je Baustein eine Spalte,
 // Spaltenkopf = Überschrift des Bausteins oder die Überschrift davor („Fensterseite – MyAI in Snapchat“)
 // Gleiche Aufträge (gleicher Text, Sozialform, Art) an derselben Stelle in allen Gruppen stehen einmal über die ganze Breite,
