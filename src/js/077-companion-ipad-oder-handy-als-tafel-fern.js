@@ -129,8 +129,12 @@ function lfcStart(O = {}) {
   // Notizen der aktuellen Folie für die Referentenansicht (nur auf diesem Gerät)
   const impOf = i => (SL.S && SL.S[i] && SL.sh ? slImp(SL.sh, SL.S[i]) : '');
   const IMP_IC = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>';
-  const impShow = () => { const t = impOf(PR.i); if (!t) return; impHide(); main.insertAdjacentHTML('beforeend', `<div class="lfc-imp" role="dialog" aria-label="Impuls"><div class="lfc-imp-h"><small>Impuls · Folie ${PR.i + 1}</small><button type="button" data-l="impx">Schließen</button></div><div class="lfc-imp-t">${parasHTML(t)}</div></div>`); };
-  const impHide = () => { const o = main.querySelector('.lfc-imp'); if (o) o.remove(); };
+  // Popup über der Folie; bleibt beim Weiterschalten offen und zeigt den Impuls der nächsten Folie
+  let IMPO = false;
+  const impShow = () => { if (!PR) return; const t = impOf(PR.i); const o = main.querySelector('.lfc-imp'); if (o) o.remove(); IMPO = true;
+    main.insertAdjacentHTML('beforeend', `<div class="lfc-imp" role="dialog" aria-label="Impuls"><div class="lfc-imp-card"><div class="lfc-imp-h"><small>Impuls · Folie ${PR.i + 1} von ${PR.n || '?'}</small><button type="button" data-l="impx" aria-label="Impuls schließen">✕</button></div><div class="lfc-imp-t">${t ? parasHTML(t) : '<p class="lfc-imp-0">Zu dieser Folie gibt es keinen Impuls.</p>'}</div>
+      <div class="lfc-imp-nav"><button type="button" data-nav="prev" ${PR.i <= 0 && !PR.cur ? 'disabled' : ''}>${lfcIc('prev', 26)}<span>Zurück</span></button><button type="button" class="pri" data-nav="next">${lfcIc('next', 26)}<span>Weiter</span></button></div></div></div>`); };
+  const impHide = () => { IMPO = false; const o = main.querySelector('.lfc-imp'); if (o) o.remove(); };
   const notesOf = i => { if (!SL.S || !SL.S[i]) return []; const x = SL.S[i];
     if (x.k === 'tasks') return x.items.flatMap(y => ehLines(y.it).map(t => (x.items.length > 1 && y.no ? y.no + ': ' : '') + t));
     if (x.k === 'step' && x.b) return [tfStr(x.b.note).trim(), ...String(x.b.eh || '').split('\n').map(t => t.trim())].filter(Boolean);
@@ -152,6 +156,7 @@ function lfcStart(O = {}) {
         <div class="lfc-fb"><button type="button" class="lfc-big" data-nav="prev" ${PR.i <= 0 && !PR.cur ? 'disabled' : ''}>${lfcIc('prev', 30)}<span>Zurück</span></button><button type="button" class="lfc-big pri" data-nav="next">${lfcIc('next', 30)}<span>Weiter</span></button></div></aside>` : ''}</div>`;
     lay(); bindBoard(); drawSl(); drawInk(); sinkSoon(4000);
     if (nx) { const n = main.querySelector('.lfc-nxs'); if (n && slOk()) slPaint(n, PR.i + 1, n.clientWidth || 260, 99); }
+    if (IMPO && tab === 'fol') impShow();
   };
   const lay = () => { const b = brd(); if (!b) return; const st = main.querySelector('.lfc-stage'); const full = root.classList.contains('tfull'); const W = Math.max(200, full ? Math.min(st.clientWidth, st.clientHeight * 16 / 9) : Math.min(st.clientWidth - 16, (st.clientHeight - (tab === 'fol' ? 16 : 150)) * 16 / 9)); b.style.width = W + 'px'; b.style.height = W * 9 / 16 + 'px'; b.style.setProperty('--k', (W / 1600).toFixed(5)); };
   const drawSl = () => { const s = main.querySelector('.lfc-sl'); if (!s) return; const b = brd();

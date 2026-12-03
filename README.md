@@ -6,7 +6,7 @@ Arbeitsblätter für den Deutschunterricht aus Bausteinen setzen, als A4 ansehen
 
 ## Was die Seite kann
 
-- **Impuls zum Ablesen** je Folie (Folienmanager, Feld „Impuls zum Ablesen“): nie auf dem Beamer; in der Companion-App per Knopf „Impuls“ vollflächig in großer Schrift (auch auf dem iPad mini gut lesbar), in der Referentenansicht oben bei den Notizen.
+- **Impuls zum Ablesen** je Folie (Folienmanager, Feld „Impuls zum Ablesen“): nie auf dem Beamer; nur als Popup in der Companion-App (Knopf „Impuls“) in großer Schrift, auch auf dem iPad mini gut lesbar; mit Zurück/Weiter – das Popup bleibt offen und zeigt den Impuls der nächsten Folie.
 - **Phasen „Anwendung“ und „Urteil/Transfer“** (eigene Farben; Reihenfolge Einstieg – Erarbeitung – Plateau – Anwendung – Sicherung – Vertiefung – Transfer – Urteil/Transfer – Urteil – Reflexion – Hausaufgabe).
 - **Worterklärungen in Spalten** (Option im Baustein „Seite“): untereinander (Standard), 2 oder 3 Spalten – spart Platz bei vielen Erklärungen; auch in Word.
 - **Durchzählen über alle Arbeitsblätter einer Stunde** (Haken in der AB-Leiste): Aufgaben und Materialien (M, Q, D …) laufen von AB zu AB weiter; parallele ABs beginnen mit derselben Nummer, danach geht es hinter der höchsten weiter; „Nummerierung neu bei 1“ bleibt als Ausnahme. Gilt für Blatt, Folien, Verlaufsplan, Word, Tippkarten und Erwartungshorizont.

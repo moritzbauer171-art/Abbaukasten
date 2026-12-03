@@ -298,7 +298,6 @@ function openPres(start, opts = {}) {
   const refSide = () => {
     if (!ov.classList.contains('pr-ref')) return; const sd = $p('.pr-side'); const nx = S[P.i + 1];
     const notes = []; const eh = slide.querySelector('.pr-eh'), tp = slide.querySelector('.pr-tips');
-    { const im = slImp(state.sheet, S[P.i]); if (im) notes.push(`<div class="prs-imp"><b>Impuls</b>${parasHTML(im)}</div>`); }
     [tp, eh].forEach(n => { if (!n) return; const c = n.cloneNode(true); c.hidden = false; c.classList.remove('pr-pop'); c.querySelectorAll('[hidden]').forEach(x => { x.hidden = false; x.classList.add('prs-later'); }); notes.push(c.outerHTML); });
     const key = P.i + '|' + P.cur + '|' + S.length + '|' + sd.clientWidth;
     if (key !== sideKey) {

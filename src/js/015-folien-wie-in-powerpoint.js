@@ -73,7 +73,7 @@ function ppPanelHTML() {
 }
 function ppImpHTML(s) {
   const k = slImpKey(s); if (!k) return '';
-  return `<div class="pp-imp"><label for="pp-imp-t"><b>Impuls zum Ablesen</b><small>nur für dich – in der Companion-App per Knopf „Impuls“ und in der Referentenansicht, nie auf dem Beamer</small></label><textarea id="pp-imp-t" data-imp="${esc(k)}" rows="4" placeholder="z. B. „Schauen Sie sich die Antwort von My AI noch einmal genau an: Wer spricht hier eigentlich – und zu wem?“">${esc((state.sheet.imp || {})[k] || '')}</textarea></div>`;
+  return `<div class="pp-imp"><label for="pp-imp-t"><b>Impuls zum Ablesen</b><small>nur für dich – erscheint als Popup in der Companion-App (Knopf „Impuls“), nie auf dem Beamer</small></label><textarea id="pp-imp-t" data-imp="${esc(k)}" rows="4" placeholder="z. B. „Schauen Sie sich die Antwort von My AI noch einmal genau an: Wer spricht hier eigentlich – und zu wem?“">${esc((state.sheet.imp || {})[k] || '')}</textarea></div>`;
 }
 document.addEventListener('input', e => { const t = e.target.closest && e.target.closest('[data-imp]'); if (!t || !state.sheet) return; const P = state.sheet; P.imp = P.imp || {}; if (t.value.trim()) P.imp[t.dataset.imp] = t.value; else delete P.imp[t.dataset.imp]; changed(false); });
 function ppPanelBody(s) {

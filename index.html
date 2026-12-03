@@ -2347,12 +2347,17 @@ body.lfc-on{overflow:hidden}
 .lfc-impb:active{transform:scale(.98)}
 .lfc-stage{position:relative}
 .lfc-impf{position:absolute;top:10px;left:10px;z-index:6;display:flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;border:0;border-radius:999px;background:#FDE68A;color:#1C1F27;font:700 16px/1 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer}
-.lfc-imp{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;background:#FFFBEB;color:#111318;padding:max(16px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
-.lfc-imp-h{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none;margin-bottom:10px}
+.lfc-imp{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));background:rgba(10,12,18,.5)}
+.lfc-imp-card{display:flex;flex-direction:column;width:min(700px,100%);max-height:min(86vh,860px);background:#FFFBEB;color:#111318;border-radius:22px;box-shadow:0 18px 50px rgba(0,0,0,.45);padding:16px 20px 16px}
+.lfc-imp-h{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none;margin-bottom:8px}
 .lfc-imp-h small{font:700 13px/1 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#92400E}
-.lfc-imp-h button{min-height:52px;min-width:120px;padding:0 20px;border:0;border-radius:14px;background:#1C1F27;color:#fff;font:700 17px/1 system-ui,sans-serif;cursor:pointer}
-.lfc-imp-t{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;max-width:36em;width:100%;margin:0 auto;font:500 clamp(28px,2.4vw + 12px,36px)/1.42 system-ui,-apple-system,sans-serif;hyphens:manual;overflow-wrap:break-word}
-.lfc-imp-t p{margin:0 0 .7em}.lfc-imp-t b,.lfc-imp-t strong{font-weight:800;color:#7C2D12}
+.lfc-imp-h button{width:48px;height:48px;border:0;border-radius:14px;background:#F3E8C8;color:#1C1F27;font:700 20px/1 system-ui,sans-serif;cursor:pointer}
+.lfc-imp-t{flex:1 1 auto;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;font:500 clamp(24px,1.6vw + 14px,32px)/1.42 system-ui,-apple-system,sans-serif;hyphens:manual;overflow-wrap:break-word;padding-right:4px}
+.lfc-imp-t p{margin:0 0 .65em}.lfc-imp-t b,.lfc-imp-t strong{font-weight:800;color:#7C2D12}.lfc-imp-0{color:#6B7280;font-style:italic}
+.lfc-imp-nav{display:flex;gap:12px;flex:none;margin-top:14px}
+.lfc-imp-nav button{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;min-height:68px;border:0;border-radius:16px;background:#E9E2CC;color:#1C1F27;font:700 18px/1 system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.lfc-imp-nav button.pri{flex:1.6;background:#1C1F27;color:#fff}.lfc-imp-nav button:disabled{opacity:.4}
+.lfc-imp-nav button:active{transform:scale(.98)}
 .prs-imp{margin-bottom:10px;padding:10px 12px;border-radius:8px;background:#FEF3C7;color:#1C1F27;font-size:15px;line-height:1.45}.prs-imp b:first-child{display:block;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:#92400E;margin-bottom:4px}.prs-imp p{margin:0 0 .4em}
 .pp-imp{margin:10px 0 12px;padding:10px 12px;border-radius:10px;background:#FFFBEB;border:1px solid #FDE68A}
 .pp-imp label{display:flex;flex-direction:column;gap:2px;margin-bottom:6px}.pp-imp label small{color:var(--muted,#6B7280);font-size:12px}
@@ -4238,7 +4243,7 @@ body.home-on{overflow:hidden}
 (() => {
 'use strict';
 
-const LW_BUILD = '1013101d4e';
+const LW_BUILD = 'a336890c88';
 /* ================= Grundlagen ================= */
 const MMPX = 96 / 25.4;
 // Digitale Fassung per Link (…/#d=ID): Die Seite zeigt nur das Blatt für Schülerinnen und Schüler
@@ -6673,7 +6678,7 @@ function ppPanelHTML() {
 }
 function ppImpHTML(s) {
   const k = slImpKey(s); if (!k) return '';
-  return `<div class="pp-imp"><label for="pp-imp-t"><b>Impuls zum Ablesen</b><small>nur für dich – in der Companion-App per Knopf „Impuls“ und in der Referentenansicht, nie auf dem Beamer</small></label><textarea id="pp-imp-t" data-imp="${esc(k)}" rows="4" placeholder="z. B. „Schauen Sie sich die Antwort von My AI noch einmal genau an: Wer spricht hier eigentlich – und zu wem?“">${esc((state.sheet.imp || {})[k] || '')}</textarea></div>`;
+  return `<div class="pp-imp"><label for="pp-imp-t"><b>Impuls zum Ablesen</b><small>nur für dich – erscheint als Popup in der Companion-App (Knopf „Impuls“), nie auf dem Beamer</small></label><textarea id="pp-imp-t" data-imp="${esc(k)}" rows="4" placeholder="z. B. „Schauen Sie sich die Antwort von My AI noch einmal genau an: Wer spricht hier eigentlich – und zu wem?“">${esc((state.sheet.imp || {})[k] || '')}</textarea></div>`;
 }
 document.addEventListener('input', e => { const t = e.target.closest && e.target.closest('[data-imp]'); if (!t || !state.sheet) return; const P = state.sheet; P.imp = P.imp || {}; if (t.value.trim()) P.imp[t.dataset.imp] = t.value; else delete P.imp[t.dataset.imp]; changed(false); });
 function ppPanelBody(s) {
@@ -8894,7 +8899,6 @@ function openPres(start, opts = {}) {
   const refSide = () => {
     if (!ov.classList.contains('pr-ref')) return; const sd = $p('.pr-side'); const nx = S[P.i + 1];
     const notes = []; const eh = slide.querySelector('.pr-eh'), tp = slide.querySelector('.pr-tips');
-    { const im = slImp(state.sheet, S[P.i]); if (im) notes.push(`<div class="prs-imp"><b>Impuls</b>${parasHTML(im)}</div>`); }
     [tp, eh].forEach(n => { if (!n) return; const c = n.cloneNode(true); c.hidden = false; c.classList.remove('pr-pop'); c.querySelectorAll('[hidden]').forEach(x => { x.hidden = false; x.classList.add('prs-later'); }); notes.push(c.outerHTML); });
     const key = P.i + '|' + P.cur + '|' + S.length + '|' + sd.clientWidth;
     if (key !== sideKey) {
@@ -18182,8 +18186,12 @@ function lfcStart(O = {}) {
   // Notizen der aktuellen Folie für die Referentenansicht (nur auf diesem Gerät)
   const impOf = i => (SL.S && SL.S[i] && SL.sh ? slImp(SL.sh, SL.S[i]) : '');
   const IMP_IC = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>';
-  const impShow = () => { const t = impOf(PR.i); if (!t) return; impHide(); main.insertAdjacentHTML('beforeend', `<div class="lfc-imp" role="dialog" aria-label="Impuls"><div class="lfc-imp-h"><small>Impuls · Folie ${PR.i + 1}</small><button type="button" data-l="impx">Schließen</button></div><div class="lfc-imp-t">${parasHTML(t)}</div></div>`); };
-  const impHide = () => { const o = main.querySelector('.lfc-imp'); if (o) o.remove(); };
+  // Popup über der Folie; bleibt beim Weiterschalten offen und zeigt den Impuls der nächsten Folie
+  let IMPO = false;
+  const impShow = () => { if (!PR) return; const t = impOf(PR.i); const o = main.querySelector('.lfc-imp'); if (o) o.remove(); IMPO = true;
+    main.insertAdjacentHTML('beforeend', `<div class="lfc-imp" role="dialog" aria-label="Impuls"><div class="lfc-imp-card"><div class="lfc-imp-h"><small>Impuls · Folie ${PR.i + 1} von ${PR.n || '?'}</small><button type="button" data-l="impx" aria-label="Impuls schließen">✕</button></div><div class="lfc-imp-t">${t ? parasHTML(t) : '<p class="lfc-imp-0">Zu dieser Folie gibt es keinen Impuls.</p>'}</div>
+      <div class="lfc-imp-nav"><button type="button" data-nav="prev" ${PR.i <= 0 && !PR.cur ? 'disabled' : ''}>${lfcIc('prev', 26)}<span>Zurück</span></button><button type="button" class="pri" data-nav="next">${lfcIc('next', 26)}<span>Weiter</span></button></div></div></div>`); };
+  const impHide = () => { IMPO = false; const o = main.querySelector('.lfc-imp'); if (o) o.remove(); };
   const notesOf = i => { if (!SL.S || !SL.S[i]) return []; const x = SL.S[i];
     if (x.k === 'tasks') return x.items.flatMap(y => ehLines(y.it).map(t => (x.items.length > 1 && y.no ? y.no + ': ' : '') + t));
     if (x.k === 'step' && x.b) return [tfStr(x.b.note).trim(), ...String(x.b.eh || '').split('\n').map(t => t.trim())].filter(Boolean);
@@ -18205,6 +18213,7 @@ function lfcStart(O = {}) {
         <div class="lfc-fb"><button type="button" class="lfc-big" data-nav="prev" ${PR.i <= 0 && !PR.cur ? 'disabled' : ''}>${lfcIc('prev', 30)}<span>Zurück</span></button><button type="button" class="lfc-big pri" data-nav="next">${lfcIc('next', 30)}<span>Weiter</span></button></div></aside>` : ''}</div>`;
     lay(); bindBoard(); drawSl(); drawInk(); sinkSoon(4000);
     if (nx) { const n = main.querySelector('.lfc-nxs'); if (n && slOk()) slPaint(n, PR.i + 1, n.clientWidth || 260, 99); }
+    if (IMPO && tab === 'fol') impShow();
   };
   const lay = () => { const b = brd(); if (!b) return; const st = main.querySelector('.lfc-stage'); const full = root.classList.contains('tfull'); const W = Math.max(200, full ? Math.min(st.clientWidth, st.clientHeight * 16 / 9) : Math.min(st.clientWidth - 16, (st.clientHeight - (tab === 'fol' ? 16 : 150)) * 16 / 9)); b.style.width = W + 'px'; b.style.height = W * 9 / 16 + 'px'; b.style.setProperty('--k', (W / 1600).toFixed(5)); };
   const drawSl = () => { const s = main.querySelector('.lfc-sl'); if (!s) return; const b = brd();
