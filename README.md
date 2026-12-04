@@ -6,6 +6,7 @@ Arbeitsblätter für den Deutschunterricht aus Bausteinen setzen, als A4 ansehen
 
 ## Was die Seite kann
 
+- **Zeilenangaben im Chat per Klick:** Bei Chats mit Zeilenangaben eine Zeile in der Vorschau anklicken (für einen Bereich die letzte), dann in die Aufgabe einfügen; die Angabe wandert mit.
 - **Farbe je Arbeitsblatt:** In einer Stunde kann jedes AB eine eigene Farbe bekommen (Reiter, Blatt und Folien); 14 Farben zur Auswahl.
 - **Impuls zum Ablesen** je Folie (Folienmanager, Feld „Impuls zum Ablesen“): nie auf dem Beamer; nur als Popup in der Companion-App (Knopf „Impuls“) in großer Schrift, auch auf dem iPad mini gut lesbar; mit Zurück/Weiter – das Popup bleibt offen und zeigt den Impuls der nächsten Folie.
 - **Phasen „Anwendung“ und „Urteil/Transfer“** (eigene Farben; Reihenfolge Einstieg – Erarbeitung – Plateau – Anwendung – Sicherung – Vertiefung – Transfer – Urteil/Transfer – Urteil – Reflexion – Hausaufgabe).

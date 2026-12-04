@@ -11,7 +11,7 @@ function fieldTarget() {
   if (!b || b.type === 'material') return null; return { ...lastField, label: fieldLabel(b, lastField.k) };
 }
 function zlFmt(bid, lo, hi, tag) {
-  const many = state.sheet.blocks.filter(x => x.type === 'material').length > 1;
+  const many = state.sheet.blocks.filter(x => x.type === 'material' || (x.type === 'chat' && x.opt && x.opt.ln)).length > 1;
   const bl = state.sheet.blocks.find(x => x.id === bid); const zv = bl && bl.form === 'gedicht' ? 'V.' : 'Z.';
   return `(${many && tag ? `${/^\d+$/.test(String(tag)) ? 'M' + tag : tag}, ` : ''}${zv} ${lo === hi ? lo : lo + '–' + hi})`;
 }
@@ -34,7 +34,7 @@ function zlFind(Z, i, snip, dir) {
 }
 const zlGet = (o, k) => k.split('.').reduce((x, p) => (x == null ? x : x[p]), o);
 function zlAnchor(o, f, lab, pos) {
-  const Z = ZL_MAP[o.bid]; if (!Z) return; const lo = Math.min(o.a, o.b), hi = Math.max(o.a, o.b);
+  const Z = ZL_MAP[o.bid] || CHAT_ZL[o.bid]; if (!Z) return; const lo = Math.min(o.a, o.b), hi = Math.max(o.a, o.b);
   const wa = Z.lineOf.indexOf(lo), wb = Z.lineOf.lastIndexOf(hi); if (wa < 0 || wb < 0 || wb < wa) return;
   const sh = state.sheet; if (!Array.isArray(sh.zrefs)) sh.zrefs = [];
   sh.zrefs.push({ id: uid(), mat: o.bid, wa, wb, ta: zlSnip(Z.words, wa, 1), tb: zlSnip(Z.words, wb, -1), f: f.bid, k: f.k, lab, pos });
@@ -55,8 +55,8 @@ function zlSync() {
       const occ = []; for (let j = raw.indexOf(r.lab); j >= 0; j = raw.indexOf(r.lab, j + 1)) occ.push(j);
       if (!occ.length) { drop.add(r); return; } // Angabe gelöscht oder von Hand geändert: nicht mehr verfolgen
       const at = occ.reduce((a, x) => (Math.abs(x - (r.pos || 0)) < Math.abs(a - (r.pos || 0)) ? x : a), occ[0]); r.pos = at;
-      if (!sh.blocks.some(x => x.id === r.mat && x.type === 'material')) { r.lost = 'gone'; return; }
-      const Z = ZL_MAP[r.mat]; if (!Z || (v.lehrer && Z.gaps)) return;
+      if (!sh.blocks.some(x => x.id === r.mat && (x.type === 'material' || x.type === 'chat'))) { r.lost = 'gone'; return; }
+      const Z = ZL_MAP[r.mat] || CHAT_ZL[r.mat]; if (!Z || (v.lehrer && Z.gaps)) return;
       const wa = zlFind(Z, r.wa, r.ta, 1), wb = zlFind(Z, r.wb, r.tb, -1);
       if (wa < 0 || wb < 0 || wb < wa) { r.lost = 'text'; return; }
       delete r.lost; r.wa = wa; r.wb = wb; r.ta = zlSnip(Z.words, wa, 1); r.tb = zlSnip(Z.words, wb, -1);
@@ -75,9 +75,10 @@ function openZl(bid, n, mNo, rect) {
 }
 function closeZl() { if (!zl.open) return; zl.open = null; renderZl(); markZl(); }
 function markZl() {
-  document.querySelectorAll('#pages .ln.zsel').forEach(n => n.classList.remove('zsel'));
+  document.querySelectorAll('#pages .ln.zsel, #pages .ch-m.zsel').forEach(n => n.classList.remove('zsel'));
   const o = zl.open; if (!o) return; const lo = Math.min(o.a, o.b), hi = Math.max(o.a, o.b);
   document.querySelectorAll(`#pages [data-bid="${o.bid}"] .ln-no`).forEach(n => { const k = +n.dataset.n; if (k >= lo && k <= hi) n.parentElement.classList.add('zsel'); });
+  const cm = CHAT_LN[o.bid]; if (cm) document.querySelectorAll(`#pages [data-bid="${o.bid}"] .ch-m[data-mi]`).forEach(m => { const s = cm[m.dataset.mi]; if (s && s[1] >= lo && s[0] <= hi) m.classList.add('zsel'); });
 }
 function renderZl() {
   const r = $('#zl-root'); const o = zl.open; if (!o) { r.innerHTML = ''; return; }

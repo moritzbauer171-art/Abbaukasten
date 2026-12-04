@@ -307,7 +307,7 @@ function boot() {
   });
   document.addEventListener('pointerdown', e => {
     if (gl.open && !e.target.closest('#gpop')) closeGloss();
-    if (zl.open && !e.target.closest('#zlpop') && !e.target.closest('#pages .ln-no')) closeZl();
+    if (zl.open && !e.target.closest('#zlpop') && !e.target.closest('#pages .ln-no') && !e.target.closest('#pages .blk-chat.ch-ln .ch-m[data-mi], #pages .ch-lnn')) closeZl();
     if (menu.open && !e.target.closest('#mn')) closeMenu();
   }, true);
   // Schließt erst, wenn wirklich weggescrollt wurde (kleine Sprünge durch Fokus ignorieren)
@@ -341,6 +341,17 @@ function boot() {
     if (lnno && lnno.dataset.n) {
       const blk = lnno.closest('.blk-mat');
       if (blk) { const lab = blk.querySelector('.mat-no, .mat-cont'); const mNo = lab ? ((lab.textContent.match(/\b([MQD]\d+)/) || [])[1] || '') : ''; selectQuiet(blk.dataset.bid); openZl(blk.dataset.bid, +lnno.dataset.n, mNo, rectOf(lnno)); return; }
+    }
+    // Chat mit Zeilenangaben: Klick auf eine Zeile in einer Blase (oder auf eine Randnummer) ergibt die Zeilenangabe
+    const cm = e.target.closest('.blk-chat.ch-ln .ch-m[data-mi]:not(.leer), .blk-chat.ch-ln .ch-lnn');
+    if (cm && state.out === 'blatt') {
+      const c = cm.closest('.blk-chat'), bid = (c.closest('[data-bid]') || c).dataset.bid;
+      let n = cm.classList.contains('ch-lnn') ? +cm.dataset.n : chatLineAt(c, cm, e.clientY);
+      if (n && bid) { const lab = c.querySelector('.mat-no'); const mNo = lab ? ((lab.textContent.match(/\b([MQD]\d+)/) || [])[1] || '') : ''; selectQuiet(bid); openZl(bid, n, mNo, rectOf(cm.classList.contains('ch-lnn') ? cm : (cm.querySelector('.ch-bub') || cm)));
+        // Fenster neben den Chat setzen, damit die übrigen Nachrichten für einen Bereich anklickbar bleiben
+        const pp = $('#zlpop'), ph = c.querySelector('.ch-ph') || c; if (pp && !narrowGloss()) { const R = ph.getBoundingClientRect(), w = pp.offsetWidth, h = pp.offsetHeight;
+          const L = R.right + 14 + w < innerWidth - 8 ? R.right + 14 : R.left - 14 - w; if (L > 8) { pp.style.left = L + 'px'; pp.style.top = Math.max(16, Math.min(innerHeight - h - 16, e.clientY - 40)) + 'px'; } }
+        return; }
     }
     const w = e.target.closest('.mat-body .w'); const wb = w && w.closest('.blk-mat');
     if (wb && state.gapEdit === wb.dataset.bid) { selectQuiet(wb.dataset.bid); gapToggle(wb.dataset.bid, w); return; }

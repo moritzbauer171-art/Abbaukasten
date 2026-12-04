@@ -3642,6 +3642,10 @@ html[data-prvt]::view-transition-old(root){display:none}html[data-prvt]::view-tr
 .aud2{display:grid;grid-template-columns:1fr;gap:2px;padding:8px 10px;border-radius:10px;background:var(--tinte-soft,#EEF1FB);margin-bottom:6px}
 /* Farbe je Arbeitsblatt in den AB-Reitern */
 .ab-tab b::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--abc,transparent);margin-right:5px;vertical-align:1px}
+/* Zeilenangaben per Klick im Chat */
+#preview .page .blk-chat.ch-ln .ch-m:not(.leer) .ch-t,#preview .page .ch-lnn{cursor:pointer}
+#preview .page .blk-chat .ch-m.zsel .ch-bub{box-shadow:0 0 0 2px var(--acc);border-radius:inherit}
+#preview .page .blk-chat .ch-m.zsel .ch-t{background:var(--acc-tint);border-radius:3px}
 /* ===== Startseite ===== */
 #home-root:empty{display:none}
 .hm{position:fixed;inset:0;z-index:38;background:var(--desk);overflow:auto;-webkit-overflow-scrolling:touch;contain:layout paint}
@@ -4245,7 +4249,7 @@ body.home-on{overflow:hidden}
 (() => {
 'use strict';
 
-const LW_BUILD = '44c283621c';
+const LW_BUILD = '5e4fa503cf';
 /* ================= Grundlagen ================= */
 const MMPX = 96 / 25.4;
 // Digitale Fassung per Link (…/#d=ID): Die Seite zeigt nur das Blatt für Schülerinnen und Schüler
@@ -10344,26 +10348,54 @@ function chatHTML(b, tag) {
 // Zeilenangaben im Chat: nach dem Setzen die gedruckten Zeilen in den Blasen zählen, jede 5. am Rand vermerken.
 // Die Zeilen je Nachricht merkt sich CHAT_LN (für den Word-Export: „Z. 7–8“).
 const CHAT_LN = {};
+// Wörter je Chat mit ihrer Zeile (wie ZL_MAP beim Material): Klick-Zeilenangaben und Angaben, die mitwandern
+const CHAT_ZL = {};
+function chatTops(t, B) {
+  const r = document.createRange(); r.selectNodeContents(t);
+  const tops = []; [...r.getClientRects()].filter(x => x.width > .5 && x.height > .5).forEach(x => { const y = x.top + x.height / 2; if (!tops.some(v => Math.abs(v.y - y) < x.height * .45)) tops.push({ y, h: x.height }); });
+  for (let k = tops.length - 1; k >= 0; k--) if (tops[k].y < B.top || tops[k].y > B.bottom) tops.splice(k, 1);
+  return tops.sort((a, b) => a.y - b.y);
+}
+const chatNear = (tops, y) => tops.reduce((a, v, i) => (Math.abs(v.y - y) < Math.abs(tops[a].y - y) ? i : a), 0);
+function chatWords(t, tops, n0, W, L) {
+  const tw = document.createTreeWalker(t, NodeFilter.SHOW_TEXT); let nd;
+  while ((nd = tw.nextNode())) { const re = /\S+/g; let m; while ((m = re.exec(nd.nodeValue))) {
+    const r = document.createRange(); r.setStart(nd, m.index); r.setEnd(nd, m.index + m[0].length); const x = r.getClientRects()[0]; if (!x) continue;
+    W.push(m[0]); L.push(n0 + chatNear(tops, x.top + x.height / 2));
+  } }
+}
+// Klick auf eine Zeile im Chat (Vorschau): Zeilennummer bestimmen
+function chatLineAt(c, mEl, y) {
+  const bid = (c.closest('[data-bid]') || c).dataset.bid, map = CHAT_LN[bid], s = map && map[mEl.dataset.mi]; if (!s) return 0;
+  const t = mEl.querySelector('.ch-t'), tops = chatTops(t, (c.querySelector('.ch-b') || c).getBoundingClientRect()); if (!tops.length) return s[0];
+  return Math.min(s[1], s[0] + chatNear(tops, y));
+}
 function chatLines(root = document.getElementById('pages')) {
-  if (!root) return;
+  if (!root) return; let moved = false;
   root.querySelectorAll('.blk-chat').forEach(c => {
     c.querySelectorAll(':scope > .ch-lnn').forEach(x => x.remove());
-    const bid = (c.closest('[data-bid]') || c).dataset.bid; if (!c.classList.contains('ch-ln')) { if (bid) delete CHAT_LN[bid]; return; }
+    const bid = (c.closest('[data-bid]') || c).dataset.bid; if (!c.classList.contains('ch-ln')) { if (bid) { delete CHAT_LN[bid]; delete CHAT_ZL[bid]; } return; }
     const ph = c.querySelector('.ch-ph'), page = c.closest('.page'); if (!ph || !page) return;
     const C = c.getBoundingClientRect(), PH = ph.getBoundingClientRect(); if (!C.width) return;
     const mmPx = page.getBoundingClientRect().width / (+page.dataset.w || 210), step = +c.dataset.step || 5;
-    let n = 0; const map = {}, out = [];
+    let n = 0; const map = {}, out = [], W = [], L = [];
+    const B = (c.querySelector('.ch-b') || ph).getBoundingClientRect();
     c.querySelectorAll('.ch-m[data-mi]').forEach(m => {
       const t = m.querySelector('.ch-t'); if (!t || m.classList.contains('leer') || !t.textContent.trim()) return;
-      const r = document.createRange(); r.selectNodeContents(t);
-      const tops = []; [...r.getClientRects()].filter(x => x.width > .5 && x.height > .5).forEach(x => { const y = x.top + x.height / 2; if (!tops.some(v => Math.abs(v.y - y) < x.height * .45)) tops.push({ y, h: x.height }); });
-      const B = (c.querySelector('.ch-b') || ph).getBoundingClientRect(); for (let k = tops.length - 1; k >= 0; k--) if (tops[k].y < B.top || tops[k].y > B.bottom) tops.splice(k, 1);
-      tops.sort((a, b) => a.y - b.y); const s0 = n + 1;
-      tops.forEach(v => { n++; if (n % step === 0) out.push(`<span class="ch-lnn" style="top:${((v.y - C.top) / mmPx).toFixed(2)}mm;left:${((PH.left - C.left) / mmPx - 8).toFixed(2)}mm">${n}</span>`); });
-      if (tops.length) map[m.dataset.mi] = [s0, n];
+      const tops = chatTops(t, B); const s0 = n + 1; if (!tops.length) return;
+      chatWords(t, tops, s0, W, L);
+      tops.forEach(v => { n++; if (n % step === 0) out.push(`<span class="ch-lnn" data-n="${n}" style="top:${((v.y - C.top) / mmPx).toFixed(2)}mm;left:${((PH.left - C.left) / mmPx - 8).toFixed(2)}mm">${n}</span>`); });
+      map[m.dataset.mi] = [s0, n];
     });
-    if (bid) CHAT_LN[bid] = map; if (out.length) c.insertAdjacentHTML('beforeend', out.join(''));
+    if (bid) {
+      CHAT_LN[bid] = map; const lab = c.querySelector('.mat-no'); const tag = lab ? ((lab.textContent.match(/\b([MQD]\d+)/) || [])[1] || lab.textContent.trim()) : '';
+      const old = CHAT_ZL[bid]; if (root.id === 'pages' && (!old || old.lineOf.join() !== L.join() || old.tag !== tag)) moved = true;
+      if (root.id === 'pages') CHAT_ZL[bid] = { words: W, lineOf: L, tag, gaps: false };
+    }
+    if (out.length) c.insertAdjacentHTML('beforeend', out.join(''));
   });
+  // Eingefügte Zeilenangaben zu Chats nachziehen, wenn sich die Zeilen verschoben haben
+  if (moved && Array.isArray((state.sheet || {}).zrefs) && state.sheet.zrefs.some(r => CHAT_ZL[r.mat]) && zlSync()) { renderEditor(); renderPreview(); }
 }
 /* ================= Menü an der Karte (⋯) ================= */
 const menu = { open: null };
@@ -10641,7 +10673,7 @@ function fieldTarget() {
   if (!b || b.type === 'material') return null; return { ...lastField, label: fieldLabel(b, lastField.k) };
 }
 function zlFmt(bid, lo, hi, tag) {
-  const many = state.sheet.blocks.filter(x => x.type === 'material').length > 1;
+  const many = state.sheet.blocks.filter(x => x.type === 'material' || (x.type === 'chat' && x.opt && x.opt.ln)).length > 1;
   const bl = state.sheet.blocks.find(x => x.id === bid); const zv = bl && bl.form === 'gedicht' ? 'V.' : 'Z.';
   return `(${many && tag ? `${/^\d+$/.test(String(tag)) ? 'M' + tag : tag}, ` : ''}${zv} ${lo === hi ? lo : lo + '–' + hi})`;
 }
@@ -10664,7 +10696,7 @@ function zlFind(Z, i, snip, dir) {
 }
 const zlGet = (o, k) => k.split('.').reduce((x, p) => (x == null ? x : x[p]), o);
 function zlAnchor(o, f, lab, pos) {
-  const Z = ZL_MAP[o.bid]; if (!Z) return; const lo = Math.min(o.a, o.b), hi = Math.max(o.a, o.b);
+  const Z = ZL_MAP[o.bid] || CHAT_ZL[o.bid]; if (!Z) return; const lo = Math.min(o.a, o.b), hi = Math.max(o.a, o.b);
   const wa = Z.lineOf.indexOf(lo), wb = Z.lineOf.lastIndexOf(hi); if (wa < 0 || wb < 0 || wb < wa) return;
   const sh = state.sheet; if (!Array.isArray(sh.zrefs)) sh.zrefs = [];
   sh.zrefs.push({ id: uid(), mat: o.bid, wa, wb, ta: zlSnip(Z.words, wa, 1), tb: zlSnip(Z.words, wb, -1), f: f.bid, k: f.k, lab, pos });
@@ -10685,8 +10717,8 @@ function zlSync() {
       const occ = []; for (let j = raw.indexOf(r.lab); j >= 0; j = raw.indexOf(r.lab, j + 1)) occ.push(j);
       if (!occ.length) { drop.add(r); return; } // Angabe gelöscht oder von Hand geändert: nicht mehr verfolgen
       const at = occ.reduce((a, x) => (Math.abs(x - (r.pos || 0)) < Math.abs(a - (r.pos || 0)) ? x : a), occ[0]); r.pos = at;
-      if (!sh.blocks.some(x => x.id === r.mat && x.type === 'material')) { r.lost = 'gone'; return; }
-      const Z = ZL_MAP[r.mat]; if (!Z || (v.lehrer && Z.gaps)) return;
+      if (!sh.blocks.some(x => x.id === r.mat && (x.type === 'material' || x.type === 'chat'))) { r.lost = 'gone'; return; }
+      const Z = ZL_MAP[r.mat] || CHAT_ZL[r.mat]; if (!Z || (v.lehrer && Z.gaps)) return;
       const wa = zlFind(Z, r.wa, r.ta, 1), wb = zlFind(Z, r.wb, r.tb, -1);
       if (wa < 0 || wb < 0 || wb < wa) { r.lost = 'text'; return; }
       delete r.lost; r.wa = wa; r.wb = wb; r.ta = zlSnip(Z.words, wa, 1); r.tb = zlSnip(Z.words, wb, -1);
@@ -10705,9 +10737,10 @@ function openZl(bid, n, mNo, rect) {
 }
 function closeZl() { if (!zl.open) return; zl.open = null; renderZl(); markZl(); }
 function markZl() {
-  document.querySelectorAll('#pages .ln.zsel').forEach(n => n.classList.remove('zsel'));
+  document.querySelectorAll('#pages .ln.zsel, #pages .ch-m.zsel').forEach(n => n.classList.remove('zsel'));
   const o = zl.open; if (!o) return; const lo = Math.min(o.a, o.b), hi = Math.max(o.a, o.b);
   document.querySelectorAll(`#pages [data-bid="${o.bid}"] .ln-no`).forEach(n => { const k = +n.dataset.n; if (k >= lo && k <= hi) n.parentElement.classList.add('zsel'); });
+  const cm = CHAT_LN[o.bid]; if (cm) document.querySelectorAll(`#pages [data-bid="${o.bid}"] .ch-m[data-mi]`).forEach(m => { const s = cm[m.dataset.mi]; if (s && s[1] >= lo && s[0] <= hi) m.classList.add('zsel'); });
 }
 function renderZl() {
   const r = $('#zl-root'); const o = zl.open; if (!o) { r.innerHTML = ''; return; }
@@ -13044,7 +13077,7 @@ function chatEdHTML(b) {
     ${fText('source', 'Quelle (optional)', b.source, 'z. B. nachgestellt nach: Instagram-Kommentare zu …, abgerufen am 26.11.2026')}
     <div class="f"><span>Format</span><div class="seg sm" role="group" aria-label="Format"><button type="button" data-act="chat-dev" data-v="" aria-pressed="${o.dev !== 'iphone'}">Frei – Höhe nach Inhalt</button><button type="button" data-act="chat-dev" data-v="iphone" aria-pressed="${o.dev === 'iphone'}">iPhone</button></div>${o.dev === 'iphone' ? '<small class="hint">Wie ein echter Bildschirm: Passen nicht alle Nachrichten hinein, werden oben die älteren abgeschnitten – wie beim Scrollen.</small>' : ''}</div>
     <label class="f"><span>${o.dev === 'iphone' ? 'Größe' : 'Breite'}: ${Math.round(+b.width || 72)} %</span><input type="range" min="40" max="100" step="2" value="${+b.width || 72}" data-k="width" data-num="1"></label>
-    <div class="chks">${fCheck('opt.ln', 'Zeilenangaben (für Textbelege)', !!o.ln)}${o.dev === 'iphone' ? '' : fCheck('opt.frame', 'Handyrahmen', o.frame !== false)}${fCheck('opt.time', 'Uhrzeiten', o.time !== false)}${fCheck('opt.read', 'Lesehäkchen', o.read !== false)}${P.length > 2 ? fCheck('opt.names', 'Namen in der Gruppe', o.names !== false) : ''}${fCheck('opt.bar', 'Eingabezeile unten', o.bar !== false)}${fCheck('fiktiv', 'Hinweis „Fiktiver Chatverlauf“', b.fiktiv !== false)}</div>`;
+    <div class="chks">${fCheck('opt.ln', 'Zeilenangaben (für Textbelege)', !!o.ln)}${o.dev === 'iphone' ? '' : fCheck('opt.frame', 'Handyrahmen', o.frame !== false)}${fCheck('opt.time', 'Uhrzeiten', o.time !== false)}${fCheck('opt.read', 'Lesehäkchen', o.read !== false)}${P.length > 2 ? fCheck('opt.names', 'Namen in der Gruppe', o.names !== false) : ''}${fCheck('opt.bar', 'Eingabezeile unten', o.bar !== false)}${fCheck('fiktiv', 'Hinweis „Fiktiver Chatverlauf“', b.fiktiv !== false)}</div>${o.ln ? '<small class="hint">Zeilenangabe: in der Vorschau auf eine Zeile im Chat klicken, für einen Bereich danach auf die letzte Zeile. Eingefügte Angaben wandern mit.</small>' : ''}`;
 }
 /* ---------- Änderungen ---------- */
 function target(bid) { return bid === 'meta' || bid === 'seite' || bid === 'stunde' ? state.sheet.meta : bid === 'karten' ? state.sheet : state.sheet.blocks.find(b => b.id === bid); }
@@ -18791,7 +18824,7 @@ function boot() {
   });
   document.addEventListener('pointerdown', e => {
     if (gl.open && !e.target.closest('#gpop')) closeGloss();
-    if (zl.open && !e.target.closest('#zlpop') && !e.target.closest('#pages .ln-no')) closeZl();
+    if (zl.open && !e.target.closest('#zlpop') && !e.target.closest('#pages .ln-no') && !e.target.closest('#pages .blk-chat.ch-ln .ch-m[data-mi], #pages .ch-lnn')) closeZl();
     if (menu.open && !e.target.closest('#mn')) closeMenu();
   }, true);
   // Schließt erst, wenn wirklich weggescrollt wurde (kleine Sprünge durch Fokus ignorieren)
@@ -18825,6 +18858,17 @@ function boot() {
     if (lnno && lnno.dataset.n) {
       const blk = lnno.closest('.blk-mat');
       if (blk) { const lab = blk.querySelector('.mat-no, .mat-cont'); const mNo = lab ? ((lab.textContent.match(/\b([MQD]\d+)/) || [])[1] || '') : ''; selectQuiet(blk.dataset.bid); openZl(blk.dataset.bid, +lnno.dataset.n, mNo, rectOf(lnno)); return; }
+    }
+    // Chat mit Zeilenangaben: Klick auf eine Zeile in einer Blase (oder auf eine Randnummer) ergibt die Zeilenangabe
+    const cm = e.target.closest('.blk-chat.ch-ln .ch-m[data-mi]:not(.leer), .blk-chat.ch-ln .ch-lnn');
+    if (cm && state.out === 'blatt') {
+      const c = cm.closest('.blk-chat'), bid = (c.closest('[data-bid]') || c).dataset.bid;
+      let n = cm.classList.contains('ch-lnn') ? +cm.dataset.n : chatLineAt(c, cm, e.clientY);
+      if (n && bid) { const lab = c.querySelector('.mat-no'); const mNo = lab ? ((lab.textContent.match(/\b([MQD]\d+)/) || [])[1] || '') : ''; selectQuiet(bid); openZl(bid, n, mNo, rectOf(cm.classList.contains('ch-lnn') ? cm : (cm.querySelector('.ch-bub') || cm)));
+        // Fenster neben den Chat setzen, damit die übrigen Nachrichten für einen Bereich anklickbar bleiben
+        const pp = $('#zlpop'), ph = c.querySelector('.ch-ph') || c; if (pp && !narrowGloss()) { const R = ph.getBoundingClientRect(), w = pp.offsetWidth, h = pp.offsetHeight;
+          const L = R.right + 14 + w < innerWidth - 8 ? R.right + 14 : R.left - 14 - w; if (L > 8) { pp.style.left = L + 'px'; pp.style.top = Math.max(16, Math.min(innerHeight - h - 16, e.clientY - 40)) + 'px'; } }
+        return; }
     }
     const w = e.target.closest('.mat-body .w'); const wb = w && w.closest('.blk-mat');
     if (wb && state.gapEdit === wb.dataset.bid) { selectQuiet(wb.dataset.bid); gapToggle(wb.dataset.bid, w); return; }

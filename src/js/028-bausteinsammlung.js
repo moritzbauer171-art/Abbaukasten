@@ -174,24 +174,52 @@ function chatHTML(b, tag) {
 // Zeilenangaben im Chat: nach dem Setzen die gedruckten Zeilen in den Blasen zählen, jede 5. am Rand vermerken.
 // Die Zeilen je Nachricht merkt sich CHAT_LN (für den Word-Export: „Z. 7–8“).
 const CHAT_LN = {};
+// Wörter je Chat mit ihrer Zeile (wie ZL_MAP beim Material): Klick-Zeilenangaben und Angaben, die mitwandern
+const CHAT_ZL = {};
+function chatTops(t, B) {
+  const r = document.createRange(); r.selectNodeContents(t);
+  const tops = []; [...r.getClientRects()].filter(x => x.width > .5 && x.height > .5).forEach(x => { const y = x.top + x.height / 2; if (!tops.some(v => Math.abs(v.y - y) < x.height * .45)) tops.push({ y, h: x.height }); });
+  for (let k = tops.length - 1; k >= 0; k--) if (tops[k].y < B.top || tops[k].y > B.bottom) tops.splice(k, 1);
+  return tops.sort((a, b) => a.y - b.y);
+}
+const chatNear = (tops, y) => tops.reduce((a, v, i) => (Math.abs(v.y - y) < Math.abs(tops[a].y - y) ? i : a), 0);
+function chatWords(t, tops, n0, W, L) {
+  const tw = document.createTreeWalker(t, NodeFilter.SHOW_TEXT); let nd;
+  while ((nd = tw.nextNode())) { const re = /\S+/g; let m; while ((m = re.exec(nd.nodeValue))) {
+    const r = document.createRange(); r.setStart(nd, m.index); r.setEnd(nd, m.index + m[0].length); const x = r.getClientRects()[0]; if (!x) continue;
+    W.push(m[0]); L.push(n0 + chatNear(tops, x.top + x.height / 2));
+  } }
+}
+// Klick auf eine Zeile im Chat (Vorschau): Zeilennummer bestimmen
+function chatLineAt(c, mEl, y) {
+  const bid = (c.closest('[data-bid]') || c).dataset.bid, map = CHAT_LN[bid], s = map && map[mEl.dataset.mi]; if (!s) return 0;
+  const t = mEl.querySelector('.ch-t'), tops = chatTops(t, (c.querySelector('.ch-b') || c).getBoundingClientRect()); if (!tops.length) return s[0];
+  return Math.min(s[1], s[0] + chatNear(tops, y));
+}
 function chatLines(root = document.getElementById('pages')) {
-  if (!root) return;
+  if (!root) return; let moved = false;
   root.querySelectorAll('.blk-chat').forEach(c => {
     c.querySelectorAll(':scope > .ch-lnn').forEach(x => x.remove());
-    const bid = (c.closest('[data-bid]') || c).dataset.bid; if (!c.classList.contains('ch-ln')) { if (bid) delete CHAT_LN[bid]; return; }
+    const bid = (c.closest('[data-bid]') || c).dataset.bid; if (!c.classList.contains('ch-ln')) { if (bid) { delete CHAT_LN[bid]; delete CHAT_ZL[bid]; } return; }
     const ph = c.querySelector('.ch-ph'), page = c.closest('.page'); if (!ph || !page) return;
     const C = c.getBoundingClientRect(), PH = ph.getBoundingClientRect(); if (!C.width) return;
     const mmPx = page.getBoundingClientRect().width / (+page.dataset.w || 210), step = +c.dataset.step || 5;
-    let n = 0; const map = {}, out = [];
+    let n = 0; const map = {}, out = [], W = [], L = [];
+    const B = (c.querySelector('.ch-b') || ph).getBoundingClientRect();
     c.querySelectorAll('.ch-m[data-mi]').forEach(m => {
       const t = m.querySelector('.ch-t'); if (!t || m.classList.contains('leer') || !t.textContent.trim()) return;
-      const r = document.createRange(); r.selectNodeContents(t);
-      const tops = []; [...r.getClientRects()].filter(x => x.width > .5 && x.height > .5).forEach(x => { const y = x.top + x.height / 2; if (!tops.some(v => Math.abs(v.y - y) < x.height * .45)) tops.push({ y, h: x.height }); });
-      const B = (c.querySelector('.ch-b') || ph).getBoundingClientRect(); for (let k = tops.length - 1; k >= 0; k--) if (tops[k].y < B.top || tops[k].y > B.bottom) tops.splice(k, 1);
-      tops.sort((a, b) => a.y - b.y); const s0 = n + 1;
-      tops.forEach(v => { n++; if (n % step === 0) out.push(`<span class="ch-lnn" style="top:${((v.y - C.top) / mmPx).toFixed(2)}mm;left:${((PH.left - C.left) / mmPx - 8).toFixed(2)}mm">${n}</span>`); });
-      if (tops.length) map[m.dataset.mi] = [s0, n];
+      const tops = chatTops(t, B); const s0 = n + 1; if (!tops.length) return;
+      chatWords(t, tops, s0, W, L);
+      tops.forEach(v => { n++; if (n % step === 0) out.push(`<span class="ch-lnn" data-n="${n}" style="top:${((v.y - C.top) / mmPx).toFixed(2)}mm;left:${((PH.left - C.left) / mmPx - 8).toFixed(2)}mm">${n}</span>`); });
+      map[m.dataset.mi] = [s0, n];
     });
-    if (bid) CHAT_LN[bid] = map; if (out.length) c.insertAdjacentHTML('beforeend', out.join(''));
+    if (bid) {
+      CHAT_LN[bid] = map; const lab = c.querySelector('.mat-no'); const tag = lab ? ((lab.textContent.match(/\b([MQD]\d+)/) || [])[1] || lab.textContent.trim()) : '';
+      const old = CHAT_ZL[bid]; if (root.id === 'pages' && (!old || old.lineOf.join() !== L.join() || old.tag !== tag)) moved = true;
+      if (root.id === 'pages') CHAT_ZL[bid] = { words: W, lineOf: L, tag, gaps: false };
+    }
+    if (out.length) c.insertAdjacentHTML('beforeend', out.join(''));
   });
+  // Eingefügte Zeilenangaben zu Chats nachziehen, wenn sich die Zeilen verschoben haben
+  if (moved && Array.isArray((state.sheet || {}).zrefs) && state.sheet.zrefs.some(r => CHAT_ZL[r.mat]) && zlSync()) { renderEditor(); renderPreview(); }
 }
