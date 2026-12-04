@@ -289,7 +289,7 @@ function openPres(start, opts = {}) {
   const awOk = () => !!(AW && !AW.closed && AW.document && AW.document.querySelector('.pr-slide'));
   let AWnative = false, BL = '';
   const awScale = () => { if (!awOk()) return; const d = AW.document, st = d.querySelector('.pr-stage'), sl = d.querySelector('.pr-slide'); const k = Math.min(st.clientWidth / 1600, st.clientHeight / 900); sl.style.transform = boarding() ? `translate(-50%,-50%) scale(${k})` : TBo.slideTf(k); TBo.placeAw(d, k); INK.placeAw(d, k); d.querySelector('.pr').classList.toggle('pr-boarding', boarding()); };
-  const mirror = () => { if (!awOk()) return; TBo.mirror(); AW.document.querySelector('.pr').classList.toggle('pr-boarding', boarding()); INK.draw(); const d = AW.document, sl = d.querySelector('.pr-slide'); if (ytOn === P.i && sl.querySelector('.pr-yt.on iframe')) { awScale(); return; } sl.className = slide.className; sl.innerHTML = slide.innerHTML; d.querySelector('.pr').classList.toggle('pr-notime', ov.classList.contains('pr-notime')); awScale(); };
+  const mirror = () => { if (!awOk()) return; TBo.mirror(); AW.document.querySelector('.pr').classList.toggle('pr-boarding', boarding()); INK.draw(); const d = AW.document, sl = d.querySelector('.pr-slide'); if (ytOn === P.i && sl.querySelector('.pr-yt.on iframe')) { awScale(); return; } sl.className = slide.className; sl.style.cssText = slide.style.cssText; sl.innerHTML = slide.innerHTML; d.querySelector('.pr').classList.toggle('pr-notime', ov.classList.contains('pr-notime')); awScale(); };
   // Think-Pair-Share: aktiven Schritt markieren (auch im Beamerfenster)
   const tpsSet = i => { const L = slide.querySelector('.pr-tps'); if (!L) return false; const cur = +(L.dataset.on ?? -1); const v = cur === i ? -1 : i;
     const apply = el => { if (!el) return; el.dataset.on = v; el.classList.toggle('act', v >= 0); el.querySelectorAll('.pr-tps-s').forEach(x => x.classList.toggle('on', +x.dataset.tps === v)); };
@@ -407,6 +407,8 @@ function openPres(start, opts = {}) {
   const show = () => {
     if (ytOn !== P.i) { ytOn = -1; if (typeof ytBig !== 'undefined' && ytBig) ytBigSet(false); }
     const sl = curSl(); const bar = S.bar || []; slide.className = 'pr-slide pr-k-' + sl.k + (prMin(sl) ? ' has-timer' : '') + (bar.length ? ' has-bar' : '');
+    // eigene Farbe des Arbeitsblatts (falls gesetzt) für diese Folie
+    if (sl.acc) { slide.style.setProperty('--acc', sl.acc.c); slide.style.setProperty('--acc-tint', sl.acc.t); } else { slide.style.removeProperty('--acc'); slide.style.removeProperty('--acc-tint'); }
     slide.innerHTML = '<div class="pr-accent"></div>' + presSlideHTML(sl, bar) + presBarHTML(bar, sl.bi) + `<div class="pr-foot"><span>${foot}${sl.ab && sl.k !== 'abhead' ? ' · ' + esc(sl.ab) : ''}</span><span>${P.i + 1}</span></div>`;
     P.max = Math.max(0, ...[...slide.querySelectorAll('[data-st]')].map(e => +e.dataset.st)); P.cur = 0;
     if (slide.querySelector('.pr-timer')) slide.insertAdjacentHTML('afterbegin', '<div class="pr-tbar" aria-hidden="true"><i></i></div>');

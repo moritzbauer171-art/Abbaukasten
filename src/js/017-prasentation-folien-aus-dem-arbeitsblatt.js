@@ -39,7 +39,7 @@ function presSlides(quiet) {
   const G = [];
   stABs().forEach(A => withAB(A.k, () => { const m = state.sheet.meta; const lab = abLabel(m, A.k); const L = [];
     if (multi && !off.has('ab:' + A.id)) L.push({ k: 'abhead', lab, title: m.title || '', topic: m.topic || '', ab: lab });
-    presSlidesAB(off, multi ? lab : '', multi ? A.id : '').forEach(x => L.push(x)); G.push({ lab, title: plainText(m.title || ''), par: multi && !!m.par, L }); }));
+    const ac = multi && m.abAcc ? pageAcc(m) : null; presSlidesAB(off, multi ? lab : '', multi ? A.id : '').forEach(x => { if (ac) x.acc = ac; L.push(x); }); if (ac && L[0] && L[0].k === 'abhead') L[0].acc = ac; G.push({ lab, title: plainText(m.title || ''), par: multi && !!m.par, L }); }));
   // Arbeitsteilige ABs (nebeneinander, mit Haken) laufen parallel: eine Zwischenfolie, eine Aufgabenfolie mit je einer Spalte pro AB
   for (let i = 0; i < G.length;) {
     let j = i; if (G[i].par) while (j + 1 < G.length && G[j + 1].par) j++;

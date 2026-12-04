@@ -20,8 +20,20 @@ const ACCENTS = {
   tinte:   { name:'Tinte',   c:'#1F4FA0', t:'#E9EEF8' },
   petrol:  { name:'Petrol',  c:'#0D6767', t:'#E3F0EF' },
   wein:    { name:'Weinrot', c:'#8A2A3E', t:'#F5E9EC' },
-  graphit: { name:'Graphit', c:'#383C44', t:'#ECEDF0' }
+  graphit: { name:'Graphit', c:'#383C44', t:'#ECEDF0' },
+  blau:    { name:'Blau',    c:'#1E6FB5', t:'#E6F0F9' },
+  tuerkis: { name:'Türkis',  c:'#0B7A8C', t:'#E2F2F4' },
+  gruen:   { name:'Grün',    c:'#2E6B3A', t:'#E7F1E9' },
+  oliv:    { name:'Oliv',    c:'#5A6B1E', t:'#EFF2E3' },
+  senf:    { name:'Senf',    c:'#946A07', t:'#F6EFDD' },
+  orange:  { name:'Orange',  c:'#B4501A', t:'#F8EAE1' },
+  rot:     { name:'Rot',     c:'#B02A2A', t:'#F7E6E6' },
+  beere:   { name:'Beere',   c:'#9C2B63', t:'#F5E6EE' },
+  violett: { name:'Violett', c:'#5B3E9E', t:'#EEEAF7' },
+  braun:   { name:'Braun',   c:'#6E4A2E', t:'#F1EAE4' }
 };
+// Farbe eines Blatts: eigene Farbe des Arbeitsblatts (abAcc, nur bei mehreren ABs) vor der Farbe der Stunde
+const accOf = meta => ACCENTS[meta && meta.abAcc] || ACCENTS[meta && meta.accent] || ACCENTS.tinte;
 /* Reiter: eine Ablage je Klasse. Neue Blätter übernehmen Kurs, Farbe und Anrede der Klasse. */
 const DEFAULT_KLASSEN = [
   { id: 'gk',   label: 'Grundkurs',   course: 'Grundkurs Deutsch',   school: 'Georg-Herwegh-Gymnasium', accent: 'tinte',  anrede: 'sie' },

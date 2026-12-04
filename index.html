@@ -3640,6 +3640,8 @@ html[data-prvt]::view-transition-old(root){display:none}html[data-prvt]::view-tr
 .pr-ytbig .pr-slide .pr-yt-auf.pr-yt-auf2{max-width:82%;border-left:0}
 .pr-ytbig .pr-slide .pr-aufg-n{color:#BFD0FF}
 .aud2{display:grid;grid-template-columns:1fr;gap:2px;padding:8px 10px;border-radius:10px;background:var(--tinte-soft,#EEF1FB);margin-bottom:6px}
+/* Farbe je Arbeitsblatt in den AB-Reitern */
+.ab-tab b::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--abc,transparent);margin-right:5px;vertical-align:1px}
 /* ===== Startseite ===== */
 #home-root:empty{display:none}
 .hm{position:fixed;inset:0;z-index:38;background:var(--desk);overflow:auto;-webkit-overflow-scrolling:touch;contain:layout paint}
@@ -4243,7 +4245,7 @@ body.home-on{overflow:hidden}
 (() => {
 'use strict';
 
-const LW_BUILD = '2ffe92e963';
+const LW_BUILD = '44c283621c';
 /* ================= Grundlagen ================= */
 const MMPX = 96 / 25.4;
 // Digitale Fassung per Link (…/#d=ID): Die Seite zeigt nur das Blatt für Schülerinnen und Schüler
@@ -4265,8 +4267,20 @@ const ACCENTS = {
   tinte:   { name:'Tinte',   c:'#1F4FA0', t:'#E9EEF8' },
   petrol:  { name:'Petrol',  c:'#0D6767', t:'#E3F0EF' },
   wein:    { name:'Weinrot', c:'#8A2A3E', t:'#F5E9EC' },
-  graphit: { name:'Graphit', c:'#383C44', t:'#ECEDF0' }
+  graphit: { name:'Graphit', c:'#383C44', t:'#ECEDF0' },
+  blau:    { name:'Blau',    c:'#1E6FB5', t:'#E6F0F9' },
+  tuerkis: { name:'Türkis',  c:'#0B7A8C', t:'#E2F2F4' },
+  gruen:   { name:'Grün',    c:'#2E6B3A', t:'#E7F1E9' },
+  oliv:    { name:'Oliv',    c:'#5A6B1E', t:'#EFF2E3' },
+  senf:    { name:'Senf',    c:'#946A07', t:'#F6EFDD' },
+  orange:  { name:'Orange',  c:'#B4501A', t:'#F8EAE1' },
+  rot:     { name:'Rot',     c:'#B02A2A', t:'#F7E6E6' },
+  beere:   { name:'Beere',   c:'#9C2B63', t:'#F5E6EE' },
+  violett: { name:'Violett', c:'#5B3E9E', t:'#EEEAF7' },
+  braun:   { name:'Braun',   c:'#6E4A2E', t:'#F1EAE4' }
 };
+// Farbe eines Blatts: eigene Farbe des Arbeitsblatts (abAcc, nur bei mehreren ABs) vor der Farbe der Stunde
+const accOf = meta => ACCENTS[meta && meta.abAcc] || ACCENTS[meta && meta.accent] || ACCENTS.tinte;
 /* Reiter: eine Ablage je Klasse. Neue Blätter übernehmen Kurs, Farbe und Anrede der Klasse. */
 const DEFAULT_KLASSEN = [
   { id: 'gk',   label: 'Grundkurs',   course: 'Grundkurs Deutsch',   school: 'Georg-Herwegh-Gymnasium', accent: 'tinte',  anrede: 'sie' },
@@ -5390,7 +5404,7 @@ const DESIGN_FONTS = {
   notiz: ['700 11pt "Caveat"', '500 11pt "Caveat"'], programm: ['800 11pt "Playfair Display"', 'italic 600 11pt "Playfair Display"']
 };
 const designOf = meta => DESIGNS[meta && meta.design] ? meta.design : 'klar';
-function pageAcc(meta) { return DESIGNS[designOf(meta)].mono || ACCENTS[meta.accent] || ACCENTS.tinte; }
+function pageAcc(meta) { return DESIGNS[designOf(meta)].mono || accOf(meta); }
 const pageBg = meta => designOf(meta) === 'akte' && meta.tone !== false ? '#F5EEDD' : '#FFFFFF';
 function loadDesignFonts(d) {
   const specs = DESIGN_FONTS[d]; if (!specs || !document.fonts) return;
@@ -5748,7 +5762,7 @@ function basisClamp() {
 /* ================= Stunde: ein oder mehrere Arbeitsblätter =================
    Das gespeicherte Dokument ist die Stunde. Das aktive AB liegt wie bisher in meta (nr, title, topic, dg, paper), blocks und zrefs;
    weitere ABs liegen in abs[k] (aktives Fach: { id, active: true }). Kurs, Design, Anrede, Tafelkarten, Verlaufsplan usw. gelten für die ganze Stunde. */
-const AB_KEYS = ['nr', 'title', 'topic', 'dg', 'paper', 'par'];
+const AB_KEYS = ['nr', 'title', 'topic', 'dg', 'paper', 'par', 'abAcc'];
 const stTitle = sh => (sh && sh.abs && sh.stunde && String(sh.stunde.title || '').trim()) || (sh && sh.meta && sh.meta.title) || 'Ohne Titel';
 const stNr = sh => (!sh.abs || !sh.abActive ? sh.meta.nr : ((sh.abs[0] && sh.abs[0].meta) || {}).nr) || '';
 function abNorm(sh) {
@@ -5779,7 +5793,7 @@ const abLabel = (m, k) => (String(m.nr || '').trim() ? 'AB ' + m.nr : 'AB ' + (k
 function abBarHTML() {
   const P = state.sheet; const A = stABs(); const multi = A.length > 1;
   return `<div class="ab-bar">${multi ? `<label class="ab-st"><span>Stunde</span><input type="text" data-st="title" value="${esc(stTitle(P))}" placeholder="Titel der Stunde" aria-label="Titel der Stunde"></label>` : ''}
-    <div class="ab-tabs" role="tablist" aria-label="Arbeitsblätter dieser Stunde">${A.map(x => `<button type="button" role="tab" class="ab-tab" data-act="abx-go" data-abk="${x.k}" aria-selected="${x.k === (P.abActive || 0)}" title="${esc(plainText(x.meta.title || '') || 'ohne Titel')}"><b>${esc(abLabel(x.meta, x.k))}</b><span>${esc(plainText(x.meta.title || '') || 'ohne Titel')}</span></button>`).join('')}<button type="button" class="ab-add" data-act="abx-add" title="Weiteres Arbeitsblatt in dieser Stunde anlegen, z. B. Hausaufgabe oder Differenzierung">+ Arbeitsblatt</button></div>
+    <div class="ab-tabs" role="tablist" aria-label="Arbeitsblätter dieser Stunde">${A.map(x => `<button type="button" role="tab" class="ab-tab" style="--abc:${accOf(x.meta).c}" data-act="abx-go" data-abk="${x.k}" aria-selected="${x.k === (P.abActive || 0)}" title="${esc(plainText(x.meta.title || '') || 'ohne Titel')}"><b>${esc(abLabel(x.meta, x.k))}</b><span>${esc(plainText(x.meta.title || '') || 'ohne Titel')}</span></button>`).join('')}<button type="button" class="ab-add" data-act="abx-add" title="Weiteres Arbeitsblatt in dieser Stunde anlegen, z. B. Hausaufgabe oder Differenzierung">+ Arbeitsblatt</button></div>
     ${multi ? `<label class="ab-par" title="Arbeitsteilig: Nebeneinanderliegende ABs mit diesem Haken laufen gleichzeitig. In der Präsentation stehen ihre Aufgaben auf einer gemeinsamen Folie, je AB eine Spalte."><input type="checkbox" data-act="abx-par"${P.meta.par ? ' checked' : ''}> <span><b>Arbeitsteilig</b> – läuft parallel zu ${(() => { const k = P.abActive || 0, nb = A.filter(x => x.k !== k && Math.abs(x.k - k) === 1 && x.meta.par); return nb.length ? nb.map(x => esc(abLabel(x.meta, x.k))).join(' und ') : 'den Nachbar-ABs mit Haken'; })()}</span></label>` : ''}
     ${multi ? `<label class="ab-num" title="Aufgaben- und Materialnummern laufen über alle Arbeitsblätter der Stunde weiter: AB 2 beginnt hinter der letzten Aufgabe bzw. dem letzten Material von AB 1. Parallele ABs beginnen mit derselben Nummer. Ein AB, das doch bei 1 beginnen soll: im ersten Aufgabenbaustein „Nummerierung neu bei 1 beginnen“."><input type="checkbox" data-st="numCont"${P.stunde && P.stunde.numCont ? ' checked' : ''}> <span><b>Durchzählen</b> – Aufgaben und Materialien über alle Arbeitsblätter der Stunde</span></label>` : ''}
     <div class="ab-acts">${multi ? `<button class="link" type="button" data-act="abx-left"${P.abActive ? '' : ' disabled'}>← nach vorn</button><button class="link" type="button" data-act="abx-right"${P.abActive < A.length - 1 ? '' : ' disabled'}>nach hinten →</button><button class="link" type="button" data-act="abx-dup">Duplizieren</button><button class="link danger" type="button" data-act="abx-del">Dieses AB löschen</button>` : '<small class="hint">Eine Stunde kann mehrere Arbeitsblätter haben.</small>'}${isBasis() ? '' : '<button class="link" type="button" data-act="abx-out" style="margin-left:auto" title="Alle ABs, Tafelkarten, Tafelbild, A3-Vorlagen und Präsentation in einen Ordner">Ganze Stunde ausgeben</button>'}</div></div>`;
@@ -7133,7 +7147,7 @@ function presSlides(quiet) {
   const G = [];
   stABs().forEach(A => withAB(A.k, () => { const m = state.sheet.meta; const lab = abLabel(m, A.k); const L = [];
     if (multi && !off.has('ab:' + A.id)) L.push({ k: 'abhead', lab, title: m.title || '', topic: m.topic || '', ab: lab });
-    presSlidesAB(off, multi ? lab : '', multi ? A.id : '').forEach(x => L.push(x)); G.push({ lab, title: plainText(m.title || ''), par: multi && !!m.par, L }); }));
+    const ac = multi && m.abAcc ? pageAcc(m) : null; presSlidesAB(off, multi ? lab : '', multi ? A.id : '').forEach(x => { if (ac) x.acc = ac; L.push(x); }); if (ac && L[0] && L[0].k === 'abhead') L[0].acc = ac; G.push({ lab, title: plainText(m.title || ''), par: multi && !!m.par, L }); }));
   // Arbeitsteilige ABs (nebeneinander, mit Haken) laufen parallel: eine Zwischenfolie, eine Aufgabenfolie mit je einer Spalte pro AB
   for (let i = 0; i < G.length;) {
     let j = i; if (G[i].par) while (j + 1 < G.length && G[j + 1].par) j++;
@@ -7902,7 +7916,7 @@ async function exportVP() {
   if (busy) return; busy = true;
   try {
     overlay('Verlaufsplan wird erstellt …'); await loadScript(LIBS.zip);
-    const sh = state.sheet, m = sh.meta, vp = vpOf(); const R = vpRows(); const acc = ACCENTS[m.accent] || ACCENTS.tinte; const A = acc.c.slice(1).toUpperCase(), GREY = '5A606E';
+    const sh = state.sheet, m = sh.meta, vp = vpOf(); const R = vpRows(); const acc = accOf(m); const A = acc.c.slice(1).toUpperCase(), GREY = '5A606E';
     const PW = TW(267); const ws = [22, 27, 80, 72, 24, 42].map(TW);
     const bd = ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(x => LINE(x, 4, 'B7BCC6')).join('');
     const cell = (xml, w, o = {}) => xtc(xml || xp(''), { w, ...o });
@@ -8890,7 +8904,7 @@ function openPres(start, opts = {}) {
   const awOk = () => !!(AW && !AW.closed && AW.document && AW.document.querySelector('.pr-slide'));
   let AWnative = false, BL = '';
   const awScale = () => { if (!awOk()) return; const d = AW.document, st = d.querySelector('.pr-stage'), sl = d.querySelector('.pr-slide'); const k = Math.min(st.clientWidth / 1600, st.clientHeight / 900); sl.style.transform = boarding() ? `translate(-50%,-50%) scale(${k})` : TBo.slideTf(k); TBo.placeAw(d, k); INK.placeAw(d, k); d.querySelector('.pr').classList.toggle('pr-boarding', boarding()); };
-  const mirror = () => { if (!awOk()) return; TBo.mirror(); AW.document.querySelector('.pr').classList.toggle('pr-boarding', boarding()); INK.draw(); const d = AW.document, sl = d.querySelector('.pr-slide'); if (ytOn === P.i && sl.querySelector('.pr-yt.on iframe')) { awScale(); return; } sl.className = slide.className; sl.innerHTML = slide.innerHTML; d.querySelector('.pr').classList.toggle('pr-notime', ov.classList.contains('pr-notime')); awScale(); };
+  const mirror = () => { if (!awOk()) return; TBo.mirror(); AW.document.querySelector('.pr').classList.toggle('pr-boarding', boarding()); INK.draw(); const d = AW.document, sl = d.querySelector('.pr-slide'); if (ytOn === P.i && sl.querySelector('.pr-yt.on iframe')) { awScale(); return; } sl.className = slide.className; sl.style.cssText = slide.style.cssText; sl.innerHTML = slide.innerHTML; d.querySelector('.pr').classList.toggle('pr-notime', ov.classList.contains('pr-notime')); awScale(); };
   // Think-Pair-Share: aktiven Schritt markieren (auch im Beamerfenster)
   const tpsSet = i => { const L = slide.querySelector('.pr-tps'); if (!L) return false; const cur = +(L.dataset.on ?? -1); const v = cur === i ? -1 : i;
     const apply = el => { if (!el) return; el.dataset.on = v; el.classList.toggle('act', v >= 0); el.querySelectorAll('.pr-tps-s').forEach(x => x.classList.toggle('on', +x.dataset.tps === v)); };
@@ -9008,6 +9022,8 @@ function openPres(start, opts = {}) {
   const show = () => {
     if (ytOn !== P.i) { ytOn = -1; if (typeof ytBig !== 'undefined' && ytBig) ytBigSet(false); }
     const sl = curSl(); const bar = S.bar || []; slide.className = 'pr-slide pr-k-' + sl.k + (prMin(sl) ? ' has-timer' : '') + (bar.length ? ' has-bar' : '');
+    // eigene Farbe des Arbeitsblatts (falls gesetzt) für diese Folie
+    if (sl.acc) { slide.style.setProperty('--acc', sl.acc.c); slide.style.setProperty('--acc-tint', sl.acc.t); } else { slide.style.removeProperty('--acc'); slide.style.removeProperty('--acc-tint'); }
     slide.innerHTML = '<div class="pr-accent"></div>' + presSlideHTML(sl, bar) + presBarHTML(bar, sl.bi) + `<div class="pr-foot"><span>${foot}${sl.ab && sl.k !== 'abhead' ? ' · ' + esc(sl.ab) : ''}</span><span>${P.i + 1}</span></div>`;
     P.max = Math.max(0, ...[...slide.querySelectorAll('[data-st]')].map(e => +e.dataset.st)); P.cur = 0;
     if (slide.querySelector('.pr-timer')) slide.insertAdjacentHTML('afterbegin', '<div class="pr-tbar" aria-hidden="true"><i></i></div>');
@@ -12866,7 +12882,7 @@ function metaCard() {
   const m = state.sheet.meta; const closed = state.closed.has('meta'); const ex = m.exam || {}; const isK = m.mode === 'klausur'; const more = state.fmtOpen.has('meta-more');
   const moreSum = [isK ? 'Klausur' : '', m.course, KL(state.sheet.klasse).label, m.anrede === 'du' ? 'du' : 'Sie'].filter(Boolean).join(' · ');
   const colors = DESIGNS[designOf(m)].mono ? '<div class="f"><span>Farbe</span><small>Dieses Design ist einfarbig.</small></div>'
-    : `<div class="f"><span>Farbe</span><div class="swatches">${Object.entries(ACCENTS).map(([k, a]) => `<button type="button" class="sw" data-act="accent" data-v="${k}" aria-pressed="${m.accent === k}"><i style="background:${a.c}"></i>${a.name}</button>`).join('')}</div><small>Graphit eignet sich für Schwarz-Weiß-Drucker.</small></div>`;
+    : `<div class="f"><span>Farbe${state.sheet.abs ? ' <small>dieses Arbeitsblatts</small>' : ''}</span><div class="swatches">${Object.entries(ACCENTS).map(([k, a]) => `<button type="button" class="sw" data-act="accent" data-v="${k}" aria-pressed="${(m.abAcc || m.accent) === k}"><i style="background:${a.c}"></i>${a.name}</button>`).join('')}</div><small>Graphit eignet sich für Schwarz-Weiß-Drucker.${state.sheet.abs ? ' Die Farbe gilt nur für dieses Arbeitsblatt.' : ''}</small>${state.sheet.abs && m.abAcc ? `<button type="button" class="link" data-act="accent-all">${esc((ACCENTS[m.abAcc] || {}).name || '')} für alle Arbeitsblätter der Stunde übernehmen</button>` : ''}</div>`;
   return `<div class="card${closed ? ' closed' : ''}${state.sel === 'meta' ? ' sel' : ''}" data-bid="meta">
     <div class="card-h" data-act="toggle"><button type="button" class="chev" data-act="toggle" aria-expanded="${!closed}" title="${closed ? 'Aufklappen' : 'Zuklappen'}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button><span class="kind-i">${typeIcon('meta')}</span><span class="ch-t"><span class="ch-k"><span class="kind">Kopf</span></span><span class="sum">${isK ? esc(ex.label || 'Klausur') + ' · ' : (m.nr ? 'AB ' + esc(m.nr) + ' · ' : '')}${esc(m.title || 'Ohne Titel')}</span><span class="sum2">${esc([m.subtitle ? plainText(m.subtitle) : '', KL(state.sheet.klasse).label].filter(Boolean).join(' · '))}</span></span></div>
     <div class="card-b">${gNote('meta')}
@@ -12884,7 +12900,7 @@ function metaCard() {
 function seiteCard() {
   const m = state.sheet.meta; const closed = state.closed.has('seite');
   const colors = DESIGNS[designOf(m)].mono ? '<div class="f"><span>Farbe</span><small>Dieses Design ist einfarbig.</small></div>'
-    : `<div class="f"><span>Farbe</span><div class="swatches">${Object.entries(ACCENTS).map(([k, a]) => `<button type="button" class="sw" data-act="accent" data-v="${k}" aria-pressed="${m.accent === k}"><i style="background:${a.c}"></i>${a.name}</button>`).join('')}</div><small>Graphit eignet sich für Schwarz-Weiß-Drucker.</small></div>`;
+    : `<div class="f"><span>Farbe${state.sheet.abs ? ' <small>dieses Arbeitsblatts</small>' : ''}</span><div class="swatches">${Object.entries(ACCENTS).map(([k, a]) => `<button type="button" class="sw" data-act="accent" data-v="${k}" aria-pressed="${(m.abAcc || m.accent) === k}"><i style="background:${a.c}"></i>${a.name}</button>`).join('')}</div><small>Graphit eignet sich für Schwarz-Weiß-Drucker.${state.sheet.abs ? ' Die Farbe gilt nur für dieses Arbeitsblatt.' : ''}</small>${state.sheet.abs && m.abAcc ? `<button type="button" class="link" data-act="accent-all">${esc((ACCENTS[m.abAcc] || {}).name || '')} für alle Arbeitsblätter der Stunde übernehmen</button>` : ''}</div>`;
   const paper = m.paper || 'a4'; const gl = { w: 'weniger', n: 'normal', m: 'mehr', l: 'viel' };
   const sum = [DESIGNS[designOf(m)].label, DESIGNS[designOf(m)].mono ? '' : (ACCENTS[m.accent] || {}).name, { a4: 'A4', a4q: 'A4 quer', buch: 'A5 als Buch', a5x2: 'A5 doppelt' }[paper], 'Abstände ' + (m.headGap === m.botGap ? gl[m.headGap || 'n'] : gl[m.headGap || 'n'] + '/' + gl[m.botGap || 'n'])].filter(Boolean).join(' · ');
   return `<div class="card${closed ? ' closed' : ''}${state.sel === 'seite' ? ' sel' : ''}" data-bid="seite">
@@ -13381,7 +13397,8 @@ function onClick(e) {
     case 'mt-shuffle': b.seed = Math.floor(Math.random() * 1e9); changed(true); return;
     case 'tb-ck': { const i = +a.dataset.i; b.ck = b.cols.map((_, j) => j === i ? !tbCk(b, j) : tbCk(b, j)); if (!b.ck.some(Boolean)) delete b.ck; changed(true); return; }
     case 'col-del': if (b.cols.length > 1) { if (Array.isArray(b.cw) && b.cw.length === b.cols.length) { const w = tbWidths(b); w.pop(); const sm = w.reduce((x, y) => x + y, 0); b.cw = w.map(x => Math.round(x * 1000 / sm) / 10); } if (Array.isArray(b.ck)) { b.ck.length = b.cols.length - 1; if (!b.ck.some(Boolean)) delete b.ck; } b.cols.pop(); b.rows.forEach(r => r.pop()); if (Array.isArray(b.eh)) b.eh.forEach(r => { if (Array.isArray(r) && r.length > b.cols.length) r.length = b.cols.length; }); changed(true); } return;
-    case 'accent': state.sheet.meta.accent = a.dataset.v; changed(true); return;
+    case 'accent': { const m = state.sheet.meta, v = a.dataset.v; if (state.sheet.abs) { if (v === m.accent) delete m.abAcc; else m.abAcc = v; } else { m.accent = v; delete m.abAcc; } changed(true); return; }
+    case 'accent-all': { const P = state.sheet, m = P.meta; if (m.abAcc) m.accent = m.abAcc; delete m.abAcc; (P.abs || []).forEach(A => { if (A && A.meta) delete A.meta.abAcc; }); changed(true); toast('Farbe gilt jetzt für alle Arbeitsblätter der Stunde', 'Rückgängig', histUndo); return; }
     case 'paper': state.sheet.meta.paper = a.dataset.v; changed(true); renderOut(); return;
     case 'design': state.sheet.meta.design = a.dataset.v; loadDesignFonts(a.dataset.v); changed(true); return;
     case 'dz-more': state.dzMore = !(state.dzMore || !!DESIGNS[designOf(state.sheet.meta)].more); renderEditor(); return;
@@ -17224,7 +17241,7 @@ async function exportDOCX() {
   try {
     overlay('Word-Datei wird erstellt …');
     await loadScript(LIBS.zip);
-    const sh = state.sheet, m = sh.meta; const acc = ACCENTS[m.accent] || ACCENTS.tinte; const QUER = m.paper === 'a4q'; CW = TW(QUER ? 261 : 174);
+    const sh = state.sheet, m = sh.meta; const acc = accOf(m); const QUER = m.paper === 'a4q'; CW = TW(QUER ? 261 : 174);
     const A = acc.c.slice(1).toUpperCase(), AT = acc.t.slice(1).toUpperCase(), GREY = '5A606E', RULE = '8E95A3';
     DOCX_ACC = A; DOCX_MARK = mixHex(acc.c, .74).slice(1);
     const step = Number(m.lineStep) || 5;

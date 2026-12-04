@@ -187,7 +187,7 @@ async function exportDOCX() {
   try {
     overlay('Word-Datei wird erstellt …');
     await loadScript(LIBS.zip);
-    const sh = state.sheet, m = sh.meta; const acc = ACCENTS[m.accent] || ACCENTS.tinte; const QUER = m.paper === 'a4q'; CW = TW(QUER ? 261 : 174);
+    const sh = state.sheet, m = sh.meta; const acc = accOf(m); const QUER = m.paper === 'a4q'; CW = TW(QUER ? 261 : 174);
     const A = acc.c.slice(1).toUpperCase(), AT = acc.t.slice(1).toUpperCase(), GREY = '5A606E', RULE = '8E95A3';
     DOCX_ACC = A; DOCX_MARK = mixHex(acc.c, .74).slice(1);
     const step = Number(m.lineStep) || 5;

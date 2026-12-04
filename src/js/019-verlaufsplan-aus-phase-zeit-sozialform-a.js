@@ -77,7 +77,7 @@ async function exportVP() {
   if (busy) return; busy = true;
   try {
     overlay('Verlaufsplan wird erstellt …'); await loadScript(LIBS.zip);
-    const sh = state.sheet, m = sh.meta, vp = vpOf(); const R = vpRows(); const acc = ACCENTS[m.accent] || ACCENTS.tinte; const A = acc.c.slice(1).toUpperCase(), GREY = '5A606E';
+    const sh = state.sheet, m = sh.meta, vp = vpOf(); const R = vpRows(); const acc = accOf(m); const A = acc.c.slice(1).toUpperCase(), GREY = '5A606E';
     const PW = TW(267); const ws = [22, 27, 80, 72, 24, 42].map(TW);
     const bd = ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(x => LINE(x, 4, 'B7BCC6')).join('');
     const cell = (xml, w, o = {}) => xtc(xml || xp(''), { w, ...o });

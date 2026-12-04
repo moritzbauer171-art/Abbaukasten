@@ -23,7 +23,7 @@ const DESIGN_FONTS = {
   notiz: ['700 11pt "Caveat"', '500 11pt "Caveat"'], programm: ['800 11pt "Playfair Display"', 'italic 600 11pt "Playfair Display"']
 };
 const designOf = meta => DESIGNS[meta && meta.design] ? meta.design : 'klar';
-function pageAcc(meta) { return DESIGNS[designOf(meta)].mono || ACCENTS[meta.accent] || ACCENTS.tinte; }
+function pageAcc(meta) { return DESIGNS[designOf(meta)].mono || accOf(meta); }
 const pageBg = meta => designOf(meta) === 'akte' && meta.tone !== false ? '#F5EEDD' : '#FFFFFF';
 function loadDesignFonts(d) {
   const specs = DESIGN_FONTS[d]; if (!specs || !document.fonts) return;

@@ -346,7 +346,8 @@ function onClick(e) {
     case 'mt-shuffle': b.seed = Math.floor(Math.random() * 1e9); changed(true); return;
     case 'tb-ck': { const i = +a.dataset.i; b.ck = b.cols.map((_, j) => j === i ? !tbCk(b, j) : tbCk(b, j)); if (!b.ck.some(Boolean)) delete b.ck; changed(true); return; }
     case 'col-del': if (b.cols.length > 1) { if (Array.isArray(b.cw) && b.cw.length === b.cols.length) { const w = tbWidths(b); w.pop(); const sm = w.reduce((x, y) => x + y, 0); b.cw = w.map(x => Math.round(x * 1000 / sm) / 10); } if (Array.isArray(b.ck)) { b.ck.length = b.cols.length - 1; if (!b.ck.some(Boolean)) delete b.ck; } b.cols.pop(); b.rows.forEach(r => r.pop()); if (Array.isArray(b.eh)) b.eh.forEach(r => { if (Array.isArray(r) && r.length > b.cols.length) r.length = b.cols.length; }); changed(true); } return;
-    case 'accent': state.sheet.meta.accent = a.dataset.v; changed(true); return;
+    case 'accent': { const m = state.sheet.meta, v = a.dataset.v; if (state.sheet.abs) { if (v === m.accent) delete m.abAcc; else m.abAcc = v; } else { m.accent = v; delete m.abAcc; } changed(true); return; }
+    case 'accent-all': { const P = state.sheet, m = P.meta; if (m.abAcc) m.accent = m.abAcc; delete m.abAcc; (P.abs || []).forEach(A => { if (A && A.meta) delete A.meta.abAcc; }); changed(true); toast('Farbe gilt jetzt für alle Arbeitsblätter der Stunde', 'Rückgängig', histUndo); return; }
     case 'paper': state.sheet.meta.paper = a.dataset.v; changed(true); renderOut(); return;
     case 'design': state.sheet.meta.design = a.dataset.v; loadDesignFonts(a.dataset.v); changed(true); return;
     case 'dz-more': state.dzMore = !(state.dzMore || !!DESIGNS[designOf(state.sheet.meta)].more); renderEditor(); return;
