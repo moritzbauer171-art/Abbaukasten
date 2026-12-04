@@ -300,3 +300,9 @@ Speicher: Der kostenlose Tarif erlaubt 500 MB Datenbank; ein Blatt braucht im Sc
 Seit Version 3.0 liegt der Quelltext in Teilen unter `src/` (Gestaltung in `src/css/`, Programm in `src/js/`, Reihenfolge in `src/REIHENFOLGE.txt`). `python3 tools/build.py` setzt daraus `index.html` (GitHub Pages, Windows-App) und `dist/ab-werkstatt.html` (Online-Version) zusammen.
 
 Die Tests unter `tests/` prüfen mit pytest und Playwright die wichtigsten Abläufe (Arbeitsblatt, Gliederung, Folien, Handy, Companion mit zwei Tablets, Verlaufsplan, frühere Fassungen). Sie laufen bei jedem Hochladen automatisch (GitHub Actions „Tests“); lokal mit `python3 tools/build.py && python3 -m pytest`.
+
+## ELIZA auf Deutsch
+
+Nachbau von Joseph Weizenbaums ELIZA (1966) für den Unterricht, mit Arbeitsauftrag, „Chat kopieren“ und „Chat als PDF“ (mit Zeilennummern). Läuft komplett im Browser, es wird nichts gespeichert oder verschickt.
+
+**Seite öffnen:** https://moritzbauer171-art.github.io/Abbaukasten/eliza/
