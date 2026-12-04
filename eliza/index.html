@@ -28,7 +28,10 @@ body{margin:0;background:radial-gradient(ellipse at 50% -10%,#4a4d4b 0,var(--des
 .plate p{margin:0;font:13px "IBM Plex Mono",monospace;color:#b9b6aa;max-width:340px;text-align:right}
 .card{position:relative;background:var(--card);border-radius:3px;padding:18px 22px 16px;margin:0 0 26px;box-shadow:0 10px 24px rgba(0,0,0,.35);transform:rotate(-.4deg)}
 .card::before{content:"";position:absolute;left:0;right:0;top:42px;border-top:2px solid #e7a3a0}
-.card h2{font:400 20px "Special Elite",monospace;margin:0 0 18px;color:var(--ribbon)}
+.card h2{font:400 20px "Special Elite",monospace;margin:0;color:var(--ribbon);display:inline}
+.card summary{cursor:pointer;list-style:none;margin-bottom:18px}.card summary::-webkit-details-marker{display:none}
+.card summary::after{content:"  ▾";color:var(--ribbon)}.card:not([open]) summary{margin-bottom:0}.card:not([open]) summary::after{content:"  ▸ antippen"}
+.card:not([open])::before{display:none}
 .card ol{margin:0;padding:0;list-style:none;display:grid;gap:8px}
 .card li{display:grid;grid-template-columns:30px 1fr;gap:4px;line-height:1.55}
 .card .n{font-weight:700}
@@ -40,46 +43,60 @@ body{margin:0;background:radial-gradient(ellipse at 50% -10%,#4a4d4b 0,var(--des
 <p>Nachbau des Programms von Joseph Weizenbaum<br>MIT, Cambridge, 1966 · deutsche Fassung</p>
 </header>
 
-<section class="card" aria-label="Arbeitsauftrag">
-<h2>Arbeitsauftrag</h2>
+<details class="card" id="auf" open>
+<summary><h2>Arbeitsauftrag</h2></summary>
 <ol>
 <li><span class="n">1</span><span>Führen Sie zu zweit ein Gespräch mit ELIZA. Schlüpfen Sie dafür in eine ausgedachte Rolle mit einem Alltagsproblem, zum Beispiel einem Streit mit einer Freundin. Erzählen Sie nichts Persönliches.</span></li>
 <li><span class="n">2</span><span>Analysieren Sie Ihren Chat in Anlehnung an das Nähe-Distanz-Modell von Koch und Oesterreicher. Belegen Sie, wo ELIZA Merkmale der Sprache der Nähe verwendet, und erläutern Sie, welche Bedingungen der Nähe im Gespräch tatsächlich gegeben sind.</span></li>
 <li><span class="n">🚀</span><span>Bringen Sie ELIZA dazu, sich als Programm zu verraten. Erläutern Sie, woran man das erkennt.</span></li>
 </ol>
-<p class="hint">Das Programm läuft nur in Ihrem Browser. Nichts wird gespeichert oder verschickt. Mit „Chat als PDF“ speichern Sie den Verlauf mit Zeilennummern für die Analyse.</p>
-</section>
+<p class="hint">Das Programm läuft nur in Ihrem Browser. Nichts wird gespeichert oder verschickt. Tippen Sie direkt im Fenster hinter „SIE:“ und drücken Sie Enter. Mit „Chat als PDF“ speichern Sie den Verlauf mit Zeilennummern für die Analyse.</p>
+</details>
 
 <style>
-.machine{background:linear-gradient(#d8d5ca,#b9b6ab);border-radius:14px 14px 6px 6px;padding:14px 14px 0;box-shadow:0 18px 40px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.6)}
-.slot{height:10px;background:#1c1c1c;border-radius:5px;margin:0 6% 0;box-shadow:inset 0 3px 4px #000}
-.tape{position:relative;margin:-4px 3% 0;background-color:var(--paper);background-image:radial-gradient(circle at 16px 13px,#bdb9ad 5px,transparent 5.5px),radial-gradient(circle at calc(100% - 16px) 13px,#bdb9ad 5px,transparent 5.5px),linear-gradient(90deg,transparent 31px,#d6d1c1 31px 32px,transparent 32px calc(100% - 32px),#d6d1c1 calc(100% - 32px) calc(100% - 31px),transparent 0),repeating-linear-gradient(var(--paper) 0 54px,var(--bar) 54px 108px);background-size:100% 27px,100% 27px,100% 100%,100% 108px;background-attachment:local;padding:20px 52px 26px;height:min(58vh,520px);overflow-y:auto;font:17px/27px "Special Elite","IBM Plex Mono",monospace;color:var(--ink);box-shadow:inset 0 12px 14px -10px rgba(0,0,0,.35)}
-.msg{margin:0 0 14px;white-space:pre-wrap;overflow-wrap:anywhere}
-.msg .who{display:block;font:600 11px/1.6 "IBM Plex Mono",monospace;color:var(--soft);letter-spacing:.06em}
-.msg.e{text-transform:uppercase;letter-spacing:.03em}
-.msg.u{color:var(--ribbon)}
-.caret{display:inline-block;width:.55em;height:1.05em;background:var(--ink);vertical-align:-2px;animation:blink 1s steps(1) infinite}
+.win{border-radius:8px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.55);border:1px solid #444}
+.bar{display:flex;align-items:center;gap:8px;background:linear-gradient(#e8e6e0,#cfccc4);padding:7px 12px;font:13px "IBM Plex Sans",sans-serif;color:#333}
+.bar i{width:12px;height:12px;border-radius:50%;display:inline-block;background:#ff5f57}.bar i+i{background:#febc2e}.bar i+i+i{background:#28c840}
+.bar span{flex:1;text-align:center;margin-right:52px}
+.term{background:#000;color:#d6d6d6;font:15px/1.45 "IBM Plex Mono","Courier New",monospace;padding:14px 18px 10px;height:min(62vh,560px);overflow-y:auto;cursor:text}
+.term pre{margin:0 0 4px;font:inherit;color:#d6d6d6;white-space:pre;overflow:hidden}
+.term .intro{margin:0 0 22px;padding-left:2ch;white-space:pre-wrap}
+.ln{display:grid;grid-template-columns:7ch 1fr;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.ln b{font-weight:400}
+.ln.u span{color:#d6d6d6}
+.inrow{display:grid;grid-template-columns:7ch 1fr;align-items:baseline}
+.inrow input{all:unset;font:inherit;color:#d6d6d6;caret-color:#33ff66;width:100%}
+.caret{display:inline-block;width:.6em;height:1.05em;background:#33ff66;vertical-align:-2px;animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
-.keys{display:flex;flex-wrap:wrap;gap:10px;padding:14px 3% 16px;background:linear-gradient(#3a3c3b,#2a2c2b);border-radius:0 0 6px 6px;margin:0 -14px}
-.keys form{display:flex;gap:10px;flex:1 1 440px}
-input{flex:1;font:17px "IBM Plex Mono",monospace;padding:12px 14px;border:2px solid #555;border-radius:6px;background:#111312;color:#f0ede2;min-height:50px}
-input::placeholder{color:#8d8a80}
-input:focus,button:focus-visible{outline:3px solid var(--ribbon);outline-offset:2px}
-button{font:600 15px "IBM Plex Sans",sans-serif;padding:0 18px;min-height:50px;border-radius:8px;border:0;background:linear-gradient(#f2efe5,#cfcbbe);color:#222;cursor:pointer;box-shadow:0 4px 0 #8f8b7e,0 6px 10px rgba(0,0,0,.4)}
-button:active{transform:translateY(3px);box-shadow:0 1px 0 #8f8b7e}
-button.send{background:linear-gradient(#d2443b,#a5221b);color:#fff;box-shadow:0 4px 0 #6d1510,0 6px 10px rgba(0,0,0,.4)}
+.keys{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+button{font:600 15px "IBM Plex Sans",sans-serif;padding:0 18px;min-height:48px;border-radius:8px;border:0;background:linear-gradient(#f2efe5,#cfcbbe);color:#222;cursor:pointer;box-shadow:0 3px 0 #8f8b7e}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #8f8b7e}
+button:focus-visible,.inrow input:focus-visible{outline:2px solid #33ff66;outline-offset:3px}
 .status{font:13px "IBM Plex Mono",monospace;color:#c9c6bb;margin-top:12px;min-height:20px}
-@media(max-width:600px){.tape{padding:16px 40px;font-size:15px}}
+@media(max-width:600px){.term{font-size:14px;padding:10px;height:70svh}.term pre{font-size:8.5px}.term .intro{font-size:12px;padding-left:0}.ln,.inrow{grid-template-columns:6.5ch 1fr}.inrow input{font-size:16px}.plate p{text-align:left}.keys button{flex:1 1 30%;padding:0 8px;font-size:14px}}
 </style>
-<div class="machine">
-<div class="slot"></div>
-<div class="tape" id="tape" aria-live="polite"></div>
+<div class="win">
+<div class="bar"><i></i><i></i><i></i><span>ELIZA – Terminal</span></div>
+<div class="term" id="term">
+<pre>  Willkommen bei
+
+                 EEEEEE  LL       IIII  ZZZZZZZ   AAAAA
+                 EE      LL        II       ZZ   AA   AA
+                 EEEEE   LL        II      ZZZ   AAAAAAA
+                 EE      LL        II     ZZ     AA   AA
+                 EEEEEE  LLLLLL   IIII  ZZZZZZZ  AA   AA
+</pre>
+<p class="intro">ELIZA ahmt eine Psychotherapeutin nach, die nur nachfragt und spiegelt.
+Das Originalprogramm beschrieb Joseph Weizenbaum 1966.
+Dieser Nachbau: deutsche Fassung für den Unterricht.</p>
+<div id="tape" aria-live="polite"></div>
+<form id="f" autocomplete="off" class="inrow"><label for="in">SIE:</label><input id="in" aria-label="Ihre Eingabe" spellcheck="false"></form>
+</div>
+</div>
 <div class="keys">
-<form id="f" autocomplete="off"><label for="in" style="position:absolute;left:-9999px">Ihre Eingabe</label><input id="in" placeholder="Schreiben Sie hier …"><button type="submit" class="send">Senden</button></form>
 <button id="copy" type="button">Chat kopieren</button>
 <button id="pdf" type="button">Chat als PDF</button>
-<button id="reset" type="button">Neues Blatt</button>
-</div>
+<button id="reset" type="button">Neu beginnen</button>
 </div>
 <p class="status" id="st"></p>
 </div>
@@ -91,11 +108,12 @@ const tape=document.getElementById('tape'),inp=document.getElementById('in'),st=
 let log=[];
 const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;let busy=false;
-function add(who,text){log.push([who,text]);const d=document.createElement('p');d.className='msg '+(who==='ELIZA'?'e':'u');d.innerHTML='<span class="who">'+(who==='ELIZA'?'ELIZA':'SIE')+'</span>';const t=document.createElement('span');d.appendChild(t);tape.appendChild(d);
-  if(who!=='ELIZA'||calm){t.textContent=text;tape.scrollTop=tape.scrollHeight;return}
-  busy=true;const c=document.createElement('span');c.className='caret';d.appendChild(c);let i=0;
-  (function step(){t.textContent=text.slice(0,++i);tape.scrollTop=tape.scrollHeight;if(i<text.length)setTimeout(step,28+Math.random()*40);else{c.remove();busy=false}})();}
-
+function add(who,text){log.push([who,text]);const d=document.createElement('p');d.className='ln '+(who==='ELIZA'?'e':'u');
+  const l=document.createElement('b');l.textContent=who==='ELIZA'?'ELIZA:':'SIE:';const t=document.createElement('span');d.append(l,t);tape.appendChild(d);
+  const term=document.getElementById('term');
+  if(who!=='ELIZA'||calm){t.textContent=text;term.scrollTop=term.scrollHeight;return}
+  busy=true;const c=document.createElement('span');c.className='caret';t.after(c);let i=0;
+  (function step(){t.textContent=text.slice(0,++i);term.scrollTop=term.scrollHeight;if(i<text.length)setTimeout(step,22+Math.random()*35);else{c.remove();busy=false}})();}
 /* Spiegeln: Personalpronomen und Verbformen umdrehen */
 const swap={'ich':'Sie','mich':'sich','mir':'Ihnen','mein':'Ihr','meine':'Ihre','meinen':'Ihren','meinem':'Ihrem','meiner':'Ihrer','meines':'Ihres',
 'du':'ich','dich':'mich','dir':'mir','dein':'mein','deine':'meine','deinen':'meinen','deinem':'meinem','deiner':'meiner',
@@ -160,10 +178,11 @@ function answer(t){
     last=a;return a;}}
   let a=pick(fallback);if(a===last)a=pick(fallback);last=a;return a;
 }
-function start(){tape.innerHTML='';log=[];add('ELIZA','Wie geht es Ihnen? Bitte erzählen Sie mir von Ihrem Problem.')}
+function start(){tape.innerHTML='';log=[];add('ELIZA','Bedrückt Sie etwas?')}
 document.getElementById('f').addEventListener('submit',e=>{e.preventDefault();const t=inp.value.trim();if(!t||busy)return;add('Sie',t);inp.value='';
   setTimeout(()=>add('ELIZA',answer(t)),450+Math.random()*500)});
 document.getElementById('reset').addEventListener('click',()=>{start();st.textContent='';inp.focus()});
+document.getElementById('term').addEventListener('click',()=>{if(!getSelection().toString())inp.focus()});
 document.getElementById('copy').addEventListener('click',async()=>{
   const txt=log.map(([w,t])=>w+': '+t).join('\n');
   try{await navigator.clipboard.writeText(txt);st.textContent='Chat kopiert.'}catch(e){
@@ -193,6 +212,7 @@ document.getElementById('pdf').addEventListener('click',async()=>{
   if(dl){try{await dl.save({filename:name,data:doc.output('blob')});st.textContent='PDF gespeichert.'}catch(e){st.textContent=e&&e.code==='declined'?'Speichern abgebrochen.':'Speichern hier nicht möglich. Nutzen Sie „Chat kopieren“.'}}
   else{try{doc.save(name);st.textContent='PDF wird heruntergeladen.'}catch(e){st.textContent='Speichern hier nicht möglich. Nutzen Sie „Chat kopieren“.'}}
 });
+if(matchMedia('(max-width:600px)').matches)document.getElementById('auf').removeAttribute('open');
 start();
 }
 </script>
