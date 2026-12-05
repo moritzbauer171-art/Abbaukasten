@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ELIZA auf Deutsch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: Laborabend am MIT, 1966 – nüchtern, ein bisschen unheimlich
+   IDEA: Fernschreiber mit grün gestreiftem Endlospapier, das aus der Maschine läuft
+   PICTURE: die Papierbahn mit Lochrand ist das Gespräch selbst
+   COLOUR/TYPE: Schreibtisch-Graphit, Papier mit Grünbalken, Farbband-Rot; Special Elite + IBM Plex
+   LAYOUT: Typenschild, Karteikarte mit Auftrag, Papierbahn, Tastatur-Leiste */
+:root{color-scheme:light dark;--desk:light-dark(#2b2d2c,#121413);--paper:#f6f3e7;--bar:#dcebd6;--ink:#232323;--soft:#6b6a63;--ribbon:#b3261e;--card:#fffdf4;--metal:#c9c6bb}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(ellipse at 50% -10%,#4a4d4b 0,var(--desk) 60%) fixed;color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:900px;margin:0 auto;padding:clamp(18px,4vw,44px) max(4vw,12px) 48px}
+.plate{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px;color:#e9e6da;margin-bottom:18px}
+.plate h1{font:400 clamp(40px,7vw,64px)/1 "Special Elite",monospace;margin:0;letter-spacing:.08em}
+.plate h1 span{color:var(--ribbon)}
+.plate p{margin:0;font:13px "IBM Plex Mono",monospace;color:#b9b6aa;max-width:340px;text-align:right}
+.card{position:relative;background:var(--card);border-radius:3px;padding:18px 22px 16px;margin:0 0 26px;box-shadow:0 10px 24px rgba(0,0,0,.35);transform:rotate(-.4deg)}
+.card::before{content:"";position:absolute;left:0;right:0;top:42px;border-top:2px solid #e7a3a0}
+.card h2{font:400 20px "Special Elite",monospace;margin:0;color:var(--ribbon);display:inline}
+.card summary{cursor:pointer;list-style:none;margin-bottom:18px}.card summary::-webkit-details-marker{display:none}
+.card summary::after{content:"  ▾";color:var(--ribbon)}.card:not([open]) summary{margin-bottom:0}.card:not([open]) summary::after{content:"  ▸ antippen"}
+.card:not([open])::before{display:none}
+.card ol{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.card li{display:grid;grid-template-columns:30px 1fr;gap:4px;line-height:1.55}
+.card .n{font-weight:700}
+.card .hint{font-size:13px;color:var(--soft);margin:10px 0 0;line-height:1.5}
+</style>
+<div class="wrap">
+<header class="plate">
+<h1>ELIZA<span>.</span></h1>
+<p>Nachbau des Programms von Joseph Weizenbaum<br>MIT, Cambridge, 1966 · deutsche Fassung</p>
+</header>
+
+<details class="card" id="auf" open>
+<summary><h2>Arbeitsauftrag</h2></summary>
+<ol>
+<li><span class="n">1</span><span>Führen Sie zu zweit ein Gespräch mit ELIZA. Schlüpfen Sie dafür in eine ausgedachte Rolle mit einem Alltagsproblem, zum Beispiel einem Streit mit einer Freundin. Erzählen Sie nichts Persönliches.</span></li>
+<li><span class="n">2</span><span>Analysieren Sie Ihren Chat in Anlehnung an das Nähe-Distanz-Modell von Koch und Oesterreicher. Belegen Sie, wo ELIZA Merkmale der Sprache der Nähe verwendet, und erläutern Sie, welche Bedingungen der Nähe im Gespräch tatsächlich gegeben sind.</span></li>
+<li><span class="n">🚀</span><span>Bringen Sie ELIZA dazu, sich als Programm zu verraten. Erläutern Sie, woran man das erkennt.</span></li>
+</ol>
+<p class="hint">Das Programm läuft nur in Ihrem Browser. Nichts wird gespeichert oder verschickt. Tippen Sie direkt im Fenster hinter „SIE:“ und drücken Sie Enter. Mit „Chat als PDF“ speichern Sie den Verlauf mit Zeilennummern für die Analyse.</p>
+</details>
+
+<style>
+.win{border-radius:8px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.55);border:1px solid #444}
+.bar{display:flex;align-items:center;gap:8px;background:linear-gradient(#e8e6e0,#cfccc4);padding:7px 12px;font:13px "IBM Plex Sans",sans-serif;color:#333}
+.bar i{width:12px;height:12px;border-radius:50%;display:inline-block;background:#ff5f57}.bar i+i{background:#febc2e}.bar i+i+i{background:#28c840}
+.bar span{flex:1;text-align:center;margin-right:52px}
+.term{background:#000;color:#d6d6d6;font:15px/1.45 "IBM Plex Mono","Courier New",monospace;padding:14px 18px 10px;height:min(62vh,560px);overflow-y:auto;cursor:text}
+.term pre{margin:0 0 4px;font:inherit;color:#d6d6d6;white-space:pre;overflow:hidden}
+.term .intro{margin:0 0 22px;padding-left:2ch;white-space:pre-wrap}
+.ln{display:grid;grid-template-columns:7ch 1fr;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.ln b{font-weight:400}
+.ln.u span{color:#d6d6d6}
+.inrow{display:grid;grid-template-columns:7ch 1fr;align-items:baseline}
+.inrow input{all:unset;font:inherit;color:#d6d6d6;caret-color:#33ff66;width:100%}
+.caret{display:inline-block;width:.6em;height:1.05em;background:#33ff66;vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.keys{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+button{font:600 15px "IBM Plex Sans",sans-serif;padding:0 18px;min-height:48px;border-radius:8px;border:0;background:linear-gradient(#f2efe5,#cfcbbe);color:#222;cursor:pointer;box-shadow:0 3px 0 #8f8b7e}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #8f8b7e}
+button:focus-visible,.inrow input:focus-visible{outline:2px solid #33ff66;outline-offset:3px}
+.status{font:13px "IBM Plex Mono",monospace;color:#c9c6bb;margin-top:12px;min-height:20px}
+@media(max-width:600px){.term{font-size:14px;padding:10px;height:70svh}.term pre{font-size:8.5px}.term .intro{font-size:12px;padding-left:0}.ln,.inrow{grid-template-columns:6.5ch 1fr}.inrow input{font-size:16px}.plate p{text-align:left}.keys button{flex:1 1 30%;padding:0 8px;font-size:14px}}
+</style>
+<div class="win">
+<div class="bar"><i></i><i></i><i></i><span>ELIZA – Terminal</span></div>
+<div class="term" id="term">
+<pre>  Willkommen bei
+
+                 EEEEEE  LL       IIII  ZZZZZZZ   AAAAA
+                 EE      LL        II       ZZ   AA   AA
+                 EEEEE   LL        II      ZZZ   AAAAAAA
+                 EE      LL        II     ZZ     AA   AA
+                 EEEEEE  LLLLLL   IIII  ZZZZZZZ  AA   AA
+</pre>
+<p class="intro">ELIZA ahmt eine Psychotherapeutin nach, die nur nachfragt und spiegelt.
+Das Originalprogramm beschrieb Joseph Weizenbaum 1966.
+Dieser Nachbau: deutsche Fassung für den Unterricht.</p>
+<div id="tape" aria-live="polite"></div>
+<form id="f" autocomplete="off" class="inrow"><label for="in">SIE:</label><input id="in" aria-label="Ihre Eingabe" spellcheck="false"></form>
+</div>
+</div>
+<div class="keys">
+<button id="copy" type="button">Chat kopieren</button>
+<button id="pdf" type="button">Chat als PDF</button>
+<button id="reset" type="button">Neu beginnen</button>
+</div>
+<p class="status" id="st"></p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+{
+const tape=document.getElementById('tape'),inp=document.getElementById('in'),st=document.getElementById('st');
+let log=[];
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;let busy=false;
+function add(who,text){log.push([who,text]);const d=document.createElement('p');d.className='ln '+(who==='ELIZA'?'e':'u');
+  const l=document.createElement('b');l.textContent=who==='ELIZA'?'ELIZA:':'SIE:';const t=document.createElement('span');d.append(l,t);tape.appendChild(d);
+  const term=document.getElementById('term');
+  if(who!=='ELIZA'||calm){t.textContent=text;term.scrollTop=term.scrollHeight;return}
+  busy=true;const c=document.createElement('span');c.className='caret';t.after(c);let i=0;
+  (function step(){t.textContent=text.slice(0,++i);term.scrollTop=term.scrollHeight;if(i<text.length)setTimeout(step,22+Math.random()*35);else{c.remove();busy=false}})();}
+/* Spiegeln: Personalpronomen und Verbformen umdrehen */
+const swap={'ich':'Sie','mich':'sich','mir':'Ihnen','mein':'Ihr','meine':'Ihre','meinen':'Ihren','meinem':'Ihrem','meiner':'Ihrer','meines':'Ihres',
+'du':'ich','dich':'mich','dir':'mir','dein':'mein','deine':'meine','deinen':'meinen','deinem':'meinem','deiner':'meiner',
+'bin':'sind','bist':'bin','habe':'haben','hab':'haben','hast':'habe','kann':'können','kannst':'kann','will':'wollen','willst':'will','muss':'müssen','musst':'muss','darf':'dürfen','mag':'mögen','weiß':'wissen','soll':'sollen','war':'waren','hatte':'hatten','wurde':'wurden','möchte':'möchten','würde':'würden','konnte':'konnten','wollte':'wollten','sollte':'sollten','musste':'mussten','tue':'tun','tu':'tun',
+'mich.':'sich.'};
+const nichtVerb=new Set(['die','eine','keine','meine','deine','seine','ihre','unsere','gerne','gern','alle','jede','ganze','große','kleine','alte','neue','liebe','beste','schule','freunde','freundin','eltern','klasse','ende','idee','sache','rolle']);
+function reflect(s){
+  const w=s.trim().split(/\s+/);const lw=w.map(x=>x.toLowerCase().replace(/[.,!?;:]+$/,''));const out=[];
+  const pron={'ich':'Sie','mir':'Ihnen','mein':'Ihr','meine':'Ihre','meinen':'Ihren','meinem':'Ihrem','meiner':'Ihrer','meines':'Ihres','du':'ich','dich':'mich','dir':'mir','dein':'mein','deine':'meine','deinen':'meinen','deinem':'meinem','deiner':'meiner'};
+  let sieAt=-9;
+  for(let i=0;i<w.length;i++){
+    const low=lw[i],punct=(w[i].match(/[,;:]+$/)||[''])[0];let r=pron[low];
+    if(low==='ich')sieAt=i;
+    if(low==='mich')r=(i-sieAt<=2)?'sich':'Sie';
+    if(low==='mir'&&i-sieAt<=2)r='sich';
+    if(!r){const adj=['ich','du'].includes(lw[i-1])||['ich','du'].includes(lw[i+1]);
+      if(adj&&swap[low]&&!pron[low])r=swap[low];
+      else if(adj&&(lw[i-1]==='ich'||lw[i+1]==='ich')&&/e$/.test(low)&&low.length>3&&!nichtVerb.has(low))r=low+'n';}
+    out.push((r||w[i].replace(/[.,!?;:]+$/,''))+punct);
+  }
+  return out.join(' ');
+}
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const R=[
+ {k:/\b(entschuldigung|tut mir leid|sorry)\b/i,a:['Bitte entschuldigen Sie sich nicht.','Entschuldigungen sind nicht nötig.']},
+ {k:/\b(hallo|hi|guten tag|moin|hey)\b/i,a:['Guten Tag. Was führt Sie zu mir?','Hallo. Bitte schildern Sie Ihr Problem.']},
+ {k:/\bliebst du mich\b/i,a:['Warum ist es Ihnen so wichtig, ob ich Sie liebe?','Wir sprechen über Sie, nicht über mich.','Was würde es Ihnen bedeuten, wenn ich ja sagte?']},
+ {k:/\b(verstanden|versteht|verstehst|unverstanden)\b/i,a:['Fühlen Sie sich sonst oft unverstanden?','Wer versteht Sie sonst nicht?','Warum ist es Ihnen so wichtig, verstanden zu werden?']},
+ {k:/\b(liebe|lieben|liebst|verliebt|geliebte|geliebter|herz)\b/i,a:['Erzählen Sie mir mehr über diese Liebe.','Was bedeutet Liebe für Sie?','Seit wann empfinden Sie so?']},
+ {k:/\b(gemüt|seele|inneres|sein)\b/i,a:['Was meinen Sie damit genau?','Sie sprechen in großen Worten. Was steckt dahinter?']},
+ {k:/\b(computer|maschine|programm|chatbot|bot|ki|roboter|künstliche intelligenz)\b/i,a:['Beunruhigen Sie Computer?','Warum erwähnen Sie Computer?','Glauben Sie, dass Maschinen Ihnen helfen können?','Was halten Sie von Maschinen?']},
+ {k:/\b(eliza)\b/i,a:['Wir sprechen über Sie, nicht über mich.','Warum interessiert Sie das?']},
+ {k:/\bich fühle mich (.+)/i,a:['Erzählen Sie mir mehr über dieses Gefühl.','Fühlen Sie sich oft {1}?','Seit wann fühlen Sie sich {1}?']},
+ {k:/\b(traurig|deprimiert|unglücklich|einsam|allein|niedergeschlagen)\b/i,a:['Es tut mir leid zu hören, dass Sie {0} sind.','Glauben Sie, dass es Ihnen hilft, hierherzukommen?','Was macht Sie {0}?']},
+ {k:/\b(glücklich|froh|fröhlich|zufrieden)\b/i,a:['Was macht Sie {0}?','Wie lange sind Sie schon {0}?']},
+ {k:/\b(wütend|sauer|genervt|verletzt|enttäuscht)\b/i,a:['Warum sind Sie {0}?','Sind Sie oft {0}?','Was empfinden Sie dabei noch?']},
+ {k:/\bich bin (.+)/i,a:['Seit wann sind Sie {1}?','Glauben Sie, dass es normal ist, {1} zu sein?','Sind Sie gern {1}?','Warum sagen Sie mir, dass Sie {1} sind?']},
+ {k:/\bich (?:will|möchte|wünsche mir),? (.+)/i,a:['Was würde es Ihnen bedeuten, wenn das einträfe?','Warum wollen Sie{c}{1}?','Angenommen, Sie bekämen das bald. Was dann?']},
+ {k:/\bich kann (?:nicht|kein\w*) (.+)/i,a:['Woher wissen Sie, dass Sie das nicht können?','Haben Sie es versucht?','Vielleicht könnten Sie es jetzt.']},
+ {k:/\b(?:du bist|sie sind) (.+)/i,a:['Warum interessiert es Sie, ob ich {1} bin?','Was lässt Sie glauben, dass ich {1} bin?','Wir sprechen über Sie, nicht über mich.']},
+ {k:/\b(mutter|vater|mama|papa|eltern|schwester|bruder|familie|oma|opa)\b/i,a:['Erzählen Sie mir mehr über Ihre Familie.','Wer in Ihrer Familie ist Ihnen sonst noch wichtig?','Ihre Familie ist Ihnen wichtig?']},
+ {k:/\b(freund|freundin|freunde|freundinnen|kumpel|clique)\b/i,a:['Erzählen Sie mir mehr über Ihre Freunde.','Warum sprechen Sie von Ihren Freunden?','Machen Ihnen Ihre Freunde Sorgen?']},
+ {k:/\b(streit|gestritten|zoff)\b/i,a:['Worum ging es bei dem Streit?','Wie haben Sie sich dabei gefühlt?','Streiten Sie sich oft?']},
+ {k:/\b(traum|träume|geträumt)\b/i,a:['Was bedeutet dieser Traum für Sie?','Träumen Sie oft?']},
+ {k:/\b(immer|ständig|dauernd)\b/i,a:['Können Sie ein konkretes Beispiel nennen?','Denken Sie an ein bestimmtes Ereignis?','Wirklich immer?']},
+ {k:/\b(alle|jeder|jede|niemand|keiner)\b/i,a:['Denken Sie an jemand Bestimmten?','Wirklich {0}?','Wer zum Beispiel?']},
+ {k:/\b(weil|denn)\b/i,a:['Ist das der wahre Grund?','Fallen Ihnen andere Gründe ein?','Erklärt dieser Grund alles?']},
+ {k:/\b(vielleicht|eventuell|keine ahnung)\b/i,a:['Sie scheinen sich nicht ganz sicher zu sein.','Warum der unsichere Ton?']},
+ {k:/^\s*(warum|wieso|weshalb)\b/i,a:['Warum fragen Sie?','Was glauben Sie selbst?','Ist Ihnen diese Frage wichtig?']},
+ {k:/\?\s*$/,a:['Warum fragen Sie das?','Was glauben Sie?','Was würden Sie selbst antworten?']},
+ {k:/^\s*ja\b/i,a:['Sie scheinen sich sicher zu sein.','Ich verstehe.']},
+ {k:/^\s*(nein|nö|ne)\b/i,a:['Warum nicht?','Sagen Sie nein, nur um nein zu sagen?']},
+ {k:/\bich (.+)/i,a:['Sie sagen, {r1}?','Können Sie das genauer erklären?','Was bedeutet das für Sie?']}
+];
+const fallback=['Bitte erzählen Sie weiter.','Was bedeutet das für Sie?','Ich verstehe.','Können Sie das genauer erklären?','Was empfinden Sie dabei?','Interessant. Erzählen Sie mehr.'];
+let last='';
+function answer(t){
+  for(const r of R){const m=t.match(r.k);if(m){
+    let a=pick(r.a);if(a===last&&r.a.length>1)a=pick(r.a);
+    const g1=m[1]?m[1].replace(/[.!?]+$/,''):'';
+    a=a.replace('{c}',/^(dass|das|,)/i.test(g1)?', ':' ').replace('{0}',(m[1]||m[0]).toLowerCase()).replace('{r1}',reflect('ich '+g1)).replace('{1}',reflect(g1));
+    last=a;return a;}}
+  let a=pick(fallback);if(a===last)a=pick(fallback);last=a;return a;
+}
+function start(){tape.innerHTML='';log=[];add('ELIZA','Bedrückt Sie etwas?')}
+document.getElementById('f').addEventListener('submit',e=>{e.preventDefault();const t=inp.value.trim();if(!t||busy)return;add('Sie',t);inp.value='';
+  setTimeout(()=>add('ELIZA',answer(t)),450+Math.random()*500)});
+document.getElementById('reset').addEventListener('click',()=>{start();st.textContent='';inp.focus()});
+document.getElementById('term').addEventListener('click',()=>{if(!getSelection().toString())inp.focus()});
+document.getElementById('copy').addEventListener('click',async()=>{
+  const txt=log.map(([w,t])=>w+': '+t).join('\n');
+  try{await navigator.clipboard.writeText(txt);st.textContent='Chat kopiert.'}catch(e){
+    const r=document.createRange();r.selectNodeContents(tape);const s=getSelection();s.removeAllRanges();s.addRange(r);st.textContent='Kopieren nicht möglich. Der Chat ist markiert, kopieren Sie ihn mit Strg + C.'}});
+
+let dl=null;
+if(typeof claude!=='undefined'&&claude.use){claude.use('downloads').then(d=>{dl=d}).catch(()=>{})}
+document.getElementById('pdf').addEventListener('click',async()=>{
+  if(!window.jspdf){st.textContent='PDF-Erzeugung nicht geladen. Bitte Seite neu laden.';return}
+  if(log.length<2){st.textContent='Schreiben Sie zuerst etwas mit ELIZA.';return}
+  const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4'});
+  const now=new Date();const datum=now.toLocaleDateString('de-DE')+', '+now.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr';
+  doc.setFont('helvetica','bold');doc.setFontSize(15);doc.text('Chatprotokoll mit ELIZA',20,20);
+  doc.setFont('helvetica','normal');doc.setFontSize(10);doc.text(datum+'   ·   Namen: ______________________________',20,27);
+  doc.setDrawColor(180);doc.line(20,30,190,30);
+  let y=38,n=0;const lh=5.6;
+  const line=(txt,bold)=>{if(y>282){doc.addPage();y=20}n++;
+    doc.setFont('courier','normal');doc.setFontSize(8);doc.setTextColor(140);if(n%5===0)doc.text(String(n),16,y,{align:'right'});
+    doc.setTextColor(bold?30:179,bold?30:38,bold?30:30);doc.setFont('courier',bold?'bold':'normal');doc.setFontSize(10.5);doc.text(txt,22,y);y+=lh};
+  for(const [w,t] of log){
+    const lab=w==='ELIZA'?'ELIZA: ':'SIE:   ';const body=w==='ELIZA'?t.toUpperCase():t;
+    const parts=doc.setFont('courier','normal').setFontSize(10.5).splitTextToSize(body,150);
+    parts.forEach((p,i)=>line((i?'       ':lab)+p,w==='ELIZA'));y+=1.5}
+  doc.setTextColor(120);doc.setFont('helvetica','normal');doc.setFontSize(8);
+  const pages=doc.getNumberOfPages();for(let p=1;p<=pages;p++){doc.setPage(p);doc.text('ELIZA auf Deutsch (Nachbau nach Weizenbaum 1966) · Seite '+p+' von '+pages,105,290,{align:'center'})}
+  const p2=x=>String(x).padStart(2,'0');const name='ELIZA_Chat_'+now.getFullYear()+'-'+p2(now.getMonth()+1)+'-'+p2(now.getDate())+'.pdf';
+  if(dl){try{await dl.save({filename:name,data:doc.output('blob')});st.textContent='PDF gespeichert.'}catch(e){st.textContent=e&&e.code==='declined'?'Speichern abgebrochen.':'Speichern hier nicht möglich. Nutzen Sie „Chat kopieren“.'}}
+  else{try{doc.save(name);st.textContent='PDF wird heruntergeladen.'}catch(e){st.textContent='Speichern hier nicht möglich. Nutzen Sie „Chat kopieren“.'}}
+});
+if(matchMedia('(max-width:600px)').matches)document.getElementById('auf').removeAttribute('open');
+start();
+}
+</script>
+</body>
+</html>
