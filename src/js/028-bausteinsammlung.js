@@ -214,7 +214,7 @@ function chatLines(root = document.getElementById('pages')) {
       map[m.dataset.mi] = [s0, n];
     });
     if (bid) {
-      CHAT_LN[bid] = map; const lab = c.querySelector('.mat-no'); const tag = lab ? ((lab.textContent.match(/\b([MQD]\d+)/) || [])[1] || lab.textContent.trim()) : '';
+      CHAT_LN[bid] = map; const lab = c.querySelector('.mat-no'); const tag = lab ? ((lab.textContent.match(/\b([MQD]\d+[a-z]?)/) || [])[1] || lab.textContent.trim()) : '';
       const old = CHAT_ZL[bid]; if (root.id === 'pages' && (!old || old.lineOf.join() !== L.join() || old.tag !== tag)) moved = true;
       if (root.id === 'pages') CHAT_ZL[bid] = { words: W, lineOf: L, tag, gaps: false };
     }

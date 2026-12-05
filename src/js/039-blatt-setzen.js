@@ -10,11 +10,22 @@ function mtStart(blocks) {
   for (let i = 0; i <= k; i++) {
     const same = i > 0 && par(A[i]) && par(A[i - 1]); const s = same ? gS : { ...gE }; if (!same) { gS = s; gE = { ...s }; }
     if (i === k) return { ...s };
-    const c = { ...s }; (A[i].blocks || []).forEach(b => { const L = matLetter(b); if (L) c[L] = (c[L] || 0) + 1; }); Object.keys(c).forEach(L => { gE[L] = Math.max(gE[L] || 0, c[L]); });
+    const c = { ...s }; (A[i].blocks || []).forEach(b => { const L = matLetter(b); if (L) mnoStep(c, L, b); }); Object.keys(c).forEach(L => { gE[L] = Math.max(gE[L] || 0, c[L]); });
   }
   return {};
 }
-function matTags(blocks) { const c = mtStart(blocks), map = {}; for (const b of blocks) { const L = matLetter(b); if (!L) continue; c[L] = (c[L] || 0) + 1; map[b.id] = L + (L.endsWith('.') ? ' ' : '') + c[L]; } return map; }
+// Eigene Nummer (b.mno): „3“ → M3, „3a“ → M3a, „Q2“ oder „Text A“ → so wie eingegeben; danach wird von der Zahl aus weitergezählt
+const mnoOf = b => String(b.mno == null ? '' : b.mno).trim();
+function mnoStep(c, L, b) { const o = mnoOf(b), n = parseInt((o.match(/\d+/) || [])[0], 10); c[L] = o && !isNaN(n) ? n : o ? (c[L] || 0) : (c[L] || 0) + 1; }
+function matTags(blocks, auto) {
+  const c = mtStart(blocks), map = {};
+  for (const b of blocks) { const L = matLetter(b); if (!L) continue; const o = auto ? '' : mnoOf(b);
+    if (o) { mnoStep(c, L, b); map[b.id] = /^\d/.test(o) ? L + (L.endsWith('.') ? ' ' : '') + o : o; continue; }
+    c[L] = (c[L] || 0) + 1; map[b.id] = L + (L.endsWith('.') ? ' ' : '') + c[L]; }
+  return map;
+}
+// Eingabefeld „Nr.“ für Material, Chat und nummerierte Bilder; leer = automatisch
+function fMno(b) { const a = matTags(state.sheet.blocks, true)[b.id] || ''; return `<label class="f mno-f"><span>Nr.</span><input type="text" data-k="mno" value="${esc(b.mno || '')}" placeholder="${esc(a)}" maxlength="12" title="Leer lassen = automatisch (${esc(a)}). Eine Zahl wie 3 oder 3a ergibt ${esc(matLetter(b))}3 bzw. ${esc(matLetter(b))}3a, die folgenden Materialien zählen von dort weiter. Anderes (z. B. „Text A“) wird genau so gedruckt." aria-label="Nummer des Materials, leer = automatisch ${esc(a)}"></label>`; }
 const matTitle = b => b.type === 'image' ? b.caption : b.type === 'chat' ? (b.title || 'Chat' + (b.head && b.head.name ? ': ' + b.head.name : '')) : b.title;
 function numbering(sheet) {
   const map = {}; let m = 0, t = tnStart(sheet.blocks); const TN = {}; const tags = matTags(sheet.blocks);

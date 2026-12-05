@@ -3646,6 +3646,12 @@ html[data-prvt]::view-transition-old(root){display:none}html[data-prvt]::view-tr
 #preview .page .blk-chat.ch-ln .ch-m:not(.leer) .ch-t,#preview .page .ch-lnn{cursor:pointer}
 #preview .page .blk-chat .ch-m.zsel .ch-bub{box-shadow:0 0 0 2px var(--acc);border-radius:inherit}
 #preview .page .blk-chat .ch-m.zsel .ch-t{background:var(--acc-tint);border-radius:3px}
+/* Eigene Materialnummer */
+.mno-row{flex-wrap:nowrap;align-items:flex-end}
+.mno-row>.f{flex:1;min-width:0}
+.mno-row>.mno-f{flex:0 0 5.2em}
+.mno-f input{text-align:center;font-weight:600}
+.mno-f input::placeholder{font-weight:400}
 /* ===== Startseite ===== */
 #home-root:empty{display:none}
 .hm{position:fixed;inset:0;z-index:38;background:var(--desk);overflow:auto;-webkit-overflow-scrolling:touch;contain:layout paint}
@@ -4249,7 +4255,7 @@ body.home-on{overflow:hidden}
 (() => {
 'use strict';
 
-const LW_BUILD = '5e4fa503cf';
+const LW_BUILD = 'e7111ae4d0';
 /* ================= Grundlagen ================= */
 const MMPX = 96 / 25.4;
 // Digitale Fassung per Link (…/#d=ID): Die Seite zeigt nur das Blatt für Schülerinnen und Schüler
@@ -10388,7 +10394,7 @@ function chatLines(root = document.getElementById('pages')) {
       map[m.dataset.mi] = [s0, n];
     });
     if (bid) {
-      CHAT_LN[bid] = map; const lab = c.querySelector('.mat-no'); const tag = lab ? ((lab.textContent.match(/\b([MQD]\d+)/) || [])[1] || lab.textContent.trim()) : '';
+      CHAT_LN[bid] = map; const lab = c.querySelector('.mat-no'); const tag = lab ? ((lab.textContent.match(/\b([MQD]\d+[a-z]?)/) || [])[1] || lab.textContent.trim()) : '';
       const old = CHAT_ZL[bid]; if (root.id === 'pages' && (!old || old.lineOf.join() !== L.join() || old.tag !== tag)) moved = true;
       if (root.id === 'pages') CHAT_ZL[bid] = { words: W, lineOf: L, tag, gaps: false };
     }
@@ -11442,11 +11448,22 @@ function mtStart(blocks) {
   for (let i = 0; i <= k; i++) {
     const same = i > 0 && par(A[i]) && par(A[i - 1]); const s = same ? gS : { ...gE }; if (!same) { gS = s; gE = { ...s }; }
     if (i === k) return { ...s };
-    const c = { ...s }; (A[i].blocks || []).forEach(b => { const L = matLetter(b); if (L) c[L] = (c[L] || 0) + 1; }); Object.keys(c).forEach(L => { gE[L] = Math.max(gE[L] || 0, c[L]); });
+    const c = { ...s }; (A[i].blocks || []).forEach(b => { const L = matLetter(b); if (L) mnoStep(c, L, b); }); Object.keys(c).forEach(L => { gE[L] = Math.max(gE[L] || 0, c[L]); });
   }
   return {};
 }
-function matTags(blocks) { const c = mtStart(blocks), map = {}; for (const b of blocks) { const L = matLetter(b); if (!L) continue; c[L] = (c[L] || 0) + 1; map[b.id] = L + (L.endsWith('.') ? ' ' : '') + c[L]; } return map; }
+// Eigene Nummer (b.mno): „3“ → M3, „3a“ → M3a, „Q2“ oder „Text A“ → so wie eingegeben; danach wird von der Zahl aus weitergezählt
+const mnoOf = b => String(b.mno == null ? '' : b.mno).trim();
+function mnoStep(c, L, b) { const o = mnoOf(b), n = parseInt((o.match(/\d+/) || [])[0], 10); c[L] = o && !isNaN(n) ? n : o ? (c[L] || 0) : (c[L] || 0) + 1; }
+function matTags(blocks, auto) {
+  const c = mtStart(blocks), map = {};
+  for (const b of blocks) { const L = matLetter(b); if (!L) continue; const o = auto ? '' : mnoOf(b);
+    if (o) { mnoStep(c, L, b); map[b.id] = /^\d/.test(o) ? L + (L.endsWith('.') ? ' ' : '') + o : o; continue; }
+    c[L] = (c[L] || 0) + 1; map[b.id] = L + (L.endsWith('.') ? ' ' : '') + c[L]; }
+  return map;
+}
+// Eingabefeld „Nr.“ für Material, Chat und nummerierte Bilder; leer = automatisch
+function fMno(b) { const a = matTags(state.sheet.blocks, true)[b.id] || ''; return `<label class="f mno-f"><span>Nr.</span><input type="text" data-k="mno" value="${esc(b.mno || '')}" placeholder="${esc(a)}" maxlength="12" title="Leer lassen = automatisch (${esc(a)}). Eine Zahl wie 3 oder 3a ergibt ${esc(matLetter(b))}3 bzw. ${esc(matLetter(b))}3a, die folgenden Materialien zählen von dort weiter. Anderes (z. B. „Text A“) wird genau so gedruckt." aria-label="Nummer des Materials, leer = automatisch ${esc(a)}"></label>`; }
 const matTitle = b => b.type === 'image' ? b.caption : b.type === 'chat' ? (b.title || 'Chat' + (b.head && b.head.name ? ': ' + b.head.name : '')) : b.title;
 function numbering(sheet) {
   const map = {}; let m = 0, t = tnStart(sheet.blocks); const TN = {}; const tags = matTags(sheet.blocks);
@@ -12778,7 +12795,7 @@ function bodyFor(b, num) {
       <div class="row" style="gap:8px 18px">${['deutsch', 'en', 'es'].includes(fachKey()) || poem ? `<div class="f"><span>Textform</span><div class="seg sm" role="group" aria-label="Textform"><button type="button" data-act="mat-form" data-v="" aria-pressed="${!poem}">Prosa</button><button type="button" data-act="mat-form" data-v="gedicht" aria-pressed="${poem}">Gedicht</button></div></div>` : ''}
         <div class="f"><span>Spalten</span><div class="seg sm cols-seg" role="group" aria-label="Spalten">${[['', 'eine', '<path d="M5.5 2.5h12.5M5.5 6h12.5M5.5 9.5h12.5M5.5 13h9"/><path d="M1.6 6h1.4" stroke-width="1.3"/>'], ['2', 'zwei', '<path d="M4 2.5h5.5M4 6h5.5M4 9.5h5.5M4 13h4M13 2.5h5.5M13 6h5.5M13 9.5h5.5M13 13h3.5"/><path d="M1 6h1.4M10 6h1.4" stroke-width="1.3"/>']].map(([v, l, d]) => `<button type="button" data-act="fmt" data-f="cols" data-v="${v}" aria-pressed="${(matFmt(b).cols === 2 ? '2' : '') === v}"><svg viewBox="0 0 20 15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">${d}</svg>${l}</button>`).join('')}</div></div></div>`;
       return `${b.memo ? `<div class="memo-flag">${esc(b.memo)}</div>` : ''}${srcFormSeg(b)}
-      ${fText('title', fachBase() === 'gp' ? 'Titel / Verfasser' : 'Titel / Autor', b.title, fachBase() === 'gp' ? (b.mk === 'd' ? 'z. B. Heinrich August Winkler: Der lange Weg nach Westen (2000), Auszug' : 'z. B. Otto von Bismarck: Rede vor dem Reichstag (1888), Auszug') : fachBase() === 'bio' ? 'z. B. Wie Pflanzen Licht nutzen (nach: Natura 2, S. 84)' : poem ? 'z. B. Gottfried Benn: Kleine Aster (1912)' : 'z. B. Caroline Wahl: 22 Bahnen (2023), Auszug')}
+      <div class="row mno-row">${fMno(b)}${fText('title', fachBase() === 'gp' ? 'Titel / Verfasser' : 'Titel / Autor', b.title, fachBase() === 'gp' ? (b.mk === 'd' ? 'z. B. Heinrich August Winkler: Der lange Weg nach Westen (2000), Auszug' : 'z. B. Otto von Bismarck: Rede vor dem Reichstag (1888), Auszug') : fachBase() === 'bio' ? 'z. B. Wie Pflanzen Licht nutzen (nach: Natura 2, S. 84)' : poem ? 'z. B. Gottfried Benn: Kleine Aster (1912)' : 'z. B. Caroline Wahl: 22 Bahnen (2023), Auszug')}</div>
       ${poem ? fWord('text', 'Gedicht', b.text, { bid: b.id, gl: true, head: `${num[b.id] && num[b.id].tag || 'Material'} · Gedicht`, mode: 'inline', rows: 12, ph: 'Gedicht einfügen oder abtippen', cls: 'serif', hint: 'Jede Zeile ist ein Vers, eine Leerzeile beginnt eine neue Strophe. Gezählt werden Verse. Text markieren zum Hervorheben.' })
         : fWord('text', 'Text', b.text, { bid: b.id, gl: true, head: `${num[b.id] && num[b.id].tag || 'Material'} · Text`, mode: 'inline', rows: 9, ph: 'Originaltext einfügen', cls: 'serif', hd: true, hint: 'Enter = neue Zeile, Leerzeile = neuer Absatz, jede weitere Leerzeile bleibt auf dem Blatt sichtbar. „## “ am Zeilenanfang macht eine Zwischenüberschrift. Text aus PDFs wird beim Einfügen zu Fließtext zusammengezogen; Strg+Umschalt+V behält die Zeilen. Text markieren zum Hervorheben.' })}
       <div class="ocr-link"><button class="link" type="button" data-act="ocr-open">${CAM_SVG}Text aus Foto oder PDF übernehmen</button>${poem ? '' : '<button class="link" type="button" data-act="mat-h" title="Neue Zwischenüberschrift an der Schreibmarke (sonst am Ende)">+ Zwischenüberschrift</button>'}</div>
@@ -12905,7 +12922,7 @@ function bodyFor(b, num) {
     case 'image': if (Array.isArray(b.lb)) return lbEdHTML(b); return `${srcFormSeg(b)}${b.src ? `<img class="thumb" src="${esc(b.src)}" alt="Vorschau des Bildes">` : ''}
       <label class="f"><span>${b.src ? 'Bild ersetzen' : 'Bild wählen'}</span><input type="file" accept="image/*" data-act="img">${b.src ? '' : '<small class="hint">oder ein kopiertes Bild mit Strg+V (Mac: ⌘V) einfügen</small>'}</label>
       <div class="f"><span>Beschriftung</span><div class="seg sm" role="group" aria-label="Beschriftung">${[['', 'ohne'], ['m', 'M'], ...(fachBase() === 'gp' || b.mk === 'q' || b.mk === 'd' ? [['q', 'Q'], ['d', 'D']] : []), ...(fachBase() === 'bio' || b.mk === 'a' ? [['a', 'Abb.']] : [])].map(([v, l]) => `<button type="button" data-act="img-kind" data-v="${v}" aria-pressed="${(b.mk || '') === v}" title="${{ '': 'ohne Nummer', m: 'Material (M1, M2 …)', q: 'Quelle (Q1, Q2 …)', d: 'Darstellung (D1, D2 …)', a: 'Abbildung (Abb. 1, Abb. 2 …)' }[v]}">${l}</button>`).join('')}</div></div>
-      ${fText('caption', b.mk ? 'Titel (steht neben der Nummer)' : 'Bildunterschrift', b.caption, b.mk ? 'z. B. Karikatur von Thomas Theodor Heine (1923)' : '')}${fText('source', 'Quelle', b.source, '')}
+      ${b.mk ? `<div class="row mno-row">${fMno(b)}` : ''}${fText('caption', b.mk ? 'Titel (steht neben der Nummer)' : 'Bildunterschrift', b.caption, b.mk ? 'z. B. Karikatur von Thomas Theodor Heine (1923)' : '')}${b.mk ? '</div>' : ''}${fText('source', 'Quelle', b.source, '')}
       <div class="row">${fSelect('width', 'Breite', b.width, [[40, '40 %'], [50, '50 %'], [60, '60 %'], [80, '80 %'], [100, 'volle Breite']])}</div>
       ${bubEdHTML(b)}`;
     default: return '<p class="hint" style="margin:0">Alles danach beginnt auf einer neuen Seite.</p>';
@@ -13062,7 +13079,7 @@ function chatEdHTML(b) {
   const sw = { gruen: ['#075E54', '#D9FDD3', '#fff'], blau: ['#F6F6F6', '#0A84FF', '#E9E9EB'], verlauf: ['#fff', '#7B3FE4', '#EFEFEF'], hell: ['#517DA2', '#EFFDDE', '#fff'], snap: ['#FFFC00', '#F23C57', '#0EADFF'], dunkel: ['#2B2D31', '#5865F2', '#313338'], sms: ['#fff', '#EDEDED', '#fff'], ki: ['#fff', '#F0F0F0', '#10A37F'] };
   const pc = i => (i === 0 ? '#9CA3AF' : CHAT_PC[(i - 1) % CHAT_PC.length]);
   const pseg = (i, cur) => `<div class="seg sm" role="group" aria-label="Wer schreibt?">${P.map((x, k) => `<button type="button" data-act="chat-p" data-i="${i}" data-v="${k}" aria-pressed="${cur === k}"><span class="ch-dot" style="background:${pc(k)};display:inline-block;margin-right:4px;vertical-align:-1px"></span>${esc(String(x.n || '').trim() || 'Person ' + k)}${k === 0 ? ' (rechts)' : ''}</button>`).join('')}</div>`;
-  return `${fText('title', 'Überschrift (optional)', b.title, 'z. B. Chatverlauf der Klassengruppe')}
+  return `<div class="row mno-row">${fMno(b)}${fText('title', 'Überschrift (optional)', b.title, 'z. B. Chatverlauf der Klassengruppe')}</div>
     <div class="f"><span>Aussehen</span><div class="ch-sts">${Object.entries(CHAT_ST).map(([k, x]) => `<button type="button" class="ch-stb" data-act="chat-st" data-v="${k}" aria-pressed="${st === k}"><i>${sw[k].map(c => `<span style="background:${c};border:1px solid rgba(0,0,0,.15)"></span>`).join('')}</i><b>${x.l}</b><small>${x.hint}</small></button>`).join('')}</div></div>
     <div class="row">${fText('head.name', 'Name oben', b.head && b.head.name, P.length > 2 ? 'z. B. Klasse 10b 📚' : 'z. B. Lea')}${fText('head.sub', 'Zeile darunter', b.head && b.head.sub, 'z. B. online')}</div>
     <div class="f"><span>Personen im Chat</span><div class="ch-ppl">${P.map((x, k) => `<div class="ch-pr"><span class="ch-dot" style="background:${pc(k)}"></span>${fText(`people.${k}.n`, k === 0 ? 'Ich – erscheint rechts' : 'Person ' + k, x.n, k === 0 ? 'Ich' : 'Name')}${k > 1 ? `<button class="ib" type="button" data-act="chat-pdel" data-i="${k}" title="Person entfernen" aria-label="Person ${k} entfernen">${I.x}</button>` : ''}</div>`).join('')}</div>${P.length < 8 ? '<button class="link" type="button" data-act="chat-padd">+ Person</button>' : ''}</div>
@@ -18857,14 +18874,14 @@ function boot() {
     const lnno = e.target.closest('.ln-no');
     if (lnno && lnno.dataset.n) {
       const blk = lnno.closest('.blk-mat');
-      if (blk) { const lab = blk.querySelector('.mat-no, .mat-cont'); const mNo = lab ? ((lab.textContent.match(/\b([MQD]\d+)/) || [])[1] || '') : ''; selectQuiet(blk.dataset.bid); openZl(blk.dataset.bid, +lnno.dataset.n, mNo, rectOf(lnno)); return; }
+      if (blk) { const lab = blk.querySelector('.mat-no, .mat-cont'); const mNo = lab ? ((lab.textContent.match(/\b([MQD]\d+[a-z]?)/) || [])[1] || '') : ''; selectQuiet(blk.dataset.bid); openZl(blk.dataset.bid, +lnno.dataset.n, mNo, rectOf(lnno)); return; }
     }
     // Chat mit Zeilenangaben: Klick auf eine Zeile in einer Blase (oder auf eine Randnummer) ergibt die Zeilenangabe
     const cm = e.target.closest('.blk-chat.ch-ln .ch-m[data-mi]:not(.leer), .blk-chat.ch-ln .ch-lnn');
     if (cm && state.out === 'blatt') {
       const c = cm.closest('.blk-chat'), bid = (c.closest('[data-bid]') || c).dataset.bid;
       let n = cm.classList.contains('ch-lnn') ? +cm.dataset.n : chatLineAt(c, cm, e.clientY);
-      if (n && bid) { const lab = c.querySelector('.mat-no'); const mNo = lab ? ((lab.textContent.match(/\b([MQD]\d+)/) || [])[1] || '') : ''; selectQuiet(bid); openZl(bid, n, mNo, rectOf(cm.classList.contains('ch-lnn') ? cm : (cm.querySelector('.ch-bub') || cm)));
+      if (n && bid) { const lab = c.querySelector('.mat-no'); const mNo = lab ? ((lab.textContent.match(/\b([MQD]\d+[a-z]?)/) || [])[1] || '') : ''; selectQuiet(bid); openZl(bid, n, mNo, rectOf(cm.classList.contains('ch-lnn') ? cm : (cm.querySelector('.ch-bub') || cm)));
         // Fenster neben den Chat setzen, damit die übrigen Nachrichten für einen Bereich anklickbar bleiben
         const pp = $('#zlpop'), ph = c.querySelector('.ch-ph') || c; if (pp && !narrowGloss()) { const R = ph.getBoundingClientRect(), w = pp.offsetWidth, h = pp.offsetHeight;
           const L = R.right + 14 + w < innerWidth - 8 ? R.right + 14 : R.left - 14 - w; if (L > 8) { pp.style.left = L + 'px'; pp.style.top = Math.max(16, Math.min(innerHeight - h - 16, e.clientY - 40)) + 'px'; } }
