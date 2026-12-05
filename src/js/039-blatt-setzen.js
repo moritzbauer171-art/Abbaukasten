@@ -32,7 +32,7 @@ function numbering(sheet) {
   for (const b of sheet.blocks) {
     if (b.type === 'material') map[b.id] = { m: ++m, tag: tags[b.id] };
     if (b.type === 'image' && tags[b.id]) map[b.id] = { tag: tags[b.id] };
-    if (b.type === 'tasks') { t = tnAt(b, t, TN); const from = t + 1; t += b.items.filter(it => itCnt(b, it)).length; map[b.id] = { from, to: t, nFo: b.items.filter(itFo).length }; }
+    if (b.type === 'tasks') { t = tnAt(b, t, TN); const f0 = (b.items || []).find(it => itCnt(b, it)); const from = f0 ? itNx(f0, t) : t + 1; t = tnRun(b, t, it => itCnt(b, it)); map[b.id] = { from, to: t, nFo: b.items.filter(itFo).length }; }
   }
   return map;
 }
@@ -144,16 +144,16 @@ function buildBlock(b, ctx) {
     case 'tasks': {
       const show = meta.showAFB && !isGS(); const ITS = itemsFor(b, ctx.view); const anySoz = ITS.some(it => SOZ[it.soz]); const nArb = Math.max(0, ...ITS.map(it => arbOf(it).length)); const hasSoz = anySoz || nArb > 0;
       const picW = (anySoz ? 8 : 0) + nArb * 6.2 + (anySoz && nArb ? 1 : 0);
-      let tc = 0;
+      let tn = ctx.t;
       const items = ITS.map((it, i) => {
         const r = opsRange(detectOps(it.text));
         const soz = hasSoz ? `<span class="task-soz">${anySoz ? (SOZ[it.soz] ? `<img src="${sozURI(it.soz, ctx.acc, ctx.bg)}" alt="${SOZ[it.soz].label}" title="${SOZ[it.soz].label}">` : '<i class="soz-gap"></i>') : ''}${arbOf(it).map(k => `<img class="arb" src="${arbURI(k, ctx.acc)}" alt="${ARB[k].label}" title="${ARB[k].label}">`).join('')}</span>` : '';
         const rkS = it.rk && rkStyle(meta) === 'abschnitt' && !(ITS[i - 1] && ITS[i - 1].rk) ? `<div class="task-rksec">${RK_SVG}<span>${esc(rkHead(meta))}</span><i></i></div>` : '';
-        const rkn = itRkN(it, meta); const wx = wxLet(b, it, meta, ITS); if (itCnt(b, it, meta, ITS)) tc++; const wl = wlTag(b, it);
-        const wh = wx === 'a' ? `<div class="task wx-h"><span class="task-no">${ctx.t + tc}</span>${hasSoz ? '<span class="task-soz"></span>' : ''}<div class="task-body"><b>Wahlaufgabe:</b> ${esc(wahlIntro(b, meta))}</div></div>` : '';
-        return `${rkS}${wh}<div class="task${it.rk ? ' rk' : ''}${wx ? ' wx' : ''}"><span class="task-no${rkn ? ' rk' : ''}${wx ? ' wx' : ''}"${rkn ? ' title="Raketenaufgabe"' : ''}>${rkn ? RK_SVG : wx ? wx + ')' : ctx.t + tc}</span>${soz}<div class="task-body">${wl ? `<span class="task-wl" title="Schwierigkeit: ${wl.n}">${wl.s}</span>` : ''}${ctx.view && ctx.view.grp === 'all' && meta.groupsOn && it.grp ? `<span class="task-tag grp">${esc(grpName(meta, it.grp))}</span>` : ''}${it.tag ? `<span class="task-tag">${esc(it.tag)}</span>` : ''}${(() => { const tt = taskText(it, meta); return (/\n/.test(tt.trim()) ? parasHTML(tt) : inlineHTML(tt)) || '<span style="color:var(--paper-hair)">Aufgabentext</span>'; })()}${(() => { const tp = lvTipOf(it, ctx.view, meta); return tp ? `<div class="task-tip"><b>Tipp:</b> ${inlineHTML(tp)}</div>` : ''; })()}${arbHints(it).map(h => `<div class="task-hint">${esc(h)}</div>`).join('')}${ctx.view && ctx.view.lvl === 'all' && meta.levelsOn && Array.isArray(it.lv) ? `<span class="lv-tag">${it.lv.map(x => LV[x].sym).join(' · ')}</span>` : ''}</div><span class="task-afb">${taskRight(it, r, meta, ctx.view, i === 0 && itMin(b) ? { min: itMin(b), n: ITS.length, from: ctx.t + 1, to: ctx.t + ITS.length } : null)}</span>${taskEH(it, ctx.view)}</div>`;
+        const rkn = itRkN(it, meta); const wx = wxLet(b, it, meta, ITS); if (itCnt(b, it, meta, ITS)) tn = itNx(it, tn); const wl = wlTag(b, it);
+        const wh = wx === 'a' ? `<div class="task wx-h"><span class="task-no">${tn}</span>${hasSoz ? '<span class="task-soz"></span>' : ''}<div class="task-body"><b>Wahlaufgabe:</b> ${esc(wahlIntro(b, meta))}</div></div>` : '';
+        return `${rkS}${wh}<div class="task${it.rk ? ' rk' : ''}${wx ? ' wx' : ''}"><span class="task-no${rkn ? ' rk' : ''}${wx ? ' wx' : ''}"${rkn ? ' title="Raketenaufgabe"' : ''}>${rkn ? RK_SVG : wx ? wx + ')' : tnLab(it, tn)}</span>${soz}<div class="task-body">${wl ? `<span class="task-wl" title="Schwierigkeit: ${wl.n}">${wl.s}</span>` : ''}${ctx.view && ctx.view.grp === 'all' && meta.groupsOn && it.grp ? `<span class="task-tag grp">${esc(grpName(meta, it.grp))}</span>` : ''}${it.tag ? `<span class="task-tag">${esc(it.tag)}</span>` : ''}${(() => { const tt = taskText(it, meta); return (/\n/.test(tt.trim()) ? parasHTML(tt) : inlineHTML(tt)) || '<span style="color:var(--paper-hair)">Aufgabentext</span>'; })()}${(() => { const tp = lvTipOf(it, ctx.view, meta); return tp ? `<div class="task-tip"><b>Tipp:</b> ${inlineHTML(tp)}</div>` : ''; })()}${arbHints(it).map(h => `<div class="task-hint">${esc(h)}</div>`).join('')}${ctx.view && ctx.view.lvl === 'all' && meta.levelsOn && Array.isArray(it.lv) ? `<span class="lv-tag">${it.lv.map(x => LV[x].sym).join(' · ')}</span>` : ''}</div><span class="task-afb">${taskRight(it, r, meta, ctx.view, i === 0 && itMin(b) ? { min: itMin(b), n: ITS.length, from: ctx.t + 1, to: ctx.t + ITS.length } : null)}</span>${taskEH(it, ctx.view)}</div>`;
       }).join('');
-      ctx.t += tc;
+      ctx.t = tn;
       const tfs = FMT_SIZE[b.fs]; const sty = [hasSoz ? `--picw:${picW}mm` : '', tfs ? `--tfs:${tfs}pt` : ''].filter(Boolean).join(';');
       const n = put(`<div class="blk blk-tasks${hasSoz ? ' has-soz' : ''}${tfs ? ' tfs' : ''}"${sty ? ` style="${sty}"` : ''}>${b.title ? `<div class="tasks-title">${esc(b.title)}</div>` : ''}${items}</div>`);
       return { type: 'tasks', el: n, atoms: [...n.children], keepFirst: b.title ? 2 : 1, keepLast: 1 };

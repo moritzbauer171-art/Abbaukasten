@@ -6,6 +6,7 @@ Arbeitsblätter für den Deutschunterricht aus Bausteinen setzen, als A4 ansehen
 
 ## Was die Seite kann
 
+- **Aufgabennummer frei wählen:** Die Nummer im Aufgaben-Editor ist ein Feld; eine Zahl (z. B. 5 oder 2a) setzt die Zählung von dort fort, leer = automatisch.
 - **Materialnummer frei wählen:** Feld „Nr.“ bei Material, Chat und nummerierten Bildern; leer = automatisch, eine Zahl (z. B. 5 oder 2a) setzt die Zählung von dort fort.
 - **Zeilenangaben im Chat per Klick:** Bei Chats mit Zeilenangaben eine Zeile in der Vorschau anklicken (für einen Bereich die letzte), dann in die Aufgabe einfügen; die Angabe wandert mit.
 - **Farbe je Arbeitsblatt:** In einer Stunde kann jedes AB eine eigene Farbe bekommen (Reiter, Blatt und Folien); 14 Farben zur Auswahl.

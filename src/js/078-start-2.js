@@ -9,6 +9,12 @@ function boot() {
   document.addEventListener('dblclick', e => { if (e.target.closest && e.target.closest('.brand .logo')) { e.preventDefault(); try { getSelection().removeAllRanges(); } catch {} if (isBasis()) { toast('Das Board gibt es im Modus „Experte“ (Einstellungen ⚙ → App).'); return; } openKanban(); } });
   setUmfang(lsGet(LS_UMFANG) === 'basis' ? 'basis' : 'experte', true); state.a3p = lsGet('abw.a3p') === 'a4x2' ? 'a4x2' : 'a3';
   const ed = $('#editor');
+  // Nach einer eigenen Nummer (Aufgabe oder Material) die Platzhalter der folgenden Nummern im Editor auffrischen
+  ed.addEventListener('change', e => { const k = e.target && e.target.dataset && e.target.dataset.k; if (!k || !(k === 'mno' || /^items\.\d+\.no$/.test(k))) return;
+    // Aufgabennummer: leer oder unverändert die automatische Nummer → wieder automatisch zählen
+    const t = e.target, c = t.closest('[data-bid]'), b = c && state.sheet.blocks.find(x => x.id === c.dataset.bid), it = b && k !== 'mno' && (b.items || [])[+k.split('.')[1]];
+    const clr = it && (!String(t.value).trim() || (t.dataset.auto && t.value.trim() === t.dataset.auto));
+    setTimeout(() => { if (clr) { delete it.no; changed(true); } renderEditor(); }, 0); });
   ed.addEventListener('focusout', e => { const k = e.target && e.target.dataset && e.target.dataset.k; const c = k && e.target.closest('[data-bid]'); if (c && (state.sheet.zrefs || []).some(r => r.f === c.dataset.bid && r.k === k)) scheduleRender(60); });
   // Hinweis unter einem Feld erst kurz nach dem Verlassen ausblenden: sonst rutscht beim Klick auf einen Knopf darunter alles hoch und der Klick geht daneben
   ed.addEventListener('focusout', e => { const f = e.target && e.target.closest && e.target.closest('.f'); if (f && f.querySelector(':scope>small.fh')) { f.classList.add('fh-keep'); clearTimeout(f._fhT); f._fhT = setTimeout(() => f.classList.remove('fh-keep'), 400); } });

@@ -268,7 +268,7 @@ function tnStart(blocks) {
   for (let i = 0; i <= k; i++) {
     const same = i > 0 && par(A[i]) && par(A[i - 1]); const s = same ? gS : gE; if (!same) { gS = s; gE = s; }
     if (i === k) return s;
-    let t = s; const TN = {}; (A[i].blocks || []).forEach(b => { if (b.type !== 'tasks') return; t = tnAt(b, t, TN); t += (b.items || []).filter(it => itCnt(b, it, A[i].meta)).length; }); if (TN.hi != null) t = Math.max(t, TN.hi);
+    let t = s; const TN = {}; (A[i].blocks || []).forEach(b => { if (b.type !== 'tasks') return; t = tnAt(b, t, TN); t = tnRun(b, t, it => itCnt(b, it, A[i].meta)); }); if (TN.hi != null) t = Math.max(t, TN.hi);
     gE = Math.max(gE, t);
   }
   return 0;
@@ -279,7 +279,14 @@ function tnAt(b, t, TN) {
   if (TN.hi != null) { t = Math.max(t, TN.hi); TN.hi = null; }
   TN.s = t; return t;
 }
-const itNos = (b, from) => { let c = from; return (b.items || []).map(it => { if (itFo(it) || itRkN(it)) return 0; const L = wxLet(b, it); return L ? (L === 'a' ? c++ : c - 1) + L : c++; }); };
+// Eigene Aufgabennummer (it.no): „5“ → 5, „2a“ → 2a; danach wird von der Zahl aus weitergezählt
+const itNoN = it => { const n = parseInt((String(it && it.no != null ? it.no : '').trim().match(/^\d+/) || [])[0], 10); return n > 0 ? n : 0; };
+const itNx = (it, t) => itNoN(it) || t + 1;
+const itSfx = it => (itNoN(it) && (String(it.no).trim().match(/^\d+\s*([a-zA-Z]{1,2})$/) || [])[1]) || '';
+const tnLab = (it, t) => { const s = itSfx(it); return s ? t + s : t; };
+// Nummer nach allen gezählten Aufgaben eines Bausteins
+const tnRun = (b, t, cnt) => { (b.items || []).forEach(it => { if (cnt(it)) t = itNx(it, t); }); return t; };
+const itNos = (b, from) => { let c = from - 1; return (b.items || []).map(it => { if (itFo(it) || itRkN(it)) return 0; const L = wxLet(b, it); if (L && L !== 'a') return c + L; c = itNx(it, c); return L ? c + L : tnLab(it, c); }); };
 const blockVisible = (b, v) => (!v || v.grp === 'all' || !b.group || b.group === v.grp) && lvOk(b, v) && !(v && !v.pres && foOnly(b));
 // Aufgaben der gewählten Stufe: nur die Aufgaben dieser Stufe, mit dem Text für Basis oder Experte, wenn einer eingetragen ist
 const grpOk = (x, v) => !v || !v.grp || v.grp === 'all' || !x.grp || x.grp === v.grp;
