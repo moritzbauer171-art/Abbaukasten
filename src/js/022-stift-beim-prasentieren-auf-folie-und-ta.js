@@ -404,12 +404,21 @@ function openPres(start, opts = {}) {
   const tmReset = () => tmWarn('Zurücksetzen bricht ihn ab.', 'Zurücksetzen', tmResetNow);
   const tmResetNow = () => { clearInterval(T.id); T.run = false; const el2 = slide.querySelector('.pr-timer'); T.slide = el2 ? P.i : -1; T.full = T.left = el2 ? +el2.dataset.min * 60 : 0; tmShow(); };
   const fit = () => { const f = slide.querySelector('.pr-fit'), body = slide.querySelector('.pr-body'); slide.querySelectorAll('.tf-hid').forEach(e => e.classList.remove('tf-hid')); if (f && body && PR_MAX[S[P.i].k]) fitUp(f, body, PR_MAX[S[P.i].k]); tfDraw(slide); phbFit(slide); apply(); };
+  // Tabellen-Erwartungen aufdecken: je Tabelle die aufgedeckten Zellen („Zeile.Spalte“)
+  const TBR = {};
+  const tbrApply = r => { if (!r) return; r.querySelectorAll('[data-tbid]').forEach(t => { const S2 = TBR[t.dataset.tbid]; t.querySelectorAll('[data-tc]').forEach(c => c.classList.toggle('on', !!(S2 && S2.has(c.dataset.tc)))); }); };
+  const tbrSet = (bid, c, on) => { bid = String(bid || ''); if (!/^[\w-]{1,40}$/.test(bid)) return; const S2 = TBR[bid] = TBR[bid] || new Set();
+    const all = [...slide.querySelectorAll(`[data-tbid="${bid}"] [data-tc]`)].map(e => e.dataset.tc);
+    if (c === '*') { if (on == null) on = all.some(k => !S2.has(k)); all.forEach(k => (on ? S2.add(k) : S2.delete(k))); }
+    else { c = String(c || ''); if (!/^\d{1,3}\.\d{1,3}$/.test(c)) return; if (on == null) on = !S2.has(c); if (on) S2.add(c); else S2.delete(c); }
+    tbrApply(slide); if (awOk()) tbrApply(AW.document.querySelector('.pr-slide')); lfcHb(); };
+  const tbrState = () => { const o = {}; Object.keys(TBR).forEach(k => { if (TBR[k].size) o[k] = [...TBR[k]]; }); return o; };
   const show = () => {
     if (ytOn !== P.i) { ytOn = -1; if (typeof ytBig !== 'undefined' && ytBig) ytBigSet(false); }
     const sl = curSl(); const bar = S.bar || []; slide.className = 'pr-slide pr-k-' + sl.k + (prMin(sl) ? ' has-timer' : '') + (bar.length ? ' has-bar' : '');
     // eigene Farbe des Arbeitsblatts (falls gesetzt) für diese Folie
     if (sl.acc) { slide.style.setProperty('--acc', sl.acc.c); slide.style.setProperty('--acc-tint', sl.acc.t); } else { slide.style.removeProperty('--acc'); slide.style.removeProperty('--acc-tint'); }
-    slide.innerHTML = '<div class="pr-accent"></div>' + presSlideHTML(sl, bar) + presBarHTML(bar, sl.bi) + `<div class="pr-foot"><span>${foot}${sl.ab && sl.k !== 'abhead' ? ' · ' + esc(sl.ab) : ''}</span><span>${P.i + 1}</span></div>`;
+    slide.innerHTML = '<div class="pr-accent"></div>' + presSlideHTML(sl, bar) + presBarHTML(bar, sl.bi) + `<div class="pr-foot"><span>${foot}${sl.ab && sl.k !== 'abhead' ? ' · ' + esc(sl.ab) : ''}</span><span>${P.i + 1}</span></div>`; tbrApply(slide);
     P.max = Math.max(0, ...[...slide.querySelectorAll('[data-st]')].map(e => +e.dataset.st)); P.cur = 0;
     if (slide.querySelector('.pr-timer')) slide.insertAdjacentHTML('afterbegin', '<div class="pr-tbar" aria-hidden="true"><i></i></div>');
     const im = slide.querySelector('img.pr-img'); if (im && !im.complete) im.onload = fit;
@@ -509,6 +518,7 @@ function openPres(start, opts = {}) {
     { const fs = e.target.closest('[data-foshow]'); if (fs && foOn) { const f = FO.list.find(x => x.id === fs.dataset.foshow); if (f) { f._new = false; foBadge(); foShow([f]); } return; } }
     if (INK.eats(e)) return;
     if (TBo.click(e)) return;
+    { const tc = e.target.closest('.pr-slide [data-tc]'); const tt = tc && tc.closest('[data-tbid]'); if (tt) { tbrSet(tt.dataset.tbid, tc.dataset.tc); return; } }
     const b = e.target.closest('[data-p]'); if (!b) { if (e.target.closest('.pr-stage') && !e.target.closest('.pr-pop')) next(); return; }
     const k = b.dataset.p;
     if (k === 'next') next(); else if (k === 'prev') prev(); else if (k === 'close') close(); else if (k === 'tip') tip(); else if (k === 'eh') ehT();
@@ -545,7 +555,7 @@ function openPres(start, opts = {}) {
   function foPan() { return $p('.lf-pan'); }
   // Zustand für das Companion-Gerät
   var LFC = LFC || { sid: Math.random().toString(36).slice(2, 10), t: 0, pt: 0 };
-  function lfcState() { const pk = BOARD.pk; return { t: 'pres', v: LW_BUILD, sid: LFC.sid, sheet: state.sheet.id, title: plainText(state.sheet.meta.title || '') || 'Stunde', gp: !!pkOn, i: P.i, n: S.length, lab: S[P.i] ? tbStripLab(S[P.i]) : '', nx: S[P.i + 1] ? tbStripLab(S[P.i + 1]) : '', yt: slide && slide.querySelector('.pr-yt') && !BOARD.open ? (ytOn === P.i ? 'on' : 'ready') : '', ytbig: ytBig, ytauf: ytAuf, ythas: !!(slide && slide.querySelector('.pr-yt-auf')), tm: !!TBo.isOn(), cur: P.cur, max: P.max, up: +state.sheet.updatedAt || 0, board: BOARD.open ? BOARD.kind : '', bl: BL, tafel: { h: BOARD.s.h || 900, sy: BOARD.s.sy || 0, pat: BOARD.s.pat || 'kariert' }, pk: pkOn ? { q: pk.q, lab: pk.lab, either: !!pk.either, h: pk.h || 900, sy: pk.sy || 0 } : null }; }
+  function lfcState() { const pk = BOARD.pk; return { t: 'pres', v: LW_BUILD, sid: LFC.sid, sheet: state.sheet.id, title: plainText(state.sheet.meta.title || '') || 'Stunde', gp: !!pkOn, i: P.i, n: S.length, lab: S[P.i] ? tbStripLab(S[P.i]) : '', nx: S[P.i + 1] ? tbStripLab(S[P.i + 1]) : '', yt: slide && slide.querySelector('.pr-yt') && !BOARD.open ? (ytOn === P.i ? 'on' : 'ready') : '', ytbig: ytBig, ytauf: ytAuf, ythas: !!(slide && slide.querySelector('.pr-yt-auf')), tm: !!TBo.isOn(), cur: P.cur, max: P.max, tbr: tbrState(), up: +state.sheet.updatedAt || 0, board: BOARD.open ? BOARD.kind : '', bl: BL, tafel: { h: BOARD.s.h || 900, sy: BOARD.s.sy || 0, pat: BOARD.s.pat || 'kariert' }, pk: pkOn ? { q: pk.q, lab: pk.lab, either: !!pk.either, h: pk.h || 900, sy: pk.sy || 0 } : null }; }
   function lfcHb() { if (!foOn || !LFC) return; clearTimeout(LFC.t); LFC.t = setTimeout(() => { if (document.body.contains(ov)) { fotoSend(lfcState()); lfcTfl(); } }, 120); }
   function lfcFull(key) { if (!foOn) return; if (key === 'sl') { const sl0 = S[P.i]; if (sl0) fotoSend({ t: 'bfull', key, i: P.i, ink: INK.remote.keyed(inkKey(sl0)) }); return; } fotoSend({ t: 'bfull', key, ink: INK.remote.keyed(key === 'pk' ? 'pk' : BOARD.s.id) }); }
   function lfcTfl(force) { if (!foOn || !LFC || !LFC.peer || Date.now() - LFC.peer > 600000) return; const now = Date.now(); if (!force && now - (LFC.tt || 0) < 1500) { clearTimeout(LFC.tq); LFC.tq = setTimeout(() => lfcTfl(), 1500 - (now - (LFC.tt || 0)) + 20); return; }
@@ -588,6 +598,7 @@ function openPres(start, opts = {}) {
       else if (m.t === 'bsy') { const y = Math.round(Math.max(0, Math.min((bk.h || 900) - 900, +m.sy || 0))); if (cur) blankScroll(y); else { bk.sy = y; lfcHb(); } }
       else if (m.t === 'bmore') { if (cur) blankMore(); else { bk.h = (bk.h || 900) + 900; if (key === 'pk') pkSave(); lfcHb(); } }
       else if (m.t === 'tfc' || m.t === 'tfv' || m.t === 'tfd') { LFC.peer = Date.now(); if (TBo.remote(m)) setTimeout(() => lfcTfl(true), 60); }
+      else if (m.t === 'tbr') { LFC.peer = Date.now(); tbrSet(m.bid, m.c, m.on == null ? null : !!m.on); }
       else if (m.t === 'bpat') { if (inkPatOk(m.pat)) { BOARD.s.pat = m.pat; if (BOARD.open && BOARD.kind === 'tafel') show(); else lfcHb(); } }
       else if (m.t === 'nav') { if (m.a === 'slide') { if (BOARD.open) boardSet(false); if (BL) blank(BL); show(); lfcHb(); return; } if (m.a === 'goto') { const j = Math.max(0, Math.min(S.length - 1, +m.i || 0)); if (BOARD.open) boardSet(false); P.i = j; show(); lfcHb(); } else if (m.a === 'next') next(); else if (m.a === 'prev') prev(); else if (m.a === 'black') blank(BL || 's'); else if (m.a === 'ytplay') { if (ytOn !== P.i) ytPlay(); else ytCmd(awOk() ? AW.document : document, 'playVideo'); } else if (m.a === 'ytpause') ytCmd(awOk() ? AW.document : document, 'pauseVideo'); else if (m.a === 'ytstop') { if (ytOn === P.i) ytStop(); } else if (m.a === 'ytbig') { if (ytOn === P.i) ytBigSet(!ytBig); } else if (m.a === 'ytauf') { if (ytOn === P.i) ytAufSet(); } else if (m.a === 'mode') { const mb = $p('[data-p="mode"]'); if (mb) mb.click(); setTimeout(() => { lfcHb(); lfcTfl(true); }, 60); } }
     });

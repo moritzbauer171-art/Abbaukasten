@@ -61,7 +61,7 @@ function presParallel(G, off) {
     P.forEach(p => (p.segs[n] || []).forEach(x => out.push(x)));
     if (n === N) break;
     const here = P.filter(p => p.T[n]);
-    if (here.length > 1) { const cols = here.map(p => ({ g: '', name: p.g.lab, sub: p.g.title, items: p.T[n].items.map(it => ({ ...it, abl: p.g.lab })) })); const items = cols.flatMap(c => c.items); out.push({ k: 'tasks', bid: items[0].bid, mbids: here.map(p => p.T[n].bid), items, segs: [{ t: 'cols', cols }], abpar: true }); }
+    if (here.length > 1) { const cols = here.map(p => ({ g: '', name: p.g.lab, sub: p.g.title, items: p.T[n].items.map(it => ({ ...it, abl: p.g.lab })) })); const ps = parSegs(cols); out.push({ k: 'tasks', bid: ps.items[0].bid, mbids: here.map(p => p.T[n].bid), items: ps.items, segs: ps.segs, abpar: true }); }
     else here.forEach(p => out.push(p.T[n]));
   }
   out.forEach(x => { x.ab = labs; }); return out;

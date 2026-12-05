@@ -117,6 +117,7 @@ function lfcStart(O = {}) {
     const sl = host.querySelector('.pr-slide'); setAccent(host.firstChild, SL.sh.meta);
     try { const f = sl.querySelector('.pr-fit'), body = sl.querySelector('.pr-body'); if (f && body && PR_MAX[x.k]) fitUp(f, body, PR_MAX[x.k]); tfDraw(sl); phbFit(sl); } catch {}
     if (steps != null) sl.querySelectorAll('[data-st]').forEach(e => e.classList.toggle('tf-hid', +e.dataset.st > steps));
+    tbrPaint(host);
   });
   const slPaintTm = (host, i, w, steps) => withSh(() => {
     const x = SL.S[i]; if (!x) { host.innerHTML = ''; return; } const bar = SL.S.bar || [];
@@ -124,7 +125,13 @@ function lfcStart(O = {}) {
     const sl = host.querySelector('.pr-slide'); setAccent(host.querySelector('.lfc-prw'), SL.sh.meta);
     try { const f = sl.querySelector('.pr-fit'), body = sl.querySelector('.pr-body'); if (f && body && PR_MAX[x.k]) fitUp(f, body, PR_MAX[x.k]); tfDraw(sl); phbFit(sl); } catch {}
     if (steps != null) sl.querySelectorAll('[data-st]').forEach(e => e.classList.toggle('tf-hid', +e.dataset.st > steps));
+    tbrPaint(host);
   });
+  // Tabellen mit Erwartungen: hier alle Lösungen sichtbar, aufgedeckte farbig (Zustand kommt vom Rechner)
+  const tbrPaint = r => { if (!r) return; r.querySelectorAll('.pr-slide').forEach(s => s.classList.add('lfc-sol'));
+    const o = (PR && PR.tbr) || {}; r.querySelectorAll('[data-tbid]').forEach(t => { const L = o[t.dataset.tbid] || []; t.querySelectorAll('[data-tc]').forEach(c => c.classList.toggle('on', L.includes(c.dataset.tc))); }); };
+  // Die Folie liegt unter der Zeichenfläche und nimmt keine Zeiger an: Zelle über ihre Lage finden
+  const tbrHit = (x, y) => [...main.querySelectorAll('.lfc-sl [data-tbid] [data-tc]')].find(c => { const r = c.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; }) || null;
   const tflUpd = () => { const t = main.querySelector('.lfc-prw .pr-stage > .tfl'); if (!t || !TF) return false; t.className = TF.cls; t.innerHTML = TF.html; main.querySelector('.lfc-prw').style.setProperty('--tbg', TF.bg); return true; };
   // Notizen der aktuellen Folie für die Referentenansicht (nur auf diesem Gerät)
   const impOf = i => (SL.S && SL.S[i] && SL.sh ? slImp(SL.sh, SL.S[i]) : '');
@@ -198,7 +205,11 @@ function lfcStart(O = {}) {
     const swipeEnd = e => { if (!sw) return; const dx = e.clientX - sw.x, dy = e.clientY - sw.y, r = b.getBoundingClientRect(); const s0 = sw; sw = null;
       if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.3) { nav(dx < 0 ? 'next' : 'prev'); return; }
       if (dy < -90 && s0.y > r.bottom - 120) { overview(true); return; }
-      if (Math.abs(dx) < 12 && Math.abs(dy) < 12 && Date.now() - s0.t < 450) { const fx = (e.clientX - r.left) / r.width; if (PR && PR.yt === 'ready' && fx > .3 && fx < .7) { nav('ytplay'); return; } if (fx < 1 / 3) nav('prev'); else if (fx > 2 / 3) nav('next'); else topShow(); } };
+      if (Math.abs(dx) < 12 && Math.abs(dy) < 12 && Date.now() - s0.t < 450) {
+        { const c = tbrHit(e.clientX, e.clientY); if (c) { const on = !c.classList.contains('on'); c.classList.toggle('on', on); c.classList.add('tm-tap'); setTimeout(() => c.classList.remove('tm-tap'), 260);
+          if (PR) { PR.tbr = PR.tbr || {}; const bid = c.closest('[data-tbid]').dataset.tbid, L = PR.tbr[bid] = (PR.tbr[bid] || []).filter(k => k !== c.dataset.tc); if (on) L.push(c.dataset.tc); }
+          send({ t: 'tbr', bid: c.closest('[data-tbid]').dataset.tbid, c: c.dataset.tc, on: on ? 1 : 0 }); return; } }
+        const fx = (e.clientX - r.left) / r.width; if (PR && PR.yt === 'ready' && fx > .3 && fx < .7) { nav('ytplay'); return; } if (fx < 1 / 3) nav('prev'); else if (fx > 2 / 3) nav('next'); else topShow(); } };
     // Tafelansicht bedienen: Finger auf einem Werkzeug oder der Ablaufleiste tippt bzw. verschiebt es am Rechner
     let tmd = null;
     const tmHit = e => { if (tab !== 'fol' || !PR || !PR.tm || !TF || e.pointerType === 'pen' || !(T.pen || T.tool === 'nav')) return null; const cv = main.querySelector('.lfc-cv'); if (cv) cv.style.pointerEvents = 'none'; b.classList.add('tmh');
@@ -349,7 +360,7 @@ function lfcStart(O = {}) {
   const takePres = m => {
     // Laptop hat eine neuere Fassung: die Companion-Seite einmal neu laden (nicht mitten im Schreiben)
     if (page && m.v && m.v !== LW_BUILD && !T.live) { let tried = ''; try { tried = sessionStorage.getItem('lfc.reload') || ''; } catch {} if (tried !== m.v) { try { sessionStorage.setItem('lfc.reload', m.v); } catch {} location.reload(); return; } }
-    const old = PR || {}; const was = live(); PR = m; lastHb = Date.now();
+    const old = PR || {}; const was = live(); PR = m; lastHb = Date.now(); if (tab === 'fol' && JSON.stringify(old.tbr || {}) !== JSON.stringify(m.tbr || {})) tbrPaint(main);
     const panning = Date.now() - T.panT < 900;
     if (m.tafel) { B.tafel.h = m.tafel.h || 900; B.tafel.pat = m.tafel.pat || 'kariert'; if (!panning) B.tafel.sy = m.tafel.sy || 0; }
     if (m.pk) { Object.assign(B.pk, { q: m.pk.q || '', lab: m.pk.lab || ['Pro', 'Contra'], either: !!m.pk.either, h: m.pk.h || 900 }); if (!panning) B.pk.sy = m.pk.sy || 0; }

@@ -190,3 +190,14 @@ def test_eigene_folie_fett(lw):
         if 'Wortwahl' in pg.locator('.pr .pr-slide').inner_text(): break
         pg.keyboard.press('ArrowRight'); pg.wait_for_timeout(300)
     assert pg.locator('.pr .pr-slide .pr-task b', has_text='die Wortwahl').count() == 1
+
+def test_parallele_abs_gleiche_auftraege_einmal(lw):
+    # Parallele ABs (Fenster-/Wandseite): gleiche Aufträge stehen einmal über die ganze Breite, nur abweichende in Spalten
+    pg = lw.open(); lw.new_lesson(pg)
+    tA = {'id': 'ta', 'type': 'tasks', 'title': '', 'items': [{'text': 'Lesen Sie den Chat.', 'soz': 'ea'}, {'text': 'Analysieren Sie MyAI.', 'soz': 'ga'}, {'text': 'Präsentieren Sie Ihre Ergebnisse.', 'soz': 'ga'}]}
+    lw.setup(pg, [tA]); pg.evaluate("__S.sheet.meta.title = 'Fensterseite'; __RE()")
+    pg.evaluate("""(() => { const P = __S.sheet; P.abs = [{ id: 'ab1', active: true, meta: { par: true } }, { id: 'ab2', meta: { nr: '', title: 'Wandseite', topic: '', par: true }, zrefs: [],
+      blocks: [{ id: 'tb', type: 'tasks', title: '', items: [{ text: 'Lesen Sie den Chat.', soz: 'ea' }, { text: 'Analysieren Sie MetaAI.', soz: 'ga' }, { text: 'Präsentieren Sie Ihre Ergebnisse.', soz: 'ga' }] }] }]; P.meta.par = true; P.abActive = 0; P.stunde = { title: 'Chatbots' }; __RE(); __RP(); })()""")
+    pg.wait_for_timeout(500)
+    S = pg.evaluate("__PS(true).filter(s => s.k === 'tasks' && s.abpar).map(s => s.segs.map(g => g.t + ':' + (g.t === 'rows' ? g.items.length : g.cols.map(c => c.items.length).join('/'))).join(' '))")
+    assert S == ['rows:1 cols:1/1 rows:1'], S

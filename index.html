@@ -3658,6 +3658,18 @@ html[data-prvt]::view-transition-old(root){display:none}html[data-prvt]::view-tr
 .task-ed-h input.no-in:focus{outline:2px solid var(--acc,#2B45B8);outline-offset:1px}
 .task-ed-h input.no-in:focus::placeholder{opacity:.45}
 .task-ed-h input.no-in.own{background:var(--tinte-soft);color:var(--tinte);box-shadow:inset 0 0 0 1.5px var(--tinte)}
+/* Tabellen-Erwartungen auf der Folie: verdeckt, aufgedeckt per Klick bzw. Companion */
+.pr-tsol{display:none;color:var(--acc);font-weight:600}
+.pr-tsol ul{margin:0;padding-left:1.1em}
+.pr-tq{cursor:pointer}
+.pr-tq.on .pr-tsol{display:block;animation:prTsol .35s ease-out}
+@keyframes prTsol{from{opacity:0;transform:translateY(.25em)}to{opacity:1;transform:none}}
+/* Companion: alle Lösungen sichtbar, noch verdeckte blass mit gestricheltem Rand, aufgedeckte grün */
+.lfc-sol .pr-tq .pr-tsol{display:block;animation:none;opacity:.5;color:#475467;font-weight:500}
+.lfc-sol .pr-tq{outline:3px dashed rgba(43,69,184,.35);outline-offset:-5px}
+.lfc-sol .pr-tq.on{outline:0;background:#DCFAE6 !important;box-shadow:inset 0 0 0 4px #17B26A}
+.lfc-sol .pr-tq.on .pr-tsol{opacity:1;color:#067647;font-weight:700}
+.lfc-sol .pr-tq.tm-tap{filter:brightness(.9)}
 /* ===== Startseite ===== */
 #home-root:empty{display:none}
 .hm{position:fixed;inset:0;z-index:38;background:var(--desk);overflow:auto;-webkit-overflow-scrolling:touch;contain:layout paint}
@@ -4261,7 +4273,7 @@ body.home-on{overflow:hidden}
 (() => {
 'use strict';
 
-const LW_BUILD = 'acb27f912d';
+const LW_BUILD = '3010d5e48e';
 /* ================= Grundlagen ================= */
 const MMPX = 96 / 25.4;
 // Digitale Fassung per Link (…/#d=ID): Die Seite zeigt nur das Blatt für Schülerinnen und Schüler
@@ -7185,7 +7197,7 @@ function presParallel(G, off) {
     P.forEach(p => (p.segs[n] || []).forEach(x => out.push(x)));
     if (n === N) break;
     const here = P.filter(p => p.T[n]);
-    if (here.length > 1) { const cols = here.map(p => ({ g: '', name: p.g.lab, sub: p.g.title, items: p.T[n].items.map(it => ({ ...it, abl: p.g.lab })) })); const items = cols.flatMap(c => c.items); out.push({ k: 'tasks', bid: items[0].bid, mbids: here.map(p => p.T[n].bid), items, segs: [{ t: 'cols', cols }], abpar: true }); }
+    if (here.length > 1) { const cols = here.map(p => ({ g: '', name: p.g.lab, sub: p.g.title, items: p.T[n].items.map(it => ({ ...it, abl: p.g.lab })) })); const ps = parSegs(cols); out.push({ k: 'tasks', bid: ps.items[0].bid, mbids: here.map(p => p.T[n].bid), items: ps.items, segs: ps.segs, abpar: true }); }
     else here.forEach(p => out.push(p.T[n]));
   }
   out.forEach(x => { x.ab = labs; }); return out;
@@ -7753,7 +7765,8 @@ function tsKick(s, m) {
   const its = s.items; const nos = its.map(x => x.no).filter(Boolean); const cons = nos.every((n, i) => !i || n === nos[i - 1] + 1); const one = its.length === 1 ? its[0] : null; const ng = tsCols(s);
   if (s.abpar && s.parIn) { const ns = [...new Set(its.map(x => x.no).filter(Boolean))].sort((a, b) => a - b);
     return [ns.length === 1 ? 'Aufgabe ' + ns[0] : ns.length ? 'Aufgaben ' + ns[0] + '–' + ns[ns.length - 1] : '', 'Arbeitsteilig · ' + s.ngr + ' Gruppen parallel'].filter(Boolean).join(' · '); }
-  if (s.abpar) { const C = s.segs[0].cols.map(c => c.items.map(x => x.no).filter(Boolean).join(',')); const ns = s.segs[0].cols[0].items.map(x => x.no).filter(Boolean);
+  if (s.abpar) { const cs = s.segs.filter(g => g.t === 'cols'); const C = cs.length ? cs[0].cols.map(c => cs.map(g => g.cols[cs[0].cols.indexOf(c)] || { items: [] }).flatMap(g => g.items).map(x => x.no).filter(Boolean).join(',')) : [''];
+    const ns = [...new Set(its.map(x => x.no).filter(Boolean))].sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
     const same = C.every(x => x === C[0]) && ns.length; return [same ? (ns.length === 1 ? 'Aufgabe ' + ns[0] : 'Aufgaben ' + ns[0] + '–' + ns[ns.length - 1]) : '', 'Arbeitsteilig · ' + ng + ' ABs' + ' parallel'].filter(Boolean).join(' · '); }
   const wxN = [...new Set(its.filter(x => x.wx).map(x => x.no))]; const nos2 = [...new Set(nos)];
   const num = tsHaAll(s) || !nos.length ? '' : wxN.length && nos2.length === 1 ? 'Wahlaufgabe ' + nos2[0] : nos2.length === 1 ? 'Aufgabe ' + nos2[0] : 'Aufgaben ' + (nos2.every((n, i) => !i || n === nos2[i - 1] + 1) ? nos2[0] + '–' + nos2[nos2.length - 1] : nos2.join(', '));
@@ -7846,7 +7859,10 @@ function presSlideHTML(s, bar) {
     case 'quote': return `<div class="pr-body"><div class="pr-fit pr-quote"><div class="pr-q">${parasHTML(s.b.text || '')}</div>${s.b.author ? `<div class="pr-auth">${inlineHTML(s.b.author)}</div>` : ''}</div></div>`;
     case 'chat': return (s.b.title ? presHead('', inlineHTML(s.b.title), '') : '') + `<div class="pr-body pr-chatw"><div class="pr-fit">${chatHTML({ ...s.b, title: '' }, '')}</div></div>`;
     case 'image': return (s.b.caption ? presHead('', inlineHTML(s.b.caption), '') : '') + `<div class="pr-body pr-imgb${bubOn(s.b) ? ' pr-bub' : ''}">${bubOn(s.b) ? bubStage(s.b, 'fol') : `<img class="pr-img" src="${esc(s.b.src)}" alt="${esc(plainText(s.b.caption || 'Bild'))}">`}</div>${s.b.source ? `<div class="pr-src">${inlineHTML(s.b.source)}</div>` : ''}`;
-    case 'table': { const b = s.b; return presHead('Tabelle', esc(b.title || ''), '') + `<div class="pr-body"><div class="pr-fit"><table class="pr-tbl">${b.cols.some(c => String(c).trim()) ? `<tr>${b.cols.map((c, i) => `<th${tbBg(b, 'h', i) ? ` style="background:${tbBg(b, 'h', i)}"` : ''}>${inlineHTML(prCk(c))}</th>`).join('')}</tr>` : ''}${(b.rows || []).map((r, ri) => `<tr>${b.cols.map((_, i) => `<td${tbBg(b, ri, i) ? ` style="background:${tbBg(b, ri, i)}"` : ''}>${inlineHTML(prCk(r[i]))}</td>`).join('')}</tr>`).join('')}</table></div></div>`; }
+    case 'table': { const b = s.b; return presHead('Tabelle', esc(b.title || ''), '') + `<div class="pr-body"><div class="pr-fit"><table class="pr-tbl" data-tbid="${esc(b.id)}">${b.cols.some(c => String(c).trim()) ? `<tr>${b.cols.map((c, i) => `<th${tbBg(b, 'h', i) ? ` style="background:${tbBg(b, 'h', i)}"` : ''}>${inlineHTML(prCk(c))}</th>`).join('')}</tr>` : ''}${(b.rows || []).map((r, ri) => `<tr>${b.cols.map((_, i) => { const eh = tbEh(b, ri, i);
+        // Erwartung aus dem EWH-Modus: auf der Folie verdeckt, wird per Klick am Rechner oder Tippen auf dem Companion aufgedeckt
+        const sol = eh.length ? `<div class="pr-tsol">${eh.length > 1 ? `<ul>${eh.map(x => `<li>${inlineHTML(x)}</li>`).join('')}</ul>` : inlineHTML(eh[0])}</div>` : '';
+        return `<td${eh.length ? ` class="pr-tq" data-tc="${ri}.${i}"` : ''}${tbBg(b, ri, i) ? ` style="background:${tbBg(b, ri, i)}"` : ''}>${inlineHTML(prCk(r[i]))}${sol}</td>`; }).join('')}</tr>`).join('')}</table></div></div>`; }
     case 'phr': return presHead('', inlineHTML(s.b.title || 'Formulierungshilfen'), '') + `<div class="pr-body"><div class="pr-fit pr-phr">${phrGroups(s.b).map(g => `<div>${g.head ? `<b>${inlineHTML(g.head)}</b>` : ''}<ul>${g.lines.map(l => `<li>${inlineHTML(l)}</li>`).join('')}</ul></div>`).join('')}</div></div>`;
     case 'match': { const M = s.M; return presHead(s.b.sort ? 'Sortieren' : 'Zuordnen', inlineHTML(s.b.title || ''), '') + `<div class="pr-body"><div class="pr-fit pr-match"><ul>${M.left.map((x, i) => `<li><b>${i + 1}</b>${inlineHTML(x.a)}</li>`).join('')}</ul><ul>${M.right.map((x, i) => `<li><b>${String.fromCharCode(65 + i)}</b>${inlineHTML(x.b)}</li>`).join('')}</ul></div></div>`; }
     case 'qr': return presHead('', 'Digitale Fassung', '') + `<div class="pr-body pr-qrb"><img src="${QR.dataURL(s.link, 10)}" alt="QR-Code zur digitalen Fassung"><div>${esc(s.link)}</div></div>`;
@@ -9035,12 +9051,21 @@ function openPres(start, opts = {}) {
   const tmReset = () => tmWarn('Zurücksetzen bricht ihn ab.', 'Zurücksetzen', tmResetNow);
   const tmResetNow = () => { clearInterval(T.id); T.run = false; const el2 = slide.querySelector('.pr-timer'); T.slide = el2 ? P.i : -1; T.full = T.left = el2 ? +el2.dataset.min * 60 : 0; tmShow(); };
   const fit = () => { const f = slide.querySelector('.pr-fit'), body = slide.querySelector('.pr-body'); slide.querySelectorAll('.tf-hid').forEach(e => e.classList.remove('tf-hid')); if (f && body && PR_MAX[S[P.i].k]) fitUp(f, body, PR_MAX[S[P.i].k]); tfDraw(slide); phbFit(slide); apply(); };
+  // Tabellen-Erwartungen aufdecken: je Tabelle die aufgedeckten Zellen („Zeile.Spalte“)
+  const TBR = {};
+  const tbrApply = r => { if (!r) return; r.querySelectorAll('[data-tbid]').forEach(t => { const S2 = TBR[t.dataset.tbid]; t.querySelectorAll('[data-tc]').forEach(c => c.classList.toggle('on', !!(S2 && S2.has(c.dataset.tc)))); }); };
+  const tbrSet = (bid, c, on) => { bid = String(bid || ''); if (!/^[\w-]{1,40}$/.test(bid)) return; const S2 = TBR[bid] = TBR[bid] || new Set();
+    const all = [...slide.querySelectorAll(`[data-tbid="${bid}"] [data-tc]`)].map(e => e.dataset.tc);
+    if (c === '*') { if (on == null) on = all.some(k => !S2.has(k)); all.forEach(k => (on ? S2.add(k) : S2.delete(k))); }
+    else { c = String(c || ''); if (!/^\d{1,3}\.\d{1,3}$/.test(c)) return; if (on == null) on = !S2.has(c); if (on) S2.add(c); else S2.delete(c); }
+    tbrApply(slide); if (awOk()) tbrApply(AW.document.querySelector('.pr-slide')); lfcHb(); };
+  const tbrState = () => { const o = {}; Object.keys(TBR).forEach(k => { if (TBR[k].size) o[k] = [...TBR[k]]; }); return o; };
   const show = () => {
     if (ytOn !== P.i) { ytOn = -1; if (typeof ytBig !== 'undefined' && ytBig) ytBigSet(false); }
     const sl = curSl(); const bar = S.bar || []; slide.className = 'pr-slide pr-k-' + sl.k + (prMin(sl) ? ' has-timer' : '') + (bar.length ? ' has-bar' : '');
     // eigene Farbe des Arbeitsblatts (falls gesetzt) für diese Folie
     if (sl.acc) { slide.style.setProperty('--acc', sl.acc.c); slide.style.setProperty('--acc-tint', sl.acc.t); } else { slide.style.removeProperty('--acc'); slide.style.removeProperty('--acc-tint'); }
-    slide.innerHTML = '<div class="pr-accent"></div>' + presSlideHTML(sl, bar) + presBarHTML(bar, sl.bi) + `<div class="pr-foot"><span>${foot}${sl.ab && sl.k !== 'abhead' ? ' · ' + esc(sl.ab) : ''}</span><span>${P.i + 1}</span></div>`;
+    slide.innerHTML = '<div class="pr-accent"></div>' + presSlideHTML(sl, bar) + presBarHTML(bar, sl.bi) + `<div class="pr-foot"><span>${foot}${sl.ab && sl.k !== 'abhead' ? ' · ' + esc(sl.ab) : ''}</span><span>${P.i + 1}</span></div>`; tbrApply(slide);
     P.max = Math.max(0, ...[...slide.querySelectorAll('[data-st]')].map(e => +e.dataset.st)); P.cur = 0;
     if (slide.querySelector('.pr-timer')) slide.insertAdjacentHTML('afterbegin', '<div class="pr-tbar" aria-hidden="true"><i></i></div>');
     const im = slide.querySelector('img.pr-img'); if (im && !im.complete) im.onload = fit;
@@ -9140,6 +9165,7 @@ function openPres(start, opts = {}) {
     { const fs = e.target.closest('[data-foshow]'); if (fs && foOn) { const f = FO.list.find(x => x.id === fs.dataset.foshow); if (f) { f._new = false; foBadge(); foShow([f]); } return; } }
     if (INK.eats(e)) return;
     if (TBo.click(e)) return;
+    { const tc = e.target.closest('.pr-slide [data-tc]'); const tt = tc && tc.closest('[data-tbid]'); if (tt) { tbrSet(tt.dataset.tbid, tc.dataset.tc); return; } }
     const b = e.target.closest('[data-p]'); if (!b) { if (e.target.closest('.pr-stage') && !e.target.closest('.pr-pop')) next(); return; }
     const k = b.dataset.p;
     if (k === 'next') next(); else if (k === 'prev') prev(); else if (k === 'close') close(); else if (k === 'tip') tip(); else if (k === 'eh') ehT();
@@ -9176,7 +9202,7 @@ function openPres(start, opts = {}) {
   function foPan() { return $p('.lf-pan'); }
   // Zustand für das Companion-Gerät
   var LFC = LFC || { sid: Math.random().toString(36).slice(2, 10), t: 0, pt: 0 };
-  function lfcState() { const pk = BOARD.pk; return { t: 'pres', v: LW_BUILD, sid: LFC.sid, sheet: state.sheet.id, title: plainText(state.sheet.meta.title || '') || 'Stunde', gp: !!pkOn, i: P.i, n: S.length, lab: S[P.i] ? tbStripLab(S[P.i]) : '', nx: S[P.i + 1] ? tbStripLab(S[P.i + 1]) : '', yt: slide && slide.querySelector('.pr-yt') && !BOARD.open ? (ytOn === P.i ? 'on' : 'ready') : '', ytbig: ytBig, ytauf: ytAuf, ythas: !!(slide && slide.querySelector('.pr-yt-auf')), tm: !!TBo.isOn(), cur: P.cur, max: P.max, up: +state.sheet.updatedAt || 0, board: BOARD.open ? BOARD.kind : '', bl: BL, tafel: { h: BOARD.s.h || 900, sy: BOARD.s.sy || 0, pat: BOARD.s.pat || 'kariert' }, pk: pkOn ? { q: pk.q, lab: pk.lab, either: !!pk.either, h: pk.h || 900, sy: pk.sy || 0 } : null }; }
+  function lfcState() { const pk = BOARD.pk; return { t: 'pres', v: LW_BUILD, sid: LFC.sid, sheet: state.sheet.id, title: plainText(state.sheet.meta.title || '') || 'Stunde', gp: !!pkOn, i: P.i, n: S.length, lab: S[P.i] ? tbStripLab(S[P.i]) : '', nx: S[P.i + 1] ? tbStripLab(S[P.i + 1]) : '', yt: slide && slide.querySelector('.pr-yt') && !BOARD.open ? (ytOn === P.i ? 'on' : 'ready') : '', ytbig: ytBig, ytauf: ytAuf, ythas: !!(slide && slide.querySelector('.pr-yt-auf')), tm: !!TBo.isOn(), cur: P.cur, max: P.max, tbr: tbrState(), up: +state.sheet.updatedAt || 0, board: BOARD.open ? BOARD.kind : '', bl: BL, tafel: { h: BOARD.s.h || 900, sy: BOARD.s.sy || 0, pat: BOARD.s.pat || 'kariert' }, pk: pkOn ? { q: pk.q, lab: pk.lab, either: !!pk.either, h: pk.h || 900, sy: pk.sy || 0 } : null }; }
   function lfcHb() { if (!foOn || !LFC) return; clearTimeout(LFC.t); LFC.t = setTimeout(() => { if (document.body.contains(ov)) { fotoSend(lfcState()); lfcTfl(); } }, 120); }
   function lfcFull(key) { if (!foOn) return; if (key === 'sl') { const sl0 = S[P.i]; if (sl0) fotoSend({ t: 'bfull', key, i: P.i, ink: INK.remote.keyed(inkKey(sl0)) }); return; } fotoSend({ t: 'bfull', key, ink: INK.remote.keyed(key === 'pk' ? 'pk' : BOARD.s.id) }); }
   function lfcTfl(force) { if (!foOn || !LFC || !LFC.peer || Date.now() - LFC.peer > 600000) return; const now = Date.now(); if (!force && now - (LFC.tt || 0) < 1500) { clearTimeout(LFC.tq); LFC.tq = setTimeout(() => lfcTfl(), 1500 - (now - (LFC.tt || 0)) + 20); return; }
@@ -9219,6 +9245,7 @@ function openPres(start, opts = {}) {
       else if (m.t === 'bsy') { const y = Math.round(Math.max(0, Math.min((bk.h || 900) - 900, +m.sy || 0))); if (cur) blankScroll(y); else { bk.sy = y; lfcHb(); } }
       else if (m.t === 'bmore') { if (cur) blankMore(); else { bk.h = (bk.h || 900) + 900; if (key === 'pk') pkSave(); lfcHb(); } }
       else if (m.t === 'tfc' || m.t === 'tfv' || m.t === 'tfd') { LFC.peer = Date.now(); if (TBo.remote(m)) setTimeout(() => lfcTfl(true), 60); }
+      else if (m.t === 'tbr') { LFC.peer = Date.now(); tbrSet(m.bid, m.c, m.on == null ? null : !!m.on); }
       else if (m.t === 'bpat') { if (inkPatOk(m.pat)) { BOARD.s.pat = m.pat; if (BOARD.open && BOARD.kind === 'tafel') show(); else lfcHb(); } }
       else if (m.t === 'nav') { if (m.a === 'slide') { if (BOARD.open) boardSet(false); if (BL) blank(BL); show(); lfcHb(); return; } if (m.a === 'goto') { const j = Math.max(0, Math.min(S.length - 1, +m.i || 0)); if (BOARD.open) boardSet(false); P.i = j; show(); lfcHb(); } else if (m.a === 'next') next(); else if (m.a === 'prev') prev(); else if (m.a === 'black') blank(BL || 's'); else if (m.a === 'ytplay') { if (ytOn !== P.i) ytPlay(); else ytCmd(awOk() ? AW.document : document, 'playVideo'); } else if (m.a === 'ytpause') ytCmd(awOk() ? AW.document : document, 'pauseVideo'); else if (m.a === 'ytstop') { if (ytOn === P.i) ytStop(); } else if (m.a === 'ytbig') { if (ytOn === P.i) ytBigSet(!ytBig); } else if (m.a === 'ytauf') { if (ytOn === P.i) ytAufSet(); } else if (m.a === 'mode') { const mb = $p('[data-p="mode"]'); if (mb) mb.click(); setTimeout(() => { lfcHb(); lfcTfl(true); }, 60); } }
     });
@@ -18254,6 +18281,7 @@ function lfcStart(O = {}) {
     const sl = host.querySelector('.pr-slide'); setAccent(host.firstChild, SL.sh.meta);
     try { const f = sl.querySelector('.pr-fit'), body = sl.querySelector('.pr-body'); if (f && body && PR_MAX[x.k]) fitUp(f, body, PR_MAX[x.k]); tfDraw(sl); phbFit(sl); } catch {}
     if (steps != null) sl.querySelectorAll('[data-st]').forEach(e => e.classList.toggle('tf-hid', +e.dataset.st > steps));
+    tbrPaint(host);
   });
   const slPaintTm = (host, i, w, steps) => withSh(() => {
     const x = SL.S[i]; if (!x) { host.innerHTML = ''; return; } const bar = SL.S.bar || [];
@@ -18261,7 +18289,13 @@ function lfcStart(O = {}) {
     const sl = host.querySelector('.pr-slide'); setAccent(host.querySelector('.lfc-prw'), SL.sh.meta);
     try { const f = sl.querySelector('.pr-fit'), body = sl.querySelector('.pr-body'); if (f && body && PR_MAX[x.k]) fitUp(f, body, PR_MAX[x.k]); tfDraw(sl); phbFit(sl); } catch {}
     if (steps != null) sl.querySelectorAll('[data-st]').forEach(e => e.classList.toggle('tf-hid', +e.dataset.st > steps));
+    tbrPaint(host);
   });
+  // Tabellen mit Erwartungen: hier alle Lösungen sichtbar, aufgedeckte farbig (Zustand kommt vom Rechner)
+  const tbrPaint = r => { if (!r) return; r.querySelectorAll('.pr-slide').forEach(s => s.classList.add('lfc-sol'));
+    const o = (PR && PR.tbr) || {}; r.querySelectorAll('[data-tbid]').forEach(t => { const L = o[t.dataset.tbid] || []; t.querySelectorAll('[data-tc]').forEach(c => c.classList.toggle('on', L.includes(c.dataset.tc))); }); };
+  // Die Folie liegt unter der Zeichenfläche und nimmt keine Zeiger an: Zelle über ihre Lage finden
+  const tbrHit = (x, y) => [...main.querySelectorAll('.lfc-sl [data-tbid] [data-tc]')].find(c => { const r = c.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; }) || null;
   const tflUpd = () => { const t = main.querySelector('.lfc-prw .pr-stage > .tfl'); if (!t || !TF) return false; t.className = TF.cls; t.innerHTML = TF.html; main.querySelector('.lfc-prw').style.setProperty('--tbg', TF.bg); return true; };
   // Notizen der aktuellen Folie für die Referentenansicht (nur auf diesem Gerät)
   const impOf = i => (SL.S && SL.S[i] && SL.sh ? slImp(SL.sh, SL.S[i]) : '');
@@ -18335,7 +18369,11 @@ function lfcStart(O = {}) {
     const swipeEnd = e => { if (!sw) return; const dx = e.clientX - sw.x, dy = e.clientY - sw.y, r = b.getBoundingClientRect(); const s0 = sw; sw = null;
       if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.3) { nav(dx < 0 ? 'next' : 'prev'); return; }
       if (dy < -90 && s0.y > r.bottom - 120) { overview(true); return; }
-      if (Math.abs(dx) < 12 && Math.abs(dy) < 12 && Date.now() - s0.t < 450) { const fx = (e.clientX - r.left) / r.width; if (PR && PR.yt === 'ready' && fx > .3 && fx < .7) { nav('ytplay'); return; } if (fx < 1 / 3) nav('prev'); else if (fx > 2 / 3) nav('next'); else topShow(); } };
+      if (Math.abs(dx) < 12 && Math.abs(dy) < 12 && Date.now() - s0.t < 450) {
+        { const c = tbrHit(e.clientX, e.clientY); if (c) { const on = !c.classList.contains('on'); c.classList.toggle('on', on); c.classList.add('tm-tap'); setTimeout(() => c.classList.remove('tm-tap'), 260);
+          if (PR) { PR.tbr = PR.tbr || {}; const bid = c.closest('[data-tbid]').dataset.tbid, L = PR.tbr[bid] = (PR.tbr[bid] || []).filter(k => k !== c.dataset.tc); if (on) L.push(c.dataset.tc); }
+          send({ t: 'tbr', bid: c.closest('[data-tbid]').dataset.tbid, c: c.dataset.tc, on: on ? 1 : 0 }); return; } }
+        const fx = (e.clientX - r.left) / r.width; if (PR && PR.yt === 'ready' && fx > .3 && fx < .7) { nav('ytplay'); return; } if (fx < 1 / 3) nav('prev'); else if (fx > 2 / 3) nav('next'); else topShow(); } };
     // Tafelansicht bedienen: Finger auf einem Werkzeug oder der Ablaufleiste tippt bzw. verschiebt es am Rechner
     let tmd = null;
     const tmHit = e => { if (tab !== 'fol' || !PR || !PR.tm || !TF || e.pointerType === 'pen' || !(T.pen || T.tool === 'nav')) return null; const cv = main.querySelector('.lfc-cv'); if (cv) cv.style.pointerEvents = 'none'; b.classList.add('tmh');
@@ -18486,7 +18524,7 @@ function lfcStart(O = {}) {
   const takePres = m => {
     // Laptop hat eine neuere Fassung: die Companion-Seite einmal neu laden (nicht mitten im Schreiben)
     if (page && m.v && m.v !== LW_BUILD && !T.live) { let tried = ''; try { tried = sessionStorage.getItem('lfc.reload') || ''; } catch {} if (tried !== m.v) { try { sessionStorage.setItem('lfc.reload', m.v); } catch {} location.reload(); return; } }
-    const old = PR || {}; const was = live(); PR = m; lastHb = Date.now();
+    const old = PR || {}; const was = live(); PR = m; lastHb = Date.now(); if (tab === 'fol' && JSON.stringify(old.tbr || {}) !== JSON.stringify(m.tbr || {})) tbrPaint(main);
     const panning = Date.now() - T.panT < 900;
     if (m.tafel) { B.tafel.h = m.tafel.h || 900; B.tafel.pat = m.tafel.pat || 'kariert'; if (!panning) B.tafel.sy = m.tafel.sy || 0; }
     if (m.pk) { Object.assign(B.pk, { q: m.pk.q || '', lab: m.pk.lab || ['Pro', 'Contra'], either: !!m.pk.either, h: m.pk.h || 900 }); if (!panning) B.pk.sy = m.pk.sy || 0; }
