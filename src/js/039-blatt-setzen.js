@@ -65,7 +65,11 @@ function buildBlock(b, ctx) {
       return { type: 'phrases', el: put(`<div class="blk blk-phr c${cols}"><div class="phr-h">${PHR_ICON}<span>${inlineHTML(b.title || 'Formulierungshilfen')}</span></div><div class="phr-grid">${(gs.length ? gs : [{ head: '', lines: ['Formulierung …'] }]).map(g => `<div class="phr-g${g.lines.length > 3 ? ' long' : ''}">${g.head ? `<div class="phr-gh">${inlineHTML(g.head)}</div>` : ''}<ul>${g.lines.map(l => `<li>${inlineHTML(l)}</li>`).join('')}</ul></div>`).join('')}</div></div>`) };
     }
     case 'info': {
-      const n = put(`<div class="blk blk-info${b.stil ? ' st-' + b.stil : ''}"><div class="info-kind">${esc(b.kind || 'Info')}</div>${b.title ? `<div class="info-title">${inlineHTML(b.title)}</div>` : ''}<div class="info-text">${parasHTML(b.text)}</div></div>`);
+      // Worterklärungen wie beim Material: Zahl am Wort, Fußnoten unten im Kasten
+      const gmI = glossMarks(b, { emph: meta.glHi !== 'aus' });
+      const txtI = gmI.list.length ? parasHTML(gmI.text).replace(GM_RE, '<sup class="gl">$1</sup>').replace(/<b>([^<]*)<\/b><sup class="gl">/g, '<b class="glw">$1</b><sup class="gl">') : parasHTML(b.text);
+      const notesI = gmI.list.length ? `<div class="info-notes notes${glColsOf(meta, gmI.list.length) > 1 ? ' c' + glColsOf(meta, gmI.list.length) : ''}">${gmI.list.map(x => `<div><sup>${x.no}</sup> ${esc(normTerm(x.g.term))}: ${inlineHTML(x.g.text)}</div>`).join('')}</div>` : '';
+      const n = put(`<div class="blk blk-info${b.stil ? ' st-' + b.stil : ''}"><div class="info-kind">${esc(b.kind || 'Info')}</div>${b.title ? `<div class="info-title">${inlineHTML(b.title)}</div>` : ''}<div class="info-text">${txtI}${notesI}</div></div>`);
       const body = n.querySelector('.info-text'); const heads = [...n.children].filter(x => x !== body); const parts = splitParas(body);
       if (parts.length < 2) return { type: 'info', el: n };
       const atoms = [...heads, ...parts];

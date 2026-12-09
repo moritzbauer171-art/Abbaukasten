@@ -249,6 +249,7 @@ function bodyFor(b, num) {
     case 'chat': return chatEdHTML(b);
     case 'info': return `<div class="row">${fSelect('kind', 'Art', b.kind, [...new Set([...(INFO_KINDS_BY[fachKey()] || INFO_KINDS_BY[fachBase()] || INFO_KINDS), b.kind].filter(Boolean))].map(k => [k, k]))}${fText('title', 'Titel (optional)', b.title, '')}</div>
       ${fRich('text', 'Text', b.text, { rows: 4, hint: RT_HINT })}
+      ${glossRows(b)}
       ${stilTiles(b, ST_INFO)}`;
     case 'phrases': {
       if (!Array.isArray(b.groups) || !b.groups.length) b.groups = [{ head: '', text: '' }];

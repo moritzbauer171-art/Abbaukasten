@@ -1768,6 +1768,10 @@ body.tbm-on #pv-tools,body.tbm-on #pv-ins{display:none!important}
 .vit-sh span{font-size:7.6pt;color:#5A606E;text-align:right}
 .vit-q{font:700 6.8pt/1.3 var(--sans,system-ui);letter-spacing:.06em;text-transform:uppercase;color:#5A606E;margin-bottom:.6mm}
 .vit-ln{height:7mm;border-bottom:.25mm solid #9AA0AA}
+/* Fußnoten im Infokasten */
+.blk-info b.glw{font-weight:600;color:var(--acc);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.blk-info sup.gl{font-size:.68em;line-height:0;font-weight:600}
+.info-notes{margin-top:1.6mm;max-width:none;border-top-color:rgba(0,0,0,.14)}
 /* ===== Design: Akte ===== */
 .page.d-akte{--f-ui:"Courier Prime","Courier New",Courier,monospace,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";--f-text:"Courier Prime","Courier New",Courier,monospace,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";--f-disp:"Special Elite","Courier New",Courier,monospace,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";--paper-rule:#6F6A60;--paper-hair:#B9B2A2;--paper-muted:#5E5A52;font-size:10pt}
 .page.d-akte.tone{background:#F5EEDD}
@@ -4297,7 +4301,7 @@ body.home-on{overflow:hidden}
 (() => {
 'use strict';
 
-const LW_BUILD = '971768b826';
+const LW_BUILD = '6ff9307f11';
 /* ================= Grundlagen ================= */
 const MMPX = 96 / 25.4;
 // Digitale Fassung per Link (…/#d=ID): Die Seite zeigt nur das Blatt für Schülerinnen und Schüler
@@ -11575,7 +11579,11 @@ function buildBlock(b, ctx) {
       return { type: 'phrases', el: put(`<div class="blk blk-phr c${cols}"><div class="phr-h">${PHR_ICON}<span>${inlineHTML(b.title || 'Formulierungshilfen')}</span></div><div class="phr-grid">${(gs.length ? gs : [{ head: '', lines: ['Formulierung …'] }]).map(g => `<div class="phr-g${g.lines.length > 3 ? ' long' : ''}">${g.head ? `<div class="phr-gh">${inlineHTML(g.head)}</div>` : ''}<ul>${g.lines.map(l => `<li>${inlineHTML(l)}</li>`).join('')}</ul></div>`).join('')}</div></div>`) };
     }
     case 'info': {
-      const n = put(`<div class="blk blk-info${b.stil ? ' st-' + b.stil : ''}"><div class="info-kind">${esc(b.kind || 'Info')}</div>${b.title ? `<div class="info-title">${inlineHTML(b.title)}</div>` : ''}<div class="info-text">${parasHTML(b.text)}</div></div>`);
+      // Worterklärungen wie beim Material: Zahl am Wort, Fußnoten unten im Kasten
+      const gmI = glossMarks(b, { emph: meta.glHi !== 'aus' });
+      const txtI = gmI.list.length ? parasHTML(gmI.text).replace(GM_RE, '<sup class="gl">$1</sup>').replace(/<b>([^<]*)<\/b><sup class="gl">/g, '<b class="glw">$1</b><sup class="gl">') : parasHTML(b.text);
+      const notesI = gmI.list.length ? `<div class="info-notes notes${glColsOf(meta, gmI.list.length) > 1 ? ' c' + glColsOf(meta, gmI.list.length) : ''}">${gmI.list.map(x => `<div><sup>${x.no}</sup> ${esc(normTerm(x.g.term))}: ${inlineHTML(x.g.text)}</div>`).join('')}</div>` : '';
+      const n = put(`<div class="blk blk-info${b.stil ? ' st-' + b.stil : ''}"><div class="info-kind">${esc(b.kind || 'Info')}</div>${b.title ? `<div class="info-title">${inlineHTML(b.title)}</div>` : ''}<div class="info-text">${txtI}${notesI}</div></div>`);
       const body = n.querySelector('.info-text'); const heads = [...n.children].filter(x => x !== body); const parts = splitParas(body);
       if (parts.length < 2) return { type: 'info', el: n };
       const atoms = [...heads, ...parts];
@@ -12913,6 +12921,7 @@ function bodyFor(b, num) {
     case 'chat': return chatEdHTML(b);
     case 'info': return `<div class="row">${fSelect('kind', 'Art', b.kind, [...new Set([...(INFO_KINDS_BY[fachKey()] || INFO_KINDS_BY[fachBase()] || INFO_KINDS), b.kind].filter(Boolean))].map(k => [k, k]))}${fText('title', 'Titel (optional)', b.title, '')}</div>
       ${fRich('text', 'Text', b.text, { rows: 4, hint: RT_HINT })}
+      ${glossRows(b)}
       ${stilTiles(b, ST_INFO)}`;
     case 'phrases': {
       if (!Array.isArray(b.groups) || !b.groups.length) b.groups = [{ head: '', text: '' }];
@@ -13239,7 +13248,7 @@ function onInput(e) {
   setPath(target(card.dataset.bid), k, v);
   const m = k.match(/^items\.(\d+)\.text$/);
   if (m) { const c = card.querySelector(`[data-chips="${m[1]}"]`); if (c) c.innerHTML = chipsHTML(v); }
-  if (k === 'text') { const blk = target(card.dataset.bid); const box = card.querySelector('[data-gl]'); if (blk && blk.type === 'material' && box) box.outerHTML = glossRows(blk); const rd = card.querySelector('[data-rd]'); if (blk && blk.type === 'material' && rd) { clearTimeout(rd._t); const fresh = readEditor(blk); if (fresh) rd.outerHTML = fresh; } }
+  if (k === 'text') { const blk = target(card.dataset.bid); const box = card.querySelector('[data-gl]'); if (blk && (blk.type === 'material' || blk.type === 'info') && box) box.outerHTML = glossRows(blk); const rd = card.querySelector('[data-rd]'); if (blk && blk.type === 'material' && rd) { clearTimeout(rd._t); const fresh = readEditor(blk); if (fresh) rd.outerHTML = fresh; } }
   const gn = document.querySelector(`#editor [data-gn="${card.dataset.bid}"]`); if (gn) gn.outerHTML = gNote(card.dataset.bid);
   const mc = k.match(/^cats\.(\d+)\.t$/); if (mc) { const blk = target(card.dataset.bid); const c = blk && blk.cats && blk.cats[+mc[1]]; if (c) card.querySelectorAll(`select option[value="${c.id}"]`).forEach(o => { o.textContent = `${+mc[1] + 1} · ${plainText(v).trim() || 'Oberbegriff ' + (+mc[1] + 1)}`; }); }
   const kw = k.match(/^cards\.(\d+)\.(points|term)$/); if (kw) { const box = document.querySelector(`#editor [data-kw="${kw[1]}"]`); if (box) box.innerHTML = kkWarn(state.sheet.cards[+kw[1]], kkOf(state.sheet.meta), +kw[1]); }
@@ -17598,7 +17607,8 @@ async function exportDOCX() {
         case 'info': {
           const inner = xp(xr(b.kind || 'Info', { b: 1, caps: 1, sz: 14, color: A, sp: 14 }), { keepNext: true })
             + (b.title ? xp(xrInline(b.title, { b: 1, sz: 21 }), { before: 20, keepNext: true }) : '')
-            + xpRich(b.text, { sz: b.stil === 'klein' ? 17 : 20 }, { first: 40, gap: 80 });
+            + xpRich(glossMarks(b).text, { sz: b.stil === 'klein' ? 17 : 20 }, { first: 40, gap: 80 })
+            + glossMarks(b).list.map((x, i) => xp(xr(String(x.no), { sz: 15, sup: 1 }) + xr(' ' + normTerm(x.g.term) + ': ', { sz: 15 }) + xrInline(x.g.text, { sz: 15 }), { before: i ? 0 : 80, bdr: i === 0 ? '<w:pBdr><w:top w:val="single" w:sz="4" w:space="2" w:color="C8CCD5"/></w:pBdr>' : '' })).join('');
           const st = b.stil || '';
           const bd = st === 'rahmen' ? ['top', 'left', 'bottom', 'right'].map(x => LINE(x, 10, A)).join('') : `<w:top w:val="nil"/><w:left w:val="single" w:sz="24" w:space="0" w:color="${A}"/><w:bottom w:val="nil"/><w:right w:val="nil"/>`;
           parts.push(xtbl([CW], xtr(xtc(inner, { w: CW, borders: bd, shd: st === 'rahmen' || st === 'linie' ? '' : AT, mar: `<w:top w:w="${TW(3)}" w:type="dxa"/><w:left w:w="${TW(4)}" w:type="dxa"/><w:bottom w:w="${TW(3)}" w:type="dxa"/><w:right w:w="${TW(4)}" w:type="dxa"/>` }), { cant: String(b.text || '').length <= 3000 ? 1 : 0 }), NOB));

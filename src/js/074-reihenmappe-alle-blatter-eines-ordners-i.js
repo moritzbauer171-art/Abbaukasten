@@ -403,7 +403,8 @@ async function exportDOCX() {
         case 'info': {
           const inner = xp(xr(b.kind || 'Info', { b: 1, caps: 1, sz: 14, color: A, sp: 14 }), { keepNext: true })
             + (b.title ? xp(xrInline(b.title, { b: 1, sz: 21 }), { before: 20, keepNext: true }) : '')
-            + xpRich(b.text, { sz: b.stil === 'klein' ? 17 : 20 }, { first: 40, gap: 80 });
+            + xpRich(glossMarks(b).text, { sz: b.stil === 'klein' ? 17 : 20 }, { first: 40, gap: 80 })
+            + glossMarks(b).list.map((x, i) => xp(xr(String(x.no), { sz: 15, sup: 1 }) + xr(' ' + normTerm(x.g.term) + ': ', { sz: 15 }) + xrInline(x.g.text, { sz: 15 }), { before: i ? 0 : 80, bdr: i === 0 ? '<w:pBdr><w:top w:val="single" w:sz="4" w:space="2" w:color="C8CCD5"/></w:pBdr>' : '' })).join('');
           const st = b.stil || '';
           const bd = st === 'rahmen' ? ['top', 'left', 'bottom', 'right'].map(x => LINE(x, 10, A)).join('') : `<w:top w:val="nil"/><w:left w:val="single" w:sz="24" w:space="0" w:color="${A}"/><w:bottom w:val="nil"/><w:right w:val="nil"/>`;
           parts.push(xtbl([CW], xtr(xtc(inner, { w: CW, borders: bd, shd: st === 'rahmen' || st === 'linie' ? '' : AT, mar: `<w:top w:w="${TW(3)}" w:type="dxa"/><w:left w:w="${TW(4)}" w:type="dxa"/><w:bottom w:w="${TW(3)}" w:type="dxa"/><w:right w:w="${TW(4)}" w:type="dxa"/>` }), { cant: String(b.text || '').length <= 3000 ? 1 : 0 }), NOB));

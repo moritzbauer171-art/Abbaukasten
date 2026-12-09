@@ -50,7 +50,7 @@ function onInput(e) {
   setPath(target(card.dataset.bid), k, v);
   const m = k.match(/^items\.(\d+)\.text$/);
   if (m) { const c = card.querySelector(`[data-chips="${m[1]}"]`); if (c) c.innerHTML = chipsHTML(v); }
-  if (k === 'text') { const blk = target(card.dataset.bid); const box = card.querySelector('[data-gl]'); if (blk && blk.type === 'material' && box) box.outerHTML = glossRows(blk); const rd = card.querySelector('[data-rd]'); if (blk && blk.type === 'material' && rd) { clearTimeout(rd._t); const fresh = readEditor(blk); if (fresh) rd.outerHTML = fresh; } }
+  if (k === 'text') { const blk = target(card.dataset.bid); const box = card.querySelector('[data-gl]'); if (blk && (blk.type === 'material' || blk.type === 'info') && box) box.outerHTML = glossRows(blk); const rd = card.querySelector('[data-rd]'); if (blk && blk.type === 'material' && rd) { clearTimeout(rd._t); const fresh = readEditor(blk); if (fresh) rd.outerHTML = fresh; } }
   const gn = document.querySelector(`#editor [data-gn="${card.dataset.bid}"]`); if (gn) gn.outerHTML = gNote(card.dataset.bid);
   const mc = k.match(/^cats\.(\d+)\.t$/); if (mc) { const blk = target(card.dataset.bid); const c = blk && blk.cats && blk.cats[+mc[1]]; if (c) card.querySelectorAll(`select option[value="${c.id}"]`).forEach(o => { o.textContent = `${+mc[1] + 1} · ${plainText(v).trim() || 'Oberbegriff ' + (+mc[1] + 1)}`; }); }
   const kw = k.match(/^cards\.(\d+)\.(points|term)$/); if (kw) { const box = document.querySelector(`#editor [data-kw="${kw[1]}"]`); if (box) box.innerHTML = kkWarn(state.sheet.cards[+kw[1]], kkOf(state.sheet.meta), +kw[1]); }
