@@ -3724,6 +3724,8 @@ html[data-prvt]::view-transition-old(root){display:none}html[data-prvt]::view-tr
 .st-zf input[type=number]{width:56px}
 .st-zeit .hint{display:block;margin-top:6px}
 .ab-bar.st-solo{padding-top:0}
+.out-whole .ow-note{font-size:12.5px;color:var(--muted,#5A606E);margin:6px 0 8px}
+.out-whole .chks{display:flex;flex-direction:column;gap:4px}
 /* ===== Startseite ===== */
 #home-root:empty{display:none}
 .hm{position:fixed;inset:0;z-index:38;background:var(--desk);overflow:auto;-webkit-overflow-scrolling:touch;contain:layout paint}
@@ -4327,7 +4329,7 @@ body.home-on{overflow:hidden}
 (() => {
 'use strict';
 
-const LW_BUILD = '5088419bf9';
+const LW_BUILD = '1aa88abfee';
 /* ================= Grundlagen ================= */
 const MMPX = 96 / 25.4;
 // Digitale Fassung per Link (…/#d=ID): Die Seite zeigt nur das Blatt für Schülerinnen und Schüler
@@ -16236,9 +16238,13 @@ function outHTML() {
     .map(([g, L]) => [g, L.filter(o => !isBasis() || BASIS_OUTS.includes(o[0]))]).filter(([, L]) => L.length);
   const what = `<nav class="out-what" aria-label="Was ausgeben">${isBasis() ? '' : `<button type="button" class="ow ow-all" data-act="out-set" data-f="whole" data-v="1" aria-pressed="${!!d.whole}"><b>Ganze Stunde</b><small>alles in einem Ordner</small></button>`}
     ${W.map(([g, L]) => `<small class="ow-g">${g}</small>${L.map(([k, l, n, always]) => `<button type="button" class="ow" data-act="out-set" data-f="out" data-v="${k}" aria-pressed="${!d.whole && state.out === k}"${!always && !n ? ' disabled title="Noch nichts angelegt"' : ''}><b>${l}</b>${n ? `<em>${n}</em>` : ''}</button>`).join('')}`).join('')}<small class="ow-g">Planung</small><button type="button" class="ow" data-act="out-vp"><b>Verlaufsplan</b><small>Word oder PDF</small></button></nav>`;
-  if (d.whole) { const A = stABs(); const SB2 = stBlocks();
-    const L = [...A.map(x => `${esc(abLabel(x.meta, x.k))}: Schüler- und Lehrerfassung als PDF und Word, Erwartungshorizont${tipCards().length ? ', Tippkarten' : ''}, digitale Fassung`), nTf ? 'Tafelbild, vollständig und als Lückenfassung' : '', nK ? 'Tafelkarten' : '', nA4 ? 'A4-Vorlagen' : '', nA3 ? 'A3-Vorlagen in A3 und auf 2 × A4' : '', nE ? 'Exit-Tickets' : '', 'PowerPoint mit allen Folien', 'Inhaltsliste'].filter(Boolean);
-    return `<h2 id="dlg-t">Ausgeben</h2><div class="out-2">${what}<div class="out-how"><div class="out-whole"><b>Ganze Stunde als Ordner</b><p>${window.abw ? 'Du wählst einen Ort, der Ordner wird dort angelegt.' : 'Der Ordner kommt als ZIP-Datei.'} Die Dateien sind durchnummeriert:</p><ul>${L.map(x => `<li>${x}</li>`).join('')}</ul></div>
+  if (d.whole) { const A = stABs(); const WO = wholeOpts(); const P2 = state.sheet;
+    const abBl = x => (P2.abs && x.k !== (P2.abActive || 0) ? (P2.abs[x.k] || {}).blocks : P2.blocks) || [];
+    const L = ['PowerPoint mit allen Folien', ...A.map(x => { const eh = abHasEH(abBl(x)); return `${esc(abLabel(x.meta, x.k))}: Arbeitsblatt als PDF${eh ? ', Lehrerfassung und Erwartungshorizont' : ''}${WO.word ? ', Word' : ''}${WO.dig ? ', digitale Fassung' : ''}`; }),
+      tipCards().length ? 'Tippkarten' : '', nTf ? 'Tafelbild, vollständig und als Lückenfassung' : '', nK ? 'Tafelkarten' : '', nA4 ? 'A4-Vorlagen' : '', nA3 ? 'A3-Vorlagen in A3 und auf 2 × A4' : '', nE ? 'Exit-Tickets' : '', 'Inhaltsliste'].filter(Boolean);
+    return `<h2 id="dlg-t">Ausgeben</h2><div class="out-2">${what}<div class="out-how"><div class="out-whole"><b>Ganze Stunde als Ordner</b><p>${window.abw ? 'Du wählst einen Ort, der Ordner wird dort angelegt.' : 'Der Ordner kommt als ZIP-Datei.'} Die Dateien sind durchnummeriert:</p><ul>${L.map(x => `<li>${x}</li>`).join('')}</ul>
+      <p class="ow-note">Lehrerfassung, Erwartungshorizont, Tippkarten, Tafel- und Druckvorlagen kommen nur mit, wenn dafür etwas angelegt ist.</p>
+      <div class="chks"><label class="chk"><input type="checkbox" data-whole="word"${WO.word ? ' checked' : ''}>Auch Word-Dateien zum Weiterbearbeiten</label><label class="chk"><input type="checkbox" data-whole="dig"${WO.dig ? ' checked' : ''}>Auch die digitale Fassung zum Ausfüllen</label></div></div>
       <div class="row"><button class="btn primary" type="button" data-act="out-stunde">Ordner erstellen</button><button class="btn" type="button" data-act="dlg-close">Abbrechen</button></div></div></div>`; }
   return `<h2 id="dlg-t">Ausgeben</h2><div class="out-2">${what}<div class="out-how">
     <div class="out-g">
@@ -16528,24 +16534,34 @@ function loadScript(src) {
 const fileBase = () => { const m = state.sheet.meta; return (m.nr ? 'AB' + slug(m.nr) + '_' : '') + slug(m.title); };
 /* Ganze Stunde in einen Ordner: im Browser als ZIP, in der Windows-App direkt in einen gewählten Ordner */
 let CAPTURE = null, stundeRun = false;
+// Ganze Stunde: Zusätze (Word, digital) nur auf Wunsch; Lehrerfassung nur, wenn im AB Erwartungen stehen
+const LS_WHOLE = 'abw.whole';
+const wholeOpts = () => { const o = lsGet(LS_WHOLE) || {}; return { word: !!o.word, dig: !!o.dig }; };
+const ehFilled = v => Array.isArray(v) ? v.some(ehFilled) : v && typeof v === 'object' ? Object.values(v).some(ehFilled) : !!String(v == null ? '' : v).trim();
+function abHasEH(blocks) {
+  return (blocks || []).some(b => (b.type === 'tasks' && (b.items || []).some(it => ehLines(it).length))
+    || (b.type === 'table' && ehFilled(b.eh)) || (b.type === 'vitrine' && (b.faecher || []).some(f => ehFilled([f.eh, f.idee])))
+    || (b.type === 'material' && gapList(b).length) || (b.type === 'match' && mtLayout(b).sol.length));
+}
 async function exportStunde() {
   if (stundeRun || busy) return; stundeRun = true;
   const P = state.sheet; const keep = { out: state.out, fassung: state.fassung, grp: state.grp, lvl: state.lvl, a3p: state.a3p, ab: P.abActive || 0, sel: state.sel };
   const files = []; let n = 0; const add = (name, blob, what) => files.push({ name: `${String(++n).padStart(2, '0')}_${name}`, blob, what });
   const capture = async fn => { let got = null; CAPTURE = (blob, name) => { got = { blob, name }; }; try { await fn(); } catch (err) { console.error(err); } finally { CAPTURE = null; } return got; };
   const show = (out, fassung) => { state.out = out; if (fassung) state.fassung = fassung; clearTimeout(renderTimer); renderPreview(); };
-  const notes = [];
+  const notes = []; const WO = wholeOpts();
   try {
     state.grp = 'all'; state.lvl = 'all';
     for (const A of stABs()) {
       if (P.abs) abSwitch(A.k, true);
       const base = fileBase(); const lab = abLabel(P.meta, A.k) + ' ' + plainText(P.meta.title || '');
       overlay(`Stunde wird zusammengestellt … ${lab}`);
-      for (const f of ['schueler', 'lehrer']) { show('blatt', f); const r = await capture(() => exportPDF()); if (r) add(`${base}${f === 'lehrer' ? '_Lehrerfassung' : ''}.pdf`, r.blob, `${lab}: ${f === 'lehrer' ? 'Lehrerfassung mit Erwartungen' : 'Schülerfassung'} (PDF)`); }
-      show('blatt', 'schueler'); { const r = await capture(() => exportDOCX()); if (r) add(`${base}.docx`, r.blob, `${lab}: Word-Datei zum Weiterbearbeiten`); }
-      add(`${base}_Erwartungshorizont.md`, new Blob([ehMarkdown()], { type: 'text/markdown' }), `${lab}: Erwartungshorizont`);
+      const eh = abHasEH(P.blocks);
+      for (const f of eh ? ['schueler', 'lehrer'] : ['schueler']) { show('blatt', f); const r = await capture(() => exportPDF()); if (r) add(`${base}${f === 'lehrer' ? '_Lehrerfassung' : ''}.pdf`, r.blob, `${lab}: ${f === 'lehrer' ? 'Lehrerfassung mit Erwartungen' : 'Arbeitsblatt'} (PDF)`); }
+      if (WO.word) { show('blatt', 'schueler'); const r = await capture(() => exportDOCX()); if (r) add(`${base}.docx`, r.blob, `${lab}: Word-Datei zum Weiterbearbeiten`); }
+      if (eh) add(`${base}_Erwartungshorizont.md`, new Blob([ehMarkdown()], { type: 'text/markdown' }), `${lab}: Erwartungshorizont`);
       if (tipCards().length) { show('tipps'); const r = await capture(() => exportPDF()); if (r) add(`${base}_Tippkarten.pdf`, r.blob, `${lab}: Tippkarten`); show('blatt'); }
-      try { overlay(`Digitale Fassung … ${lab}`); const m = P.meta; const html = dgDoc(await dgBuild({ id: (m.dg && m.dg.id) || dgId(), ...dgOpts() })); add(`${base}_digital.html`, new Blob([html], { type: 'text/html' }), `${lab}: digitale Fassung zum Ausfüllen im Browser`); } catch (err) { console.error(err); notes.push(`${lab}: digitale Fassung ließ sich nicht erstellen.`); }
+      if (WO.dig) try { overlay(`Digitale Fassung … ${lab}`); const m = P.meta; const html = dgDoc(await dgBuild({ id: (m.dg && m.dg.id) || dgId(), ...dgOpts() })); add(`${base}_digital.html`, new Blob([html], { type: 'text/html' }), `${lab}: digitale Fassung zum Ausfüllen im Browser`); } catch (err) { console.error(err); notes.push(`${lab}: digitale Fassung ließ sich nicht erstellen.`); }
     }
     if (P.abs) abSwitch(keep.ab, true);
     const stem = P.abs ? 'Stunde' : fileBase(); const SB = stBlocks();
@@ -18732,6 +18748,8 @@ function boot() {
   setUmfang(lsGet(LS_UMFANG) === 'basis' ? 'basis' : 'experte', true); state.a3p = lsGet('abw.a3p') === 'a4x2' ? 'a4x2' : 'a3';
   const ed = $('#editor');
   ed.addEventListener('change', e => { if (e.target && e.target.dataset && e.target.dataset.stz) stZeitSet(e.target); });
+  // Ganze Stunde ausgeben: Zusätze an- und abwählen (bleibt gespeichert)
+  document.addEventListener('change', e => { const t = e.target; if (!t || !t.dataset || !t.dataset.whole) return; const o = { ...wholeOpts(), [t.dataset.whole]: t.checked }; lsSet(LS_WHOLE, o); renderDlg(); });
   // Nach einer eigenen Nummer (Aufgabe oder Material) die Platzhalter der folgenden Nummern im Editor auffrischen
   ed.addEventListener('change', e => { const k = e.target && e.target.dataset && e.target.dataset.k; if (k === 'n' && e.target.closest('[data-bid]') && (state.sheet.blocks.find(x => x.id === e.target.closest('[data-bid]').dataset.bid) || {}).type === 'vitrine') { setTimeout(() => renderEditor(), 0); return; }
     if (!k || !(k === 'mno' || /^items\.\d+\.no$/.test(k))) return;

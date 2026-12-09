@@ -10,6 +10,8 @@ function boot() {
   setUmfang(lsGet(LS_UMFANG) === 'basis' ? 'basis' : 'experte', true); state.a3p = lsGet('abw.a3p') === 'a4x2' ? 'a4x2' : 'a3';
   const ed = $('#editor');
   ed.addEventListener('change', e => { if (e.target && e.target.dataset && e.target.dataset.stz) stZeitSet(e.target); });
+  // Ganze Stunde ausgeben: Zusätze an- und abwählen (bleibt gespeichert)
+  document.addEventListener('change', e => { const t = e.target; if (!t || !t.dataset || !t.dataset.whole) return; const o = { ...wholeOpts(), [t.dataset.whole]: t.checked }; lsSet(LS_WHOLE, o); renderDlg(); });
   // Nach einer eigenen Nummer (Aufgabe oder Material) die Platzhalter der folgenden Nummern im Editor auffrischen
   ed.addEventListener('change', e => { const k = e.target && e.target.dataset && e.target.dataset.k; if (k === 'n' && e.target.closest('[data-bid]') && (state.sheet.blocks.find(x => x.id === e.target.closest('[data-bid]').dataset.bid) || {}).type === 'vitrine') { setTimeout(() => renderEditor(), 0); return; }
     if (!k || !(k === 'mno' || /^items\.\d+\.no$/.test(k))) return;

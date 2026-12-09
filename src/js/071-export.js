@@ -7,24 +7,34 @@ function loadScript(src) {
 const fileBase = () => { const m = state.sheet.meta; return (m.nr ? 'AB' + slug(m.nr) + '_' : '') + slug(m.title); };
 /* Ganze Stunde in einen Ordner: im Browser als ZIP, in der Windows-App direkt in einen gewählten Ordner */
 let CAPTURE = null, stundeRun = false;
+// Ganze Stunde: Zusätze (Word, digital) nur auf Wunsch; Lehrerfassung nur, wenn im AB Erwartungen stehen
+const LS_WHOLE = 'abw.whole';
+const wholeOpts = () => { const o = lsGet(LS_WHOLE) || {}; return { word: !!o.word, dig: !!o.dig }; };
+const ehFilled = v => Array.isArray(v) ? v.some(ehFilled) : v && typeof v === 'object' ? Object.values(v).some(ehFilled) : !!String(v == null ? '' : v).trim();
+function abHasEH(blocks) {
+  return (blocks || []).some(b => (b.type === 'tasks' && (b.items || []).some(it => ehLines(it).length))
+    || (b.type === 'table' && ehFilled(b.eh)) || (b.type === 'vitrine' && (b.faecher || []).some(f => ehFilled([f.eh, f.idee])))
+    || (b.type === 'material' && gapList(b).length) || (b.type === 'match' && mtLayout(b).sol.length));
+}
 async function exportStunde() {
   if (stundeRun || busy) return; stundeRun = true;
   const P = state.sheet; const keep = { out: state.out, fassung: state.fassung, grp: state.grp, lvl: state.lvl, a3p: state.a3p, ab: P.abActive || 0, sel: state.sel };
   const files = []; let n = 0; const add = (name, blob, what) => files.push({ name: `${String(++n).padStart(2, '0')}_${name}`, blob, what });
   const capture = async fn => { let got = null; CAPTURE = (blob, name) => { got = { blob, name }; }; try { await fn(); } catch (err) { console.error(err); } finally { CAPTURE = null; } return got; };
   const show = (out, fassung) => { state.out = out; if (fassung) state.fassung = fassung; clearTimeout(renderTimer); renderPreview(); };
-  const notes = [];
+  const notes = []; const WO = wholeOpts();
   try {
     state.grp = 'all'; state.lvl = 'all';
     for (const A of stABs()) {
       if (P.abs) abSwitch(A.k, true);
       const base = fileBase(); const lab = abLabel(P.meta, A.k) + ' ' + plainText(P.meta.title || '');
       overlay(`Stunde wird zusammengestellt … ${lab}`);
-      for (const f of ['schueler', 'lehrer']) { show('blatt', f); const r = await capture(() => exportPDF()); if (r) add(`${base}${f === 'lehrer' ? '_Lehrerfassung' : ''}.pdf`, r.blob, `${lab}: ${f === 'lehrer' ? 'Lehrerfassung mit Erwartungen' : 'Schülerfassung'} (PDF)`); }
-      show('blatt', 'schueler'); { const r = await capture(() => exportDOCX()); if (r) add(`${base}.docx`, r.blob, `${lab}: Word-Datei zum Weiterbearbeiten`); }
-      add(`${base}_Erwartungshorizont.md`, new Blob([ehMarkdown()], { type: 'text/markdown' }), `${lab}: Erwartungshorizont`);
+      const eh = abHasEH(P.blocks);
+      for (const f of eh ? ['schueler', 'lehrer'] : ['schueler']) { show('blatt', f); const r = await capture(() => exportPDF()); if (r) add(`${base}${f === 'lehrer' ? '_Lehrerfassung' : ''}.pdf`, r.blob, `${lab}: ${f === 'lehrer' ? 'Lehrerfassung mit Erwartungen' : 'Arbeitsblatt'} (PDF)`); }
+      if (WO.word) { show('blatt', 'schueler'); const r = await capture(() => exportDOCX()); if (r) add(`${base}.docx`, r.blob, `${lab}: Word-Datei zum Weiterbearbeiten`); }
+      if (eh) add(`${base}_Erwartungshorizont.md`, new Blob([ehMarkdown()], { type: 'text/markdown' }), `${lab}: Erwartungshorizont`);
       if (tipCards().length) { show('tipps'); const r = await capture(() => exportPDF()); if (r) add(`${base}_Tippkarten.pdf`, r.blob, `${lab}: Tippkarten`); show('blatt'); }
-      try { overlay(`Digitale Fassung … ${lab}`); const m = P.meta; const html = dgDoc(await dgBuild({ id: (m.dg && m.dg.id) || dgId(), ...dgOpts() })); add(`${base}_digital.html`, new Blob([html], { type: 'text/html' }), `${lab}: digitale Fassung zum Ausfüllen im Browser`); } catch (err) { console.error(err); notes.push(`${lab}: digitale Fassung ließ sich nicht erstellen.`); }
+      if (WO.dig) try { overlay(`Digitale Fassung … ${lab}`); const m = P.meta; const html = dgDoc(await dgBuild({ id: (m.dg && m.dg.id) || dgId(), ...dgOpts() })); add(`${base}_digital.html`, new Blob([html], { type: 'text/html' }), `${lab}: digitale Fassung zum Ausfüllen im Browser`); } catch (err) { console.error(err); notes.push(`${lab}: digitale Fassung ließ sich nicht erstellen.`); }
     }
     if (P.abs) abSwitch(keep.ab, true);
     const stem = P.abs ? 'Stunde' : fileBase(); const SB = stBlocks();
