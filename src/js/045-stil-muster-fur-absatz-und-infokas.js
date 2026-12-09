@@ -10,5 +10,6 @@ const ST_INFO = {
   '': { label: 'Fläche', d: 'Getönte Fläche mit Balken', pic: '<rect x="6" y="6" width="52" height="28" rx="2" fill="#DCE3F5"/><rect x="6" y="6" width="3.2" height="28" fill="#1F4FA0"/>' + stL(14, [12.5, 18.5, 24.5], 38, 24) },
   rahmen: { label: 'Rahmen', d: 'Nur ein Rahmen, spart Toner', pic: '<rect x="6.9" y="6.9" width="50.2" height="26.2" rx="2.5" fill="#FFFFFF" stroke="#1F4FA0" stroke-width="1.8"/>' + stL(13, [12.5, 18.5, 24.5], 38, 24) },
   linie: { label: 'Linie', d: 'Nur der Balken am Rand, spart Toner', pic: '<rect x="6" y="6" width="3.2" height="28" fill="#1F4FA0"/>' + stL(15, [12.5, 18.5, 24.5], 38, 24) },
+  grau: { label: 'Grau', d: 'Grauer Kasten, Art und Titel darüber, Fußnoten darunter', pic: '<rect x="6" y="5" width="11" height="5" rx="1" fill="#4A4F5A"/><rect x="19.5" y="6.4" width="22" height="2.4" rx="1.2" fill="#4A4F5A"/><rect x="6" y="13" width="52" height="21" rx="1" fill="#ECEDF0"/>' + stL(10, [18.5, 24, 29.5], 44, 30) },
   klein: { label: 'Klein', d: 'Fläche mit kleinerer Schrift', pic: '<rect x="6" y="6" width="52" height="28" rx="2" fill="#DCE3F5"/><rect x="6" y="6" width="3.2" height="28" fill="#1F4FA0"/>' + stL(14, [12, 16.5, 21, 25.5], 38, 22, 1.8, '#5A6170') }
 };

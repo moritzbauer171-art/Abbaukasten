@@ -1,7 +1,7 @@
 /* ================= Stunde: ein oder mehrere Arbeitsblätter =================
    Das gespeicherte Dokument ist die Stunde. Das aktive AB liegt wie bisher in meta (nr, title, topic, dg, paper), blocks und zrefs;
    weitere ABs liegen in abs[k] (aktives Fach: { id, active: true }). Kurs, Design, Anrede, Tafelkarten, Verlaufsplan usw. gelten für die ganze Stunde. */
-const AB_KEYS = ['nr', 'title', 'topic', 'dg', 'paper', 'par', 'abAcc'];
+const AB_KEYS = ['nr', 'title', 'topic', 'dg', 'paper', 'par', 'abAcc', 'nrRk'];
 const stTitle = sh => (sh && sh.abs && sh.stunde && String(sh.stunde.title || '').trim()) || (sh && sh.meta && sh.meta.title) || 'Ohne Titel';
 const stNr = sh => (!sh.abs || !sh.abActive ? sh.meta.nr : ((sh.abs[0] && sh.abs[0].meta) || {}).nr) || '';
 function abNorm(sh) {

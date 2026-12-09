@@ -209,7 +209,7 @@ function presPick() {
       else if (b.type === 'tasks') { t = tnAt(b, t, TN); b.items.forEach((it, i) => { const rkn = itRkN(it, P.meta); if (itCnt(b, it, P.meta)) t = itNx(it, t); const g = itGrp(b, it, P.meta); if (tfStr(it.text).trim()) L.push({ key: b.id + ':' + i, label: `${itPh(it) === 'ha' ? 'Hausaufgabe' : itFo(it) ? 'Auftrag (nur Folie)' : rkn ? 'Raketenaufgabe' : 'Aufgabe ' + (wxLet(b, it, P.meta) ? t + wxLet(b, it, P.meta) : tnLab(it, t))}${g ? ' · ' + grpName(P.meta, g) : ''} · ${short(it.text, 64)}`, task: true }); }); }
       else if (b.type === 'tafel') L.push({ key: b.id, opt: b, label: 'Tafelbild · ' + (tfStrip(b.title || '').trim() || TF_TPL[tfTpl(b)].label) });
       else if (b.type === 'step') { if (stepSlideFol(b)) L.push({ key: b.id, label: `${itPh(b) ? PHASEN[itPh(b)].label : 'Schritt'} · ${stepLabel(b)}`, task: true }); }
-      else if (b.type === 'info') L.push({ key: b.id, opt: b, label: (b.kind || 'Info') + (b.title ? ' · ' + short(b.title, 50) : '') });
+      else if (b.type === 'info') L.push({ key: b.id, opt: b, label: (b.kind && b.kind !== '-' ? b.kind : 'Info') + (b.title ? ' · ' + short(b.title, 50) : '') });
       else if (b.type === 'quote') L.push({ key: b.id, opt: b, label: 'Zitat · ' + short(b.text, 50) });
       else if (b.type === 'image' && b.src) L.push({ key: b.id, opt: b, label: 'Bild' + (b.caption ? ' · ' + short(b.caption, 50) : '') });
       else if (b.type === 'chat') L.push({ key: b.id, opt: b, label: 'Chat' + (b.title ? ' · ' + short(b.title, 50) : '') });

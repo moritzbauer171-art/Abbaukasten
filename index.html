@@ -1772,6 +1772,17 @@ body.tbm-on #pv-tools,body.tbm-on #pv-ins{display:none!important}
 .blk-info b.glw{font-weight:600;color:var(--acc);-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .blk-info sup.gl{font-size:.68em;line-height:0;font-weight:600}
 .info-notes{margin-top:1.6mm;max-width:none;border-top-color:rgba(0,0,0,.14)}
+/* Infokasten „Grau“: Art (dunkles Etikett) und Titel über einem grauen Kasten, Fußnoten darunter */
+.blk-info.st-grau{background:none;border:0;border-radius:0;padding:0}
+.st-grau .ig-h{display:flex;align-items:baseline;gap:2.4mm;margin-bottom:1.8mm}
+.st-grau .ig-pill{background:#4A4F5A;color:#fff;font:700 7pt/1 var(--f-ui,system-ui);padding:.9mm 1.8mm;border-radius:.9mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.st-grau .ig-t{font-weight:700;font-size:10.5pt}
+.st-grau .info-text{background:#EEEFF2;padding:3mm 4mm;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.st-grau .info-notes{background:#fff;margin:3mm -4mm -3mm;padding:2mm 0 0;border-top:0}
+/* Rakete statt AB-Nummer im Kopf */
+.hd-nr.hd-rk small{font-size:5.6pt;letter-spacing:.08em;margin-bottom:.4mm;white-space:nowrap}
+.hd-nr.hd-rk .rk-i{width:6.4mm;height:6.4mm;fill:none;stroke:currentColor;stroke-width:1.6}
+.sl-nr .rk-i{width:1.1em;height:1.1em;vertical-align:-.15em;margin-right:.25em;fill:none;stroke:currentColor;stroke-width:1.8}
 /* ===== Design: Akte ===== */
 .page.d-akte{--f-ui:"Courier Prime","Courier New",Courier,monospace,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";--f-text:"Courier Prime","Courier New",Courier,monospace,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";--f-disp:"Special Elite","Courier New",Courier,monospace,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";--paper-rule:#6F6A60;--paper-hair:#B9B2A2;--paper-muted:#5E5A52;font-size:10pt}
 .page.d-akte.tone{background:#F5EEDD}
@@ -4316,7 +4327,7 @@ body.home-on{overflow:hidden}
 (() => {
 'use strict';
 
-const LW_BUILD = '78f24a3970';
+const LW_BUILD = '5088419bf9';
 /* ================= Grundlagen ================= */
 const MMPX = 96 / 25.4;
 // Digitale Fassung per Link (…/#d=ID): Die Seite zeigt nur das Blatt für Schülerinnen und Schüler
@@ -5550,7 +5561,7 @@ function headHTML(meta) {
   if (d === 'archiv') return `<div class="blk blk-head ar" data-bid="meta"><div class="ar-top"><span>${['Archiv', ...[meta.course, meta.school].filter(Boolean)].map(esc).join(' · ')}</span><span class="hd-fields">${fields}</span></div><div class="ar-main"><div><h1>${title}</h1>${topic ? `<p>${topic}</p>` : ''}</div>${meta.nr ? `<div class="ar-sig"><small>Signatur</small><b>AB ${esc(meta.nr)}</b></div>` : ''}</div></div>`;
   if (d === 'notiz') return `<div class="blk blk-head nb" data-bid="meta"><div class="nb-top"><span>${course || '&nbsp;'}</span><span class="hd-fields">${fields}</span></div><div class="nb-main"><span class="nb-tape"></span><h1>${title}</h1>${topic ? `<p>${topic}</p>` : ''}${meta.nr ? `<span class="nb-nr">#${esc(meta.nr)}</span>` : ''}</div></div>`;
   if (d === 'programm') return `<div class="blk blk-head prg" data-bid="meta"><div class="prg-top"><span>${esc(meta.course || '') || '&nbsp;'}</span><span class="hd-fields">${fields}</span></div><div class="prg-main"><small>${meta.school ? esc(meta.school) + ' präsentiert' : 'Es spielt der Kurs'}</small><h1>${title}</h1><div class="prg-orn"><i></i>❦<i></i></div>${topic ? `<p>${topic}</p>` : ''}${meta.nr ? `<span class="prg-nr">Programm Nr. ${esc(meta.nr)}</span>` : ''}</div></div>`;
-  if (d === 'schlicht') return `<div class="blk blk-head sl" data-bid="meta"><div class="sl-top"><span>${course || '&nbsp;'}</span><span class="hd-fields">${fields}</span></div><div class="sl-main">${meta.nr ? `<span class="sl-nr">AB ${esc(meta.nr)}</span>` : ''}<h1>${title}</h1>${topic ? `<p>${topic}</p>` : ''}</div></div>`;
+  if (d === 'schlicht') return `<div class="blk blk-head sl" data-bid="meta"><div class="sl-top"><span>${course || '&nbsp;'}</span><span class="hd-fields">${fields}</span></div><div class="sl-main">${meta.nr || meta.nrRk ? `<span class="sl-nr">${meta.nrRk ? RK_SVG : ''}${meta.nr ? 'AB ' + esc(meta.nr) : ''}</span>` : ''}<h1>${title}</h1>${topic ? `<p>${topic}</p>` : ''}</div></div>`;
   if (d === 'fibel' || d === 'entdecker' || d === 'bunt') {
     const deco = d === 'entdecker' ? '<svg class="gs-deco" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3l4.9 10.2 11.1 1.5-8.1 7.7 2 11-9.9-5.4-9.9 5.4 2-11-8.1-7.7 11.1-1.5z"/></svg>'
       : d === 'fibel' ? '<svg class="gs-deco" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="8.5"/><g stroke-width="2.6" stroke-linecap="round"><path d="M20 4v5M20 31v5M4 20h5M31 20h5M8.7 8.7l3.5 3.5M27.8 27.8l3.5 3.5M8.7 31.3l3.5-3.5M27.8 12.2l3.5-3.5"/></g></svg>' : '';
@@ -5565,7 +5576,7 @@ function headHTML(meta) {
   }
   return `<div class="blk blk-head" data-bid="meta">
     <div class="hd-top"><span class="hd-course">${course || '&nbsp;'}</span><span class="hd-fields">${fields}</span></div>
-    <div class="hd-main">${meta.nr ? `<div class="hd-nr"><small>AB</small><b>${esc(meta.nr)}</b></div>` : ''}
+    <div class="hd-main">${meta.nrRk ? `<div class="hd-nr hd-rk"><small>${meta.nr ? 'AB ' + esc(meta.nr) : 'Rakete'}</small>${RK_SVG}</div>` : meta.nr ? `<div class="hd-nr"><small>AB</small><b>${esc(meta.nr)}</b></div>` : ''}
       <div class="hd-titles"><h1>${title}</h1>${meta.topic ? `<p>${esc(deQuoteStr(meta.topic))}</p>` : ''}</div></div></div>`;
 }
 
@@ -5836,7 +5847,7 @@ function basisClamp() {
 /* ================= Stunde: ein oder mehrere Arbeitsblätter =================
    Das gespeicherte Dokument ist die Stunde. Das aktive AB liegt wie bisher in meta (nr, title, topic, dg, paper), blocks und zrefs;
    weitere ABs liegen in abs[k] (aktives Fach: { id, active: true }). Kurs, Design, Anrede, Tafelkarten, Verlaufsplan usw. gelten für die ganze Stunde. */
-const AB_KEYS = ['nr', 'title', 'topic', 'dg', 'paper', 'par', 'abAcc'];
+const AB_KEYS = ['nr', 'title', 'topic', 'dg', 'paper', 'par', 'abAcc', 'nrRk'];
 const stTitle = sh => (sh && sh.abs && sh.stunde && String(sh.stunde.title || '').trim()) || (sh && sh.meta && sh.meta.title) || 'Ohne Titel';
 const stNr = sh => (!sh.abs || !sh.abActive ? sh.meta.nr : ((sh.abs[0] && sh.abs[0].meta) || {}).nr) || '';
 function abNorm(sh) {
@@ -7407,7 +7418,7 @@ function presPick() {
       else if (b.type === 'tasks') { t = tnAt(b, t, TN); b.items.forEach((it, i) => { const rkn = itRkN(it, P.meta); if (itCnt(b, it, P.meta)) t = itNx(it, t); const g = itGrp(b, it, P.meta); if (tfStr(it.text).trim()) L.push({ key: b.id + ':' + i, label: `${itPh(it) === 'ha' ? 'Hausaufgabe' : itFo(it) ? 'Auftrag (nur Folie)' : rkn ? 'Raketenaufgabe' : 'Aufgabe ' + (wxLet(b, it, P.meta) ? t + wxLet(b, it, P.meta) : tnLab(it, t))}${g ? ' · ' + grpName(P.meta, g) : ''} · ${short(it.text, 64)}`, task: true }); }); }
       else if (b.type === 'tafel') L.push({ key: b.id, opt: b, label: 'Tafelbild · ' + (tfStrip(b.title || '').trim() || TF_TPL[tfTpl(b)].label) });
       else if (b.type === 'step') { if (stepSlideFol(b)) L.push({ key: b.id, label: `${itPh(b) ? PHASEN[itPh(b)].label : 'Schritt'} · ${stepLabel(b)}`, task: true }); }
-      else if (b.type === 'info') L.push({ key: b.id, opt: b, label: (b.kind || 'Info') + (b.title ? ' · ' + short(b.title, 50) : '') });
+      else if (b.type === 'info') L.push({ key: b.id, opt: b, label: (b.kind && b.kind !== '-' ? b.kind : 'Info') + (b.title ? ' · ' + short(b.title, 50) : '') });
       else if (b.type === 'quote') L.push({ key: b.id, opt: b, label: 'Zitat · ' + short(b.text, 50) });
       else if (b.type === 'image' && b.src) L.push({ key: b.id, opt: b, label: 'Bild' + (b.caption ? ' · ' + short(b.caption, 50) : '') });
       else if (b.type === 'chat') L.push({ key: b.id, opt: b, label: 'Chat' + (b.title ? ' · ' + short(b.title, 50) : '') });
@@ -7917,7 +7928,7 @@ function presSlideHTML(s, bar) {
       return presHead('', head, chips) + `<div class="pr-body${hq}"><div class="pr-fit pr-task">${prTaskHTML(b, m)}${xq.length ? `<ol class="pr-xq">${xq.map(q => `<li>${inlineHTML(q)}</li>`).join('')}</ol>` : ''}</div>${qr}</div>` + pops;
     }
     case 'tafel': { const cl = tfTpl(s.b) === 'cluster' && !tfStr(s.b.center).trim(); return presHead('Tafelbild', !cl && tfStrip(s.b.title || '').trim() ? inlineHTML(tfStrip(s.b.title)) : '', '') + `<div class="pr-body"><div class="pr-fit pr-tafel">${tafelHTML(cl ? s.b : { ...s.b, title: '' }, { gaps: false, steps: true })}</div></div>`; }
-    case 'info': return presHead(esc(s.b.kind || 'Info'), inlineHTML(s.b.title || ''), '') + `<div class="pr-body"><div class="pr-fit pr-info">${parasHTML(s.b.text || '')}</div></div>`;
+    case 'info': return presHead(esc(s.b.kind === '-' ? '' : (s.b.kind || 'Info')), inlineHTML(s.b.title || ''), '') + `<div class="pr-body"><div class="pr-fit pr-info">${parasHTML(s.b.text || '')}</div></div>`;
     case 'quote': return `<div class="pr-body"><div class="pr-fit pr-quote"><div class="pr-q">${parasHTML(s.b.text || '')}</div>${s.b.author ? `<div class="pr-auth">${inlineHTML(s.b.author)}</div>` : ''}</div></div>`;
     case 'chat': return (s.b.title ? presHead('', inlineHTML(s.b.title), '') : '') + `<div class="pr-body pr-chatw"><div class="pr-fit">${chatHTML({ ...s.b, title: '' }, '')}</div></div>`;
     case 'image': return (s.b.caption ? presHead('', inlineHTML(s.b.caption), '') : '') + `<div class="pr-body pr-imgb${bubOn(s.b) ? ' pr-bub' : ''}">${bubOn(s.b) ? bubStage(s.b, 'fol') : `<img class="pr-img" src="${esc(s.b.src)}" alt="${esc(plainText(s.b.caption || 'Bild'))}">`}</div>${s.b.source ? `<div class="pr-src">${inlineHTML(s.b.source)}</div>` : ''}`;
@@ -11614,7 +11625,11 @@ function buildBlock(b, ctx) {
       const gmI = glossMarks(b, { emph: meta.glHi !== 'aus' });
       const txtI = gmI.list.length ? parasHTML(gmI.text).replace(GM_RE, '<sup class="gl">$1</sup>').replace(/<b>([^<]*)<\/b><sup class="gl">/g, '<b class="glw">$1</b><sup class="gl">') : parasHTML(b.text);
       const notesI = gmI.list.length ? `<div class="info-notes notes${glColsOf(meta, gmI.list.length) > 1 ? ' c' + glColsOf(meta, gmI.list.length) : ''}">${gmI.list.map(x => `<div><sup>${x.no}</sup> ${esc(normTerm(x.g.term))}: ${inlineHTML(x.g.text)}</div>`).join('')}</div>` : '';
-      const n = put(`<div class="blk blk-info${b.stil ? ' st-' + b.stil : ''}"><div class="info-kind">${esc(b.kind || 'Info')}</div>${b.title ? `<div class="info-title">${inlineHTML(b.title)}</div>` : ''}<div class="info-text">${txtI}${notesI}</div></div>`);
+      // Art „–“: ohne Bezeichnung. Stil „grau“: Art und Titel stehen über einem grauen Kasten, die Fußnoten darunter
+      const kindI = b.kind === '-' ? '' : (b.kind || 'Info');
+      const headI = b.stil === 'grau' ? (kindI || b.title ? `<div class="ig-h">${kindI ? `<span class="ig-pill">${esc(kindI)}</span>` : ''}${b.title ? `<span class="ig-t">${inlineHTML(b.title)}</span>` : ''}</div>` : '')
+        : `${kindI ? `<div class="info-kind">${esc(kindI)}</div>` : ''}${b.title ? `<div class="info-title">${inlineHTML(b.title)}</div>` : ''}`;
+      const n = put(`<div class="blk blk-info${b.stil ? ' st-' + b.stil : ''}">${headI}<div class="info-text">${txtI}${notesI}</div></div>`);
       const body = n.querySelector('.info-text'); const heads = [...n.children].filter(x => x !== body); const parts = splitParas(body);
       if (parts.length < 2) return { type: 'info', el: n };
       const atoms = [...heads, ...parts];
@@ -12699,6 +12714,7 @@ const ST_INFO = {
   '': { label: 'Fläche', d: 'Getönte Fläche mit Balken', pic: '<rect x="6" y="6" width="52" height="28" rx="2" fill="#DCE3F5"/><rect x="6" y="6" width="3.2" height="28" fill="#1F4FA0"/>' + stL(14, [12.5, 18.5, 24.5], 38, 24) },
   rahmen: { label: 'Rahmen', d: 'Nur ein Rahmen, spart Toner', pic: '<rect x="6.9" y="6.9" width="50.2" height="26.2" rx="2.5" fill="#FFFFFF" stroke="#1F4FA0" stroke-width="1.8"/>' + stL(13, [12.5, 18.5, 24.5], 38, 24) },
   linie: { label: 'Linie', d: 'Nur der Balken am Rand, spart Toner', pic: '<rect x="6" y="6" width="3.2" height="28" fill="#1F4FA0"/>' + stL(15, [12.5, 18.5, 24.5], 38, 24) },
+  grau: { label: 'Grau', d: 'Grauer Kasten, Art und Titel darüber, Fußnoten darunter', pic: '<rect x="6" y="5" width="11" height="5" rx="1" fill="#4A4F5A"/><rect x="19.5" y="6.4" width="22" height="2.4" rx="1.2" fill="#4A4F5A"/><rect x="6" y="13" width="52" height="21" rx="1" fill="#ECEDF0"/>' + stL(10, [18.5, 24, 29.5], 44, 30) },
   klein: { label: 'Klein', d: 'Fläche mit kleinerer Schrift', pic: '<rect x="6" y="6" width="52" height="28" rx="2" fill="#DCE3F5"/><rect x="6" y="6" width="3.2" height="28" fill="#1F4FA0"/>' + stL(14, [12, 16.5, 21, 25.5], 38, 22, 1.8, '#5A6170') }
 };
 /* ---------- Formulierungshilfen: Vorlagen ---------- */
@@ -12950,7 +12966,7 @@ function bodyFor(b, num) {
         <div class="prog" data-prog>${progressionHTML()}</div>`;
     }
     case 'chat': return chatEdHTML(b);
-    case 'info': return `<div class="row">${fSelect('kind', 'Art', b.kind, [...new Set([...(INFO_KINDS_BY[fachKey()] || INFO_KINDS_BY[fachBase()] || INFO_KINDS), b.kind].filter(Boolean))].map(k => [k, k]))}${fText('title', 'Titel (optional)', b.title, '')}</div>
+    case 'info': return `<div class="row">${fSelect('kind', 'Art', b.kind, [...[...new Set([...(INFO_KINDS_BY[fachKey()] || INFO_KINDS_BY[fachBase()] || INFO_KINDS), b.kind].filter(k => k && k !== '-'))].map(k => [k, k]), ['-', '– ohne Bezeichnung –']])}${fText('title', 'Titel (optional)', b.title, '')}</div>
       ${fRich('text', 'Text', b.text, { rows: 4, hint: RT_HINT })}
       ${glossRows(b)}
       ${stilTiles(b, ST_INFO)}`;
@@ -13065,6 +13081,7 @@ function metaCard() {
     <div class="card-h" data-act="toggle"><button type="button" class="chev" data-act="toggle" aria-expanded="${!closed}" title="${closed ? 'Aufklappen' : 'Zuklappen'}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button><span class="kind-i">${typeIcon('meta')}</span><span class="ch-t"><span class="ch-k"><span class="kind">Kopf</span></span><span class="sum">${isK ? esc(ex.label || 'Klausur') + ' · ' : (m.nr ? 'AB ' + esc(m.nr) + ' · ' : '')}${esc(m.title || 'Ohne Titel')}</span><span class="sum2">${esc([m.subtitle ? plainText(m.subtitle) : '', KL(state.sheet.klasse).label].filter(Boolean).join(' · '))}</span></span></div>
     <div class="card-b">${gNote('meta')}
       <div class="row"><label class="f narrow"><span>${isK ? 'Nr.' : 'AB-Nr.'}</span><input type="text" data-k="nr" value="${esc(m.nr)}" placeholder="7"></label>${fText('title', isK ? 'Titel (für die Ablage)' : 'Titel', m.title, 'Titel des Arbeitsblatts')}</div>
+      ${isK ? '' : `<div class="chks">${fCheck('nrRk', 'Rakete im Kopf statt der großen AB-Nummer (z. B. für ein Raketenblatt)', m.nrRk)}</div>`}
       ${isK ? '' : fText('topic', 'Thema / Unterzeile', m.topic, 'optional')}
       ${isK ? `<div class="row">${fText('exam.label', 'Bezeichnung', ex.label, 'Klausur')}${fText('exam.halbjahr', 'Kurshalbjahr', ex.halbjahr, 'z. B. 1. Kurshalbjahr')}</div>
         <div class="row">${fText('exam.datum', 'Datum', ex.datum, 'leer = zum Ausfüllen')}${fText('exam.zeit', 'Bearbeitungszeit', ex.zeit, 'z. B. 135 Minuten')}</div>
@@ -17471,7 +17488,7 @@ async function exportDOCX() {
       parts.push(xp(xr([ex.label || 'Klausur', m.course].filter(Boolean).join(' · ') + '   Name ', { sz: 17, color: GREY }) + '<w:r><w:tab/></w:r>', { tabs: `<w:tabs><w:tab w:val="right" w:leader="underscore" w:pos="${CW}"/></w:tabs>`, bdr: `<w:pBdr><w:bottom w:val="single" w:sz="8" w:space="4" w:color="${A}"/></w:pBdr>` }));
     } else {
       parts.push(xp(xr(course, { caps: 1, b: 1, sz: 15, color: GREY, sp: 10 }) + fieldRuns, { tabs, bdr: `<w:pBdr><w:bottom w:val="single" w:sz="12" w:space="4" w:color="${A}"/></w:pBdr>`, after: 0 }));
-      parts.push(xp((m.nr ? xr('AB ' + m.nr + '   ', { b: 1, sz: 24, color: A }) : '') + xr(deQuoteStr(m.title || 'Ohne Titel'), { font: SERIF, b: 1, sz: 33 }), { before: 200, after: m.topic ? 40 : 0, keepNext: true }));
+      parts.push(xp((m.nrRk ? xr('🚀 ', { sz: 24 }) : '') + (m.nr ? xr('AB ' + m.nr + '   ', { b: 1, sz: 24, color: A }) : '') + xr(deQuoteStr(m.title || 'Ohne Titel'), { font: SERIF, b: 1, sz: 33 }), { before: 200, after: m.topic ? 40 : 0, keepNext: true }));
       if (m.topic) parts.push(xp(xr(deQuoteStr(m.topic), { sz: 18, color: GREY }), {}));
     }
     if (H_SP.top[m.headGap]) parts.push(xp('', { line: TW(H_SP.top[m.headGap]), rule: 'exact' }));
@@ -17636,7 +17653,16 @@ async function exportDOCX() {
           break;
         }
         case 'info': {
-          const inner = xp(xr(b.kind || 'Info', { b: 1, caps: 1, sz: 14, color: A, sp: 14 }), { keepNext: true })
+          if (b.stil === 'grau') {
+            // Grauer Kasten: Art und Titel darüber, Fußnoten darunter
+            const gmG = glossMarks(b), kG = b.kind === '-' ? '' : (b.kind || 'Info');
+            if (kG || b.title) parts.push(xp((kG ? xr(' ' + kG + ' ', { b: 1, sz: 14, color: 'FFFFFF', mark: '4A4F5A' }) + xr('  ') : '') + (b.title ? xrInline(b.title, { b: 1, sz: 20 }) : ''), { keepNext: true, after: 80 }));
+            parts.push(xtbl([CW], xtr(xtc(xpRich(gmG.text, { sz: 20 }, { first: 0, gap: 80 }), { w: CW, borders: '<w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/>', shd: 'EDEEF1', mar: `<w:top w:w="${TW(3)}" w:type="dxa"/><w:left w:w="${TW(4)}" w:type="dxa"/><w:bottom w:w="${TW(3)}" w:type="dxa"/><w:right w:w="${TW(4)}" w:type="dxa"/>` }), { cant: 1 })));
+            gmG.list.forEach((x, i) => parts.push(xp(xr(String(x.no), { sz: 15, sup: 1 }) + xr(' ' + normTerm(x.g.term) + ': ', { sz: 15 }) + xrInline(x.g.text, { sz: 15 }), { before: i ? 0 : 80 })));
+            parts.push(xp('', { after: 60 }));
+            break;
+          }
+          const inner = (b.kind === '-' ? '' : xp(xr(b.kind || 'Info', { b: 1, caps: 1, sz: 14, color: A, sp: 14 }), { keepNext: true }))
             + (b.title ? xp(xrInline(b.title, { b: 1, sz: 21 }), { before: 20, keepNext: true }) : '')
             + xpRich(glossMarks(b).text, { sz: b.stil === 'klein' ? 17 : 20 }, { first: 40, gap: 80 })
             + glossMarks(b).list.map((x, i) => xp(xr(String(x.no), { sz: 15, sup: 1 }) + xr(' ' + normTerm(x.g.term) + ': ', { sz: 15 }) + xrInline(x.g.text, { sz: 15 }), { before: i ? 0 : 80, bdr: i === 0 ? '<w:pBdr><w:top w:val="single" w:sz="4" w:space="2" w:color="C8CCD5"/></w:pBdr>' : '' })).join('');

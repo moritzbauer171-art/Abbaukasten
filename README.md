@@ -6,6 +6,7 @@ Arbeitsblätter für den Deutschunterricht aus Bausteinen setzen, als A4 ansehen
 
 ## Was die Seite kann
 
+- **Infokasten „Grau“ und Rakete im Kopf:** Neuer Stil „Grau“ (Etikett und Titel über grauem Kasten, Fußnoten darunter), Art „ohne Bezeichnung“; im Kopf kann statt der großen AB-Nummer eine Rakete stehen.
 - **Gelöste Folien bearbeiten:** Bei eigenen Folien stehen die Felder direkt unter der Folie (vor Phase und Impuls); beim Wechsel auf ein schmales Fenster baut sich der Folienbereich passend neu auf.
 - **Zeit der Stunde gut sichtbar:** In der linken Leiste direkt unter dem Stundentitel: Zeitfenster der Schule als Knöpfe, sonst Beginn und Länge.
 - **Fußnoten im Infokasten:** Worterklärungen wie beim Material (Zahl am Wort, Fußnoten unten im Kasten, auch im Word-Export).

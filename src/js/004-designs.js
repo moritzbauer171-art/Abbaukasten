@@ -95,7 +95,7 @@ function headHTML(meta) {
   if (d === 'archiv') return `<div class="blk blk-head ar" data-bid="meta"><div class="ar-top"><span>${['Archiv', ...[meta.course, meta.school].filter(Boolean)].map(esc).join(' · ')}</span><span class="hd-fields">${fields}</span></div><div class="ar-main"><div><h1>${title}</h1>${topic ? `<p>${topic}</p>` : ''}</div>${meta.nr ? `<div class="ar-sig"><small>Signatur</small><b>AB ${esc(meta.nr)}</b></div>` : ''}</div></div>`;
   if (d === 'notiz') return `<div class="blk blk-head nb" data-bid="meta"><div class="nb-top"><span>${course || '&nbsp;'}</span><span class="hd-fields">${fields}</span></div><div class="nb-main"><span class="nb-tape"></span><h1>${title}</h1>${topic ? `<p>${topic}</p>` : ''}${meta.nr ? `<span class="nb-nr">#${esc(meta.nr)}</span>` : ''}</div></div>`;
   if (d === 'programm') return `<div class="blk blk-head prg" data-bid="meta"><div class="prg-top"><span>${esc(meta.course || '') || '&nbsp;'}</span><span class="hd-fields">${fields}</span></div><div class="prg-main"><small>${meta.school ? esc(meta.school) + ' präsentiert' : 'Es spielt der Kurs'}</small><h1>${title}</h1><div class="prg-orn"><i></i>❦<i></i></div>${topic ? `<p>${topic}</p>` : ''}${meta.nr ? `<span class="prg-nr">Programm Nr. ${esc(meta.nr)}</span>` : ''}</div></div>`;
-  if (d === 'schlicht') return `<div class="blk blk-head sl" data-bid="meta"><div class="sl-top"><span>${course || '&nbsp;'}</span><span class="hd-fields">${fields}</span></div><div class="sl-main">${meta.nr ? `<span class="sl-nr">AB ${esc(meta.nr)}</span>` : ''}<h1>${title}</h1>${topic ? `<p>${topic}</p>` : ''}</div></div>`;
+  if (d === 'schlicht') return `<div class="blk blk-head sl" data-bid="meta"><div class="sl-top"><span>${course || '&nbsp;'}</span><span class="hd-fields">${fields}</span></div><div class="sl-main">${meta.nr || meta.nrRk ? `<span class="sl-nr">${meta.nrRk ? RK_SVG : ''}${meta.nr ? 'AB ' + esc(meta.nr) : ''}</span>` : ''}<h1>${title}</h1>${topic ? `<p>${topic}</p>` : ''}</div></div>`;
   if (d === 'fibel' || d === 'entdecker' || d === 'bunt') {
     const deco = d === 'entdecker' ? '<svg class="gs-deco" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3l4.9 10.2 11.1 1.5-8.1 7.7 2 11-9.9-5.4-9.9 5.4 2-11-8.1-7.7 11.1-1.5z"/></svg>'
       : d === 'fibel' ? '<svg class="gs-deco" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="8.5"/><g stroke-width="2.6" stroke-linecap="round"><path d="M20 4v5M20 31v5M4 20h5M31 20h5M8.7 8.7l3.5 3.5M27.8 27.8l3.5 3.5M8.7 31.3l3.5-3.5M27.8 12.2l3.5-3.5"/></g></svg>' : '';
@@ -110,7 +110,7 @@ function headHTML(meta) {
   }
   return `<div class="blk blk-head" data-bid="meta">
     <div class="hd-top"><span class="hd-course">${course || '&nbsp;'}</span><span class="hd-fields">${fields}</span></div>
-    <div class="hd-main">${meta.nr ? `<div class="hd-nr"><small>AB</small><b>${esc(meta.nr)}</b></div>` : ''}
+    <div class="hd-main">${meta.nrRk ? `<div class="hd-nr hd-rk"><small>${meta.nr ? 'AB ' + esc(meta.nr) : 'Rakete'}</small>${RK_SVG}</div>` : meta.nr ? `<div class="hd-nr"><small>AB</small><b>${esc(meta.nr)}</b></div>` : ''}
       <div class="hd-titles"><h1>${title}</h1>${meta.topic ? `<p>${esc(deQuoteStr(meta.topic))}</p>` : ''}</div></div></div>`;
 }
 

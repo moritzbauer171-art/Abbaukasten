@@ -69,7 +69,11 @@ function buildBlock(b, ctx) {
       const gmI = glossMarks(b, { emph: meta.glHi !== 'aus' });
       const txtI = gmI.list.length ? parasHTML(gmI.text).replace(GM_RE, '<sup class="gl">$1</sup>').replace(/<b>([^<]*)<\/b><sup class="gl">/g, '<b class="glw">$1</b><sup class="gl">') : parasHTML(b.text);
       const notesI = gmI.list.length ? `<div class="info-notes notes${glColsOf(meta, gmI.list.length) > 1 ? ' c' + glColsOf(meta, gmI.list.length) : ''}">${gmI.list.map(x => `<div><sup>${x.no}</sup> ${esc(normTerm(x.g.term))}: ${inlineHTML(x.g.text)}</div>`).join('')}</div>` : '';
-      const n = put(`<div class="blk blk-info${b.stil ? ' st-' + b.stil : ''}"><div class="info-kind">${esc(b.kind || 'Info')}</div>${b.title ? `<div class="info-title">${inlineHTML(b.title)}</div>` : ''}<div class="info-text">${txtI}${notesI}</div></div>`);
+      // Art „–“: ohne Bezeichnung. Stil „grau“: Art und Titel stehen über einem grauen Kasten, die Fußnoten darunter
+      const kindI = b.kind === '-' ? '' : (b.kind || 'Info');
+      const headI = b.stil === 'grau' ? (kindI || b.title ? `<div class="ig-h">${kindI ? `<span class="ig-pill">${esc(kindI)}</span>` : ''}${b.title ? `<span class="ig-t">${inlineHTML(b.title)}</span>` : ''}</div>` : '')
+        : `${kindI ? `<div class="info-kind">${esc(kindI)}</div>` : ''}${b.title ? `<div class="info-title">${inlineHTML(b.title)}</div>` : ''}`;
+      const n = put(`<div class="blk blk-info${b.stil ? ' st-' + b.stil : ''}">${headI}<div class="info-text">${txtI}${notesI}</div></div>`);
       const body = n.querySelector('.info-text'); const heads = [...n.children].filter(x => x !== body); const parts = splitParas(body);
       if (parts.length < 2) return { type: 'info', el: n };
       const atoms = [...heads, ...parts];

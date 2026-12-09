@@ -236,7 +236,7 @@ async function exportDOCX() {
       parts.push(xp(xr([ex.label || 'Klausur', m.course].filter(Boolean).join(' · ') + '   Name ', { sz: 17, color: GREY }) + '<w:r><w:tab/></w:r>', { tabs: `<w:tabs><w:tab w:val="right" w:leader="underscore" w:pos="${CW}"/></w:tabs>`, bdr: `<w:pBdr><w:bottom w:val="single" w:sz="8" w:space="4" w:color="${A}"/></w:pBdr>` }));
     } else {
       parts.push(xp(xr(course, { caps: 1, b: 1, sz: 15, color: GREY, sp: 10 }) + fieldRuns, { tabs, bdr: `<w:pBdr><w:bottom w:val="single" w:sz="12" w:space="4" w:color="${A}"/></w:pBdr>`, after: 0 }));
-      parts.push(xp((m.nr ? xr('AB ' + m.nr + '   ', { b: 1, sz: 24, color: A }) : '') + xr(deQuoteStr(m.title || 'Ohne Titel'), { font: SERIF, b: 1, sz: 33 }), { before: 200, after: m.topic ? 40 : 0, keepNext: true }));
+      parts.push(xp((m.nrRk ? xr('🚀 ', { sz: 24 }) : '') + (m.nr ? xr('AB ' + m.nr + '   ', { b: 1, sz: 24, color: A }) : '') + xr(deQuoteStr(m.title || 'Ohne Titel'), { font: SERIF, b: 1, sz: 33 }), { before: 200, after: m.topic ? 40 : 0, keepNext: true }));
       if (m.topic) parts.push(xp(xr(deQuoteStr(m.topic), { sz: 18, color: GREY }), {}));
     }
     if (H_SP.top[m.headGap]) parts.push(xp('', { line: TW(H_SP.top[m.headGap]), rule: 'exact' }));
@@ -401,7 +401,16 @@ async function exportDOCX() {
           break;
         }
         case 'info': {
-          const inner = xp(xr(b.kind || 'Info', { b: 1, caps: 1, sz: 14, color: A, sp: 14 }), { keepNext: true })
+          if (b.stil === 'grau') {
+            // Grauer Kasten: Art und Titel darüber, Fußnoten darunter
+            const gmG = glossMarks(b), kG = b.kind === '-' ? '' : (b.kind || 'Info');
+            if (kG || b.title) parts.push(xp((kG ? xr(' ' + kG + ' ', { b: 1, sz: 14, color: 'FFFFFF', mark: '4A4F5A' }) + xr('  ') : '') + (b.title ? xrInline(b.title, { b: 1, sz: 20 }) : ''), { keepNext: true, after: 80 }));
+            parts.push(xtbl([CW], xtr(xtc(xpRich(gmG.text, { sz: 20 }, { first: 0, gap: 80 }), { w: CW, borders: '<w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/>', shd: 'EDEEF1', mar: `<w:top w:w="${TW(3)}" w:type="dxa"/><w:left w:w="${TW(4)}" w:type="dxa"/><w:bottom w:w="${TW(3)}" w:type="dxa"/><w:right w:w="${TW(4)}" w:type="dxa"/>` }), { cant: 1 })));
+            gmG.list.forEach((x, i) => parts.push(xp(xr(String(x.no), { sz: 15, sup: 1 }) + xr(' ' + normTerm(x.g.term) + ': ', { sz: 15 }) + xrInline(x.g.text, { sz: 15 }), { before: i ? 0 : 80 })));
+            parts.push(xp('', { after: 60 }));
+            break;
+          }
+          const inner = (b.kind === '-' ? '' : xp(xr(b.kind || 'Info', { b: 1, caps: 1, sz: 14, color: A, sp: 14 }), { keepNext: true }))
             + (b.title ? xp(xrInline(b.title, { b: 1, sz: 21 }), { before: 20, keepNext: true }) : '')
             + xpRich(glossMarks(b).text, { sz: b.stil === 'klein' ? 17 : 20 }, { first: 40, gap: 80 })
             + glossMarks(b).list.map((x, i) => xp(xr(String(x.no), { sz: 15, sup: 1 }) + xr(' ' + normTerm(x.g.term) + ': ', { sz: 15 }) + xrInline(x.g.text, { sz: 15 }), { before: i ? 0 : 80, bdr: i === 0 ? '<w:pBdr><w:top w:val="single" w:sz="4" w:space="2" w:color="C8CCD5"/></w:pBdr>' : '' })).join('');
