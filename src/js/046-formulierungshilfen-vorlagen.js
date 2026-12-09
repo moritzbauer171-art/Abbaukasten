@@ -184,6 +184,7 @@ function summary(b, num) {
     case 'tafel': return `${TF_TPL[tfTpl(b)].label}${tfStr(b.title).trim() ? ' · ' + tfStrip(b.title) : ''}${(b.onSheet || 'luecke') === 'aus' ? ' · nur Tafel' : (b.onSheet || 'luecke') === 'luecke' ? ' · Lücken' : ''}`;
     case 'phrases': { const n = phrGroups(b).reduce((a, g) => a + g.lines.length, 0); return `${plainText(b.title || 'Formulierungshilfen')} · ${n} ${n === 1 ? 'Wendung' : 'Wendungen'}`; }
     case 'gsa': return gsaSummary(b);
+    case 'vitrine': return `${vitN(b)} ${vitN(b) === 1 ? 'Fach' : 'Fächer'}${vitF(b).some(f => f.name) ? ' · ' + vitF(b).map(f => f.name).filter(Boolean).join(', ') : ''}`;
     case 'lines': if (LIN[b.style]) return `${b.count} Zeilen ${LIN[b.style].label.split(' (')[0]}`; return b.style === 'rahmen' ? `freie Fläche · ${Math.min(+b.count || 1, 26) * 9} mm` : `${b.count} ${b.style === 'kaestchen' ? 'Zeilen Kästchen' : 'Linien'}`;
     case 'heading': return b.text || 'leer';
     case 'text': return (plainText(b.text) || 'leer').slice(0, 60);
@@ -299,6 +300,13 @@ function bodyFor(b, num) {
         <p class="hint" style="margin:0">Leere Zellen bleiben zum Ausfüllen frei.${each ? ' Ein leeres Höhenfeld übernimmt den Schreibplatz von oben.' : ''} Sehr hohe Zeilen beginnen auf der nächsten Seite.</p>`;
     }
     case 'gsa': return gsaEditor(b);
+    case 'vitrine': return `${fText('title', 'Überschrift (optional)', b.title, 'z. B. Museumsvitrine')}${fText('sockel', 'Beschriftung am Sockel', b.sockel, 'z. B. Köpenicker Blutwoche · Juni 1933')}
+      <div class="row">${fSelect('n', 'Fächer', vitN(b), [[1, '1 Fach'], [2, '2 Fächer'], [3, '3 Fächer']])}<label class="f narrow"><span>Höhe in mm</span><input type="number" min="30" max="200" step="5" data-k="h" value="${esc(b.h || 90)}"></label><label class="f narrow"><span>Linien je Schild</span><input type="number" min="0" max="10" data-k="lines" value="${esc(b.lines == null ? 4 : b.lines)}"></label></div>
+      ${vitF(b).map((f, i) => `<div class="vit-ed"><div class="vit-ed-h">Fach ${i + 1}</div><div class="row">${fText(`faecher.${i}.name`, 'Gegenstand', f.name, 'z. B. Halber Ast')}${fText(`faecher.${i}.ref`, 'Beleg', f.ref, 'z. B. Q1, Z. 9')}</div>
+        ${fText(`faecher.${i}.frage`, 'Frage auf dem Schild', f.frage, 'z. B. Was tat die SA damit?')}
+        ${fArea(`faecher.${i}.eh`, 'Erwartung für das Schild (nur Lehrerfassung)', f.eh, 3, 'eine Zeile je Punkt', 'eh-area')}
+        ${fArea(`faecher.${i}.idee`, 'Gestaltungsidee für den Gegenstand (nur Lehrerfassung)', f.idee, 2, 'z. B. dicker Ast mit Bruchkante, Größenangabe', 'eh-area')}</div>`).join('')}
+      <small class="hint">Die Schülerfassung hat leere Fächer und Linien auf den Schildern. Erwartung und Gestaltungsidee erscheinen in der Lehrerfassung.</small>`;
     case 'lines': return `<div class="row">${fSelect('style', 'Art', b.style, [['rahmen', 'Freie Fläche (Rahmen)'], ['linien', 'Linien (9 mm)'], ['kaestchen', 'Kästchen (5 mm)'], ...Object.entries(LIN).map(([v, x]) => [v, x.label])])}${LIN[b.style] && !LIN[b.style].x ? fCheck('mb', 'Mittelband farbig', b.mb) + linOpts(b) : ''}
       <label class="f narrow"><span>Zeilen</span><input type="number" min="1" max="40" data-k="count" value="${esc(b.count)}"></label></div>`;
     case 'match': {

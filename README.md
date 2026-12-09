@@ -6,6 +6,7 @@ Arbeitsblätter für den Deutschunterricht aus Bausteinen setzen, als A4 ansehen
 
 ## Was die Seite kann
 
+- **Museumsvitrine (Geschichte):** Baustein mit 1–3 Fächern hinter Glas, Sockelbeschriftung und Museumsschildern; Erwartung und Gestaltungsidee erscheinen nur in der Lehrerfassung. Importierte Dateien mit unbekannter Klasse landen in der passenden Klasse (Fach und Jahrgang).
 - **Tabellen-Erwartungen aufdecken:** Erwartungen einer Tabelle sind auf der Folie verdeckt; Klick auf die Zelle (Rechner) oder Tippen auf dem Companion deckt sie am Beamer auf. Auf dem Companion sind alle Lösungen sichtbar, aufgedeckte grün.
 - **Parallele Arbeitsblätter auf der Folie:** gleiche Arbeitsaufträge stehen einmal über die ganze Breite, nur abweichende in Spalten.
 - **Aufgabennummer frei wählen:** Die Nummer im Aufgaben-Editor ist ein Feld; eine Zahl (z. B. 5 oder 2a) setzt die Zählung von dort fort, leer = automatisch.

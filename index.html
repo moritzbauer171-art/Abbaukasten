@@ -1747,6 +1747,27 @@ body.tbm-on #pv-tools,body.tbm-on #pv-ins{display:none!important}
 .notes.c2,.notes.c3{max-width:none;column-gap:6mm;column-rule:.2mm solid var(--paper-hair)}
 .notes.c2{column-count:2}.notes.c3{column-count:3;column-gap:5mm}
 .notes.c2 div,.notes.c3 div{break-inside:avoid}
+/* Museumsvitrine (Geschichte): Fächer hinter Glas, dunkler Sockel, Museumsschilder */
+.blk-vit{break-inside:avoid}
+.vit-title{font-size:9pt;color:#5A606E;margin:-1mm 0 2.4mm}
+.vit-case{display:grid;grid-template-columns:repeat(var(--vn,2),1fr);gap:2.2mm;padding:2.2mm 2.2mm 0;border:.9mm solid #2A2D35;border-bottom:0;border-radius:2.2mm 2.2mm 0 0;background:#fff}
+.vit-n1 .vit-case{--vn:1}.vit-n2 .vit-case{--vn:2}.vit-n3 .vit-case{--vn:3}
+.vit-fach{position:relative;border:.3mm solid #B9BEC8;border-bottom:0;border-radius:1.2mm 1.2mm 0 0;background:linear-gradient(180deg,#FBFBFC,#fff 30%)}
+.vit-lab{position:absolute;left:2.6mm;top:1.8mm;font:700 6.6pt/1 var(--sans,system-ui);letter-spacing:.14em;text-transform:uppercase;color:#9AA0AA}
+.vit-gl{position:absolute;right:3mm;top:3mm;width:11mm;height:14mm;fill:none;stroke:#C3C8D1;stroke-width:1}
+.vit-idee{position:absolute;left:3mm;right:3mm;top:8mm}
+.vit-sockel{height:auto;background:#2A2D35;border:0;padding:2.6mm 0;display:flex;justify-content:center;border-top:2.4mm solid #D4D7DD;position:relative}
+.vit-sockel::before,.vit-sockel::after{content:"";position:absolute;bottom:-1.6mm;width:9mm;height:1.6mm;background:#2A2D35;border-radius:0 0 .6mm .6mm}
+.vit-sockel::before{left:6mm}.vit-sockel::after{right:6mm}
+.vit-sockel span{border:.3mm solid rgba(255,255,255,.65);color:#fff;font:700 7pt/1 var(--sans,system-ui);letter-spacing:.32em;text-transform:uppercase;padding:1.3mm 3.5mm;min-width:30%;text-align:center}
+.vit-schilder{display:grid;grid-template-columns:repeat(var(--vn,2),1fr);gap:5mm;margin-top:6.5mm}
+.vit-n1 .vit-schilder{--vn:1}.vit-n2 .vit-schilder{--vn:2}.vit-n3 .vit-schilder{--vn:3}
+.vit-schild{border:.35mm solid #2A2D35;padding:2.4mm 3mm 2.6mm;box-shadow:1mm 1mm 0 #E2E5EA;background:#fff}
+.vit-sh{display:flex;justify-content:space-between;align-items:baseline;gap:2mm;border-bottom:.3mm solid var(--acc);padding-bottom:1mm;margin-bottom:1.6mm}
+.vit-sh b{font:700 7pt/1.2 var(--sans,system-ui);letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
+.vit-sh span{font-size:7.6pt;color:#5A606E;text-align:right}
+.vit-q{font:700 6.8pt/1.3 var(--sans,system-ui);letter-spacing:.06em;text-transform:uppercase;color:#5A606E;margin-bottom:.6mm}
+.vit-ln{height:7mm;border-bottom:.25mm solid #9AA0AA}
 /* ===== Design: Akte ===== */
 .page.d-akte{--f-ui:"Courier Prime","Courier New",Courier,monospace,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";--f-text:"Courier Prime","Courier New",Courier,monospace,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";--f-disp:"Special Elite","Courier New",Courier,monospace,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";--paper-rule:#6F6A60;--paper-hair:#B9B2A2;--paper-muted:#5E5A52;font-size:10pt}
 .page.d-akte.tone{background:#F5EEDD}
@@ -3670,6 +3691,9 @@ html[data-prvt]::view-transition-old(root){display:none}html[data-prvt]::view-tr
 .lfc-sol .pr-tq.on{outline:0;background:#DCFAE6 !important;box-shadow:inset 0 0 0 4px #17B26A}
 .lfc-sol .pr-tq.on .pr-tsol{opacity:1;color:#067647;font-weight:700}
 .lfc-sol .pr-tq.tm-tap{filter:brightness(.9)}
+/* Museumsvitrine im Editor */
+.vit-ed{border-top:1px solid var(--line,#E3E6EC);margin-top:10px;padding-top:8px}
+.vit-ed-h{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--acc,#2B45B8);margin-bottom:4px}
 /* ===== Startseite ===== */
 #home-root:empty{display:none}
 .hm{position:fixed;inset:0;z-index:38;background:var(--desk);overflow:auto;-webkit-overflow-scrolling:touch;contain:layout paint}
@@ -4273,7 +4297,7 @@ body.home-on{overflow:hidden}
 (() => {
 'use strict';
 
-const LW_BUILD = '3010d5e48e';
+const LW_BUILD = '971768b826';
 /* ================= Grundlagen ================= */
 const MMPX = 96 / 25.4;
 // Digitale Fassung per Link (…/#d=ID): Die Seite zeigt nur das Blatt für Schülerinnen und Schüler
@@ -4384,6 +4408,7 @@ const TYPE_ICON = {
   quelle: '<path d="M8 4h9.5A2.5 2.5 0 0 1 20 6.5V18a2 2 0 0 1-2 2H9"/><path d="M8 4a2.5 2.5 0 0 0-2.5 2.5V9H9"/><path d="M9 20a2 2 0 0 1-2-2V6.5"/><path d="M11.5 9h5M11.5 12.5h5M11.5 16h3"/>',
   darstellung: '<path d="M3.5 5.5A1.5 1.5 0 0 1 5 4h5.5A1.5 1.5 0 0 1 12 5.5V20a2 2 0 0 0-2-2H3.5z"/><path d="M20.5 5.5A1.5 1.5 0 0 0 19 4h-5.5A1.5 1.5 0 0 0 12 5.5V20a2 2 0 0 1 2-2h6.5z"/>',
   zeitleiste: '<path d="M3 12h18"/><path d="M6.5 8.5v7M12 6.5v11M17.5 8.5v7"/>',
+  vitrine: '<rect x="3.5" y="3.5" width="17" height="12.5" rx="1"/><path d="M12 3.5V16M7.5 6.5l-2 2.5M16.5 6.5l-2 2.5M2.5 16h19v3.5h-19z"/>',
   protokoll: '<path d="M9 3.5h6M10 3.5v6l-5 8.6A1.9 1.9 0 0 0 6.6 21h10.8a1.9 1.9 0 0 0 1.6-2.9L14 9.5v-6"/><path d="M7.4 15.5h9.2"/>',
   zeichnung: '<rect x="3.5" y="3.5" width="17" height="17" rx="1.5"/><path d="m8 16 1-3.2 6.2-6.2 2.2 2.2-6.2 6.2z"/>',
   pagebreak: '<path d="M5 3v5.5h14V3M5 21v-5.5h14V21"/><path d="M3 12h2.5M8.2 12h2.5M13.3 12h2.5M18.5 12H21"/>'
@@ -4420,6 +4445,7 @@ const TYPES = {
   image:    { label:'Bild',          desc:'Grafik, Schaubild' },
   chat:     { label:'Chat',          desc:'Chatverlauf wie im Messenger' },
   pagebreak:{ label:'Seitenumbruch', desc:'Rest auf neue Seite' },
+  vitrine:  { label:'Museumsvitrine', desc:'Gegenstände zeichnen, Museumsschild beschriften' },
   gsa:      { label:'Grundschul-Aufgabe', desc:'Ankreuzen, Reihenfolge, Suchsel, Silben, Abschreiben, Bild und Schreiben, Selbsteinschätzung' }
 };
 
@@ -4445,6 +4471,7 @@ const PALETTE = {
     PAL('image', { k: 'bildquelle', label: 'Bildquelle', desc: 'Karikatur, Foto, Plakat (Q)', pre: { mk: 'q', caption: '' } }),
     PAL('tasks'), PAL('match'), PAL_SORT(), PAL('info'), PAL('phrases'), PAL('tafel'), PAL('a3'), PAL('step'), PAL('table'),
     PAL('table', { k: 'zeitleiste', label: 'Zeitleiste', desc: 'Datum, Ereignis, Bedeutung', ic: 'zeitleiste', pre: { cols: ['Datum', 'Ereignis', 'Bedeutung'], rows: Array.from({ length: 6 }, () => ['', '', '']), rowHeight: 'normal', cw: [16, 44, 40] } }),
+    PAL('vitrine', { desc: 'Gegenstände der Geschichte zeichnen, mit Museumsschild' }),
     PAL('lines'), PAL('heading'), PAL('text'), PAL('quote'), PAL('qr'), PAL('image', { desc: 'Grafik, Schaubild, Karte' }), PAL('pagebreak')
   ],
   bio: [
@@ -10999,6 +11026,10 @@ function srcFormSet(b, to) {
   if (to === 'material' && !tfStr(b.title).trim()) b.title = b.caption || '';
   b.type = to;
 }
+// Museumsvitrine: je Fach ein Gegenstand mit Beleg, Frage auf dem Schild, Erwartung (EWH) und Gestaltungsidee (EWH)
+const vitFach = () => ({ name: '', ref: '', frage: '', eh: '', idee: '' });
+const vitN = b => Math.max(1, Math.min(3, Number(b.n) || 2));
+const vitF = b => { if (!Array.isArray(b.faecher)) b.faecher = []; while (b.faecher.length < vitN(b)) b.faecher.push(vitFach()); return b.faecher.slice(0, vitN(b)); };
 function newBlock(type) {
   const id = 'b' + uid();
   switch (type) {
@@ -11012,6 +11043,7 @@ function newBlock(type) {
       opt: { time: true, names: true, read: true, frame: true, bar: true }, width: 72, fiktiv: true };
     case 'table': return { id, type, title: '', cols: ['', '', ''], rows: [['', '', ''], ['', '', ''], ['', '', '']], rowHeight: 'normal', firstBold: false };
     case 'lines': return { id, type, count: 8, style: 'linien' };
+    case 'vitrine': return { id, type, title: '', sockel: '', n: 2, h: 90, lines: 4, faecher: [vitFach(), vitFach()] };
     case 'gsa': return { id, type, gk: 'kreuz', title: '', mode: '', items: [{ t: '', ok: true }, { t: '', ok: false }, { t: '', ok: true }], words: '', text: '', lin: '', mb: false, size: '10', dirs: 'hv', showList: true, count: true, per: '1', fh: '80', rows: 3, seed: 1 + Math.floor(Math.random() * 1e6), src: '', ex: '' };
     case 'quote': return { id, type, text: '', author: '' };
     case 'qr': return { id, type, url: '', title: '', note: '', size: 'M' };
@@ -11607,6 +11639,14 @@ function buildBlock(b, ctx) {
     case 'gsa': {
       const node = put(gsaHTML(b, ctx)); if (gsaK(b) === 'suchsel') return { type: 'gsa', el: node };
       return { type: 'gsa', el: node, atoms: [...node.children], keepFirst: 2, keepLast: 1 };
+    }
+    case 'vitrine': {
+      const L = ctx.view && ctx.view.lehrer, F = vitF(b), nl = Math.max(0, Math.min(10, Number(b.lines) || 0)), h = Math.max(30, Math.min(200, Number(b.h) || 90));
+      const glare = '<svg class="vit-gl" viewBox="0 0 40 50" aria-hidden="true"><path d="M30 2 8 30M38 6 16 34"/></svg>';
+      const ehH = t => { const x = String(t || '').split('\n').map(s => s.trim().replace(/^[-–•]\s*/, '')).filter(Boolean); return x.length ? `<div class="tb-eh">${x.length > 1 ? `<ul>${x.map(s => `<li>${inlineHTML(s)}</li>`).join('')}</ul>` : inlineHTML(x[0])}</div>` : ''; };
+      const fach = (f, i) => `<div class="vit-fach"><span class="vit-lab">Fach ${i + 1}</span>${glare}${L && f.idee ? `<div class="vit-idee">${ehH(f.idee)}</div>` : ''}</div>`;
+      const schild = (f, i) => `<div class="vit-schild"><div class="vit-sh"><b>Fach ${i + 1}</b><span>${inlineHTML([f.name, f.ref].filter(Boolean).join(' · '))}</span></div>${f.frage ? `<div class="vit-q">${inlineHTML(f.frage)}</div>` : ''}${L && String(f.eh || '').trim() ? ehH(f.eh) : '<div class="vit-ln"></div>'.repeat(nl)}</div>`;
+      return { type: 'vitrine', el: put(`<div class="blk blk-vit vit-n${F.length}">${b.title ? `<div class="vit-title">${inlineHTML(b.title)}</div>` : ''}<div class="vit-case" style="height:${h}mm">${F.map(fach).join('')}</div><div class="vit-sockel"><span>${inlineHTML(b.sockel || '') || '&nbsp;'}</span></div><div class="vit-schilder">${F.map(schild).join('')}</div></div>`) };
     }
     case 'lines': {
       const n = Math.max(1, Math.min(40, Number(b.count) || 1));
@@ -12808,6 +12848,7 @@ function summary(b, num) {
     case 'tafel': return `${TF_TPL[tfTpl(b)].label}${tfStr(b.title).trim() ? ' · ' + tfStrip(b.title) : ''}${(b.onSheet || 'luecke') === 'aus' ? ' · nur Tafel' : (b.onSheet || 'luecke') === 'luecke' ? ' · Lücken' : ''}`;
     case 'phrases': { const n = phrGroups(b).reduce((a, g) => a + g.lines.length, 0); return `${plainText(b.title || 'Formulierungshilfen')} · ${n} ${n === 1 ? 'Wendung' : 'Wendungen'}`; }
     case 'gsa': return gsaSummary(b);
+    case 'vitrine': return `${vitN(b)} ${vitN(b) === 1 ? 'Fach' : 'Fächer'}${vitF(b).some(f => f.name) ? ' · ' + vitF(b).map(f => f.name).filter(Boolean).join(', ') : ''}`;
     case 'lines': if (LIN[b.style]) return `${b.count} Zeilen ${LIN[b.style].label.split(' (')[0]}`; return b.style === 'rahmen' ? `freie Fläche · ${Math.min(+b.count || 1, 26) * 9} mm` : `${b.count} ${b.style === 'kaestchen' ? 'Zeilen Kästchen' : 'Linien'}`;
     case 'heading': return b.text || 'leer';
     case 'text': return (plainText(b.text) || 'leer').slice(0, 60);
@@ -12923,6 +12964,13 @@ function bodyFor(b, num) {
         <p class="hint" style="margin:0">Leere Zellen bleiben zum Ausfüllen frei.${each ? ' Ein leeres Höhenfeld übernimmt den Schreibplatz von oben.' : ''} Sehr hohe Zeilen beginnen auf der nächsten Seite.</p>`;
     }
     case 'gsa': return gsaEditor(b);
+    case 'vitrine': return `${fText('title', 'Überschrift (optional)', b.title, 'z. B. Museumsvitrine')}${fText('sockel', 'Beschriftung am Sockel', b.sockel, 'z. B. Köpenicker Blutwoche · Juni 1933')}
+      <div class="row">${fSelect('n', 'Fächer', vitN(b), [[1, '1 Fach'], [2, '2 Fächer'], [3, '3 Fächer']])}<label class="f narrow"><span>Höhe in mm</span><input type="number" min="30" max="200" step="5" data-k="h" value="${esc(b.h || 90)}"></label><label class="f narrow"><span>Linien je Schild</span><input type="number" min="0" max="10" data-k="lines" value="${esc(b.lines == null ? 4 : b.lines)}"></label></div>
+      ${vitF(b).map((f, i) => `<div class="vit-ed"><div class="vit-ed-h">Fach ${i + 1}</div><div class="row">${fText(`faecher.${i}.name`, 'Gegenstand', f.name, 'z. B. Halber Ast')}${fText(`faecher.${i}.ref`, 'Beleg', f.ref, 'z. B. Q1, Z. 9')}</div>
+        ${fText(`faecher.${i}.frage`, 'Frage auf dem Schild', f.frage, 'z. B. Was tat die SA damit?')}
+        ${fArea(`faecher.${i}.eh`, 'Erwartung für das Schild (nur Lehrerfassung)', f.eh, 3, 'eine Zeile je Punkt', 'eh-area')}
+        ${fArea(`faecher.${i}.idee`, 'Gestaltungsidee für den Gegenstand (nur Lehrerfassung)', f.idee, 2, 'z. B. dicker Ast mit Bruchkante, Größenangabe', 'eh-area')}</div>`).join('')}
+      <small class="hint">Die Schülerfassung hat leere Fächer und Linien auf den Schildern. Erwartung und Gestaltungsidee erscheinen in der Lehrerfassung.</small>`;
     case 'lines': return `<div class="row">${fSelect('style', 'Art', b.style, [['rahmen', 'Freie Fläche (Rahmen)'], ['linien', 'Linien (9 mm)'], ['kaestchen', 'Kästchen (5 mm)'], ...Object.entries(LIN).map(([v, x]) => [v, x.label])])}${LIN[b.style] && !LIN[b.style].x ? fCheck('mb', 'Mittelband farbig', b.mb) + linOpts(b) : ''}
       <label class="f narrow"><span>Zeilen</span><input type="number" min="1" max="40" data-k="count" value="${esc(b.count)}"></label></div>`;
     case 'match': {
@@ -15167,6 +15215,9 @@ async function importBackup(file) {
   for (const raw of list) {
     if (!raw || typeof raw.id !== 'string' || !raw.meta || !Array.isArray(raw.blocks)) { bad++; continue; }
     const sh = normalizeSheet(clone(raw)); sh.example = false; sh.updatedAt = sh.updatedAt || Date.now();
+    // Unbekannte Klasse (z. B. eine fertig gebaute Datei): passende Klasse über Fach und Jahrgang suchen
+    if (!KLASSEN.some(k => k.id === raw.klasse)) { const h = raw.klasseHint || {}, jg = String(h.jg || ''); const C = KLASSEN.filter(k => !h.fach || k.fach === h.fach);
+      const k = (jg && C.find(x => new RegExp('(^|\\D)' + jg + '(\\D|$)').test(x.label + ' ' + x.course))) || C[0] || KL(state.klasse); sh.klasse = k.id; }
     const have = state.lib.find(d => d.id === sh.id);
     if (have && have.updatedAt >= sh.updatedAt) { same++; continue; }
     try { await backend.save(sh); upsertLib(entryOf(sh)); n++; } catch { bad++; }
@@ -17603,6 +17654,25 @@ async function exportDOCX() {
           parts.push(xtbl(widths, head + rows, bd, `<w:top w:w="${TW(1.6)}" w:type="dxa"/><w:left w:w="${TW(2)}" w:type="dxa"/><w:bottom w:w="${TW(1.6)}" w:type="dxa"/><w:right w:w="${TW(2)}" w:type="dxa"/>`));
           break;
         }
+        case 'vitrine': {
+          const F2 = vitF(b), k = F2.length, nl = Math.max(0, Math.min(10, Number(b.lines) || 0)), hmm = Math.max(30, Math.min(200, Number(b.h) || 90));
+          if (b.title) parts.push(xp(xrInline(b.title, { b: 1, sz: 20 }), { keepNext: true, after: 80 }));
+          const ws = Array.from({ length: k }, () => Math.floor(CW / k)); ws[k - 1] += CW - ws.reduce((a, x) => a + x, 0);
+          const bdC = ['top', 'left', 'right'].map(s => LINE(s, 18, '2A2D35')).join('') + LINE('insideV', 6, 'B9BEC8') + NIL('bottom') + NIL('insideH');
+          const caseRow = xtr(F2.map((f, i) => xtc(xp(xr('FACH ' + (i + 1), { b: 1, sz: 14, color: '8A909C' })) + (v.lehrer && f.idee ? f.idee.split('\n').filter(s => s.trim()).map(s => xp(xrInline(s.trim(), { sz: 17, color: '2A2D35' }), { before: 60 })).join('') : ''), { w: ws[i] })).join(''), { h: TW(hmm), rule: 'exact', cant: 1 });
+          const sockRow = xtr(xtc(xp(xr(String(plainText(b.sockel || '')).toUpperCase(), { b: 1, sz: 15, color: 'FFFFFF' }), { jc: 'center' }), { w: CW, span: k, shd: '2A2D35', v: 'center' }), { h: TW(9), rule: 'exact', cant: 1 });
+          parts.push(xtbl(ws, caseRow + sockRow, bdC + LINE('bottom', 18, '2A2D35')));
+          parts.push(xp('', { after: 120 }));
+          const bdS = ['top', 'left', 'bottom', 'right', 'insideV'].map(s => LINE(s, 8, '2A2D35')).join('') + NIL('insideH');
+          // „between“: Word fasst gleich umrandete Absätze sonst zu einem Rahmen zusammen und zeigt nur die letzte Linie
+          const lineBdr = '<w:pBdr><w:bottom w:val="single" w:sz="2" w:space="0" w:color="9AA0AA"/><w:between w:val="single" w:sz="2" w:space="0" w:color="9AA0AA"/></w:pBdr>';
+          const sch = xtr(F2.map((f, i) => { const eh = v.lehrer ? String(f.eh || '').split('\n').map(s => s.trim()).filter(Boolean) : [];
+            return xtc(xp(xr('FACH ' + (i + 1) + '   ', { b: 1, sz: 16, color: A }) + xrInline([f.name, f.ref].filter(Boolean).join(' · '), { sz: 16, color: '5A606C' }), { after: 60 })
+              + (f.frage ? xp(xr(plainText(f.frage).toUpperCase(), { b: 1, sz: 14, color: '5A606C' }), { after: 40 }) : '')
+              + (eh.length ? eh.map(s => xp(xrInline(s, { sz: 17, color: '2A2D35' }), { bdr: '<w:pBdr><w:left w:val="single" w:sz="12" w:space="4" w:color="9AA0AA"/></w:pBdr>', before: 20 })).join('') : Array.from({ length: nl }, () => xp('', { line: TW(7), rule: 'exact', bdr: lineBdr })).join('')), { w: ws[i] }); }).join(''), { cant: 1 });
+          parts.push(xtbl(ws, sch, bdS, `<w:top w:w="${TW(2)}" w:type="dxa"/><w:left w:w="${TW(2.5)}" w:type="dxa"/><w:bottom w:w="${TW(2)}" w:type="dxa"/><w:right w:w="${TW(2.5)}" w:type="dxa"/>`));
+          break;
+        }
         case 'lines': {
           const cnt = Math.max(1, Math.min(40, Number(b.count) || 1));
           const emptyP = '<w:p><w:pPr><w:suppressLineNumbers/><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/><w:rPr><w:sz w:val="2"/></w:rPr></w:pPr></w:p>';
@@ -18595,7 +18665,8 @@ function boot() {
   setUmfang(lsGet(LS_UMFANG) === 'basis' ? 'basis' : 'experte', true); state.a3p = lsGet('abw.a3p') === 'a4x2' ? 'a4x2' : 'a3';
   const ed = $('#editor');
   // Nach einer eigenen Nummer (Aufgabe oder Material) die Platzhalter der folgenden Nummern im Editor auffrischen
-  ed.addEventListener('change', e => { const k = e.target && e.target.dataset && e.target.dataset.k; if (!k || !(k === 'mno' || /^items\.\d+\.no$/.test(k))) return;
+  ed.addEventListener('change', e => { const k = e.target && e.target.dataset && e.target.dataset.k; if (k === 'n' && e.target.closest('[data-bid]') && (state.sheet.blocks.find(x => x.id === e.target.closest('[data-bid]').dataset.bid) || {}).type === 'vitrine') { setTimeout(() => renderEditor(), 0); return; }
+    if (!k || !(k === 'mno' || /^items\.\d+\.no$/.test(k))) return;
     // Aufgabennummer: leer oder unverändert die automatische Nummer → wieder automatisch zählen
     const t = e.target, c = t.closest('[data-bid]'), b = c && state.sheet.blocks.find(x => x.id === c.dataset.bid), it = b && k !== 'mno' && (b.items || [])[+k.split('.')[1]];
     const clr = it && (!String(t.value).trim() || (t.dataset.auto && t.value.trim() === t.dataset.auto));

@@ -22,6 +22,9 @@ async function importBackup(file) {
   for (const raw of list) {
     if (!raw || typeof raw.id !== 'string' || !raw.meta || !Array.isArray(raw.blocks)) { bad++; continue; }
     const sh = normalizeSheet(clone(raw)); sh.example = false; sh.updatedAt = sh.updatedAt || Date.now();
+    // Unbekannte Klasse (z. B. eine fertig gebaute Datei): passende Klasse über Fach und Jahrgang suchen
+    if (!KLASSEN.some(k => k.id === raw.klasse)) { const h = raw.klasseHint || {}, jg = String(h.jg || ''); const C = KLASSEN.filter(k => !h.fach || k.fach === h.fach);
+      const k = (jg && C.find(x => new RegExp('(^|\\D)' + jg + '(\\D|$)').test(x.label + ' ' + x.course))) || C[0] || KL(state.klasse); sh.klasse = k.id; }
     const have = state.lib.find(d => d.id === sh.id);
     if (have && have.updatedAt >= sh.updatedAt) { same++; continue; }
     try { await backend.save(sh); upsertLib(entryOf(sh)); n++; } catch { bad++; }

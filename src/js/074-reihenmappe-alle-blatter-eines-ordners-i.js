@@ -459,6 +459,25 @@ async function exportDOCX() {
           parts.push(xtbl(widths, head + rows, bd, `<w:top w:w="${TW(1.6)}" w:type="dxa"/><w:left w:w="${TW(2)}" w:type="dxa"/><w:bottom w:w="${TW(1.6)}" w:type="dxa"/><w:right w:w="${TW(2)}" w:type="dxa"/>`));
           break;
         }
+        case 'vitrine': {
+          const F2 = vitF(b), k = F2.length, nl = Math.max(0, Math.min(10, Number(b.lines) || 0)), hmm = Math.max(30, Math.min(200, Number(b.h) || 90));
+          if (b.title) parts.push(xp(xrInline(b.title, { b: 1, sz: 20 }), { keepNext: true, after: 80 }));
+          const ws = Array.from({ length: k }, () => Math.floor(CW / k)); ws[k - 1] += CW - ws.reduce((a, x) => a + x, 0);
+          const bdC = ['top', 'left', 'right'].map(s => LINE(s, 18, '2A2D35')).join('') + LINE('insideV', 6, 'B9BEC8') + NIL('bottom') + NIL('insideH');
+          const caseRow = xtr(F2.map((f, i) => xtc(xp(xr('FACH ' + (i + 1), { b: 1, sz: 14, color: '8A909C' })) + (v.lehrer && f.idee ? f.idee.split('\n').filter(s => s.trim()).map(s => xp(xrInline(s.trim(), { sz: 17, color: '2A2D35' }), { before: 60 })).join('') : ''), { w: ws[i] })).join(''), { h: TW(hmm), rule: 'exact', cant: 1 });
+          const sockRow = xtr(xtc(xp(xr(String(plainText(b.sockel || '')).toUpperCase(), { b: 1, sz: 15, color: 'FFFFFF' }), { jc: 'center' }), { w: CW, span: k, shd: '2A2D35', v: 'center' }), { h: TW(9), rule: 'exact', cant: 1 });
+          parts.push(xtbl(ws, caseRow + sockRow, bdC + LINE('bottom', 18, '2A2D35')));
+          parts.push(xp('', { after: 120 }));
+          const bdS = ['top', 'left', 'bottom', 'right', 'insideV'].map(s => LINE(s, 8, '2A2D35')).join('') + NIL('insideH');
+          // „between“: Word fasst gleich umrandete Absätze sonst zu einem Rahmen zusammen und zeigt nur die letzte Linie
+          const lineBdr = '<w:pBdr><w:bottom w:val="single" w:sz="2" w:space="0" w:color="9AA0AA"/><w:between w:val="single" w:sz="2" w:space="0" w:color="9AA0AA"/></w:pBdr>';
+          const sch = xtr(F2.map((f, i) => { const eh = v.lehrer ? String(f.eh || '').split('\n').map(s => s.trim()).filter(Boolean) : [];
+            return xtc(xp(xr('FACH ' + (i + 1) + '   ', { b: 1, sz: 16, color: A }) + xrInline([f.name, f.ref].filter(Boolean).join(' · '), { sz: 16, color: '5A606C' }), { after: 60 })
+              + (f.frage ? xp(xr(plainText(f.frage).toUpperCase(), { b: 1, sz: 14, color: '5A606C' }), { after: 40 }) : '')
+              + (eh.length ? eh.map(s => xp(xrInline(s, { sz: 17, color: '2A2D35' }), { bdr: '<w:pBdr><w:left w:val="single" w:sz="12" w:space="4" w:color="9AA0AA"/></w:pBdr>', before: 20 })).join('') : Array.from({ length: nl }, () => xp('', { line: TW(7), rule: 'exact', bdr: lineBdr })).join('')), { w: ws[i] }); }).join(''), { cant: 1 });
+          parts.push(xtbl(ws, sch, bdS, `<w:top w:w="${TW(2)}" w:type="dxa"/><w:left w:w="${TW(2.5)}" w:type="dxa"/><w:bottom w:w="${TW(2)}" w:type="dxa"/><w:right w:w="${TW(2.5)}" w:type="dxa"/>`));
+          break;
+        }
         case 'lines': {
           const cnt = Math.max(1, Math.min(40, Number(b.count) || 1));
           const emptyP = '<w:p><w:pPr><w:suppressLineNumbers/><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/><w:rPr><w:sz w:val="2"/></w:rPr></w:pPr></w:p>';

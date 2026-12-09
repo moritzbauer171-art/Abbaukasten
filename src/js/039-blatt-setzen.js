@@ -130,6 +130,14 @@ function buildBlock(b, ctx) {
       const node = put(gsaHTML(b, ctx)); if (gsaK(b) === 'suchsel') return { type: 'gsa', el: node };
       return { type: 'gsa', el: node, atoms: [...node.children], keepFirst: 2, keepLast: 1 };
     }
+    case 'vitrine': {
+      const L = ctx.view && ctx.view.lehrer, F = vitF(b), nl = Math.max(0, Math.min(10, Number(b.lines) || 0)), h = Math.max(30, Math.min(200, Number(b.h) || 90));
+      const glare = '<svg class="vit-gl" viewBox="0 0 40 50" aria-hidden="true"><path d="M30 2 8 30M38 6 16 34"/></svg>';
+      const ehH = t => { const x = String(t || '').split('\n').map(s => s.trim().replace(/^[-–•]\s*/, '')).filter(Boolean); return x.length ? `<div class="tb-eh">${x.length > 1 ? `<ul>${x.map(s => `<li>${inlineHTML(s)}</li>`).join('')}</ul>` : inlineHTML(x[0])}</div>` : ''; };
+      const fach = (f, i) => `<div class="vit-fach"><span class="vit-lab">Fach ${i + 1}</span>${glare}${L && f.idee ? `<div class="vit-idee">${ehH(f.idee)}</div>` : ''}</div>`;
+      const schild = (f, i) => `<div class="vit-schild"><div class="vit-sh"><b>Fach ${i + 1}</b><span>${inlineHTML([f.name, f.ref].filter(Boolean).join(' · '))}</span></div>${f.frage ? `<div class="vit-q">${inlineHTML(f.frage)}</div>` : ''}${L && String(f.eh || '').trim() ? ehH(f.eh) : '<div class="vit-ln"></div>'.repeat(nl)}</div>`;
+      return { type: 'vitrine', el: put(`<div class="blk blk-vit vit-n${F.length}">${b.title ? `<div class="vit-title">${inlineHTML(b.title)}</div>` : ''}<div class="vit-case" style="height:${h}mm">${F.map(fach).join('')}</div><div class="vit-sockel"><span>${inlineHTML(b.sockel || '') || '&nbsp;'}</span></div><div class="vit-schilder">${F.map(schild).join('')}</div></div>`) };
+    }
     case 'lines': {
       const n = Math.max(1, Math.min(40, Number(b.count) || 1));
       if (b.style === 'rahmen') return { type: 'lines', el: put(`<div class="blk blk-lines"><div class="frame-area" style="height:${Math.min(n, 26) * 9}mm"></div></div>`) };

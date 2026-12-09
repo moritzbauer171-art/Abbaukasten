@@ -15,6 +15,10 @@ function srcFormSet(b, to) {
   if (to === 'material' && !tfStr(b.title).trim()) b.title = b.caption || '';
   b.type = to;
 }
+// Museumsvitrine: je Fach ein Gegenstand mit Beleg, Frage auf dem Schild, Erwartung (EWH) und Gestaltungsidee (EWH)
+const vitFach = () => ({ name: '', ref: '', frage: '', eh: '', idee: '' });
+const vitN = b => Math.max(1, Math.min(3, Number(b.n) || 2));
+const vitF = b => { if (!Array.isArray(b.faecher)) b.faecher = []; while (b.faecher.length < vitN(b)) b.faecher.push(vitFach()); return b.faecher.slice(0, vitN(b)); };
 function newBlock(type) {
   const id = 'b' + uid();
   switch (type) {
@@ -28,6 +32,7 @@ function newBlock(type) {
       opt: { time: true, names: true, read: true, frame: true, bar: true }, width: 72, fiktiv: true };
     case 'table': return { id, type, title: '', cols: ['', '', ''], rows: [['', '', ''], ['', '', ''], ['', '', '']], rowHeight: 'normal', firstBold: false };
     case 'lines': return { id, type, count: 8, style: 'linien' };
+    case 'vitrine': return { id, type, title: '', sockel: '', n: 2, h: 90, lines: 4, faecher: [vitFach(), vitFach()] };
     case 'gsa': return { id, type, gk: 'kreuz', title: '', mode: '', items: [{ t: '', ok: true }, { t: '', ok: false }, { t: '', ok: true }], words: '', text: '', lin: '', mb: false, size: '10', dirs: 'hv', showList: true, count: true, per: '1', fh: '80', rows: 3, seed: 1 + Math.floor(Math.random() * 1e6), src: '', ex: '' };
     case 'quote': return { id, type, text: '', author: '' };
     case 'qr': return { id, type, url: '', title: '', note: '', size: 'M' };
