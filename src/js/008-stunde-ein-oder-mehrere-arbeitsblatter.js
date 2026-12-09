@@ -29,9 +29,23 @@ function withAB(k, fn) { const P = state.sheet; if (!P || !P.abs || k === P.abAc
 function stABs() { const P = state.sheet; if (!P.abs) return [{ k: 0, id: 'ab0', meta: P.meta, blocks: P.blocks }]; return P.abs.map((a, k) => (k === P.abActive ? { k, id: a.id, meta: P.meta, blocks: P.blocks } : { k, id: a.id, meta: abMeta(k), blocks: a.blocks || [] })); }
 const stBlocks = () => stABs().flatMap(x => x.blocks);
 const abLabel = (m, k) => (String(m.nr || '').trim() ? 'AB ' + m.nr : 'AB ' + (k + 1));
+// Zeit der Stunde, gut sichtbar unter dem Titel: Zeitfenster der Schule als Knöpfe, sonst Beginn + Länge
+function stZeitHTML() {
+  const m = state.sheet.meta, vp = vpOf(), Z = zeitenOf(m.school).filter(z => z.s && z.e), len = Number(m.lesson) || 45, s = hm(vp.start), ok = Number.isFinite(s);
+  return `<div class="st-zeit" role="group" aria-label="Zeit der Stunde"><div class="st-zh"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 5.5V10l3 2"/></svg><b>${ok ? `${hmFmt(s)}–${hmFmt(s + len)} Uhr` : 'Zeit der Stunde'}</b><span>${len} Min.</span></div>
+    <div class="st-zr">${Z.map(z => `<button type="button" class="st-zc" data-act="stz-slot" data-z="${esc(z.id)}" aria-pressed="${vp.slot === z.id}"><b>${esc(z.l || '')}</b><i>${esc(z.s)}–${esc(z.e)}</i></button>`).join('')}
+      <label class="st-zf">Beginn <input type="text" inputmode="numeric" data-stz="start" value="${esc(vp.start || '')}" placeholder="08:00"></label><label class="st-zf">Länge <input type="number" min="10" max="240" step="5" data-stz="len" value="${len}"> Min.</label></div>
+    ${Z.length ? '' : '<small class="hint">Feste Zeitfenster deiner Schule legst du unter Einstellungen → Unterrichtszeiten an.</small>'}</div>`;
+}
+function stZeitSet(t) {
+  const m = state.sheet.meta, vp = vpOf();
+  if (t.dataset.stz === 'start') { const v = String(t.value || '').trim().replace('.', ':'); if (!v) delete vp.start; else if (Number.isFinite(hm(v))) vp.start = hmFmt(hm(v)); else return; delete vp.slot; }
+  if (t.dataset.stz === 'len') { const n = Math.round(+t.value); if (!(n >= 10 && n <= 240)) return; m.lesson = String(n); delete vp.slot; }
+  changed(true); renderEditor();
+}
 function abBarHTML() {
   const P = state.sheet; const A = stABs(); const multi = A.length > 1;
-  return `<div class="ab-bar">${multi ? `<label class="ab-st"><span>Stunde</span><input type="text" data-st="title" value="${esc(stTitle(P))}" placeholder="Titel der Stunde" aria-label="Titel der Stunde"></label>` : ''}
+  return `<div class="ab-bar">${multi ? `<label class="ab-st"><span>Stunde</span><input type="text" data-st="title" value="${esc(stTitle(P))}" placeholder="Titel der Stunde" aria-label="Titel der Stunde"></label>` : ''}${stZeitHTML()}
     <div class="ab-tabs" role="tablist" aria-label="Arbeitsblätter dieser Stunde">${A.map(x => `<button type="button" role="tab" class="ab-tab" style="--abc:${accOf(x.meta).c}" data-act="abx-go" data-abk="${x.k}" aria-selected="${x.k === (P.abActive || 0)}" title="${esc(plainText(x.meta.title || '') || 'ohne Titel')}"><b>${esc(abLabel(x.meta, x.k))}</b><span>${esc(plainText(x.meta.title || '') || 'ohne Titel')}</span></button>`).join('')}<button type="button" class="ab-add" data-act="abx-add" title="Weiteres Arbeitsblatt in dieser Stunde anlegen, z. B. Hausaufgabe oder Differenzierung">+ Arbeitsblatt</button></div>
     ${multi ? `<label class="ab-par" title="Arbeitsteilig: Nebeneinanderliegende ABs mit diesem Haken laufen gleichzeitig. In der Präsentation stehen ihre Aufgaben auf einer gemeinsamen Folie, je AB eine Spalte."><input type="checkbox" data-act="abx-par"${P.meta.par ? ' checked' : ''}> <span><b>Arbeitsteilig</b> – läuft parallel zu ${(() => { const k = P.abActive || 0, nb = A.filter(x => x.k !== k && Math.abs(x.k - k) === 1 && x.meta.par); return nb.length ? nb.map(x => esc(abLabel(x.meta, x.k))).join(' und ') : 'den Nachbar-ABs mit Haken'; })()}</span></label>` : ''}
     ${multi ? `<label class="ab-num" title="Aufgaben- und Materialnummern laufen über alle Arbeitsblätter der Stunde weiter: AB 2 beginnt hinter der letzten Aufgabe bzw. dem letzten Material von AB 1. Parallele ABs beginnen mit derselben Nummer. Ein AB, das doch bei 1 beginnen soll: im ersten Aufgabenbaustein „Nummerierung neu bei 1 beginnen“."><input type="checkbox" data-st="numCont"${P.stunde && P.stunde.numCont ? ' checked' : ''}> <span><b>Durchzählen</b> – Aufgaben und Materialien über alle Arbeitsblätter der Stunde</span></label>` : ''}
@@ -55,6 +69,7 @@ function abAct(act, a) {
   const P = state.sheet;
   if (act === 'abx-go') { abGo(+a.dataset.abk); return; }
   if (act === 'abx-add') { abAdd(); return; }
+  if (act === 'stz-slot') { const z = zeitenOf(P.meta.school).find(x => x.id === a.dataset.z), vp = vpOf(); if (z) { vp.slot = z.id; vp.start = z.s; const d = hm(z.e) - hm(z.s); if (d > 0) P.meta.lesson = String(d); changed(true); renderEditor(); } return; }
   if (act === 'abx-out') { openOut(); if (state.dlg) { state.dlg.whole = true; renderDlg(); } return; }
   if (!P.abs) return; const k = P.abActive; if (hist.timer) histCommit();
   if (act === 'abx-par') { if (a.checked) P.meta.par = true; else delete P.meta.par; changed(true); clearTimeout(renderTimer); renderPreview(); return; }

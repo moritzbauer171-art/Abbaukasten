@@ -126,7 +126,7 @@ function edDrop(id, ref, before) {
 function onClick(e) {
   const a = e.target.closest('[data-act]'); if (!a || a.disabled) return;
   if (hist.timer && !/^(toggle|undo|redo|ins-open|ins-close|sub-toggle|fmt-toggle)$/.test(a.dataset.act)) histCommit();
-  const act = a.dataset.act; if (act.startsWith('abx-')) { abAct(act, a); return; }
+  const act = a.dataset.act; if (act.startsWith('abx-') || act === 'stz-slot') { abAct(act, a); return; }
   if (act.startsWith('pp-')) { ppAct(act, a); return; }
   if (act === 'bk-open') { bkOpen(); return; }
   if (act === 'ol-go') { olGo(a.dataset.ob); return; }
