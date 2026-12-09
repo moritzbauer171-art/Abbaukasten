@@ -69,7 +69,8 @@ function ppSetPh(v) {
 }
 function ppPanelHTML() {
   const s = PP.S[PP.cur]; if (!s) return '';
-  return ppPhaseHTML(s) + ppImpHTML(s) + ppPanelBody(s);
+  // Eigene (gelöste) Folie: die Felder zum Bearbeiten zuerst, direkt unter der Folie
+  return ppOwn(s) ? ppPanelBody(s) + ppPhaseHTML(s) + ppImpHTML(s) : ppPhaseHTML(s) + ppImpHTML(s) + ppPanelBody(s);
 }
 function ppImpHTML(s) {
   const k = slImpKey(s); if (!k) return '';

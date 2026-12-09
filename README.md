@@ -6,6 +6,7 @@ Arbeitsblätter für den Deutschunterricht aus Bausteinen setzen, als A4 ansehen
 
 ## Was die Seite kann
 
+- **Gelöste Folien bearbeiten:** Bei eigenen Folien stehen die Felder direkt unter der Folie (vor Phase und Impuls); beim Wechsel auf ein schmales Fenster baut sich der Folienbereich passend neu auf.
 - **Zeit der Stunde gut sichtbar:** In der linken Leiste direkt unter dem Stundentitel: Zeitfenster der Schule als Knöpfe, sonst Beginn und Länge.
 - **Fußnoten im Infokasten:** Worterklärungen wie beim Material (Zahl am Wort, Fußnoten unten im Kasten, auch im Word-Export).
 - **Museumsvitrine (Geschichte):** Baustein mit 1–3 Fächern hinter Glas, Sockelbeschriftung und Museumsschildern; Erwartung und Gestaltungsidee erscheinen nur in der Lehrerfassung. Importierte Dateien mit unbekannter Klasse landen in der passenden Klasse (Fach und Jahrgang).

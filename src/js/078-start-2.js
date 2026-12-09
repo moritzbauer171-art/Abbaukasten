@@ -380,7 +380,7 @@ function boot() {
       const f = lc && row.querySelector(`[data-k="lb.${lc.dataset.lbi}.h"]`); if (f) setTimeout(() => { try { f.focus({ preventScroll: true }); } catch { } }, 350); return; }
     c.scrollIntoView({ block: 'start', behavior: 'smooth' });
   });
-  window.matchMedia('(max-width: 899px)').addEventListener('change', applyResponsive);
+  window.matchMedia('(max-width: 899px)').addEventListener('change', () => { applyResponsive(); if (state.area === 'pres') { renderEditor(); clearTimeout(renderTimer); renderPreview(); } });
   try { new ResizeObserver(() => applyScale()).observe($('#preview-scroll')); } catch { window.addEventListener('resize', applyScale); }
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkRemote(); });
   window.addEventListener('focus', () => checkRemote());

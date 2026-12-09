@@ -4316,7 +4316,7 @@ body.home-on{overflow:hidden}
 (() => {
 'use strict';
 
-const LW_BUILD = '66fcf36481';
+const LW_BUILD = '78f24a3970';
 /* ================= Grundlagen ================= */
 const MMPX = 96 / 25.4;
 // Digitale Fassung per Link (…/#d=ID): Die Seite zeigt nur das Blatt für Schülerinnen und Schüler
@@ -6777,7 +6777,8 @@ function ppSetPh(v) {
 }
 function ppPanelHTML() {
   const s = PP.S[PP.cur]; if (!s) return '';
-  return ppPhaseHTML(s) + ppImpHTML(s) + ppPanelBody(s);
+  // Eigene (gelöste) Folie: die Felder zum Bearbeiten zuerst, direkt unter der Folie
+  return ppOwn(s) ? ppPanelBody(s) + ppPhaseHTML(s) + ppImpHTML(s) : ppPhaseHTML(s) + ppImpHTML(s) + ppPanelBody(s);
 }
 function ppImpHTML(s) {
   const k = slImpKey(s); if (!k) return '';
@@ -19075,7 +19076,7 @@ function boot() {
       const f = lc && row.querySelector(`[data-k="lb.${lc.dataset.lbi}.h"]`); if (f) setTimeout(() => { try { f.focus({ preventScroll: true }); } catch { } }, 350); return; }
     c.scrollIntoView({ block: 'start', behavior: 'smooth' });
   });
-  window.matchMedia('(max-width: 899px)').addEventListener('change', applyResponsive);
+  window.matchMedia('(max-width: 899px)').addEventListener('change', () => { applyResponsive(); if (state.area === 'pres') { renderEditor(); clearTimeout(renderTimer); renderPreview(); } });
   try { new ResizeObserver(() => applyScale()).observe($('#preview-scroll')); } catch { window.addEventListener('resize', applyScale); }
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkRemote(); });
   window.addEventListener('focus', () => checkRemote());
