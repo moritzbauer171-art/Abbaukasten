@@ -135,7 +135,9 @@ main{max-width:1240px;margin:0 auto;padding:16px}
    <h2 style="font-size:28px">Kurs einrichten</h2>
    <p class="hint" style="margin:0">Alles, was du hier und in den anderen Ansichten einträgst, bleibt nur in diesem Browser auf diesem Gerät. Nichts wird hochgeladen. Verwende Kürzel statt Namen und sichere deine Daten regelmäßig.</p>
    <div><label for="kname">Kursname</label><input id="kname" placeholder="z. B. Grundkurs Deutsch · 1. Halbjahr"></div>
-   <div><label for="kliste">Kürzel der SuS, eines pro Zeile</label><textarea id="kliste" rows="10" placeholder="AbCd&#10;EfGh&#10;…"></textarea></div>
+   <div><label for="kliste">SuS, eine Zeile pro Person: Kürzel, optional mit Name</label><textarea id="kliste" rows="12" placeholder="AbCd – Anna Beispiel&#10;EfGh&#10;…"></textarea>
+   <div class="row" style="margin-top:8px"><label class="btn" style="display:inline-grid;place-items:center">Kursliste aus Datei (PDF, TXT, CSV)<input type="file" id="kfile" accept=".pdf,.txt,.csv,text/plain,application/pdf" hidden></label></div>
+   <p class="hint">Aus Zeilen wie „Mustermann, Max/ABCD“ werden Kürzel gebildet (je zwei Buchstaben von Vor- und Nachname). Die Datei wird nur in diesem Browser gelesen, nichts wird hochgeladen. Namen erscheinen dann in der Seite, in den Gutachten und im Druck.</p></div>
    <div class="row"><button class="btn go" id="ksave">Übernehmen</button><span class="hint" id="khint"></span></div>
    <h3 style="font-size:20px;margin-top:8px">Sicherung</h3>
    <div class="row"><button class="btn" id="exp">Sicherung herunterladen</button><label class="btn" style="display:inline-grid;place-items:center">Sicherung einspielen<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
@@ -176,8 +178,9 @@ main{max-width:1240px;margin:0 auto;padding:16px}
 
 <script>
 {
-let S=[], KURS="";
-try{const k=JSON.parse(localStorage.getItem("mm-kurs")||"null");if(k){S=k.S||[];KURS=k.n||""}}catch(e){}
+let S=[], KURS="", NM={};
+try{const k=JSON.parse(localStorage.getItem("mm-kurs")||"null");if(k){S=k.S||[];KURS=k.n||"";NM=k.nm||{}}}catch(e){}
+const nm=s=>NM[s]||"";const vn=s=>(NM[s]||"").split(" ")[0]||s;
 const B=[
  {id:"A1",d:"24.08.–04.09.",r:"Grundlagen der Kommunikation",t:"Sprache, Kommunikation und Medien · Schulz von Thun · Watzlawick"},
  {id:"A2",d:"07.09.–18.09.",r:"Nähe und Distanz",t:"Koch/Oesterreicher I und II · TikTok: Krah/Lang · Dogwhistling und NS-Vokabeln"},
@@ -243,12 +246,12 @@ function renderBlocks(){
    return `<button class="blk" data-b="${i}" aria-pressed="${i==cur.b}"><b>${b.id} · ${b.d}</b><small>${esc(b.r)}</small><div class="bar"><i style="width:${n/S.length*100}%"></i></div></button>`}).join("");
 }
 function renderStuds(){
-  $("#studs").innerHTML=S.map((s,i)=>{const d=done(i,cur.b);return `<button class="st" data-s="${i}" data-done="${d}" aria-current="${i==cur.s}">${esc(s)}</button>`}).join("");
+  $("#studs").innerHTML=S.map((s,i)=>{const d=done(i,cur.b);return `<button class="st" data-s="${i}" data-done="${d}" aria-current="${i==cur.s}" title="${esc(nm(s))}">${esc(nm(s)?vn(s):s)}</button>`}).join("");
 }
 function renderCard(){
   const s=S[cur.s], b=B[cur.b], k=key(s,b.id), e=E[k]||{}, p=pk(e);
   $("#card").innerHTML=`
-  <div class="ch"><div><h2>${esc(s)}</h2><div class="ctx"><b>${b.id} · ${b.d} · ${esc(b.r)}</b><br>${esc(b.t)}</div></div>
+  <div class="ch"><div><h2>${esc(nm(s)||s)}</h2>${nm(s)?`<div class="ctx" style="margin-top:2px">${esc(s)}</div>`:""}<div class="ctx"><b>${b.id} · ${b.d} · ${esc(b.r)}</b><br>${esc(b.t)}</div></div>
    <div class="pk" style="${p!=null?`background:${colOf(p)};color:#fff`:""}"><b>${p??"–"}</b><span style="${p!=null?"color:#fff":""}">Punkte</span></div></div>
   <label class="abs"><input type="checkbox" id="absent" ${e.abs?"checked":""}> fehlte / nicht einschätzbar in diesem Abschnitt</label>
   ${e.abs?"":C.map(c=>`<div class="crit"><h3>${c.n} <small>${c.h}</small></h3>
@@ -285,7 +288,7 @@ function renderGrid(){
   const bs=$("#bsel"),keep=bs.value||String(cur.b);bs.innerHTML=B.map((b,i)=>`<option value="${i}">${b.id} · ${b.d}</option>`).join("");bs.value=keep;
   $("#legend").innerHTML=LB.map((l,i)=>`<span><i style="background:var(--l${i})"></i>${l}</span>`).join("")+`<span><i style="border:1.5px dashed var(--line)"></i>fehlte</span>`;
   $("#grid").innerHTML=`<tr><th></th>${B.map(b=>`<th title="${esc(b.r)}">${b.id}<br><span style="font-weight:400">${b.d.slice(0,6)}</span></th>`).join("")}<th>Schnitt</th></tr>`+
-  S.map((s,si)=>{const a=avgS(si);return `<tr><th class="s">${esc(s)}</th>${B.map((b,bi)=>{const e=E[key(s,b.id)],p=pk(e);
+  S.map((s,si)=>{const a=avgS(si);return `<tr><th class="s" title="${esc(nm(s))}">${esc(nm(s)?vn(s):s)}</th>${B.map((b,bi)=>{const e=E[key(s,b.id)],p=pk(e);
     return e?.abs?`<td class="x" data-s="${si}" data-b="${bi}">–</td>`:`<td class="${p!=null?"v":""}" data-s="${si}" data-b="${bi}" style="${p!=null?`background:${colOf(p)}`:""}">${p??""}</td>`}).join("")}
     <td class="avg">${a==null?"":a.toFixed(1).replace(".",",")}</td></tr>`}).join("");
 }
@@ -302,7 +305,7 @@ function facts(si){
   return {s,es,crit,tags,abs,avg:avgS(si)};
 }
 function gen(si){
-  const f=facts(si),s=f.s;
+  const f=facts(si),s=vn(f.s);
   if(!f.es.length)return `Für ${s} liegen noch keine Einschätzungen vor.`;
   const out=[];
   const W={q:["bei nahezu jeder Gelegenheit, auch bei anspruchsvollen Fragen,","sehr regelmäßig","häufig","gelegentlich","nur selten","praktisch nicht"],
@@ -325,11 +328,11 @@ function gen(si){
   return out.join(" ");
 }
 function renderGlist(){
-  $("#glist").innerHTML=S.map((s,i)=>{const a=avgS(i);return `<button data-g="${i}" aria-current="${i==gsel}"><span>${esc(s)}</span><small>${a==null?"–":Math.round(a)+" P."}${TX[s]?" ✎":""}</small></button>`}).join("");
+  $("#glist").innerHTML=S.map((s,i)=>{const a=avgS(i);return `<button data-g="${i}" aria-current="${i==gsel}"><span>${esc(nm(s)||s)}</span><small>${a==null?"–":Math.round(a)+" P."}${TX[s]?" ✎":""}</small></button>`}).join("");
 }
 function renderGbody(){
   const f=facts(gsel),s=f.s,txt=TX[s]??gen(gsel);
-  $("#gbody").innerHTML=`<div class="gh"><h2>${esc(s)}</h2><div class="pk" style="${f.avg!=null?`background:${colOf(f.avg)};color:#fff`:""}"><b>${f.avg==null?"–":Math.round(f.avg)}</b><span style="${f.avg!=null?"color:#fff":""}">Punkte${f.avg!=null?" · Ø "+f.avg.toFixed(1).replace(".",","):""}</span></div></div>
+  $("#gbody").innerHTML=`<div class="gh"><h2>${esc(nm(s)||s)}</h2><div class="pk" style="${f.avg!=null?`background:${colOf(f.avg)};color:#fff`:""}"><b>${f.avg==null?"–":Math.round(f.avg)}</b><span style="${f.avg!=null?"color:#fff":""}">Punkte${f.avg!=null?" · Ø "+f.avg.toFixed(1).replace(".",","):""}</span></div></div>
   <div class="trend">${B.map(b=>{const e=E[key(s,b.id)],p=pk(e);return `<div title="${esc(b.r)}"><b>${e?.abs?"–":p??""}</b><i style="height:${p==null?3:Math.max(6,p/15*100)}%;--c:${p==null?"var(--line)":colOf(p)}"></i>${b.id}</div>`}).join("")}</div>
   ${C.map((c,i)=>`<div class="crow"><span>${c.n}</span><div class="t"><i style="width:${f.crit[i]==null?0:f.crit[i]/15*100}%"></i></div><b>${f.crit[i]==null?"–":Math.round(f.crit[i])}</b></div>`).join("")}
   ${f.abs?`<p class="hint">${f.abs} Abschnitt(e) als „fehlte“ markiert.</p>`:""}
@@ -354,7 +357,7 @@ $("#v-gutachten").addEventListener("click",async ev=>{
   const s=S[gsel];
   if(t.id=="copy")copy($("#gtext").value);
   if(t.id=="regen"){delete TX[s];putT(s,null);renderGlist();renderGbody()}
-  if(t.id=="copyall")copy(S.map((s,i)=>`${s}\n${TX[s]??gen(i)}`).join("\n\n"));
+  if(t.id=="copyall")copy(S.map((s,i)=>`${nm(s)||s}\n${TX[s]??gen(i)}`).join("\n\n"));
   if(t.id=="ai")ai(gsel,t);
 });
 $("#v-gutachten").addEventListener("input",ev=>{if(ev.target.id=="gtext"){TX[S[gsel]]=ev.target.value;putT(S[gsel],ev.target.value)}if(ev.target.id=="gbem")setBem(S[gsel],ev.target.value)});
@@ -381,14 +384,14 @@ function pdoc(title,body,land){return `<!DOCTYPE html><html lang="de"><head><met
 function pOverview(){
   return `<h1>Mündliche Mitarbeit${KURS?" · "+esc(KURS):""}</h1><p class="sub">Stand ${new Date().toLocaleDateString("de-DE")} · Punkte je Doppelwoche (Mittel aus Quantität, Qualität, Arbeitsphasen)</p>
   <table><tr><th class="l">Kürzel</th>${B.map(b=>`<th>${b.id}<br><small>${b.d.slice(0,6)}</small></th>`).join("")}<th>Ø</th><th>Punkte</th></tr>
-  ${S.map((s,si)=>{const a=avgS(si);return `<tr><td class="l"><b>${esc(s)}</b></td>${B.map(b=>{const e=E[key(s,b.id)];return `<td>${e?.abs?"–":pk(e)??""}</td>`}).join("")}<td>${a==null?"":a.toFixed(1).replace(".",",")}</td><td><b>${a==null?"":Math.round(a)}</b></td></tr>`}).join("")}</table>
+  ${S.map((s,si)=>{const a=avgS(si);return `<tr><td class="l"><b>${esc(nm(s)||s)}</b></td>${B.map(b=>{const e=E[key(s,b.id)];return `<td>${e?.abs?"–":pk(e)??""}</td>`}).join("")}<td>${a==null?"":a.toFixed(1).replace(".",",")}</td><td><b>${a==null?"":Math.round(a)}</b></td></tr>`}).join("")}</table>
   <p class="key">${B.map(b=>`<b>${b.id}</b> ${b.d} ${esc(b.r)}`).join(" · ")} · „–“ = fehlte</p>`;
 }
 function pStudent(si,first){
   const f=facts(si),s=f.s;
   const rows=B.map(b=>{const e=E[key(s,b.id)];if(!e)return "";if(e.abs)return `<tr><td class="l">${b.id} · ${esc(b.r)}</td><td colspan="4">fehlte</td><td class="l">${esc(e.note||"")}</td></tr>`;
     return `<tr><td class="l">${b.id} · ${esc(b.r)}</td>${C.map(c=>`<td>${e[c.k]!=null?LB[e[c.k]]:""}</td>`).join("")}<td><b>${pk(e)??""}</b></td><td class="l">${esc([(e.tags||[]).map(k=>T.find(t=>t.k==k)?.n).join(", "),e.note].filter(Boolean).join(" – "))}</td></tr>`}).join("");
-  return `<section class="${first?"":"pg"}"><div class="hd"><div><h2>${esc(s)}</h2><div class="sub" style="margin:0">Mündliche Mitarbeit${KURS?" · "+esc(KURS):""}</div></div><div style="text-align:right"><div class="big">${f.avg==null?"–":Math.round(f.avg)}</div><small>Punkte${f.avg!=null?" (Ø "+f.avg.toFixed(1).replace(".",",")+")":""}</small></div></div>
+  return `<section class="${first?"":"pg"}"><div class="hd"><div><h2>${esc(nm(s)||s)}</h2><div class="sub" style="margin:0">Mündliche Mitarbeit${KURS?" · "+esc(KURS):""}</div></div><div style="text-align:right"><div class="big">${f.avg==null?"–":Math.round(f.avg)}</div><small>Punkte${f.avg!=null?" (Ø "+f.avg.toFixed(1).replace(".",",")+")":""}</small></div></div>
   <table><tr><th class="l">Abschnitt</th>${C.map(c=>`<th>${c.n}</th>`).join("")}<th>Pkt</th><th class="l">Beobachtungen / Notizen</th></tr>${rows||`<tr><td colspan="6">noch keine Einträge</td></tr>`}</table>
   ${BM[s]?`<div class="box"><h3>Bemerkung</h3>${esc(BM[s])}</div>`:""}
   <div class="box"><h3>Gutachten</h3>${esc(TX[s]??gen(si))}</div></section>`;
@@ -398,7 +401,7 @@ function pBogen(bi){
   return `<h1>Ankreuzbogen ${b.id} · ${b.d}</h1><p class="sub">${esc(b.r)} – ${esc(b.t)}</p>
   <table><tr><th class="l" rowspan="2">Kürzel</th>${C.map(c=>`<th colspan="6">${c.n}</th>`).join("")}<th class="l" rowspan="2" style="width:28%">Notiz</th></tr>
   <tr>${C.map(()=>LB.map(l=>`<th style="font-size:8pt;padding:2px">${l}</th>`).join("")).join("")}</tr>
-  ${S.map(s=>`<tr><td class="l"><b>${esc(s)}</b></td>${C.map(()=>LB.map(()=>`<td class="c"></td>`).join("")).join("")}<td></td></tr>`).join("")}</table>
+  ${S.map(s=>`<tr><td class="l"><b>${esc(nm(s)||s)}</b></td>${C.map(()=>LB.map(()=>`<td class="c"></td>`).join("")).join("")}<td></td></tr>`).join("")}</table>
   <div class="key">${C.map(c=>`<b>${c.n}:</b> ${LB.map((l,i)=>`${l} ${c.w[i]}`).join(" · ")}`).join("<br>")}<br>Fehlt eine Person: Zeile durchstreichen.</div>`;
 }
 let downloads=null;
@@ -423,15 +426,33 @@ function show(v){view=v;document.querySelectorAll(".tabs button").forEach(b=>b.s
   ["erfassen","uebersicht","gutachten","kurs"].forEach(x=>$("#v-"+x).hidden=x!=v);rerender()}
 function rerender(){$("#sub").textContent=S.length?`${KURS||"Kurs"} · ${S.length} SuS`:"Kurs einrichten";if(view=="kurs")renderKurs();if(!S.length&&view!="kurs"){show("kurs");return}if(view=="erfassen")renderErfassen();if(view=="uebersicht")renderGrid();if(view=="gutachten"){renderGlist();renderGbody()}}
 document.querySelector(".tabs").addEventListener("click",ev=>{const b=ev.target.closest("button");if(b)show(b.dataset.v)});
-function renderKurs(){$("#kname").value=KURS;$("#kliste").value=S.join("\n")}
-$("#ksave").addEventListener("click",()=>{const l=[...new Set($("#kliste").value.split(/\n/).map(x=>x.trim()).filter(Boolean))];
+function renderKurs(){$("#kname").value=KURS;$("#kliste").value=S.map(s=>NM[s]?`${s} – ${NM[s]}`:s).join("\n")}
+$("#ksave").addEventListener("click",()=>{const l=[],n={};$("#kliste").value.split(/\n/).map(x=>x.trim()).filter(Boolean).forEach(x=>{const m=x.match(/^(\S+)\s*[–-]\s*(.+)$/);const k=m?m[1]:x;if(!l.includes(k)){l.push(k);if(m)n[k]=m[2].trim()}});
   if(!l.length){$("#khint").textContent="Bitte mindestens ein Kürzel eintragen.";return}
-  S=l;KURS=$("#kname").value.trim();try{localStorage.setItem("mm-kurs",JSON.stringify({S,n:KURS}))}catch(e){}
+  S=l;NM=n;KURS=$("#kname").value.trim();saveKurs();
   cur={s:0,b:cur.b};gsel=0;toast("Kurs gespeichert");show("erfassen")});
+function saveKurs(){try{localStorage.setItem("mm-kurs",JSON.stringify({S,n:KURS,nm:NM}))}catch(e){}}
+function parseListe(txt){const out=[],seen=new Set();
+  txt.split(/\n/).forEach(z=>{z=z.replace(/^\s*\d+\.\s*/,"").trim();const m=z.match(/^([A-ZÄÖÜ][\p{L}'’ -]*?),\s*([\p{L}'’ -]+?)\s*(?:\/\s*\S+)?$/u);if(!m)return;
+   const nn=m[1].trim(),vv=m[2].trim(),v1=vv.split(/\s+/)[0];const cap=w=>w.charAt(0).toUpperCase()+w.slice(1,2).toLowerCase();
+   let k=cap(v1.replace(/[^\p{L}]/gu,""))+cap(nn.replace(/[^\p{L}]/gu,""));let kk=k,i=2;while(seen.has(kk))kk=k+i++;seen.add(kk);out.push(`${kk} – ${v1} ${nn}`)});
+  return out}
+async function pdfText(file){
+  if(!window.pdfjsLib)await new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+  pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  const doc=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;let t="";
+  for(let p=1;p<=doc.numPages;p++){const c=await (await doc.getPage(p)).getTextContent();let y=null;
+   c.items.forEach(it=>{const yy=Math.round(it.transform[5]);if(y!=null&&Math.abs(yy-y)>2)t+="\n";t+=it.str;y=yy});t+="\n"}
+  return t}
+$("#kfile").addEventListener("change",async ev=>{const f=ev.target.files[0];if(!f)return;$("#khint").textContent="liest Datei …";
+  try{const txt=/\.pdf$/i.test(f.name)?await pdfText(f):await f.text();const l=parseListe(txt.replace(/;/g,","));
+   if(!l.length){$("#khint").textContent="In der Datei wurden keine Zeilen „Nachname, Vorname“ gefunden.";return}
+   $("#kliste").value=l.join("\n");$("#khint").textContent=`${l.length} SuS erkannt – prüfen und „Übernehmen“ drücken.`;
+  }catch(e){$("#khint").textContent="Die Datei konnte nicht gelesen werden."}ev.target.value=""});
 $("#exp").addEventListener("click",()=>{const d=new Date(),f=`Muendliche Mitarbeit Sicherung ${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}.json`;
-  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({v:1,kurs:{S,n:KURS},E,TX,BM},null,1)],{type:"application/json"}));a.download=f;document.body.appendChild(a);a.click();a.remove();toast("Sicherung erstellt")});
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({v:1,kurs:{S,n:KURS,nm:NM},E,TX,BM},null,1)],{type:"application/json"}));a.download=f;document.body.appendChild(a);a.click();a.remove();toast("Sicherung erstellt")});
 $("#imp").addEventListener("change",async ev=>{const f=ev.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());
-  if(o.kurs){S=o.kurs.S||S;KURS=o.kurs.n||KURS;localStorage.setItem("mm-kurs",JSON.stringify({S,n:KURS}))}
+  if(o.kurs){S=o.kurs.S||S;KURS=o.kurs.n||KURS;NM=o.kurs.nm||{};saveKurs()}
   E=o.E||{};TX=o.TX||{};BM=o.BM||{};local();toast("Sicherung eingespielt");show("erfassen")}catch(e){toast("Datei konnte nicht gelesen werden")}ev.target.value=""});
 show(S.length?"erfassen":"kurs");
 
