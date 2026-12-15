@@ -45,7 +45,7 @@ header{background:var(--sky);color:#0b1726;padding:18px 16px 0}
     <button role="tab" data-v="erfassen" aria-selected="true">Erfassen</button>
     <button role="tab" data-v="uebersicht" aria-selected="false">Übersicht</button>
     <button role="tab" data-v="gutachten" aria-selected="false">Gutachten</button>
-    <button role="tab" data-v="kurs" aria-selected="false">Kurs</button>
+    <button role="tab" data-v="kurs" aria-selected="false">Verwaltung</button>
   </nav>
 </header>
 
@@ -154,6 +154,18 @@ main{max-width:1240px;margin:0 auto;padding:16px}
    <p class="hint" style="margin:0">Exportiert werden nur die Inhalte – ohne die Tage, an denen du etwas eingetragen hast.</p>
    <div class="row"><button class="btn" id="exp">Sicherung herunterladen</button><button class="btn" id="csv">Als Tabelle (CSV)</button><label class="btn" style="display:inline-grid;place-items:center">Sicherung einspielen<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
   </div>
+  <style>.wl{display:grid;gap:10px}.wr{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
+  .wr>b{font:600 20px Outfit;padding-top:8px}.wf{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:8px}.wf textarea{grid-column:1/-1;min-height:44px;field-sizing:content}
+  .wr input{width:100%;font:16px Inter;padding:9px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+  .wb{display:flex;flex-direction:column;gap:4px}.wb button{width:44px;height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--card)}
+  .wb button.del[data-sure]{background:var(--l5);color:#fff;border-color:var(--l5);width:auto;padding:0 8px;font-size:13px}
+  @media(max-width:560px){.wf{grid-template-columns:minmax(0,1fr)}}</style>
+  <div class="kf" style="max-width:860px;margin-top:28px">
+   <h2 style="font-size:28px">Doppelwochen</h2>
+   <p class="hint" style="margin:0">Änderungen gelten sofort überall: beim Erfassen, in der Übersicht, im Gutachten, im Druck und im Export. Die Nummern A1, A2 … richten sich nach der Reihenfolge; deine Einträge bleiben beim Verschieben an ihrer Doppelwoche.</p>
+   <div class="wl" id="wl"></div>
+   <div class="row"><button class="btn go" id="wadd">+ Doppelwoche hinzufügen</button></div>
+  </div>
 </section>
 
 <section id="v-gutachten" hidden>
@@ -167,7 +179,7 @@ main{max-width:1240px;margin:0 auto;padding:16px}
   .glist small{color:var(--mut);font-weight:400}
   .gh{display:flex;justify-content:space-between;gap:12px;align-items:flex-end;flex-wrap:wrap}
   .gh h2{font-size:44px}
-  .trend{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;align-items:end;height:130px;margin:14px 0 4px}
+  .trend{display:grid;grid-template-columns:repeat(var(--n,10),minmax(0,1fr));gap:4px;align-items:end;height:130px;margin:14px 0 4px}
   .trend div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:2px;font-size:12px;color:var(--mut)}
   .trend i{display:block;width:100%;border-radius:6px 6px 2px 2px;background:var(--c,var(--line));min-height:3px}
   .trend b{font:600 13px Outfit;color:var(--ink)}
@@ -193,17 +205,20 @@ main{max-width:1240px;margin:0 auto;padding:16px}
 let S=[], KURS="", NM={};
 try{const k=JSON.parse(localStorage.getItem("mm-kurs")||"null");if(k){S=k.S||[];KURS=k.n||"";NM=k.nm||{}}}catch(e){}
 const nm=s=>NM[s]||"";const vn=s=>(NM[s]||"").split(" ")[0]||s;
-const B=[
- {id:"A1",d:"24.08.–04.09.",r:"Grundlagen der Kommunikation",t:"Sprache, Kommunikation und Medien · Schulz von Thun · Watzlawick"},
- {id:"A2",d:"07.09.–18.09.",r:"Nähe und Distanz",t:"Koch/Oesterreicher I und II · TikTok: Krah/Lang · Dogwhistling und NS-Vokabeln"},
- {id:"A3",d:"21.09.–02.10.",r:"Politische Sprache",t:"Hate Speech im Klausurformat · Stadtbild-Debatte · Biedermann und die Brandstifter · Was ist Desinformation?"},
- {id:"A4",d:"05.10.–16.10.",r:"Desinformation",t:"Desinformation in sozialen Medien · KI und Desinformation · Probeklausur · Klausur Deepfakes"},
- {id:"A5",d:"02.11.–13.11.",r:"Sprachwandel",t:"Jugendwort 2026 · Prometheus-Übertragung · Trampelpfadtheorie · Algospeak"},
- {id:"A6",d:"16.11.–27.11.",r:"Multimodalität: Anne Frank",t:"Audio88 „Prometheus“ · Tagebuch · Theater · Folman: Graphic Diary · „Wo ist Anne Frank“"},
- {id:"A7",d:"30.11.–11.12.",r:"Olimpias Erben",t:"Olimpia 1.0 (Sandmann) · Olimpia 2.0 (ELIZA) · Spallanzani 2.0? (Examensstunde)"},
- {id:"A8",d:"14.12.–22.12.",r:"Olimpias Erben / Abschluss",t:"Kursabschluss · „Her“"},
- {id:"A9",d:"04.01.–15.01.",r:"noch offen",t:"Reihe noch nicht geplant"},
- {id:"A10",d:"18.01.–29.01.",r:"Halbjahresabschluss",t:"Zeugnisse Fr 29.01."}];
+const DEF_B=[
+ {k:"A1",d:"24.08.–04.09.",r:"Grundlagen der Kommunikation",t:"Sprache, Kommunikation und Medien · Schulz von Thun · Watzlawick"},
+ {k:"A2",d:"07.09.–18.09.",r:"Nähe und Distanz",t:"Koch/Oesterreicher I und II · TikTok: Krah/Lang · Dogwhistling und NS-Vokabeln"},
+ {k:"A3",d:"21.09.–02.10.",r:"Politische Sprache",t:"Hate Speech im Klausurformat · Stadtbild-Debatte · Biedermann und die Brandstifter · Was ist Desinformation?"},
+ {k:"A4",d:"05.10.–16.10.",r:"Desinformation",t:"Desinformation in sozialen Medien · KI und Desinformation · Probeklausur · Klausur Deepfakes"},
+ {k:"A5",d:"02.11.–13.11.",r:"Sprachwandel",t:"Jugendwort 2026 · Prometheus-Übertragung · Trampelpfadtheorie · Algospeak"},
+ {k:"A6",d:"16.11.–27.11.",r:"Multimodalität: Anne Frank",t:"Audio88 „Prometheus“ · Tagebuch · Theater · Folman: Graphic Diary · „Wo ist Anne Frank“"},
+ {k:"A7",d:"30.11.–11.12.",r:"Olimpias Erben",t:"Olimpia 1.0 (Sandmann) · Olimpia 2.0 (ELIZA) · Spallanzani 2.0? (Examensstunde)"},
+ {k:"A8",d:"14.12.–22.12.",r:"Olimpias Erben / Abschluss",t:"Kursabschluss · „Her“"},
+ {k:"A9",d:"04.01.–15.01.",r:"noch offen",t:"Reihe noch nicht geplant"},
+ {k:"A10",d:"18.01.–29.01.",r:"Halbjahresabschluss",t:"Zeugnisse Fr 29.01."}];
+let B=DEF_B.map(b=>({...b}));
+try{const w=JSON.parse(localStorage.getItem("mm-wochen")||"null");if(Array.isArray(w)&&w.length)B=w}catch(e){}
+B.forEach((b,i)=>b.id="A"+(i+1));
 const LV=[14,11,8,5,2,0], LB=["15–13","12–10","9–7","6–4","3–1","0"];
 const C=[
  {k:"q",n:"Quantität",h:"Wie oft beteiligt sich die Person am Unterrichtsgespräch?",w:["immer","fast immer","oft","manchmal","kaum","nie"],
@@ -235,8 +250,8 @@ try{const c=JSON.parse(localStorage.getItem(LS+"-cur")||"null");if(c)cur=c}catch
 const pk=e=>{if(!e||e.abs)return null;const v=C.map(c=>e[c.k]).filter(x=>x!=null);return v.length?Math.round(v.reduce((a,i)=>a+LV[i],0)/v.length):null};
 const lvOf=p=>{let bi=0;LV.forEach((v,i)=>{if(Math.abs(v-p)<Math.abs(LV[bi]-p))bi=i});return bi};
 const colOf=p=>p==null?"":`var(--l${lvOf(p)})`;
-const done=(s,b)=>{const e=E[key(S[s],B[b].id)];return e?.abs?"abs":(pk(e)!=null)};
-function avgS(s){const v=B.map(b=>pk(E[key(S[s],b.id)])).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null}
+const done=(s,b)=>{const e=E[key(S[s],B[b].k)];return e?.abs?"abs":(pk(e)!=null)};
+function avgS(s){const v=B.map(b=>pk(E[key(S[s],b.k)])).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null}
 
 const CU=n=>{try{return (typeof claude!="undefined"&&claude&&claude.use)?claude.use(n):Promise.resolve(null)}catch(e){return Promise.resolve(null)}};
 /* speichern */
@@ -261,7 +276,7 @@ function renderStuds(){
   $("#studs").innerHTML=S.map((s,i)=>{const d=done(i,cur.b);return `<button class="st" data-s="${i}" data-done="${d}" aria-current="${i==cur.s}" title="${esc(nm(s))}">${esc(nm(s)?vn(s):s)}</button>`}).join("");
 }
 function renderCard(){
-  const s=S[cur.s], b=B[cur.b], k=key(s,b.id), e=E[k]||{}, p=pk(e);
+  const s=S[cur.s], b=B[cur.b], k=key(s,b.k), e=E[k]||{}, p=pk(e);
   $("#card").innerHTML=`
   <div class="ch"><div><h2>${esc(nm(s)||s)}</h2>${nm(s)?`<div class="ctx" style="margin-top:2px">${esc(s)}</div>`:""}<div class="ctx"><b>${b.id} · ${b.d} · ${esc(b.r)}</b><br>${esc(b.t)}</div></div>
    <div class="pk" style="${p!=null?`background:${colOf(p)};color:#fff`:""}"><b>${p??"–"}</b><span style="${p!=null?"color:#fff":""}">Punkte</span></div></div>
@@ -275,8 +290,8 @@ function renderCard(){
   <div class="bem"><label for="bem">Bemerkung zu ${esc(s)} <small>gilt für das ganze Halbjahr</small></label><textarea id="bem" rows="2" placeholder="z. B. „Wechsel aus anderem Kurs“, „Gespräch am 12.11. geführt“">${esc(BM[s]||"")}</textarea></div>
   <div class="nav"><button class="btn ghost" id="prev">← Zurück</button><span class="hint">${cur.s+1} von ${S.length} · wischen oder Pfeiltasten</span><button class="btn go" id="next">${cur.s<S.length-1?"Weiter →":"Fertig ✓"}</button></div>`;
 }
-function renderErfassen(){renderBlocks();renderStuds();renderCard();try{localStorage.setItem(LS+"-cur",JSON.stringify(cur))}catch(e){}}
-function upd(fn){const s=S[cur.s],b=B[cur.b].id,k=key(s,b);const e={...(E[k]||{s,b})};fn(e);e.t=Date.now();E[k]=e;putE(k,e)}
+function renderErfassen(){cur.b=Math.max(0,Math.min(cur.b,B.length-1));cur.s=Math.max(0,Math.min(cur.s,S.length-1));renderBlocks();renderStuds();renderCard();try{localStorage.setItem(LS+"-cur",JSON.stringify(cur))}catch(e){}}
+function upd(fn){const s=S[cur.s],b=B[cur.b].k,k=key(s,b);const e={...(E[k]||{s,b})};fn(e);e.t=Date.now();E[k]=e;putE(k,e)}
 function go(d){
   let n=cur.s+d;
   if(n>=S.length){toast(`${B[cur.b].id} erledigt: ${S.filter((_,s)=>done(s,cur.b)).length} von ${S.length} erfasst`);n=S.length-1}
@@ -300,7 +315,7 @@ function renderGrid(){
   const bs=$("#bsel"),keep=bs.value||String(cur.b);bs.innerHTML=B.map((b,i)=>`<option value="${i}">${b.id} · ${b.d}</option>`).join("");bs.value=keep;
   $("#legend").innerHTML=LB.map((l,i)=>`<span><i style="background:var(--l${i})"></i>${l}</span>`).join("")+`<span><i style="border:1.5px dashed var(--line)"></i>fehlte</span>`;
   $("#grid").innerHTML=`<tr><th></th>${B.map(b=>`<th title="${esc(b.r)}">${b.id}<br><span style="font-weight:400">${b.d.slice(0,6)}</span></th>`).join("")}<th>Schnitt</th></tr>`+
-  S.map((s,si)=>{const a=avgS(si);return `<tr><th class="s" title="${esc(nm(s))}">${esc(nm(s)?vn(s):s)}</th>${B.map((b,bi)=>{const e=E[key(s,b.id)],p=pk(e);
+  S.map((s,si)=>{const a=avgS(si);return `<tr><th class="s" title="${esc(nm(s))}">${esc(nm(s)?vn(s):s)}</th>${B.map((b,bi)=>{const e=E[key(s,b.k)],p=pk(e);
     return e?.abs?`<td class="x" data-s="${si}" data-b="${bi}">–</td>`:`<td class="${p!=null?"v":""}" data-s="${si}" data-b="${bi}" style="${p!=null?`background:${colOf(p)}`:""}">${p??""}</td>`}).join("")}
     <td class="avg">${a==null?"":a.toFixed(1).replace(".",",")}</td></tr>`}).join("");
 }
@@ -309,11 +324,11 @@ $("#grid").addEventListener("click",ev=>{const td=ev.target.closest("td[data-s]"
 /* Gutachten */
 const joinDe=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" und "+a.at(-1);
 function facts(si){
-  const s=S[si], es=B.map(b=>({b,e:E[key(s,b.id)]})).filter(x=>x.e&&!x.e.abs&&pk(x.e)!=null).map(x=>({...x,p:pk(x.e)}));
+  const s=S[si], es=B.map(b=>({b,e:E[key(s,b.k)]})).filter(x=>x.e&&!x.e.abs&&pk(x.e)!=null).map(x=>({...x,p:pk(x.e)}));
   const crit=C.map(c=>{const v=es.filter(x=>x.e[c.k]!=null).map(x=>LV[x.e[c.k]]);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null});
   const tc={};es.forEach(x=>(x.e.tags||[]).forEach(t=>tc[t]=(tc[t]||0)+1));
   const tags=T.filter(t=>tc[t.k]).sort((a,b)=>tc[b.k]-tc[a.k]);
-  const abs=B.filter(b=>E[key(s,b.id)]?.abs).length;
+  const abs=B.filter(b=>E[key(s,b.k)]?.abs).length;
   return {s,es,crit,tags,abs,avg:avgS(si)};
 }
 function gen(si){
@@ -345,10 +360,10 @@ function renderGlist(){
 function renderGbody(){
   const f=facts(gsel),s=f.s,txt=TX[s]??gen(gsel);
   $("#gbody").innerHTML=`<div class="gh"><h2>${esc(nm(s)||s)}</h2><div class="pk" style="${f.avg!=null?`background:${colOf(f.avg)};color:#fff`:""}"><b>${f.avg==null?"–":Math.round(f.avg)}</b><span style="${f.avg!=null?"color:#fff":""}">Punkte${f.avg!=null?" · Ø "+f.avg.toFixed(1).replace(".",","):""}</span></div></div>
-  <div class="trend">${B.map(b=>{const e=E[key(s,b.id)],p=pk(e);return `<div title="${esc(b.r)}"><b>${e?.abs?"–":p??""}</b><i style="height:${p==null?3:Math.max(6,p/15*100)}%;--c:${p==null?"var(--line)":colOf(p)}"></i>${b.id}</div>`}).join("")}</div>
+  <div class="trend" style="--n:${B.length}">${B.map(b=>{const e=E[key(s,b.k)],p=pk(e);return `<div title="${esc(b.r)}"><b>${e?.abs?"–":p??""}</b><i style="height:${p==null?3:Math.max(6,p/15*100)}%;--c:${p==null?"var(--line)":colOf(p)}"></i>${b.id}</div>`}).join("")}</div>
   ${C.map((c,i)=>`<div class="crow"><span>${c.n}</span><div class="t"><i style="width:${f.crit[i]==null?0:f.crit[i]/15*100}%"></i></div><b>${f.crit[i]==null?"–":Math.round(f.crit[i])}</b></div>`).join("")}
   ${f.abs?`<p class="hint">${f.abs} Abschnitt(e) als „fehlte“ markiert.</p>`:""}
-  ${(()=>{const n=B.map(b=>({b,e:E[key(s,b.id)]})).filter(x=>x.e?.note);return n.length?`<h3 style="font-size:17px;margin-top:14px">Notizen</h3><ul class="notes">${n.map(x=>`<li><b>${x.b.id}:</b> ${esc(x.e.note)}</li>`).join("")}</ul>`:""})()}
+  ${(()=>{const n=B.map(b=>({b,e:E[key(s,b.k)]})).filter(x=>x.e?.note);return n.length?`<h3 style="font-size:17px;margin-top:14px">Notizen</h3><ul class="notes">${n.map(x=>`<li><b>${x.b.id}:</b> ${esc(x.e.note)}</li>`).join("")}</ul>`:""})()}
   <div class="bem" style="margin-top:14px"><label for="gbem">Bemerkung zu ${esc(s)} <small>gilt für das ganze Halbjahr</small></label><textarea id="gbem" rows="2">${esc(BM[s]||"")}</textarea></div>
   <h3 style="font-size:20px;margin:18px 0 8px">Gutachten ${TX[s]!=null?'<small class="hint">(von dir bearbeitet)</small>':''}</h3>
   <textarea class="gtext" id="gtext">${esc(txt)}</textarea>
@@ -393,7 +408,7 @@ function csvExport(){
   const q=v=>{v=String(v??"");return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
   const H=["Kürzel","Name","Abschnitt","Zeitraum","Reihe","Quantität","Qualität","Arbeitsphasen","Punkte","fehlte","Beobachtungen","Notiz","Bemerkung (Halbjahr)","Gutachten"];
   const rows=[H];
-  S.forEach((s,si)=>{B.forEach(b=>{const e=E[key(s,b.id)];if(!e)return;
+  S.forEach((s,si)=>{B.forEach(b=>{const e=E[key(s,b.k)];if(!e)return;
     rows.push([s,nm(s),b.id,b.d,b.r,...C.map(c=>e[c.k]!=null?LB[e[c.k]]+" "+c.w[e[c.k]]:""),e.abs?"":pk(e)??"",e.abs?"ja":"",(e.tags||[]).map(k=>T.find(t=>t.k==k)?.n).filter(Boolean).join(", "),e.note||"","",""])});
     const a=avgS(si);rows.push([s,nm(s),"Halbjahr","","","","","",a==null?"":Math.round(a),"","","",BM[s]||"",TX[s]??gen(si)])});
   return new Blob(["﻿"+rows.map(r=>r.map(q).join(";")).join("\r\n")],{type:"text/csv"});
@@ -408,12 +423,12 @@ function pdoc(title,body,land){return `<!DOCTYPE html><html lang="de"><head><met
 function pOverview(){
   return `<h1>Mündliche Mitarbeit${KURS?" · "+esc(KURS):""}</h1><p class="sub">Stand ${new Date().toLocaleDateString("de-DE")} · Punkte je Doppelwoche (Mittel aus Quantität, Qualität, Arbeitsphasen)</p>
   <table><tr><th class="l">Kürzel</th>${B.map(b=>`<th>${b.id}<br><small>${b.d.slice(0,6)}</small></th>`).join("")}<th>Ø</th><th>Punkte</th></tr>
-  ${S.map((s,si)=>{const a=avgS(si);return `<tr><td class="l"><b>${esc(nm(s)||s)}</b></td>${B.map(b=>{const e=E[key(s,b.id)];return `<td>${e?.abs?"–":pk(e)??""}</td>`}).join("")}<td>${a==null?"":a.toFixed(1).replace(".",",")}</td><td><b>${a==null?"":Math.round(a)}</b></td></tr>`}).join("")}</table>
+  ${S.map((s,si)=>{const a=avgS(si);return `<tr><td class="l"><b>${esc(nm(s)||s)}</b></td>${B.map(b=>{const e=E[key(s,b.k)];return `<td>${e?.abs?"–":pk(e)??""}</td>`}).join("")}<td>${a==null?"":a.toFixed(1).replace(".",",")}</td><td><b>${a==null?"":Math.round(a)}</b></td></tr>`}).join("")}</table>
   <p class="key">${B.map(b=>`<b>${b.id}</b> ${b.d} ${esc(b.r)}`).join(" · ")} · „–“ = fehlte</p>`;
 }
 function pStudent(si,first){
   const f=facts(si),s=f.s;
-  const rows=B.map(b=>{const e=E[key(s,b.id)];if(!e)return "";if(e.abs)return `<tr><td class="l">${b.id} · ${esc(b.r)}</td><td colspan="4">fehlte</td><td class="l">${esc(e.note||"")}</td></tr>`;
+  const rows=B.map(b=>{const e=E[key(s,b.k)];if(!e)return "";if(e.abs)return `<tr><td class="l">${b.id} · ${esc(b.r)}</td><td colspan="4">fehlte</td><td class="l">${esc(e.note||"")}</td></tr>`;
     return `<tr><td class="l">${b.id} · ${esc(b.r)}</td>${C.map(c=>`<td>${e[c.k]!=null?LB[e[c.k]]:""}</td>`).join("")}<td><b>${pk(e)??""}</b></td><td class="l">${esc([(e.tags||[]).map(k=>T.find(t=>t.k==k)?.n).join(", "),e.note].filter(Boolean).join(" – "))}</td></tr>`}).join("");
   return `<section class="${first?"":"pg"}"><div class="hd"><div><h2>${esc(nm(s)||s)}</h2><div class="sub" style="margin:0">Mündliche Mitarbeit${KURS?" · "+esc(KURS):""}</div></div><div style="text-align:right"><div class="big">${f.avg==null?"–":Math.round(f.avg)}</div><small>Punkte${f.avg!=null?" (Ø "+f.avg.toFixed(1).replace(".",",")+")":""}</small></div></div>
   <table><tr><th class="l">Abschnitt</th>${C.map(c=>`<th>${c.n}</th>`).join("")}<th>Pkt</th><th class="l">Beobachtungen / Notizen</th></tr>${rows||`<tr><td colspan="6">noch keine Einträge</td></tr>`}</table>
@@ -450,13 +465,33 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("[data-pr]");if
  cd.addEventListener("pointerdown",e=>{if(e.pointerType=="mouse"||/TEXTAREA|INPUT/.test(e.target.tagName)){sx=null;return}sx=e.clientX;sy=e.clientY});
  cd.addEventListener("pointerup",e=>{if(sx==null)return;const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;if(Math.abs(dx)>90&&Math.abs(dy)<60)go(dx<0?1:-1)});
  cd.addEventListener("pointercancel",()=>{sx=null})}
+
+/* Doppelwochen verwalten */
+function relabel(){B.forEach((b,i)=>b.id="A"+(i+1))}
+function saveWochen(){try{localStorage.setItem("mm-wochen",JSON.stringify(B.map(({k,d,r,t})=>({k,d,r,t}))))}catch(e){}}
+function renderWochen(){
+  $("#wl").innerHTML=B.map((b,i)=>`<div class="wr"><b>${b.id}</b><div class="wf">
+   <input data-w="${i}" data-f="d" value="${esc(b.d)}" placeholder="Zeitraum, z. B. 01.02.–12.02." aria-label="Zeitraum ${b.id}">
+   <input data-w="${i}" data-f="r" value="${esc(b.r)}" placeholder="Unterrichtsreihe" aria-label="Reihe ${b.id}">
+   <textarea data-w="${i}" data-f="t" rows="2" placeholder="Inhalte / Stunden" aria-label="Inhalte ${b.id}">${esc(b.t)}</textarea></div>
+   <div class="wb"><button data-wm="${i}" data-dir="-1" aria-label="nach oben" ${i?"":"disabled"}>↑</button><button data-wm="${i}" data-dir="1" aria-label="nach unten" ${i<B.length-1?"":"disabled"}>↓</button><button class="del" data-wd="${i}" aria-label="löschen">✕</button></div></div>`).join("");
+}
+document.addEventListener("input",ev=>{const t=ev.target;if(t.dataset.w==null||!t.closest("#wl"))return;B[+t.dataset.w][t.dataset.f]=t.value;saveWochen()});
+document.addEventListener("click",ev=>{const t=ev.target.closest("button");if(!t||!t.closest("#wl, .kf"))return;
+  if(t.id=="wadd"){B.push({k:"w"+Date.now().toString(36),d:"",r:"",t:""});relabel();saveWochen();renderWochen();$("#wl").lastElementChild?.querySelector("input")?.focus();return}
+  if(t.dataset.wm!=null){const i=+t.dataset.wm,j=i+ +t.dataset.dir;if(j<0||j>=B.length)return;const ck=B[cur.b]?.k;[B[i],B[j]]=[B[j],B[i]];relabel();cur.b=Math.max(0,B.findIndex(b=>b.k==ck));saveWochen();renderWochen();return}
+  if(t.dataset.wd!=null){const i=+t.dataset.wd,b=B[i],n=Object.values(E).filter(e=>e.b==b.k).length;
+    if(n&&!t.dataset.sure){t.dataset.sure="1";t.textContent=`${n} Einträge – wirklich löschen?`;setTimeout(()=>{if(t.isConnected){delete t.dataset.sure;t.textContent="✕"}},4000);return}
+    if(B.length<2){toast("Mindestens eine Doppelwoche muss bleiben");return}
+    B.splice(i,1);relabel();cur.b=Math.min(cur.b,B.length-1);saveWochen();renderWochen();toast(`${b.r||"Doppelwoche"} gelöscht`)}
+});
 /* Ansichten */
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),2200)}
 function show(v){view=v;document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v==v));
   ["erfassen","uebersicht","gutachten","kurs"].forEach(x=>$("#v-"+x).hidden=x!=v);rerender()}
 function rerender(){$("#sub").textContent=S.length?`${KURS||"Kurs"} · ${S.length} SuS`:"Kurs einrichten";if(view=="kurs")renderKurs();if(!S.length&&view!="kurs"){show("kurs");return}if(view=="erfassen")renderErfassen();if(view=="uebersicht")renderGrid();if(view=="gutachten"){renderGlist();renderGbody()}}
 document.querySelector(".tabs").addEventListener("click",ev=>{const b=ev.target.closest("button");if(b)show(b.dataset.v)});
-function renderKurs(){$("#kname").value=KURS;$("#kliste").value=S.map(s=>NM[s]?`${s} – ${NM[s]}`:s).join("\n")}
+function renderKurs(){if(!$("#wl").contains(document.activeElement))renderWochen();$("#kname").value=KURS;$("#kliste").value=S.map(s=>NM[s]?`${s} – ${NM[s]}`:s).join("\n")}
 $("#ksave").addEventListener("click",()=>{const l=[],n={};$("#kliste").value.split(/\n/).map(x=>x.trim()).filter(Boolean).forEach(x=>{const m=x.match(/^(\S+)\s*[–-]\s*(.+)$/);const k=m?m[1]:x;if(!l.includes(k)){l.push(k);if(m)n[k]=m[2].trim()}});
   if(!l.length){$("#khint").textContent="Bitte mindestens ein Kürzel eintragen.";return}
   S=l;NM=n;KURS=$("#kname").value.trim();saveKurs();
@@ -480,9 +515,10 @@ $("#kfile").addEventListener("change",async ev=>{const f=ev.target.files[0];if(!
    $("#kliste").value=l.join("\n");$("#khint").textContent=`${l.length} SuS erkannt – prüfen und „Übernehmen“ drücken.`;
   }catch(e){$("#khint").textContent="Die Datei konnte nicht gelesen werden."}ev.target.value=""});
 function dl(name,blob){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove()}
-$("#exp").addEventListener("click",()=>{dl("Muendliche Mitarbeit Sicherung.json",new Blob([JSON.stringify({v:1,kurs:{S,n:KURS,nm:NM},E:cleanE(),TX,BM},null,1)],{type:"application/json"}));toast("Sicherung erstellt")});
+$("#exp").addEventListener("click",()=>{dl("Muendliche Mitarbeit Sicherung.json",new Blob([JSON.stringify({v:1,kurs:{S,n:KURS,nm:NM},wochen:B.map(({k,d,r,t})=>({k,d,r,t})),E:cleanE(),TX,BM},null,1)],{type:"application/json"}));toast("Sicherung erstellt")});
 $("#csv").addEventListener("click",()=>{dl("Muendliche Mitarbeit.csv",csvExport());toast("Tabelle erstellt")});
 $("#imp").addEventListener("change",async ev=>{const f=ev.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());
+  if(Array.isArray(o.wochen)&&o.wochen.length){B=o.wochen;relabel();cur.b=0;saveWochen()}
   if(o.kurs){S=o.kurs.S||S;KURS=o.kurs.n||KURS;NM=o.kurs.nm||{};saveKurs()}
   const now=Date.now();E={};for(const k in (o.E||{}))E[k]={...o.E[k],t:now};TX=o.TX||{};BM=o.BM||{};local();toast("Sicherung eingespielt");show("erfassen")}catch(e){toast("Datei konnte nicht gelesen werden")}ev.target.value=""});
 show(S.length?"erfassen":"kurs");
