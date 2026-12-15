@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mündlich">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
 <title>Mündliche Mitarbeit</title>
 <meta name="claude:search" content="Erfassungswerkzeug für die mündliche Mitarbeit eines Kurses. Pro Doppelwoche wird jede Person per Antippen in Quantität, Qualität und Arbeitsphasen eingeschätzt, mit Beobachtungs-Chips und Notiz. Eine Übersicht zeigt alle Punkte als Farbraster, und für jede Person entsteht am Ende ein kurzes, editierbares Gutachten.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -102,6 +105,14 @@ main{max-width:1240px;margin:0 auto;padding:16px}
   .bem small{font-weight:400;color:var(--mut);font-size:13px}
   .bem textarea{background:var(--card)}
   .prints{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+  /* Tablet / iPad mini */
+  button,.lv,.tg,.st,.blk,label.btn{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+  .nav{position:sticky;bottom:0;z-index:2;background:var(--card);margin:0 -18px -18px;padding:10px 18px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);border-radius:0 0 20px 20px}
+  @media(min-width:700px){.lv{min-height:64px}.lv b{font-size:19px}.lv span{font-size:13px}.tg{min-height:44px;padding:8px 14px}.st{min-height:44px;min-width:72px;font-size:15px}}
+  @media(min-width:1000px){#v-erfassen{display:grid;grid-template-columns:250px minmax(0,1fr);gap:16px;align-items:start}
+   #blocks{grid-column:1/-1}.studs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+   .studs .st{min-height:48px}}
+  @media(min-width:1000px) and (max-height:820px){header{padding-top:10px}.top h1{font-size:28px}.tabs{margin-top:8px}.ch h2{font-size:40px}.card{gap:14px;padding:14px 18px}.desc{min-height:0}}
   </style>
   <div class="card" id="card"></div>
 </section>
@@ -262,7 +273,7 @@ function renderCard(){
    <div class="tags">${T.map(t=>`<button class="tg ${t.neg?"neg":""}" data-t="${t.k}" aria-pressed="${(e.tags||[]).includes(t.k)}">${t.n}</button>`).join("")}</div></div>
   <div><textarea id="note" rows="2" placeholder="Notiz, z. B. „starker Beitrag zur Stadtbild-Debatte“">${esc(e.note||"")}</textarea></div>`}
   <div class="bem"><label for="bem">Bemerkung zu ${esc(s)} <small>gilt für das ganze Halbjahr</small></label><textarea id="bem" rows="2" placeholder="z. B. „Wechsel aus anderem Kurs“, „Gespräch am 12.11. geführt“">${esc(BM[s]||"")}</textarea></div>
-  <div class="nav"><button class="btn ghost" id="prev">← Zurück</button><span class="hint">${cur.s+1} von ${S.length} · Pfeiltasten wechseln</span><button class="btn go" id="next">${cur.s<S.length-1?"Weiter →":"Fertig ✓"}</button></div>`;
+  <div class="nav"><button class="btn ghost" id="prev">← Zurück</button><span class="hint">${cur.s+1} von ${S.length} · wischen oder Pfeiltasten</span><button class="btn go" id="next">${cur.s<S.length-1?"Weiter →":"Fertig ✓"}</button></div>`;
 }
 function renderErfassen(){renderBlocks();renderStuds();renderCard();try{localStorage.setItem(LS+"-cur",JSON.stringify(cur))}catch(e){}}
 function upd(fn){const s=S[cur.s],b=B[cur.b].id,k=key(s,b);const e={...(E[k]||{s,b})};fn(e);e.t=Date.now();E[k]=e;putE(k,e)}
@@ -433,6 +444,12 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("[data-pr]");if
   if(w=="bogen"){const bi=+($("#bsel").value||0);savePrint(`Ankreuzbogen ${B[bi].id}.html`,pdoc("Ankreuzbogen "+B[bi].id,pBogen(bi),true))}
 });
 
+
+/* Wischen auf der Karte: links = weiter, rechts = zurück */
+{let sx=null,sy=0;const cd=$("#card");
+ cd.addEventListener("pointerdown",e=>{if(e.pointerType=="mouse"||/TEXTAREA|INPUT/.test(e.target.tagName)){sx=null;return}sx=e.clientX;sy=e.clientY});
+ cd.addEventListener("pointerup",e=>{if(sx==null)return;const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;if(Math.abs(dx)>90&&Math.abs(dy)<60)go(dx<0?1:-1)});
+ cd.addEventListener("pointercancel",()=>{sx=null})}
 /* Ansichten */
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),2200)}
 function show(v){view=v;document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v==v));
