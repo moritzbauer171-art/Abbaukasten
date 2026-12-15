@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mündliche Mitarbeit</title>
+<meta name="claude:search" content="Erfassungswerkzeug für die mündliche Mitarbeit eines Kurses. Pro Doppelwoche wird jede Person per Antippen in Quantität, Qualität und Arbeitsphasen eingeschätzt, mit Beobachtungs-Chips und Notiz. Eine Übersicht zeigt alle Punkte als Farbraster, und für jede Person entsteht am Ende ein kurzes, editierbares Gutachten.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8f0f8);--mut:light-dark(#5a6b80,#93a4b8);--sky:light-dark(#4fb3e8,#1d5f8a);--skyp:light-dark(#e6f4fc,#12273d);--line:light-dark(#dbe4ec,#22364d);--card:light-dark(#ffffff,#10223a);--acc:#ff7a1a;
+--l0:light-dark(#2e9d5b,#3fbf74);--l1:light-dark(#2aa198,#3cc4b9);--l2:light-dark(#3b82d6,#5c9ee8);--l3:light-dark(#d9a400,#e8bd2c);--l4:light-dark(#e8711a,#f08a3a);--l5:light-dark(#d23c3c,#e86060)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--sky);color:#0b1726;padding:18px 16px 0}
+:root[data-theme=dark] header,:root:not([data-theme=light]) header{color:light-dark(#0b1726,#e8f0f8)}
+.top{max-width:1240px;margin:0 auto;display:flex;gap:12px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
+.top h1{font-size:clamp(26px,5vw,40px);font-weight:700}
+.top p{margin:4px 0 0;font-size:14px;opacity:.85}
+#save{font-size:13px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.35)}
+.tabs{max-width:1240px;margin:14px auto 0;display:flex;gap:4px}
+.tabs button{border:0;background:transparent;padding:10px 16px;border-radius:12px 12px 0 0;font-weight:600;min-height:44px}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+</style>
+<header>
+  <div class="top">
+    <div><h1>Mündliche Mitarbeit</h1><p id="sub">Kurs einrichten</p></div>
+    <span id="save">lädt …</span>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-v="erfassen" aria-selected="true">Erfassen</button>
+    <button role="tab" data-v="uebersicht" aria-selected="false">Übersicht</button>
+    <button role="tab" data-v="gutachten" aria-selected="false">Gutachten</button>
+    <button role="tab" data-v="kurs" aria-selected="false">Kurs</button>
+  </nav>
+</header>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:16px}
+.blocks{display:flex;gap:8px;padding-bottom:6px;scroll-snap-type:x mandatory}
+.blk{flex:none;scroll-snap-align:start;border:2px solid var(--line);background:var(--card);border-radius:14px;padding:8px 12px;text-align:left;min-width:132px;max-width:190px}
+.blk b{display:block;font-family:Outfit;font-size:17px}
+.blk small{display:block;font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blk .bar{height:4px;border-radius:2px;background:var(--line);margin-top:6px;overflow:hidden}
+.blk .bar i{display:block;height:100%;background:var(--acc)}
+.blk[aria-pressed=true]{border-color:var(--ink);background:var(--skyp)}
+.studs{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+.st{border:1.5px solid var(--line);background:var(--card);border-radius:10px;min-height:40px;min-width:62px;padding:4px 8px;font-weight:600;font-size:14px;position:relative}
+.st[data-done=true]{background:var(--skyp)}
+.st[data-done=true]::after{content:"";position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:var(--l0)}
+.st[data-done=abs]::after{content:"";position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:var(--mut)}
+.st[aria-current=true]{border-color:var(--ink);outline:2px solid var(--ink)}
+</style>
+<main>
+<section id="v-erfassen">
+  <div class="blocks scroll" id="blocks"></div>
+  <div class="studs" id="studs"></div>
+
+  <style>
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;display:grid;gap:18px}
+  .ch{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+  .ch h2{font-size:clamp(38px,8vw,52px)}
+  .ch .ctx{color:var(--mut);font-size:14px;margin-top:6px;max-width:60ch}
+  .pk{text-align:center;min-width:92px;border-radius:16px;padding:8px 12px;background:var(--skyp)}
+  .pk b{display:block;font-family:Outfit;font-size:40px;line-height:1}
+  .pk span{font-size:12px;color:var(--mut)}
+  .crit h3{font-size:18px;font-weight:600;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+  .crit h3 small{font:400 13px Inter;color:var(--mut)}
+  .scale{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:8px}
+  .lv{border:2px solid var(--line);background:var(--card);border-radius:12px;min-height:56px;padding:6px 2px;display:grid;place-items:center;line-height:1.15}
+  .lv b{font-family:Outfit;font-size:17px}
+  .lv span{font-size:12px;color:var(--mut)}
+  @media(max-width:520px){.scale{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  .lv[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+  .lv[aria-pressed=true] span{color:#fff}
+  .desc{font-size:14px;color:var(--mut);margin:6px 0 0;min-height:1.5em}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .tg{border:1.5px solid var(--line);background:var(--card);border-radius:99px;padding:6px 12px;font-size:14px;min-height:40px}
+  .tg[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .tg.neg[aria-pressed=true]{background:var(--l4);border-color:var(--l4);color:#fff}
+  textarea{width:100%;font:16px/1.5 Inter,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;resize:vertical}
+  .nav{display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+  .btn{border:0;border-radius:12px;padding:10px 18px;min-height:48px;font-weight:600;background:var(--skyp)}
+  .btn.go{background:var(--acc);color:#fff;font-size:17px;padding:10px 26px}
+  .btn.ghost{background:transparent;border:1.5px solid var(--line)}
+  .abs{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mut)}
+  .abs input{width:22px;height:22px;accent-color:var(--acc)}
+  .hint{font-size:13px;color:var(--mut)}
+  .bem{background:var(--skyp);border-radius:14px;padding:10px 12px}
+  .bem label{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
+  .bem small{font-weight:400;color:var(--mut);font-size:13px}
+  .bem textarea{background:var(--card)}
+  .prints{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+  </style>
+  <div class="card" id="card"></div>
+</section>
+
+<section id="v-uebersicht" hidden>
+  <style>
+  .grid{border-collapse:separate;border-spacing:3px;font-size:14px}
+  .grid th{font:600 13px Inter;color:var(--mut);padding:4px 6px;text-align:center;white-space:nowrap}
+  .grid th.s{text-align:left;color:var(--ink);font-size:15px}
+  .grid td{min-width:48px;height:40px;text-align:center;border-radius:8px;background:var(--skyp);font-weight:600;cursor:pointer}
+  .grid td.v{color:#fff}
+  .grid td.x{background:transparent;border:1.5px dashed var(--line);color:var(--mut);font-weight:400}
+  .grid td.avg{background:var(--ink);color:var(--bg);cursor:default;min-width:64px}
+  .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mut);margin:12px 0}
+  .legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px}
+  </style>
+  <h2 style="font-size:28px">Alle Punkte auf einen Blick</h2>
+  <p class="hint">Antippen öffnet die Einschätzung. Die Zahl ist der Punktwert des Abschnitts (Mittel aus den drei Kriterien).</p>
+  <div class="prints">
+   <button class="btn go" data-pr="alle">Druckversion: Übersicht + alle Gutachten</button>
+   <span class="row"><button class="btn" data-pr="bogen">Leerer Ankreuzbogen für</button><select id="bsel" style="min-height:48px;font:16px Inter;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px"></select></span>
+  </div>
+  <p class="hint" id="prhint"></p>
+  <div class="legend" id="legend"></div>
+  <div class="scroll"><table class="grid" id="grid"></table></div>
+</section>
+
+<section id="v-kurs" hidden>
+  <style>.kf{display:grid;gap:14px;max-width:640px}.kf label{font-weight:600}.kf input{width:100%;font:16px Inter;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}</style>
+  <div class="kf">
+   <h2 style="font-size:28px">Kurs einrichten</h2>
+   <p class="hint" style="margin:0">Alles, was du hier und in den anderen Ansichten einträgst, bleibt nur in diesem Browser auf diesem Gerät. Nichts wird hochgeladen. Verwende Kürzel statt Namen und sichere deine Daten regelmäßig.</p>
+   <div><label for="kname">Kursname</label><input id="kname" placeholder="z. B. Grundkurs Deutsch · 1. Halbjahr"></div>
+   <div><label for="kliste">Kürzel der SuS, eines pro Zeile</label><textarea id="kliste" rows="10" placeholder="AbCd&#10;EfGh&#10;…"></textarea></div>
+   <div class="row"><button class="btn go" id="ksave">Übernehmen</button><span class="hint" id="khint"></span></div>
+   <h3 style="font-size:20px;margin-top:8px">Sicherung</h3>
+   <div class="row"><button class="btn" id="exp">Sicherung herunterladen</button><label class="btn" style="display:inline-grid;place-items:center">Sicherung einspielen<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
+  </div>
+</section>
+
+<section id="v-gutachten" hidden>
+  <style>
+  .gw{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:16px}
+  @media(max-width:700px){.gw{grid-template-columns:minmax(0,1fr)}}
+  .glist{display:flex;flex-direction:column;gap:4px}
+  @media(max-width:700px){.glist{flex-direction:row;flex-wrap:wrap}}
+  .glist button{border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;display:flex;justify-content:space-between;gap:8px;font-weight:600;min-height:44px}
+  .glist button[aria-current=true]{border-color:var(--ink);background:var(--skyp)}
+  .glist small{color:var(--mut);font-weight:400}
+  .gh{display:flex;justify-content:space-between;gap:12px;align-items:flex-end;flex-wrap:wrap}
+  .gh h2{font-size:44px}
+  .trend{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;align-items:end;height:130px;margin:14px 0 4px}
+  .trend div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:2px;font-size:12px;color:var(--mut)}
+  .trend i{display:block;width:100%;border-radius:6px 6px 2px 2px;background:var(--c,var(--line));min-height:3px}
+  .trend b{font:600 13px Outfit;color:var(--ink)}
+  .crow{display:grid;grid-template-columns:110px minmax(0,1fr) 36px;gap:8px;align-items:center;font-size:14px;margin:4px 0}
+  .crow .t{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+  .crow .t i{display:block;height:100%;background:var(--sky)}
+  .notes{font-size:14px;color:var(--mut);margin:0;padding-left:18px}
+  .gtext{min-height:190px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
+  #toast.on{opacity:1}
+  </style>
+  <div class="gw">
+    <div class="glist" id="glist"></div>
+    <div id="gbody"></div>
+  </div>
+</section>
+</main>
+<div id="toast"></div>
+
+<script>
+{
+let S=[], KURS="";
+try{const k=JSON.parse(localStorage.getItem("mm-kurs")||"null");if(k){S=k.S||[];KURS=k.n||""}}catch(e){}
+const B=[
+ {id:"A1",d:"24.08.–04.09.",r:"Grundlagen der Kommunikation",t:"Sprache, Kommunikation und Medien · Schulz von Thun · Watzlawick"},
+ {id:"A2",d:"07.09.–18.09.",r:"Nähe und Distanz",t:"Koch/Oesterreicher I und II · TikTok: Krah/Lang · Dogwhistling und NS-Vokabeln"},
+ {id:"A3",d:"21.09.–02.10.",r:"Politische Sprache",t:"Hate Speech im Klausurformat · Stadtbild-Debatte · Biedermann und die Brandstifter · Was ist Desinformation?"},
+ {id:"A4",d:"05.10.–16.10.",r:"Desinformation",t:"Desinformation in sozialen Medien · KI und Desinformation · Probeklausur · Klausur Deepfakes"},
+ {id:"A5",d:"02.11.–13.11.",r:"Sprachwandel",t:"Jugendwort 2026 · Prometheus-Übertragung · Trampelpfadtheorie · Algospeak"},
+ {id:"A6",d:"16.11.–27.11.",r:"Multimodalität: Anne Frank",t:"Audio88 „Prometheus“ · Tagebuch · Theater · Folman: Graphic Diary · „Wo ist Anne Frank“"},
+ {id:"A7",d:"30.11.–11.12.",r:"Olimpias Erben",t:"Olimpia 1.0 (Sandmann) · Olimpia 2.0 (ELIZA) · Spallanzani 2.0? (Examensstunde)"},
+ {id:"A8",d:"14.12.–22.12.",r:"Olimpias Erben / Abschluss",t:"Kursabschluss · „Her“"},
+ {id:"A9",d:"04.01.–15.01.",r:"noch offen",t:"Reihe noch nicht geplant"},
+ {id:"A10",d:"18.01.–29.01.",r:"Halbjahresabschluss",t:"Zeugnisse Fr 29.01."}];
+const LV=[14,11,8,5,2,0], LB=["15–13","12–10","9–7","6–4","3–1","0"];
+const C=[
+ {k:"q",n:"Quantität",h:"Wie oft beteiligt sich die Person am Unterrichtsgespräch?",w:["immer","fast immer","oft","manchmal","kaum","nie"],
+  d:["Meldet sich bei jeder Gelegenheit, auch bei schwierigen Fragen, und ist immer am Unterrichtsgespräch beteiligt.","Meldet sich bei fast jeder Gelegenheit und beteiligt sich regelmäßig.","Meldet sich oft und beteiligt sich meistens.","Meldet sich hin und wieder und beteiligt sich manchmal freiwillig.","Meldet sich kaum und beteiligt sich selten freiwillig.","Meldet sich nie und beteiligt sich nie freiwillig."]},
+ {k:"l",n:"Qualität",h:"Wie gut sind die Beiträge?",w:["präzise","fast immer richtig","meist richtig","meist angemessen","selten angemessen","unangemessen"],
+  d:["Beiträge immer richtig und äußerst präzise bzw. zusammenhängend formuliert.","Beiträge fast immer richtig, präzise und zusammenhängend formuliert.","Beiträge meistens richtig, im Allgemeinen verständlich und zusammenhängend.","Die meisten Beiträge angemessen, verständlich, aber nicht immer zusammenhängend.","Nur wenige Beiträge angemessen, teilweise unverständlich, selten zusammenhängend.","Beiträge nie angemessen, unverständlich, nie zusammenhängend."]},
+ {k:"a",n:"Arbeitsphasen",h:"Mitarbeit bei Aufgaben und in Gruppenarbeiten",w:["sehr engagiert","engagiert","meist aktiv","wechselhaft","kaum aktiv","keine Mitarbeit"],
+  d:["Bearbeitet Aufgaben stets konzentriert, selbstständig und vollständig; übernimmt Verantwortung für das Gruppenergebnis.","Arbeitet fast immer konzentriert und selbstständig; trägt verlässlich zum Gruppenergebnis bei.","Bearbeitet Aufgaben meistens vollständig und beteiligt sich an der Gruppenarbeit.","Bearbeitet Aufgaben nur teilweise; beteiligt sich in der Gruppe gelegentlich, oft erst nach Aufforderung.","Bearbeitet Aufgaben selten vollständig; trägt kaum zur Gruppenarbeit bei.","Bearbeitet keine Aufgaben und beteiligt sich nicht an der Gruppenarbeit."]}];
+const T=[
+ {k:"ideen",n:"eigene Ideen",p:"eigene Ideen und Deutungen einbrachte"},
+ {k:"bezug",n:"stellt Bezüge her",p:"Bezüge zu früheren Inhalten der Reihe herstellte"},
+ {k:"beleg",n:"belegt am Text",p:"Aussagen sorgfältig am Text bzw. Material belegte"},
+ {k:"fragen",n:"gute Fragen",p:"weiterführende Fragen stellte"},
+ {k:"hilft",n:"hilft anderen",p:"Mitschülerinnen und Mitschüler unterstützte"},
+ {k:"praes",n:"präsentiert",p:"Arbeitsergebnisse für die Gruppe präsentierte"},
+ {k:"auff",n:"nur auf Aufforderung",neg:1,p:"sich auch ohne Aufforderung einzubringen"},
+ {k:"abgel",n:"oft abgelenkt",neg:1,p:"die Aufmerksamkeit über die ganze Stunde zu halten"},
+ {k:"unvoll",n:"Aufgaben unvollständig",neg:1,p:"Aufgaben vollständig zu bearbeiten"},
+ {k:"knapp",n:"Beiträge sehr knapp",neg:1,p:"Beiträge ausführlicher und begründet zu formulieren"}];
+
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const key=(s,b)=>s+"_"+b;
+let E={}, TX={}, BM={}, cur={s:0,b:0}, gsel=0, view="erfassen";
+const LS="mm-daten";
+try{const o=JSON.parse(localStorage.getItem(LS)||"{}");E=o.E||{};TX=o.TX||{};BM=o.BM||{}}catch(e){}
+try{const c=JSON.parse(localStorage.getItem(LS+"-cur")||"null");if(c)cur=c}catch(e){}
+
+const pk=e=>{if(!e||e.abs)return null;const v=C.map(c=>e[c.k]).filter(x=>x!=null);return v.length?Math.round(v.reduce((a,i)=>a+LV[i],0)/v.length):null};
+const lvOf=p=>{let bi=0;LV.forEach((v,i)=>{if(Math.abs(v-p)<Math.abs(LV[bi]-p))bi=i});return bi};
+const colOf=p=>p==null?"":`var(--l${lvOf(p)})`;
+const done=(s,b)=>{const e=E[key(S[s],B[b].id)];return e?.abs?"abs":(pk(e)!=null)};
+function avgS(s){const v=B.map(b=>pk(E[key(S[s],b.id)])).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null}
+
+const CU=n=>{try{return (typeof claude!="undefined"&&claude&&claude.use)?claude.use(n):Promise.resolve(null)}catch(e){return Promise.resolve(null)}};
+/* speichern */
+let db=null, uid=null, timers={};
+const saveEl=$("#save");
+function local(){try{localStorage.setItem(LS,JSON.stringify({E,TX,BM}))}catch(e){}}
+function persist(k,coll,obj){
+  local();
+  if(!db||!uid){saveEl.textContent="nur auf diesem Gerät";return}
+  clearTimeout(timers[k]);saveEl.textContent="speichert …";
+  timers[k]=setTimeout(async()=>{try{await db.doc(`data/users/${uid}${coll}/${k}`).set(obj);saveEl.textContent="gespeichert ✓"}catch(e){saveEl.textContent="Speichern fehlgeschlagen"}},600);
+}
+const putE=(k,e)=>persist(k,"",e);
+const putT=(s,t)=>persist(s,"/lists/texte",{s,text:t});
+
+/* Erfassen */
+function renderBlocks(){
+  $("#blocks").innerHTML=B.map((b,i)=>{const n=S.filter((_,s)=>done(s,i)).length;
+   return `<button class="blk" data-b="${i}" aria-pressed="${i==cur.b}"><b>${b.id} · ${b.d}</b><small>${esc(b.r)}</small><div class="bar"><i style="width:${n/S.length*100}%"></i></div></button>`}).join("");
+}
+function renderStuds(){
+  $("#studs").innerHTML=S.map((s,i)=>{const d=done(i,cur.b);return `<button class="st" data-s="${i}" data-done="${d}" aria-current="${i==cur.s}">${esc(s)}</button>`}).join("");
+}
+function renderCard(){
+  const s=S[cur.s], b=B[cur.b], k=key(s,b.id), e=E[k]||{}, p=pk(e);
+  $("#card").innerHTML=`
+  <div class="ch"><div><h2>${esc(s)}</h2><div class="ctx"><b>${b.id} · ${b.d} · ${esc(b.r)}</b><br>${esc(b.t)}</div></div>
+   <div class="pk" style="${p!=null?`background:${colOf(p)};color:#fff`:""}"><b>${p??"–"}</b><span style="${p!=null?"color:#fff":""}">Punkte</span></div></div>
+  <label class="abs"><input type="checkbox" id="absent" ${e.abs?"checked":""}> fehlte / nicht einschätzbar in diesem Abschnitt</label>
+  ${e.abs?"":C.map(c=>`<div class="crit"><h3>${c.n} <small>${c.h}</small></h3>
+    <div class="scale">${LB.map((l,i)=>`<button class="lv" data-c="${c.k}" data-i="${i}" aria-pressed="${e[c.k]===i}" style="--c:var(--l${i})"><b>${l}</b><span>${c.w[i]}</span></button>`).join("")}</div>
+    <p class="desc">${e[c.k]!=null?esc(c.d[e[c.k]]):""}</p></div>`).join("")+
+  `<div><h3 style="font-size:18px;font-weight:600">Beobachtungen <small style="font:400 13px Inter;color:var(--mut)">optional, fließen ins Gutachten ein</small></h3>
+   <div class="tags">${T.map(t=>`<button class="tg ${t.neg?"neg":""}" data-t="${t.k}" aria-pressed="${(e.tags||[]).includes(t.k)}">${t.n}</button>`).join("")}</div></div>
+  <div><textarea id="note" rows="2" placeholder="Notiz, z. B. „starker Beitrag zur Stadtbild-Debatte“">${esc(e.note||"")}</textarea></div>`}
+  <div class="bem"><label for="bem">Bemerkung zu ${esc(s)} <small>gilt für das ganze Halbjahr</small></label><textarea id="bem" rows="2" placeholder="z. B. „Wechsel aus anderem Kurs“, „Gespräch am 12.11. geführt“">${esc(BM[s]||"")}</textarea></div>
+  <div class="nav"><button class="btn ghost" id="prev">← Zurück</button><span class="hint">${cur.s+1} von ${S.length} · Pfeiltasten wechseln</span><button class="btn go" id="next">${cur.s<S.length-1?"Weiter →":"Fertig ✓"}</button></div>`;
+}
+function renderErfassen(){renderBlocks();renderStuds();renderCard();try{localStorage.setItem(LS+"-cur",JSON.stringify(cur))}catch(e){}}
+function upd(fn){const s=S[cur.s],b=B[cur.b].id,k=key(s,b);const e={...(E[k]||{s,b})};fn(e);e.t=Date.now();E[k]=e;putE(k,e)}
+function go(d){
+  let n=cur.s+d;
+  if(n>=S.length){toast(`${B[cur.b].id} erledigt: ${S.filter((_,s)=>done(s,cur.b)).length} von ${S.length} erfasst`);n=S.length-1}
+  cur.s=Math.max(0,n);renderErfassen();$("#card").scrollIntoView({block:"nearest"});
+}
+$("#v-erfassen").addEventListener("click",ev=>{
+  const t=ev.target.closest("button");if(!t)return;
+  if(t.dataset.b!=null){cur.b=+t.dataset.b;renderErfassen();return}
+  if(t.dataset.s!=null){cur.s=+t.dataset.s;renderErfassen();return}
+  if(t.dataset.c){const c=t.dataset.c,i=+t.dataset.i;upd(e=>{e[c]=e[c]===i?null:i});renderStuds();renderBlocks();renderCard();return}
+  if(t.dataset.t){const k=t.dataset.t;upd(e=>{const a=new Set(e.tags||[]);a.has(k)?a.delete(k):a.add(k);e.tags=[...a]});t.setAttribute("aria-pressed",t.getAttribute("aria-pressed")!="true");return}
+  if(t.id=="next")go(1);if(t.id=="prev")go(-1);
+});
+$("#v-erfassen").addEventListener("change",ev=>{if(ev.target.id=="absent"){upd(e=>{e.abs=ev.target.checked});renderErfassen()}});
+$("#v-erfassen").addEventListener("input",ev=>{if(ev.target.id=="note")upd(e=>{e.note=ev.target.value});if(ev.target.id=="bem")setBem(S[cur.s],ev.target.value)});
+function setBem(s,v){BM[s]=v;persist("b_"+s,"/lists/bemerkungen",{s,text:v})}
+document.addEventListener("keydown",ev=>{if(view!="erfassen"||/TEXTAREA|INPUT/.test(ev.target.tagName))return;if(ev.key=="ArrowRight")go(1);if(ev.key=="ArrowLeft")go(-1)});
+
+/* Übersicht */
+function renderGrid(){
+  const bs=$("#bsel"),keep=bs.value||String(cur.b);bs.innerHTML=B.map((b,i)=>`<option value="${i}">${b.id} · ${b.d}</option>`).join("");bs.value=keep;
+  $("#legend").innerHTML=LB.map((l,i)=>`<span><i style="background:var(--l${i})"></i>${l}</span>`).join("")+`<span><i style="border:1.5px dashed var(--line)"></i>fehlte</span>`;
+  $("#grid").innerHTML=`<tr><th></th>${B.map(b=>`<th title="${esc(b.r)}">${b.id}<br><span style="font-weight:400">${b.d.slice(0,6)}</span></th>`).join("")}<th>Schnitt</th></tr>`+
+  S.map((s,si)=>{const a=avgS(si);return `<tr><th class="s">${esc(s)}</th>${B.map((b,bi)=>{const e=E[key(s,b.id)],p=pk(e);
+    return e?.abs?`<td class="x" data-s="${si}" data-b="${bi}">–</td>`:`<td class="${p!=null?"v":""}" data-s="${si}" data-b="${bi}" style="${p!=null?`background:${colOf(p)}`:""}">${p??""}</td>`}).join("")}
+    <td class="avg">${a==null?"":a.toFixed(1).replace(".",",")}</td></tr>`}).join("");
+}
+$("#grid").addEventListener("click",ev=>{const td=ev.target.closest("td[data-s]");if(!td)return;cur={s:+td.dataset.s,b:+td.dataset.b};show("erfassen")});
+
+/* Gutachten */
+const joinDe=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" und "+a.at(-1);
+function facts(si){
+  const s=S[si], es=B.map(b=>({b,e:E[key(s,b.id)]})).filter(x=>x.e&&!x.e.abs&&pk(x.e)!=null).map(x=>({...x,p:pk(x.e)}));
+  const crit=C.map(c=>{const v=es.filter(x=>x.e[c.k]!=null).map(x=>LV[x.e[c.k]]);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null});
+  const tc={};es.forEach(x=>(x.e.tags||[]).forEach(t=>tc[t]=(tc[t]||0)+1));
+  const tags=T.filter(t=>tc[t.k]).sort((a,b)=>tc[b.k]-tc[a.k]);
+  const abs=B.filter(b=>E[key(s,b.id)]?.abs).length;
+  return {s,es,crit,tags,abs,avg:avgS(si)};
+}
+function gen(si){
+  const f=facts(si),s=f.s;
+  if(!f.es.length)return `Für ${s} liegen noch keine Einschätzungen vor.`;
+  const out=[];
+  const W={q:["bei nahezu jeder Gelegenheit, auch bei anspruchsvollen Fragen,","sehr regelmäßig","häufig","gelegentlich","nur selten","praktisch nicht"],
+   l:["durchweg richtig, präzise und zusammenhängend formuliert","fast immer richtig sowie präzise und zusammenhängend formuliert","überwiegend richtig und verständlich formuliert","meist angemessen, jedoch nicht immer zusammenhängend formuliert","nur selten angemessen und teilweise schwer nachvollziehbar","in der Regel nicht angemessen"],
+   a:["sehr engagiert, konzentriert und selbstständig und übernahm Verantwortung für das Gruppenergebnis","engagiert und trug verlässlich zum Gruppenergebnis bei","überwiegend aktiv und bearbeitete die Aufgaben meist vollständig","wechselhaft; Aufgaben wurden nur teilweise bearbeitet","kaum aktiv und trug wenig zum Gruppenergebnis bei","ohne erkennbare Mitarbeit"]};
+  const [q,l,a]=f.crit.map(v=>v==null?null:lvOf(v));
+  if(q!=null)out.push(`${s} beteiligte sich im ersten Halbjahr ${W.q[q]} am Unterrichtsgespräch.`);
+  if(l!=null)out.push(`Die Beiträge waren ${W.l[l]}.`);
+  if(a!=null)out.push(`In Arbeitsphasen und Gruppenarbeiten zeigte sich ${s} ${W.a[a]}.`);
+  if(f.es.length>=3){const h=Math.floor(f.es.length/2),m=x=>x.reduce((p,c)=>p+c.p,0)/x.length,d=m(f.es.slice(-h))-m(f.es.slice(0,h));
+    if(d>=2)out.push("Im Verlauf des Halbjahres ist eine deutliche Steigerung erkennbar.");
+    else if(d<=-2)out.push("Im Verlauf des Halbjahres hat die Mitarbeit spürbar nachgelassen.");
+    else out.push("Die Mitarbeit blieb über das Halbjahr hinweg weitgehend konstant.");}
+  const ps=f.es.map(x=>x.p),best=f.es.reduce((a,b)=>b.p>a.p?b:a);
+  if(f.es.length>=3&&Math.max(...ps)-Math.min(...ps)>=3)out.push(`Besonders überzeugend war die Mitarbeit in der Reihe „${best.b.r}“.`);
+  const pos=f.tags.filter(t=>!t.neg).slice(0,3).map(t=>t.p),neg=f.tags.filter(t=>t.neg).slice(0,2).map(t=>t.p);
+  if(pos.length)out.push(`Positiv hervorzuheben ist, dass ${s} ${joinDe(pos)}.`);
+  if(neg.length)out.push(`Entwicklungspotenzial besteht vor allem darin, ${joinDe(neg)}.`);
+  out.push(`Insgesamt ergibt sich für die mündliche Mitarbeit eine Leistung von ${Math.round(f.avg)} Punkten.`);
+  return out.join(" ");
+}
+function renderGlist(){
+  $("#glist").innerHTML=S.map((s,i)=>{const a=avgS(i);return `<button data-g="${i}" aria-current="${i==gsel}"><span>${esc(s)}</span><small>${a==null?"–":Math.round(a)+" P."}${TX[s]?" ✎":""}</small></button>`}).join("");
+}
+function renderGbody(){
+  const f=facts(gsel),s=f.s,txt=TX[s]??gen(gsel);
+  $("#gbody").innerHTML=`<div class="gh"><h2>${esc(s)}</h2><div class="pk" style="${f.avg!=null?`background:${colOf(f.avg)};color:#fff`:""}"><b>${f.avg==null?"–":Math.round(f.avg)}</b><span style="${f.avg!=null?"color:#fff":""}">Punkte${f.avg!=null?" · Ø "+f.avg.toFixed(1).replace(".",","):""}</span></div></div>
+  <div class="trend">${B.map(b=>{const e=E[key(s,b.id)],p=pk(e);return `<div title="${esc(b.r)}"><b>${e?.abs?"–":p??""}</b><i style="height:${p==null?3:Math.max(6,p/15*100)}%;--c:${p==null?"var(--line)":colOf(p)}"></i>${b.id}</div>`}).join("")}</div>
+  ${C.map((c,i)=>`<div class="crow"><span>${c.n}</span><div class="t"><i style="width:${f.crit[i]==null?0:f.crit[i]/15*100}%"></i></div><b>${f.crit[i]==null?"–":Math.round(f.crit[i])}</b></div>`).join("")}
+  ${f.abs?`<p class="hint">${f.abs} Abschnitt(e) als „fehlte“ markiert.</p>`:""}
+  ${(()=>{const n=B.map(b=>({b,e:E[key(s,b.id)]})).filter(x=>x.e?.note);return n.length?`<h3 style="font-size:17px;margin-top:14px">Notizen</h3><ul class="notes">${n.map(x=>`<li><b>${x.b.id}:</b> ${esc(x.e.note)}</li>`).join("")}</ul>`:""})()}
+  <div class="bem" style="margin-top:14px"><label for="gbem">Bemerkung zu ${esc(s)} <small>gilt für das ganze Halbjahr</small></label><textarea id="gbem" rows="2">${esc(BM[s]||"")}</textarea></div>
+  <h3 style="font-size:20px;margin:18px 0 8px">Gutachten ${TX[s]!=null?'<small class="hint">(von dir bearbeitet)</small>':''}</h3>
+  <textarea class="gtext" id="gtext">${esc(txt)}</textarea>
+  <div class="row" style="margin-top:10px">
+   <button class="btn go" id="copy">Kopieren</button>
+   <button class="btn" id="regen">Neu erzeugen</button>
+   <button class="btn" id="ai" hidden>Mit Claude ausformulieren</button>
+   <button class="btn ghost" id="copyall">Alle Gutachten kopieren</button>
+   <button class="btn ghost" data-pr="eins">Drucken: ${esc(s)}</button>
+   <button class="btn ghost" data-pr="alle">Drucken: alle</button>
+  </div>
+  <p class="hint" id="aihint"></p>`;
+  if(sample)$("#ai").hidden=false;
+}
+$("#v-gutachten").addEventListener("click",async ev=>{
+  const t=ev.target.closest("button");if(!t)return;
+  if(t.dataset.g!=null){gsel=+t.dataset.g;renderGlist();renderGbody();return}
+  const s=S[gsel];
+  if(t.id=="copy")copy($("#gtext").value);
+  if(t.id=="regen"){delete TX[s];putT(s,null);renderGlist();renderGbody()}
+  if(t.id=="copyall")copy(S.map((s,i)=>`${s}\n${TX[s]??gen(i)}`).join("\n\n"));
+  if(t.id=="ai")ai(gsel,t);
+});
+$("#v-gutachten").addEventListener("input",ev=>{if(ev.target.id=="gtext"){TX[S[gsel]]=ev.target.value;putT(S[gsel],ev.target.value)}if(ev.target.id=="gbem")setBem(S[gsel],ev.target.value)});
+async function copy(v){try{await navigator.clipboard.writeText(v);toast("Kopiert")}catch(e){toast("Kopieren nicht möglich – Text markieren und kopieren")}}
+let sample=null, aiCtl=null;
+async function ai(si,btn){
+  const f=facts(si),s=f.s;if(!f.es.length){toast("Noch keine Daten");return}
+  const lines=f.es.map(x=>`${x.b.id} (${x.b.r}): ${C.map(c=>`${c.n} ${x.e[c.k]!=null?LB[x.e[c.k]]+" ("+c.w[x.e[c.k]]+")":"–"}`).join(", ")}; Punkte ${x.p}${(x.e.tags||[]).length?"; Beobachtungen: "+x.e.tags.map(k=>T.find(t=>t.k==k).n).join(", "):""}${x.e.note?"; Notiz: "+x.e.note:""}`).join("\n");
+  const prompt=`Du schreibst als Deutschlehrkraft einer Oberstufe eine kurze Einschätzung der mündlichen Mitarbeit. Die Person wird nur mit dem Kürzel „${s}“ genannt; verwende keine Pronomen, die ein Geschlecht festlegen. Schreibe 4–6 Sätze sachliche, wertschätzende Fließtext-Prosa im Präteritum: Beteiligung am Unterrichtsgespräch, Qualität der Beiträge, Mitarbeit in Arbeitsphasen/Gruppenarbeit, Entwicklung im Halbjahr, konkrete Stärke und ein Entwicklungsfeld. Erfinde nichts, was nicht in den Daten steht. Ende mit: „Insgesamt ergibt sich für die mündliche Mitarbeit eine Leistung von ${Math.round(f.avg)} Punkten.“ Gib nur den Text aus.\n\nDaten je Doppelwoche:\n${lines}${f.abs?`\nAls „fehlte“ markiert: ${f.abs} Abschnitt(e).`:""}`;
+  aiCtl?.abort();aiCtl=new AbortController();btn.disabled=true;$("#aihint").textContent="Claude formuliert …";
+  try{const r=await sample(prompt,{signal:aiCtl.signal,modelTier:"default",onText:({text})=>{const g=$("#gtext");if(g&&S[gsel]==s)g.value=text}});
+    TX[s]=r.text.trim();putT(s,TX[s]);if(S[gsel]==s){$("#gtext").value=TX[s];$("#aihint").textContent="Ausformuliert von Claude – bitte prüfen und bei Bedarf anpassen."}renderGlist();
+  }catch(e){$("#aihint").textContent=e?.code=="rate_limited"?"Gerade zu viele Anfragen – bitte später erneut.":"Ausformulieren hat nicht geklappt.";if(e?.code=="not_granted"){sample=null;$("#ai").hidden=true}}
+  btn.disabled=false;
+}
+
+/* Druck */
+const PCSS=`*{box-sizing:border-box}body{font:11pt/1.45 Arial,Helvetica,sans-serif;color:#000;margin:0;padding:12mm}h1{font-size:20pt;margin:0 0 2mm}h2{font-size:16pt;margin:0 0 2mm}
+.sub{color:#444;font-size:10pt;margin:0 0 6mm}table{border-collapse:collapse;width:100%;font-size:9.5pt}th,td{border:1px solid #888;padding:3px 5px;text-align:center;vertical-align:top}th{background:#eee}td.l,th.l{text-align:left}
+.pg{page-break-before:always}.box{border:1px solid #888;padding:3mm 4mm;margin:4mm 0}.box h3{font-size:10pt;margin:0 0 1mm;color:#444}.big{font-size:22pt;font-weight:bold}
+.hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #000;padding-bottom:2mm;margin-bottom:4mm}.c{width:7mm;height:7mm}.key{font-size:8.5pt;color:#333;margin-top:4mm}
+@page{size:A4;margin:10mm}@media print{body{padding:0}}`;
+function pdoc(title,body,land){return `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>${esc(title)}</title><style>${PCSS}${land?"@page{size:A4 landscape}":""}</style></head><body>${body}<script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>`}
+function pOverview(){
+  return `<h1>Mündliche Mitarbeit${KURS?" · "+esc(KURS):""}</h1><p class="sub">Stand ${new Date().toLocaleDateString("de-DE")} · Punkte je Doppelwoche (Mittel aus Quantität, Qualität, Arbeitsphasen)</p>
+  <table><tr><th class="l">Kürzel</th>${B.map(b=>`<th>${b.id}<br><small>${b.d.slice(0,6)}</small></th>`).join("")}<th>Ø</th><th>Punkte</th></tr>
+  ${S.map((s,si)=>{const a=avgS(si);return `<tr><td class="l"><b>${esc(s)}</b></td>${B.map(b=>{const e=E[key(s,b.id)];return `<td>${e?.abs?"–":pk(e)??""}</td>`}).join("")}<td>${a==null?"":a.toFixed(1).replace(".",",")}</td><td><b>${a==null?"":Math.round(a)}</b></td></tr>`}).join("")}</table>
+  <p class="key">${B.map(b=>`<b>${b.id}</b> ${b.d} ${esc(b.r)}`).join(" · ")} · „–“ = fehlte</p>`;
+}
+function pStudent(si,first){
+  const f=facts(si),s=f.s;
+  const rows=B.map(b=>{const e=E[key(s,b.id)];if(!e)return "";if(e.abs)return `<tr><td class="l">${b.id} · ${esc(b.r)}</td><td colspan="4">fehlte</td><td class="l">${esc(e.note||"")}</td></tr>`;
+    return `<tr><td class="l">${b.id} · ${esc(b.r)}</td>${C.map(c=>`<td>${e[c.k]!=null?LB[e[c.k]]:""}</td>`).join("")}<td><b>${pk(e)??""}</b></td><td class="l">${esc([(e.tags||[]).map(k=>T.find(t=>t.k==k)?.n).join(", "),e.note].filter(Boolean).join(" – "))}</td></tr>`}).join("");
+  return `<section class="${first?"":"pg"}"><div class="hd"><div><h2>${esc(s)}</h2><div class="sub" style="margin:0">Mündliche Mitarbeit${KURS?" · "+esc(KURS):""}</div></div><div style="text-align:right"><div class="big">${f.avg==null?"–":Math.round(f.avg)}</div><small>Punkte${f.avg!=null?" (Ø "+f.avg.toFixed(1).replace(".",",")+")":""}</small></div></div>
+  <table><tr><th class="l">Abschnitt</th>${C.map(c=>`<th>${c.n}</th>`).join("")}<th>Pkt</th><th class="l">Beobachtungen / Notizen</th></tr>${rows||`<tr><td colspan="6">noch keine Einträge</td></tr>`}</table>
+  ${BM[s]?`<div class="box"><h3>Bemerkung</h3>${esc(BM[s])}</div>`:""}
+  <div class="box"><h3>Gutachten</h3>${esc(TX[s]??gen(si))}</div></section>`;
+}
+function pBogen(bi){
+  const b=B[bi];
+  return `<h1>Ankreuzbogen ${b.id} · ${b.d}</h1><p class="sub">${esc(b.r)} – ${esc(b.t)}</p>
+  <table><tr><th class="l" rowspan="2">Kürzel</th>${C.map(c=>`<th colspan="6">${c.n}</th>`).join("")}<th class="l" rowspan="2" style="width:28%">Notiz</th></tr>
+  <tr>${C.map(()=>LB.map(l=>`<th style="font-size:8pt;padding:2px">${l}</th>`).join("")).join("")}</tr>
+  ${S.map(s=>`<tr><td class="l"><b>${esc(s)}</b></td>${C.map(()=>LB.map(()=>`<td class="c"></td>`).join("")).join("")}<td></td></tr>`).join("")}</table>
+  <div class="key">${C.map(c=>`<b>${c.n}:</b> ${LB.map((l,i)=>`${l} ${c.w[i]}`).join(" · ")}`).join("<br>")}<br>Fehlt eine Person: Zeile durchstreichen.</div>`;
+}
+let downloads=null;
+CU("downloads").then(d=>downloads=d).catch(()=>{});
+async function savePrint(name,html){
+  const blob=new Blob([html],{type:"text/html"});
+  const hint=(view=="gutachten"&&$("#aihint"))||$("#prhint");
+  if(downloads){try{await downloads.save({filename:name,data:blob});toast("Datei gespeichert – öffnen, dann druckt sie sich");return}catch(e){}}
+  const u=URL.createObjectURL(blob);
+  hint.innerHTML=`Download hier nicht möglich: <a href="${u}" target="_blank" rel="noopener">Druckansicht öffnen</a> und im Browser drucken.`;
+}
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-pr]");if(!b)return;
+  const w=b.dataset.pr,d=(t=>`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`)(new Date());
+  if(w=="alle")savePrint(`Muendliche Mitarbeit ${d}.html`,pdoc("Mündliche Mitarbeit",pOverview()+S.map((_,i)=>pStudent(i,false)).join("")));
+  if(w=="eins")savePrint(`Muendliche Mitarbeit ${S[gsel]}.html`,pdoc(S[gsel],pStudent(gsel,true)));
+  if(w=="bogen"){const bi=+($("#bsel").value||0);savePrint(`Ankreuzbogen ${B[bi].id}.html`,pdoc("Ankreuzbogen "+B[bi].id,pBogen(bi),true))}
+});
+
+/* Ansichten */
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),2200)}
+function show(v){view=v;document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v==v));
+  ["erfassen","uebersicht","gutachten","kurs"].forEach(x=>$("#v-"+x).hidden=x!=v);rerender()}
+function rerender(){$("#sub").textContent=S.length?`${KURS||"Kurs"} · ${S.length} SuS`:"Kurs einrichten";if(view=="kurs")renderKurs();if(!S.length&&view!="kurs"){show("kurs");return}if(view=="erfassen")renderErfassen();if(view=="uebersicht")renderGrid();if(view=="gutachten"){renderGlist();renderGbody()}}
+document.querySelector(".tabs").addEventListener("click",ev=>{const b=ev.target.closest("button");if(b)show(b.dataset.v)});
+function renderKurs(){$("#kname").value=KURS;$("#kliste").value=S.join("\n")}
+$("#ksave").addEventListener("click",()=>{const l=[...new Set($("#kliste").value.split(/\n/).map(x=>x.trim()).filter(Boolean))];
+  if(!l.length){$("#khint").textContent="Bitte mindestens ein Kürzel eintragen.";return}
+  S=l;KURS=$("#kname").value.trim();try{localStorage.setItem("mm-kurs",JSON.stringify({S,n:KURS}))}catch(e){}
+  cur={s:0,b:cur.b};gsel=0;toast("Kurs gespeichert");show("erfassen")});
+$("#exp").addEventListener("click",()=>{const d=new Date(),f=`Muendliche Mitarbeit Sicherung ${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}.json`;
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({v:1,kurs:{S,n:KURS},E,TX,BM},null,1)],{type:"application/json"}));a.download=f;document.body.appendChild(a);a.click();a.remove();toast("Sicherung erstellt")});
+$("#imp").addEventListener("change",async ev=>{const f=ev.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());
+  if(o.kurs){S=o.kurs.S||S;KURS=o.kurs.n||KURS;localStorage.setItem("mm-kurs",JSON.stringify({S,n:KURS}))}
+  E=o.E||{};TX=o.TX||{};BM=o.BM||{};local();toast("Sicherung eingespielt");show("erfassen")}catch(e){toast("Datei konnte nicht gelesen werden")}ev.target.value=""});
+show(S.length?"erfassen":"kurs");
+
+/* Daten aus Claude laden */
+(async()=>{
+  const to=setTimeout(()=>{if(!uid)saveEl.textContent="nur auf diesem Gerät"},10000);
+  try{
+    const [d,u]=await Promise.all([CU("db"),CU("user")]);
+    if(!d||!u){clearTimeout(to);saveEl.textContent="nur auf diesem Gerät";return}
+    const id=await u.id();db=d;uid=id;
+    db.collection(`data/users/${uid}`).onSnapshot(snap=>{
+      clearTimeout(to);
+      if(snap.metadata?.fromCache&&!snap.docs.length)return;
+      const rem={};snap.docs.forEach(x=>{const v=x.data();if(v&&v.s&&v.b)rem[key(v.s,v.b)]=v});
+      for(const k in E)if(!rem[k]&&E[k].t){putE(k,E[k])}
+      for(const k in rem)if(!E[k]||(rem[k].t||0)>=(E[k].t||0))E[k]=rem[k];
+      local();saveEl.textContent="gespeichert ✓";
+      if(!document.activeElement||!/TEXTAREA/.test(document.activeElement.tagName))rerender();
+    },()=>{saveEl.textContent="nur auf diesem Gerät"});
+    db.collection(`data/users/${uid}/lists/bemerkungen`).onSnapshot(snap=>{
+      snap.docs.forEach(x=>{const v=x.data();if(v?.s)BM[v.s]=v.text||""});local();
+      if(!/TEXTAREA/.test(document.activeElement?.tagName||""))rerender();
+    },()=>{});
+    db.collection(`data/users/${uid}/lists/texte`).onSnapshot(snap=>{
+      snap.docs.forEach(x=>{const v=x.data();if(v?.s){if(v.text==null)delete TX[v.s];else TX[v.s]=v.text}});local();
+      if(view=="gutachten"&&document.activeElement?.id!="gtext")renderGbody();
+    },()=>{});
+  }catch(e){clearTimeout(to);saveEl.textContent="nur auf diesem Gerät"}
+})();
+CU("sample").then(s=>{sample=s;if(view=="gutachten"&&$("#ai"))$("#ai").hidden=!s}).catch(()=>{});
+}
+</script>
+</body>
+</html>
