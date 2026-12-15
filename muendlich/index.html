@@ -140,7 +140,8 @@ main{max-width:1240px;margin:0 auto;padding:16px}
    <p class="hint">Aus Zeilen wie „Mustermann, Max/ABCD“ werden Kürzel gebildet (je zwei Buchstaben von Vor- und Nachname). Die Datei wird nur in diesem Browser gelesen, nichts wird hochgeladen. Namen erscheinen dann in der Seite, in den Gutachten und im Druck.</p></div>
    <div class="row"><button class="btn go" id="ksave">Übernehmen</button><span class="hint" id="khint"></span></div>
    <h3 style="font-size:20px;margin-top:8px">Sicherung</h3>
-   <div class="row"><button class="btn" id="exp">Sicherung herunterladen</button><label class="btn" style="display:inline-grid;place-items:center">Sicherung einspielen<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
+   <p class="hint" style="margin:0">Exportiert werden nur die Inhalte – ohne die Tage, an denen du etwas eingetragen hast.</p>
+   <div class="row"><button class="btn" id="exp">Sicherung herunterladen</button><button class="btn" id="csv">Als Tabelle (CSV)</button><label class="btn" style="display:inline-grid;place-items:center">Sicherung einspielen<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
   </div>
 </section>
 
@@ -374,6 +375,18 @@ async function ai(si,btn){
   btn.disabled=false;
 }
 
+
+/* Export ohne Zeitstempel */
+function cleanE(){const o={};for(const k in E){const {t,...r}=E[k];o[k]=r}return o}
+function csvExport(){
+  const q=v=>{v=String(v??"");return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const H=["Kürzel","Name","Abschnitt","Zeitraum","Reihe","Quantität","Qualität","Arbeitsphasen","Punkte","fehlte","Beobachtungen","Notiz","Bemerkung (Halbjahr)","Gutachten"];
+  const rows=[H];
+  S.forEach((s,si)=>{B.forEach(b=>{const e=E[key(s,b.id)];if(!e)return;
+    rows.push([s,nm(s),b.id,b.d,b.r,...C.map(c=>e[c.k]!=null?LB[e[c.k]]+" "+c.w[e[c.k]]:""),e.abs?"":pk(e)??"",e.abs?"ja":"",(e.tags||[]).map(k=>T.find(t=>t.k==k)?.n).filter(Boolean).join(", "),e.note||"","",""])});
+    const a=avgS(si);rows.push([s,nm(s),"Halbjahr","","","","","",a==null?"":Math.round(a),"","","",BM[s]||"",TX[s]??gen(si)])});
+  return new Blob(["﻿"+rows.map(r=>r.map(q).join(";")).join("\r\n")],{type:"text/csv"});
+}
 /* Druck */
 const PCSS=`*{box-sizing:border-box}body{font:11pt/1.45 Arial,Helvetica,sans-serif;color:#000;margin:0;padding:12mm}h1{font-size:20pt;margin:0 0 2mm}h2{font-size:16pt;margin:0 0 2mm}
 .sub{color:#444;font-size:10pt;margin:0 0 6mm}table{border-collapse:collapse;width:100%;font-size:9.5pt}th,td{border:1px solid #888;padding:3px 5px;text-align:center;vertical-align:top}th{background:#eee}td.l,th.l{text-align:left}
@@ -449,11 +462,12 @@ $("#kfile").addEventListener("change",async ev=>{const f=ev.target.files[0];if(!
    if(!l.length){$("#khint").textContent="In der Datei wurden keine Zeilen „Nachname, Vorname“ gefunden.";return}
    $("#kliste").value=l.join("\n");$("#khint").textContent=`${l.length} SuS erkannt – prüfen und „Übernehmen“ drücken.`;
   }catch(e){$("#khint").textContent="Die Datei konnte nicht gelesen werden."}ev.target.value=""});
-$("#exp").addEventListener("click",()=>{const d=new Date(),f=`Muendliche Mitarbeit Sicherung ${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}.json`;
-  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({v:1,kurs:{S,n:KURS,nm:NM},E,TX,BM},null,1)],{type:"application/json"}));a.download=f;document.body.appendChild(a);a.click();a.remove();toast("Sicherung erstellt")});
+function dl(name,blob){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove()}
+$("#exp").addEventListener("click",()=>{dl("Muendliche Mitarbeit Sicherung.json",new Blob([JSON.stringify({v:1,kurs:{S,n:KURS,nm:NM},E:cleanE(),TX,BM},null,1)],{type:"application/json"}));toast("Sicherung erstellt")});
+$("#csv").addEventListener("click",()=>{dl("Muendliche Mitarbeit.csv",csvExport());toast("Tabelle erstellt")});
 $("#imp").addEventListener("change",async ev=>{const f=ev.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());
   if(o.kurs){S=o.kurs.S||S;KURS=o.kurs.n||KURS;NM=o.kurs.nm||{};saveKurs()}
-  E=o.E||{};TX=o.TX||{};BM=o.BM||{};local();toast("Sicherung eingespielt");show("erfassen")}catch(e){toast("Datei konnte nicht gelesen werden")}ev.target.value=""});
+  const now=Date.now();E={};for(const k in (o.E||{}))E[k]={...o.E[k],t:now};TX=o.TX||{};BM=o.BM||{};local();toast("Sicherung eingespielt");show("erfassen")}catch(e){toast("Datei konnte nicht gelesen werden")}ev.target.value=""});
 show(S.length?"erfassen":"kurs");
 
 /* Daten aus Claude laden */
