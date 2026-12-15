@@ -316,3 +316,11 @@ Die Tests unter `tests/` prüfen mit pytest und Playwright die wichtigsten Ablä
 Nachbau von Joseph Weizenbaums ELIZA (1966) für den Unterricht, mit Arbeitsauftrag, „Chat kopieren“ und „Chat als PDF“ (mit Zeilennummern). Läuft komplett im Browser, es wird nichts gespeichert oder verschickt.
 
 **Seite öffnen:** https://moritzbauer171-art.github.io/Abbaukasten/eliza/
+
+## Mündliche Mitarbeit
+
+Erfassung der mündlichen Mitarbeit in Doppelwochen-Abschnitten: Pro Person werden Quantität, Qualität und Mitarbeit in Arbeitsphasen (Aufgaben, Gruppenarbeit) per Antippen auf einer Skala von 15–13 bis 0 eingeschätzt, dazu Beobachtungen, eine Notiz pro Abschnitt und eine Bemerkung für das ganze Halbjahr. Die Übersicht zeigt alle Punkte als Farbraster; für jede Person entsteht ein kurzes, bearbeitbares Gutachten. Druckversionen: Übersicht mit allen Gutachten, einzelnes Gutachten, leerer Ankreuzbogen für eine Doppelwoche.
+
+Die Kursliste wird in der Seite eingegeben oder aus einer Datei (PDF, TXT, CSV mit Zeilen wie „Mustermann, Max/ABCD“) eingelesen; daraus werden Kürzel gebildet, Namen sind optional. Die Datei wird nur im Browser gelesen. Alle Daten bleiben im Browser auf dem jeweiligen Gerät; unter „Kurs“ lässt sich eine Sicherung (JSON) oder eine Tabelle (CSV) herunterladen. Exportiert werden nur die Inhalte, ohne Eintragungsdaten.
+
+**Seite öffnen:** https://moritzbauer171-art.github.io/Abbaukasten/muendlich/
