@@ -498,7 +498,7 @@ $("#ksave").addEventListener("click",()=>{const l=[],n={};$("#kliste").value.spl
   cur={s:0,b:cur.b};gsel=0;toast("Kurs gespeichert");show("erfassen")});
 function saveKurs(){try{localStorage.setItem("mm-kurs",JSON.stringify({S,n:KURS,nm:NM}))}catch(e){}}
 function parseListe(txt){const out=[],seen=new Set();
-  txt.split(/\n/).forEach(z=>{z=z.replace(/^\s*\d+\.\s*/,"").trim();const m=z.match(/^([A-ZÄÖÜ][\p{L}'’ -]*?),\s*([\p{L}'’ -]+?)\s*(?:\/\s*\S+)?$/u);if(!m)return;
+  txt.split(/\n/).forEach(z=>{z=z.replace(/^\s*\d+\.\s*/,"").trim();const d=z.match(/^(\S+)\s+[–-]\s+(.+)$/);if(d&&!z.includes(",")){if(!seen.has(d[1])){seen.add(d[1]);out.push(`${d[1]} – ${d[2].trim()}`)}return}const m=z.match(/^([A-ZÄÖÜ][\p{L}'’ -]*?),\s*([\p{L}'’ -]+?)\s*(?:\/\s*\S+)?$/u);if(!m)return;
    const nn=m[1].trim(),vv=m[2].trim(),v1=vv.split(/\s+/)[0];const cap=w=>w.charAt(0).toUpperCase()+w.slice(1,2).toLowerCase();
    let k=cap(v1.replace(/[^\p{L}]/gu,""))+cap(nn.replace(/[^\p{L}]/gu,""));let kk=k,i=2;while(seen.has(kk))kk=k+i++;seen.add(kk);out.push(`${kk} – ${v1} ${nn}`)});
   return out}
