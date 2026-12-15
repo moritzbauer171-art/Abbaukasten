@@ -370,13 +370,11 @@ function renderGbody(){
   <div class="row" style="margin-top:10px">
    <button class="btn go" id="copy">Kopieren</button>
    <button class="btn" id="regen">Neu erzeugen</button>
-   <button class="btn" id="ai" hidden>Mit Claude ausformulieren</button>
    <button class="btn ghost" id="copyall">Alle Gutachten kopieren</button>
    <button class="btn ghost" data-pr="eins">Drucken: ${esc(s)}</button>
    <button class="btn ghost" data-pr="alle">Drucken: alle</button>
   </div>
   <p class="hint" id="aihint"></p>`;
-  if(sample)$("#ai").hidden=false;
 }
 $("#v-gutachten").addEventListener("click",async ev=>{
   const t=ev.target.closest("button");if(!t)return;
@@ -385,21 +383,9 @@ $("#v-gutachten").addEventListener("click",async ev=>{
   if(t.id=="copy")copy($("#gtext").value);
   if(t.id=="regen"){delete TX[s];putT(s,null);renderGlist();renderGbody()}
   if(t.id=="copyall")copy(S.map((s,i)=>`${nm(s)||s}\n${TX[s]??gen(i)}`).join("\n\n"));
-  if(t.id=="ai")ai(gsel,t);
 });
 $("#v-gutachten").addEventListener("input",ev=>{if(ev.target.id=="gtext"){TX[S[gsel]]=ev.target.value;putT(S[gsel],ev.target.value)}if(ev.target.id=="gbem")setBem(S[gsel],ev.target.value)});
 async function copy(v){try{await navigator.clipboard.writeText(v);toast("Kopiert")}catch(e){toast("Kopieren nicht möglich – Text markieren und kopieren")}}
-let sample=null, aiCtl=null;
-async function ai(si,btn){
-  const f=facts(si),s=f.s;if(!f.es.length){toast("Noch keine Daten");return}
-  const lines=f.es.map(x=>`${x.b.id} (${x.b.r}): ${C.map(c=>`${c.n} ${x.e[c.k]!=null?LB[x.e[c.k]]+" ("+c.w[x.e[c.k]]+")":"–"}`).join(", ")}; Punkte ${x.p}${(x.e.tags||[]).length?"; Beobachtungen: "+x.e.tags.map(k=>T.find(t=>t.k==k).n).join(", "):""}${x.e.note?"; Notiz: "+x.e.note:""}`).join("\n");
-  const prompt=`Du schreibst als Deutschlehrkraft einer Oberstufe eine kurze Einschätzung der mündlichen Mitarbeit. Die Person wird nur mit dem Kürzel „${s}“ genannt; verwende keine Pronomen, die ein Geschlecht festlegen. Schreibe 4–6 Sätze sachliche, wertschätzende Fließtext-Prosa im Präteritum: Beteiligung am Unterrichtsgespräch, Qualität der Beiträge, Mitarbeit in Arbeitsphasen/Gruppenarbeit, Entwicklung im Halbjahr, konkrete Stärke und ein Entwicklungsfeld. Erfinde nichts, was nicht in den Daten steht. Ende mit: „Insgesamt ergibt sich für die mündliche Mitarbeit eine Leistung von ${Math.round(f.avg)} Punkten.“ Gib nur den Text aus.\n\nDaten je Doppelwoche:\n${lines}${f.abs?`\nAls „fehlte“ markiert: ${f.abs} Abschnitt(e).`:""}`;
-  aiCtl?.abort();aiCtl=new AbortController();btn.disabled=true;$("#aihint").textContent="Claude formuliert …";
-  try{const r=await sample(prompt,{signal:aiCtl.signal,modelTier:"default",onText:({text})=>{const g=$("#gtext");if(g&&S[gsel]==s)g.value=text}});
-    TX[s]=r.text.trim();putT(s,TX[s]);if(S[gsel]==s){$("#gtext").value=TX[s];$("#aihint").textContent="Ausformuliert von Claude – bitte prüfen und bei Bedarf anpassen."}renderGlist();
-  }catch(e){$("#aihint").textContent=e?.code=="rate_limited"?"Gerade zu viele Anfragen – bitte später erneut.":"Ausformulieren hat nicht geklappt.";if(e?.code=="not_granted"){sample=null;$("#ai").hidden=true}}
-  btn.disabled=false;
-}
 
 
 /* Export ohne Zeitstempel */
@@ -549,7 +535,6 @@ show(S.length?"erfassen":"kurs");
     },()=>{});
   }catch(e){clearTimeout(to);saveEl.textContent="nur auf diesem Gerät"}
 })();
-CU("sample").then(s=>{sample=s;if(view=="gutachten"&&$("#ai"))$("#ai").hidden=!s}).catch(()=>{});
 }
 </script>
 </body>
