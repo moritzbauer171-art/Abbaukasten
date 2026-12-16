@@ -75,7 +75,7 @@ main{max-width:1240px;margin:0 auto;padding:16px}
   .ch{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
   .ch h2{font-size:clamp(38px,8vw,52px)}
   .ch .ctx{color:var(--mut);font-size:14px;margin-top:6px;max-width:60ch}
-  .pk{text-align:center;min-width:92px;border-radius:16px;padding:8px 12px;background:var(--skyp)}
+  .pk{text-align:center;min-width:110px;border-radius:16px;padding:8px 12px;background:var(--skyp)}
   .pk b{display:block;font-family:Outfit;font-size:40px;line-height:1}
   .pk span{font-size:12px;color:var(--mut)}
   .crit h3{font-size:18px;font-weight:600;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
@@ -134,7 +134,7 @@ main{max-width:1240px;margin:0 auto;padding:16px}
   .grid{border-collapse:separate;border-spacing:3px;font-size:14px}
   .grid th{font:600 13px Inter;color:var(--mut);padding:4px 6px;text-align:center;white-space:nowrap}
   .grid th.s{text-align:left;color:var(--ink);font-size:15px}
-  .grid td{min-width:48px;height:40px;text-align:center;border-radius:8px;background:var(--skyp);font-weight:600;cursor:pointer}
+  .grid td{min-width:58px;white-space:nowrap;padding:0 4px;height:40px;text-align:center;border-radius:8px;background:var(--skyp);font-weight:600;cursor:pointer}
   .grid td.v{color:#fff}
   .grid td.x{background:transparent;border:1.5px dashed var(--line);color:var(--mut);font-weight:400}
   .grid td.avg{background:var(--ink);color:var(--bg);cursor:default;min-width:64px}
@@ -142,7 +142,7 @@ main{max-width:1240px;margin:0 auto;padding:16px}
   .legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px}
   </style>
   <h2 style="font-size:28px">Alle Punkte auf einen Blick</h2>
-  <p class="hint">Antippen öffnet die Einschätzung. Die Zahl ist der Punktwert des Abschnitts (Mittel aus den drei Kriterien). Die errechnete Punktzahl ist nur ein Anhaltspunkt. Die Note legst du unter Einbeziehung des Gesamteindrucks selbst fest.</p>
+  <p class="hint">Antippen öffnet die Einschätzung. Jede Stufe ist eine Spanne (z. B. 12–10); die Spanne des Abschnitts ist das Mittel der unteren und der oberen Grenzen der drei Kriterien. Die errechnete Punktspanne ist nur ein Anhaltspunkt. Die Note legst du unter Einbeziehung des Gesamteindrucks selbst fest.</p>
   <div class="prints">
    <button class="btn go" data-pr="alle">Druckversion: Übersicht + alle Gutachten</button>
    <span class="row"><button class="btn" data-pr="bogen">Leerer Ankreuzbogen für</button><select id="bsel" style="min-height:48px;font:16px Inter;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px"></select></span>
@@ -193,9 +193,9 @@ main{max-width:1240px;margin:0 auto;padding:16px}
   .gh h2{font-size:44px}
   .trend{display:grid;grid-template-columns:repeat(var(--n,10),minmax(0,1fr));gap:4px;align-items:end;height:130px;margin:14px 0 4px}
   .trend div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:2px;font-size:12px;color:var(--mut)}
-  .trend i{display:block;width:100%;border-radius:6px 6px 2px 2px;background:var(--c,var(--line));min-height:3px}
+  .trend .tb{position:relative;flex:1;width:100%;background:light-dark(#f2f6fa,#13283f);border-radius:6px}.trend i{position:absolute;left:0;right:0;display:block;border-radius:6px;background:var(--c,var(--line));min-height:3px}
   .trend b{font:600 13px Outfit;color:var(--ink)}
-  .crow{display:grid;grid-template-columns:110px minmax(0,1fr) 36px;gap:8px;align-items:center;font-size:14px;margin:4px 0}
+  .crow{display:grid;grid-template-columns:110px minmax(0,1fr) 54px;gap:8px;align-items:center;font-size:14px;margin:4px 0}
   .crow .t{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
   .crow .t i{display:block;height:100%;background:var(--sky)}
   .notes{font-size:14px;color:var(--mut);margin:0;padding-left:18px}
@@ -260,15 +260,21 @@ const LS="mm-daten";
 try{const o=JSON.parse(localStorage.getItem(LS)||"{}");E=o.E||{};TX=o.TX||{};BM=o.BM||{}}catch(e){}
 try{const c=JSON.parse(localStorage.getItem(LS+"-cur")||"null");if(c)cur=c}catch(e){}
 
-const pv=v=>v%1?(LV[v-.5]+LV[v+.5])/2:LV[v];
+const LR=[[13,15],[10,12],[7,9],[4,6],[1,3],[0,0]];
+const rv=v=>v%1?[LR[v+.5][1],LR[v-.5][0]]:LR[v];
+const pv=v=>(rv(v)[0]+rv(v)[1])/2;
 const lbl=v=>v%1?`${LB[v-.5]} / ${LB[v+.5]}`:LB[v];
 const wrd=(c,v)=>v%1?`zwischen „${c.w[v-.5]}“ und „${c.w[v+.5]}“`:c.w[v];
-const pk=e=>{if(!e||e.abs)return null;const v=C.map(c=>e[c.k]).filter(x=>x!=null);return v.length?Math.min(15,Math.round(v.reduce((a,i)=>a+pv(i),0)/v.length)+Math.min(AF(e),AFBMAX)):null};
+const pr=e=>{if(!e||e.abs)return null;const v=C.map(c=>e[c.k]).filter(x=>x!=null);if(!v.length)return null;const bo=Math.min(AF(e),AFBMAX),mn=j=>v.reduce((a,x)=>a+rv(x)[j],0)/v.length;const lo=Math.min(15,mn(0)+bo),hi=Math.min(15,mn(1)+bo);return {lo,hi,m:(lo+hi)/2}};
+const pk=e=>{const r=pr(e);return r?r.m:null};
+const fr=r=>{if(!r)return "";const a=Math.round(r.lo),b=Math.round(r.hi);return a==b?`${a}`:`${a}–${b}`};
+const mr=rs=>{rs=rs.filter(Boolean);if(!rs.length)return null;const lo=rs.reduce((a,r)=>a+r.lo,0)/rs.length,hi=rs.reduce((a,r)=>a+r.hi,0)/rs.length;return {lo,hi,m:(lo+hi)/2}};
 const AFBMAX=2;
 const AF=e=>e?(e.afbn?e.afbn.length:(e.afb||0)):0;
 const lvOf=p=>{let bi=0;LV.forEach((v,i)=>{if(Math.abs(v-p)<Math.abs(LV[bi]-p))bi=i});return bi};
 const colOf=p=>p==null?"":`var(--l${lvOf(p)})`;
 const done=(s,b)=>{const e=E[key(S[s],B[b].k)];return e?.abs?"abs":(pk(e)!=null)};
+function avgR(s){return mr(B.map(b=>pr(E[key(S[s],b.k)])))}
 function avgS(s){const v=B.map(b=>pk(E[key(S[s],b.k)])).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null}
 
 const CU=n=>{try{return (typeof claude!="undefined"&&claude&&claude.use)?claude.use(n):Promise.resolve(null)}catch(e){return Promise.resolve(null)}};
@@ -297,7 +303,7 @@ function renderCard(){
   const s=S[cur.s], b=B[cur.b], k=key(s,b.k), e=E[k]||{}, p=pk(e);
   $("#card").innerHTML=`
   <div class="ch"><div><h2>${esc(nm(s)||s)}</h2>${nm(s)?`<div class="ctx" style="margin-top:2px">${esc(s)}</div>`:""}<div class="ctx"><b>${b.id} · ${b.d} · ${esc(b.r)}</b><br>${esc(b.t)}</div></div>
-   <div class="pk" style="${p!=null?`background:${colOf(p)};color:#fff`:""}"><b>${p??"–"}</b><span style="${p!=null?"color:#fff":""}">Punkte</span></div></div>
+   <div class="pk" style="${p!=null?`background:${colOf(p)};color:#fff`:""}"><b>${p==null?"–":fr(pr(e))}</b><span style="${p!=null?"color:#fff":""}">Punktspanne</span></div></div>
   <label class="abs"><input type="checkbox" id="absent" ${e.abs?"checked":""}> fehlte / nicht einschätzbar in diesem Abschnitt</label>
   ${e.abs?"":C.map(c=>`<div class="crit"><h3>${c.n} <small>${c.h}</small></h3>
     <div class="scale">${LB.map((l,i)=>`<button class="lv${e[c.k]===i-.5||e[c.k]===i+.5?" near":""}" data-c="${c.k}" data-i="${i}" aria-pressed="${e[c.k]===i}" style="--c:var(--l${i})"><b>${l}</b><span>${c.w[i]}</span></button>`+(i<5?`<button class="mid" data-c="${c.k}" data-i="${i+.5}" aria-pressed="${e[c.k]===i+.5}" aria-label="zwischen ${l} und ${LB[i+1]}" title="zwischen ${l} und ${LB[i+1]}" style="--a:var(--l${i});--b:var(--l${i+1})"><i></i></button>`:"")).join("")}</div>
@@ -340,10 +346,10 @@ document.addEventListener("keydown",ev=>{if(view!="erfassen"||/TEXTAREA|INPUT/.t
 function renderGrid(){
   const bs=$("#bsel"),keep=bs.value||String(cur.b);bs.innerHTML=B.map((b,i)=>`<option value="${i}">${b.id} · ${b.d}</option>`).join("");bs.value=keep;
   $("#legend").innerHTML=LB.map((l,i)=>`<span><i style="background:var(--l${i})"></i>${l}</span>`).join("")+`<span><i style="border:1.5px dashed var(--line)"></i>fehlte</span>`;
-  $("#grid").innerHTML=`<tr><th></th>${B.map(b=>`<th title="${esc(b.r)}">${b.id}<br><span style="font-weight:400">${b.d.slice(0,6)}</span></th>`).join("")}<th>Ø Anhalt</th></tr>`+
+  $("#grid").innerHTML=`<tr><th></th>${B.map(b=>`<th title="${esc(b.r)}">${b.id}<br><span style="font-weight:400">${b.d.slice(0,6)}</span></th>`).join("")}<th>Spanne</th></tr>`+
   S.map((s,si)=>{const a=avgS(si);return `<tr><th class="s" title="${esc(nm(s))}">${esc(nm(s)?vn(s):s)}</th>${B.map((b,bi)=>{const e=E[key(s,b.k)],p=pk(e);
-    return e?.abs?`<td class="x" data-s="${si}" data-b="${bi}">–</td>`:`<td class="${p!=null?"v":""}" data-s="${si}" data-b="${bi}" style="${p!=null?`background:${colOf(p)}`:""}">${p??""}${AF(e)?`<sup>+${Math.min(AF(e),AFBMAX)}</sup>`:""}</td>`}).join("")}
-    <td class="avg">${a==null?"":a.toFixed(1).replace(".",",")}</td></tr>`}).join("");
+    return e?.abs?`<td class="x" data-s="${si}" data-b="${bi}">–</td>`:`<td class="${p!=null?"v":""}" data-s="${si}" data-b="${bi}" style="${p!=null?`background:${colOf(p)}`:""}">${p==null?"":fr(pr(e))}${AF(e)?`<sup>+${Math.min(AF(e),AFBMAX)}</sup>`:""}</td>`}).join("")}
+    <td class="avg">${a==null?"":fr(avgR(si))}</td></tr>`}).join("");
 }
 $("#grid").addEventListener("click",ev=>{const td=ev.target.closest("td[data-s]");if(!td)return;cur={s:+td.dataset.s,b:+td.dataset.b};show("erfassen")});
 
@@ -355,7 +361,8 @@ function facts(si){
   const tc={};es.forEach(x=>(x.e.tags||[]).forEach(t=>tc[t]=(tc[t]||0)+1));
   const tags=T.filter(t=>tc[t.k]).sort((a,b)=>tc[b.k]-tc[a.k]);
   const abs=B.filter(b=>E[key(s,b.k)]?.abs).length;
-  return {s,es,crit,tags,abs,avg:avgS(si)};
+  const critR=C.map(c=>{const v=es.filter(x=>x.e[c.k]!=null).map(x=>rv(x.e[c.k]));return mr(v.map(([lo,hi])=>({lo,hi})))});
+  return {s,es,crit,critR,tags,abs,avg:avgS(si),r:avgR(si)};
 }
 function gen(si){
   const f=facts(si),s=vn(f.s);
@@ -379,18 +386,18 @@ function gen(si){
   const pos=f.tags.filter(t=>!t.neg).slice(0,3).map(t=>t.p),neg=f.tags.filter(t=>t.neg).slice(0,2).map(t=>t.p);
   if(pos.length)out.push(`Positiv hervorzuheben ist, dass ${s} ${joinDe(pos)}.`);
   if(neg.length)out.push(`Entwicklungspotenzial besteht vor allem darin, ${joinDe(neg)}.`);
-  out.push(`Als rechnerischer Anhaltspunkt ergeben sich ${Math.round(f.avg)} Punkte; die Note wird unter Einbeziehung des Gesamteindrucks festgelegt.`);
+  out.push((([a,b])=>a==b?`Als rechnerischer Anhaltspunkt ergeben sich ${a} Punkte`:`Als rechnerische Anhaltsspanne ergeben sich ${a} bis ${b} Punkte`)([Math.round(f.r.lo),Math.round(f.r.hi)])+"; die Note wird unter Einbeziehung des Gesamteindrucks festgelegt.");
   return out.join(" ");
 }
 function renderGlist(){
-  $("#glist").innerHTML=S.map((s,i)=>{const a=avgS(i);return `<button data-g="${i}" aria-current="${i==gsel}"><span>${esc(nm(s)||s)}</span><small>${a==null?"–":Math.round(a)+" P."}${TX[s]?" ✎":""}</small></button>`}).join("");
+  $("#glist").innerHTML=S.map((s,i)=>{const a=avgS(i);return `<button data-g="${i}" aria-current="${i==gsel}"><span>${esc(nm(s)||s)}</span><small>${a==null?"–":fr(avgR(i))+" P."}${TX[s]?" ✎":""}</small></button>`}).join("");
 }
 function renderGbody(){
   const f=facts(gsel),s=f.s,txt=TX[s]??gen(gsel);
-  $("#gbody").innerHTML=`<div class="gh"><h2>${esc(nm(s)||s)}</h2><div class="pk" style="${f.avg!=null?`background:${colOf(f.avg)};color:#fff`:""}"><b>${f.avg==null?"–":Math.round(f.avg)}</b><span style="${f.avg!=null?"color:#fff":""}">Anhaltspunkt${f.avg!=null?" · Ø "+f.avg.toFixed(1).replace(".",","):""}</span></div></div>
-  <div class="trend" style="--n:${B.length}">${B.map(b=>{const e=E[key(s,b.k)],p=pk(e);return `<div title="${esc(b.r)}"><b>${e?.abs?"–":p??""}</b><i style="height:${p==null?3:Math.max(6,p/15*100)}%;--c:${p==null?"var(--line)":colOf(p)}"></i>${b.id}</div>`}).join("")}</div>
-  ${C.map((c,i)=>`<div class="crow"><span>${c.n}</span><div class="t"><i style="width:${f.crit[i]==null?0:f.crit[i]/15*100}%"></i></div><b>${f.crit[i]==null?"–":Math.round(f.crit[i])}</b></div>`).join("")}
-  <p class="anh">⚠︎ Die errechnete Punktzahl ist nur ein Anhaltspunkt. Die Note legst du unter Einbeziehung des Gesamteindrucks selbst fest.</p>
+  $("#gbody").innerHTML=`<div class="gh"><h2>${esc(nm(s)||s)}</h2><div class="pk" style="${f.avg!=null?`background:${colOf(f.avg)};color:#fff`:""}"><b>${f.avg==null?"–":fr(f.r)}</b><span style="${f.avg!=null?"color:#fff":""}">Anhaltsspanne (Punkte)</span></div></div>
+  <div class="trend" style="--n:${B.length}">${B.map(b=>{const e=E[key(s,b.k)],p=pk(e);return `<div title="${esc(b.r)}"><b>${e?.abs?"–":p==null?"":fr(pr(e))}</b><span class="tb"><i style="${(r=>r?`bottom:${r.lo/15*100}%;height:${Math.max(4,(r.hi-r.lo)/15*100)}%`:"bottom:0;height:3%")(pr(e))};--c:${p==null?"var(--line)":colOf(p)}"></i></span>${b.id}</div>`}).join("")}</div>
+  ${C.map((c,i)=>`<div class="crow"><span>${c.n}</span><div class="t"><i style="${f.critR[i]?`margin-left:${f.critR[i].lo/15*100}%;width:${Math.max(2,(f.critR[i].hi-f.critR[i].lo)/15*100)}%`:"width:0"}"></i></div><b>${f.critR[i]?fr(f.critR[i]):"–"}</b></div>`).join("")}
+  <p class="anh">⚠︎ Die errechnete Punktspanne ist nur ein Anhaltspunkt. Die Note legst du unter Einbeziehung des Gesamteindrucks selbst fest.</p>
   ${f.abs?`<p class="hint">${f.abs} Abschnitt(e) als „fehlte“ markiert.</p>`:""}
   ${(()=>{const n=B.map(b=>({b,e:E[key(s,b.k)]})).filter(x=>x.e?.note);return n.length?`<h3 style="font-size:17px;margin-top:14px">Notizen</h3><ul class="notes">${n.map(x=>`<li><b>${x.b.id}:</b> ${esc(x.e.note)}</li>`).join("")}</ul>`:""})()}
   <div class="bem" style="margin-top:14px"><label for="gbem">Bemerkung zu ${esc(s)} <small>gilt für das ganze Halbjahr</small></label><textarea id="gbem" rows="2">${esc(BM[s]||"")}</textarea></div>
@@ -421,11 +428,11 @@ async function copy(v){try{await navigator.clipboard.writeText(v);toast("Kopiert
 function cleanE(){const o={};for(const k in E){const {t,...r}=E[k];o[k]=r}return o}
 function csvExport(){
   const q=v=>{v=String(v??"");return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
-  const H=["Kürzel","Name","Abschnitt","Zeitraum","Reihe","Quantität","Qualität","Arbeitsphasen","AFB III Anmerkungen","Punkte (Anhaltspunkt)","fehlte","Beobachtungen","Notiz","Bemerkung (Halbjahr)","Gutachten"];
+  const H=["Kürzel","Name","Abschnitt","Zeitraum","Reihe","Quantität","Qualität","Arbeitsphasen","AFB III Anmerkungen","Punktspanne (Anhalt)","fehlte","Beobachtungen","Notiz","Bemerkung (Halbjahr)","Gutachten"];
   const rows=[H];
   S.forEach((s,si)=>{B.forEach(b=>{const e=E[key(s,b.k)];if(!e)return;
-    rows.push([s,nm(s),b.id,b.d,b.r,...C.map(c=>e[c.k]!=null?lbl(e[c.k])+" "+wrd(c,e[c.k]):""),(e.afbn||[]).join(" | ")||(e.afb?e.afb+" Plus":""),e.abs?"":pk(e)??"",e.abs?"ja":"",(e.tags||[]).map(k=>T.find(t=>t.k==k)?.n).filter(Boolean).join(", "),e.note||"","",""])});
-    const a=avgS(si);rows.push([s,nm(s),"Halbjahr","","","","","","",a==null?"":Math.round(a),"","","",BM[s]||"",TX[s]??gen(si)])});
+    rows.push([s,nm(s),b.id,b.d,b.r,...C.map(c=>e[c.k]!=null?lbl(e[c.k])+" "+wrd(c,e[c.k]):""),(e.afbn||[]).join(" | ")||(e.afb?e.afb+" Plus":""),e.abs?"":fr(pr(e)),e.abs?"ja":"",(e.tags||[]).map(k=>T.find(t=>t.k==k)?.n).filter(Boolean).join(", "),e.note||"","",""])});
+    const a=avgS(si);rows.push([s,nm(s),"Halbjahr","","","","","","",a==null?"":fr(avgR(si)),"","","",BM[s]||"",TX[s]??gen(si)])});
   return new Blob(["﻿"+rows.map(r=>r.map(q).join(";")).join("\r\n")],{type:"text/csv"});
 }
 /* Druck */
@@ -437,18 +444,18 @@ const PCSS=`*{box-sizing:border-box}body{font:11pt/1.45 Arial,Helvetica,sans-ser
 function pdoc(title,body,land){return `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>${esc(title)}</title><style>${PCSS}${land?"@page{size:A4 landscape}":""}</style></head><body>${body}<script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>`}
 function pOverview(){
   return `<h1>Mündliche Mitarbeit${KURS?" · "+esc(KURS):""}</h1><p class="sub">Stand ${new Date().toLocaleDateString("de-DE")} · Punkte je Doppelwoche (Mittel aus Quantität, Qualität, Arbeitsphasen)</p>
-  <table><tr><th class="l">Kürzel</th>${B.map(b=>`<th>${b.id}<br><small>${b.d.slice(0,6)}</small></th>`).join("")}<th>Ø</th><th>Anhalts&shy;punkt</th></tr>
-  ${S.map((s,si)=>{const a=avgS(si);return `<tr><td class="l"><b>${esc(nm(s)||s)}</b></td>${B.map(b=>{const e=E[key(s,b.k)];return `<td>${e?.abs?"–":pk(e)??""}</td>`}).join("")}<td>${a==null?"":a.toFixed(1).replace(".",",")}</td><td><b>${a==null?"":Math.round(a)}</b></td></tr>`}).join("")}</table>
-  <p class="key">${B.map(b=>`<b>${b.id}</b> ${b.d} ${esc(b.r)}`).join(" · ")} · „–“ = fehlte</p><p class="key"><b>Hinweis:</b> Die errechnete Punktzahl ist nur ein Anhaltspunkt. Die Note wird unter Einbeziehung des Gesamteindrucks selbst fest.</p>`;
+  <table><tr><th class="l">Kürzel</th>${B.map(b=>`<th>${b.id}<br><small>${b.d.slice(0,6)}</small></th>`).join("")}<th>Anhalts&shy;spanne</th></tr>
+  ${S.map((s,si)=>{const a=avgS(si);return `<tr><td class="l"><b>${esc(nm(s)||s)}</b></td>${B.map(b=>{const e=E[key(s,b.k)];return `<td>${e?.abs?"–":fr(pr(e))}</td>`}).join("")}<td><b>${a==null?"":fr(avgR(si))}</b></td></tr>`}).join("")}</table>
+  <p class="key">${B.map(b=>`<b>${b.id}</b> ${b.d} ${esc(b.r)}`).join(" · ")} · „–“ = fehlte</p><p class="key"><b>Hinweis:</b> Die errechnete Punktspanne ist nur ein Anhaltspunkt. Die Note wird unter Einbeziehung des Gesamteindrucks festgelegt.</p>`;
 }
 function pStudent(si,first){
   const f=facts(si),s=f.s;
   const rows=B.map(b=>{const e=E[key(s,b.k)];if(!e)return "";if(e.abs)return `<tr><td class="l">${b.id} · ${esc(b.r)}</td><td colspan="5">fehlte</td><td class="l">${esc(e.note||"")}</td></tr>`;
-    return `<tr><td class="l">${b.id} · ${esc(b.r)}</td>${C.map(c=>`<td>${e[c.k]!=null?lbl(e[c.k]):""}</td>`).join("")}<td class="l" style="font-size:8.5pt">${AF(e)?esc((e.afbn||[]).join("; ")||e.afb+" Plus"):""}</td><td><b>${pk(e)??""}</b></td><td class="l">${esc([(e.tags||[]).map(k=>T.find(t=>t.k==k)?.n).join(", "),e.note].filter(Boolean).join(" – "))}</td></tr>`}).join("");
-  return `<section class="${first?"":"pg"}"><div class="hd"><div><h2>${esc(nm(s)||s)}</h2><div class="sub" style="margin:0">Mündliche Mitarbeit${KURS?" · "+esc(KURS):""}</div></div><div style="text-align:right"><div class="big">${f.avg==null?"–":Math.round(f.avg)}</div><small>Anhaltspunkt${f.avg!=null?" (Ø "+f.avg.toFixed(1).replace(".",",")+")":""}</small></div></div>
+    return `<tr><td class="l">${b.id} · ${esc(b.r)}</td>${C.map(c=>`<td>${e[c.k]!=null?lbl(e[c.k]):""}</td>`).join("")}<td class="l" style="font-size:8.5pt">${AF(e)?esc((e.afbn||[]).join("; ")||e.afb+" Plus"):""}</td><td><b>${fr(pr(e))}</b></td><td class="l">${esc([(e.tags||[]).map(k=>T.find(t=>t.k==k)?.n).join(", "),e.note].filter(Boolean).join(" – "))}</td></tr>`}).join("");
+  return `<section class="${first?"":"pg"}"><div class="hd"><div><h2>${esc(nm(s)||s)}</h2><div class="sub" style="margin:0">Mündliche Mitarbeit${KURS?" · "+esc(KURS):""}</div></div><div style="text-align:right"><div class="big">${f.avg==null?"–":fr(f.r)}</div><small>Anhaltsspanne (Punkte)</small></div></div>
   <table><tr><th class="l">Abschnitt</th>${C.map(c=>`<th>${c.n}</th>`).join("")}<th>AFB III (Anmerkungen)</th><th>Pkt</th><th class="l">Beobachtungen / Notizen</th></tr>${rows||`<tr><td colspan="7">noch keine Einträge</td></tr>`}</table>
   ${BM[s]?`<div class="box"><h3>Bemerkung</h3>${esc(BM[s])}</div>`:""}
-  <div class="box"><h3>Gutachten</h3>${esc(TX[s]??gen(si))}</div><p class="key">Die errechnete Punktzahl ist nur ein Anhaltspunkt. Die Note wird unter Einbeziehung des Gesamteindrucks selbst fest. </p></section>`;
+  <div class="box"><h3>Gutachten</h3>${esc(TX[s]??gen(si))}</div><p class="key">Die errechnete Punktspanne ist nur ein Anhaltspunkt. Die Note wird unter Einbeziehung des Gesamteindrucks festgelegt. </p></section>`;
 }
 function pBogen(bi){
   const b=B[bi];
