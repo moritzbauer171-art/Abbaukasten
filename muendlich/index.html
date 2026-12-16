@@ -145,6 +145,7 @@ main{max-width:1240px;margin:0 auto;padding:16px}
   <p class="hint">Antippen öffnet die Einschätzung. Jede Stufe ist eine Spanne (z. B. 12–10); die Spanne des Abschnitts ist das Mittel der unteren und der oberen Grenzen der drei Kriterien. Die errechnete Punktspanne ist nur ein Anhaltspunkt. Die Note legst du unter Einbeziehung des Gesamteindrucks selbst fest.</p>
   <div class="prints">
    <button class="btn go" data-pr="alle">Druckversion: Übersicht + alle Gutachten</button>
+   <button class="btn" data-pr="boegen">Erfassungsbögen je SuS (A4, zum Ankreuzen)</button>
    <span class="row"><button class="btn" data-pr="bogen">Leerer Ankreuzbogen für</button><select id="bsel" style="min-height:48px;font:16px Inter;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px"></select></span>
   </div>
   <p class="hint" id="prhint"></p>
@@ -457,6 +458,22 @@ function pStudent(si,first){
   ${BM[s]?`<div class="box"><h3>Bemerkung</h3>${esc(BM[s])}</div>`:""}
   <div class="box"><h3>Gutachten</h3>${esc(TX[s]??gen(si))}</div><p class="key">Die errechnete Punktspanne ist nur ein Anhaltspunkt. Die Note wird unter Einbeziehung des Gesamteindrucks festgelegt. </p></section>`;
 }
+const TC={ideen:"I",bezug:"Bz",beleg:"T",fragen:"F",hilft:"H",praes:"P",auff:"A",abgel:"Ab",unvoll:"U",knapp:"K"};
+const SCSS=`.sh{page-break-after:always;font-size:8pt}.sh:last-child{page-break-after:auto}.sh h2{font-size:15pt}.sh .kz{border:2.5px solid #000;padding:2mm 5mm;font:bold 22pt Arial;text-align:center;min-width:42mm}
+.sh table{table-layout:fixed;font-size:7pt}.sh th,.sh td{padding:1px 1px;border:1px solid #555;height:11.4mm;vertical-align:middle}.sh thead th{height:auto;font-size:6.5pt;padding:2px 0}.sh thead tr+tr th{font-size:5.6pt;white-space:nowrap;letter-spacing:-.2px}
+.sh td.m{background:#e4e4e4}.sh th.m{background:#e4e4e4}.sh .ab{text-align:left;font-size:7pt;line-height:1.15}.sh .ab b{font-size:9pt}
+.sh .cd{font-size:7pt;line-height:1.6;word-spacing:2px;color:#222;text-align:left}.sh .g{border-left:2.5px solid #000}.sh .lg{font-size:7pt;margin-top:2mm;line-height:1.35}.sh .bm{border:1px solid #555;height:13mm;margin-top:2mm;padding:1mm 2mm;font-size:7pt;color:#444}`;
+function pSheet(si){
+  const s=S[si],n=(typeof nm=="function"?nm(s):"");
+  const head=C.map(c=>LB.map((l,i)=>`<th class="v${i==0?" g":""}">${l}</th>`+(i<5?`<th class="m"></th>`:"")).join("")).join("");
+  const rows=B.map(b=>`<tr><td class="ab"><b>${b.id}</b> ${esc(b.d)}<br>${esc(b.r)}</td>${C.map(()=>LB.map((l,i)=>`<td class="v${i==0?" g":""}"></td>`+(i<5?`<td class="m"></td>`:"")).join("")).join("")}<td class="g"></td><td class="cd">${Object.values(TC).join(" ")}</td><td></td><td></td></tr>`).join("");
+  return `<section class="sh"><div class="hd"><div><h2>Mündliche Mitarbeit · Erfassungsbogen</h2><div class="sub" style="margin:0">${esc((typeof KURS=="string"&&KURS)||"Kurs")} · Pro Doppelwoche und Kriterium ein Kreuz. Kreuz im schmalen grauen Feld = zwischen zwei Stufen. Beobachtungen: Kürzel einkreisen.</div></div><div class="kz">${esc(s)}${n?`<div style="font:normal 9pt Arial">${esc(n)}</div>`:""}</div></div>
+  <table><colgroup><col style="width:30mm">${C.map(()=>LB.map((l,i)=>`<col style="width:6mm">`+(i<5?`<col style="width:2.6mm">`:"")).join("")).join("")}<col style="width:9mm"><col style="width:20mm"><col style="width:34mm"><col></colgroup>
+  <thead><tr><th rowspan="2" class="l">Doppelwoche</th>${C.map(c=>`<th colspan="11" class="g">${c.n}</th>`).join("")}<th rowspan="2" class="g">fehlte</th><th rowspan="2">Beob.</th><th rowspan="2">AFB III – Anmerkung</th><th rowspan="2">Notiz</th></tr><tr>${head}</tr></thead>${rows}</table>
+  <div class="bm">Bemerkung (Halbjahr):</div>
+  <div class="lg"><b>Stufen:</b> ${C.map(c=>`${c.n}: ${LB.map((l,i)=>`${l} ${c.w[i]}`).join(", ")}`).join(" · ")}<br><b>Beobachtungen:</b> ${T.map(t=>`${TC[t.k]} = ${t.n}`).join(" · ")} · <b>AFB III:</b> jede Anmerkung zählt als Plus.</div></section>`;
+}
+function pSheets(){return `<style>${SCSS}</style>`+S.map((_,i)=>pSheet(i)).join("")}
 function pBogen(bi){
   const b=B[bi];
   return `<h1>Ankreuzbogen ${b.id} · ${b.d}</h1><p class="sub">${esc(b.r)} – ${esc(b.t)}</p>
@@ -478,6 +495,7 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("[data-pr]");if
   const w=b.dataset.pr,d=(t=>`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`)(new Date());
   if(w=="alle")savePrint(`Muendliche Mitarbeit ${d}.html`,pdoc("Mündliche Mitarbeit",pOverview()+S.map((_,i)=>pStudent(i,false)).join("")));
   if(w=="eins")savePrint(`Muendliche Mitarbeit ${S[gsel]}.html`,pdoc(S[gsel],pStudent(gsel,true)));
+  if(w=="boegen")savePrint("Erfassungsboegen je SuS.html",pdoc("Erfassungsbögen",pSheets(),true));
   if(w=="bogen"){const bi=+($("#bsel").value||0);savePrint(`Ankreuzbogen ${B[bi].id}.html`,pdoc("Ankreuzbogen "+B[bi].id,pBogen(bi),true))}
 });
 
