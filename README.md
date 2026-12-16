@@ -6,6 +6,7 @@ Arbeitsblätter für den Deutschunterricht aus Bausteinen setzen, als A4 ansehen
 
 ## Was die Seite kann
 
+- **Filmische Mittel (Deutsch):** Bildkarten mit Piktogramm, Begriff, Erklärung und typischer Wirkung für Einstellungsgrößen, Kameraperspektiven, Kamerabewegungen, Montage und Schnitt, Licht und Farbe, Ton und Musik, Bildkomposition und Zeitgestaltung, auch als eigene Auswahl. Arten: Merkkarten, Benennen (mit Wortspeicher, gemischt), Wirkung, Bildkarten; Begriffe und Wirkungen stehen in der Lehrerfassung. Dazu ein Storyboard mit Bildfeldern und ein Filmprotokoll. Alles auch im Word-Export.
 - **Ganze Stunde ausgeben, schlank:** Standardmäßig nur PowerPoint und die Arbeitsblätter als PDF; Lehrerfassung und Erwartungshorizont nur bei eingetragenen Erwartungen, Word und digitale Fassung per Haken.
 - **Infokasten „Grau“ und Rakete im Kopf:** Neuer Stil „Grau“ (Etikett und Titel über grauem Kasten, Fußnoten darunter), Art „ohne Bezeichnung“; im Kopf kann statt der großen AB-Nummer eine Rakete stehen.
 - **Gelöste Folien bearbeiten:** Bei eigenen Folien stehen die Felder direkt unter der Folie (vor Phase und Impuls); beim Wechsel auf ein schmales Fenster baut sich der Folienbereich passend neu auf.

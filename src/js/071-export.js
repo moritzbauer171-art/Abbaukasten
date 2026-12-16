@@ -14,6 +14,7 @@ const ehFilled = v => Array.isArray(v) ? v.some(ehFilled) : v && typeof v === 'o
 function abHasEH(blocks) {
   return (blocks || []).some(b => (b.type === 'tasks' && (b.items || []).some(it => ehLines(it).length))
     || (b.type === 'table' && ehFilled(b.eh)) || (b.type === 'vitrine' && (b.faecher || []).some(f => ehFilled([f.eh, f.idee])))
+    || (b.type === 'film' && (b.fk === 'storyboard' ? ehFilled((b.sb || []).map(s => s.eh)) : ['benennen', 'wirkung'].includes(b.fm)))
     || (b.type === 'material' && gapList(b).length) || (b.type === 'match' && mtLayout(b).sol.length));
 }
 async function exportStunde() {

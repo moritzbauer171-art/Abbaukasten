@@ -28,6 +28,7 @@ HOOKS = [('const state = {', 'const state = window.__S = {'),
          ('async function foShow(items, v) {', 'window.__FS = (...a) => foShow(...a); async function foShow(items, v) {'),
          ('function chatLineAt(c, mEl, y) {', 'window.__CZ = { ln: () => CHAT_LN, lf: () => lastField, close: () => closeZl() }; function chatLineAt(c, mEl, y) {'),
          ('function applyKlassen() {', 'window.__AK = () => applyKlassen(); function applyKlassen() {'),
+         ('const FILM_CATS = Object.keys(FILM_CAT);', 'const FILM_CATS = Object.keys(FILM_CAT); window.__FM = { cats: () => FILM_CATS, n: () => FILM_CATS.reduce((a, c) => a + FILM_CAT[c].items.length, 0), sum: b => filmSummary(b), pal: () => paletteFor().map(x => x.k), pb: (k, t) => paletteBlock(k, t), svg: (k, a) => filmSVG(k, a), keys: () => FILM_CATS.flatMap(c => FILM_CAT[c].items.map(i => [c + "_" + i[0], i[1]])) };'),
          ('function lfcFull(key) {', 'window.__PCT = () => INK.remote.keyed(BOARD.s.id).length;\n  function lfcFull(key) {')]
 
 @pytest.fixture(scope='session')

@@ -138,6 +138,7 @@ function buildBlock(b, ctx) {
       const node = put(gsaHTML(b, ctx)); if (gsaK(b) === 'suchsel') return { type: 'gsa', el: node };
       return { type: 'gsa', el: node, atoms: [...node.children], keepFirst: 2, keepLast: 1 };
     }
+    case 'film': { const node = put(filmHTML(b, ctx)); return { type: 'film', el: node, atoms: [...node.children], keepFirst: node.querySelector('.film-bank') ? 3 : 2, keepLast: 1 }; }
     case 'vitrine': {
       const L = ctx.view && ctx.view.lehrer, F = vitF(b), nl = Math.max(0, Math.min(10, Number(b.lines) || 0)), h = Math.max(30, Math.min(200, Number(b.h) || 90));
       const glare = '<svg class="vit-gl" viewBox="0 0 40 50" aria-hidden="true"><path d="M30 2 8 30M38 6 16 34"/></svg>';

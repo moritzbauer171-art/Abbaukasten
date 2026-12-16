@@ -199,6 +199,7 @@ async function exportDOCX() {
       if (!sh.blocks.some(x => x.type === 'tasks' && x.items.some(it => it.soz === k))) continue;
       try { const n = media.length + 1; media.push({ n, bytes: await sozPNG(k, acc.c), ext: 'png' }); sozRel[k] = n; } catch {}
     }
+    const filmRel = {};
     const arbRel = {};
     for (const k of Object.keys(ARB)) {
       if (!sh.blocks.some(x => x.type === 'tasks' && x.items.some(it => arbOf(it).includes(k)))) continue;
@@ -467,6 +468,42 @@ async function exportDOCX() {
             }).join(''), { h: TW(hmm), cant: 1 });
           }).join('');
           parts.push(xtbl(widths, head + rows, bd, `<w:top w:w="${TW(1.6)}" w:type="dxa"/><w:left w:w="${TW(2)}" w:type="dxa"/><w:bottom w:w="${TW(1.6)}" w:type="dxa"/><w:right w:w="${TW(2)}" w:type="dxa"/>`));
+          break;
+        }
+        case 'film': {
+          const cols = filmCols(b), cw = Math.floor(CW / cols), ws = Array(cols).fill(cw); ws[cols - 1] += CW - cw * cols;
+          const inner = cw - 200, BOX = ['top', 'left', 'bottom', 'right'].map(x => LINE(x, 8, '2A2D35')).join('');
+          const lineBdr = '<w:pBdr><w:bottom w:val="single" w:sz="2" w:space="0" w:color="9AA0AA"/><w:between w:val="single" w:sz="2" w:space="0" w:color="9AA0AA"/></w:pBdr>';
+          const lines = n => Array.from({ length: n }, () => xp('', { line: TW(7), rule: 'exact', bdr: lineBdr })).join('');
+          const ehX = t => String(t || '').split('\n').map(x => x.trim()).filter(Boolean).map(x => xp(xrInline(x, { sz: 16, color: '2A2D35' }), { bdr: '<w:pBdr><w:left w:val="single" w:sz="12" w:space="4" w:color="9AA0AA"/></w:pBdr>', before: 20 })).join('');
+          parts.push(xp(xr(plainText(filmTitle(b)).toUpperCase(), { b: 1, sz: 16, color: A }), { keepNext: true, after: 80 }));
+          let cells = [];
+          if (b.fk === 'storyboard') {
+            const F = sbFields(b), nl = Math.max(0, Math.min(6, b.lines == null || b.lines === '' ? 2 : Number(b.lines) || 0)), boxH = Math.round(inner * 9 / 16);
+            const tab = `<w:tabs><w:tab w:val="right" w:leader="underscore" w:pos="${inner}"/></w:tabs>`;
+            cells = sbF(b).map((x, i) => xtbl([inner], xtr(xtc(xp(xr(String(i + 1), { b: 1, sz: 16, color: A })) + (v.lehrer ? ehX(x.eh) : ''), { w: inner, borders: BOX }), { h: boxH, rule: 'exact', cant: 1 }), NOB)
+              + F.map(([, l]) => xp(xr(l + ' ', { sz: 14, color: '5A606C' }) + '<w:r><w:rPr><w:sz w:val="14"/></w:rPr><w:tab/></w:r>', { tabs: tab, before: 60 })).join('')
+              + (nl && b.lt !== false ? xp(xr('Handlung, Dialog', { sz: 14, color: '5A606C' }), { before: 60 }) : '') + lines(nl) + xp('', { line: 120, rule: 'exact' }));
+          } else {
+            const fm = b.fm || 'merke', nl = filmLines(b), its = filmItems(b);
+            if (fm === 'benennen' && b.bank && its.length) parts.push(xtbl([CW], xtr(xtc(xp(xr(its.map(x => x.label).sort((p, q) => p.localeCompare(q, 'de')).join('   ·   '), { sz: 17 })), { w: CW, borders: ['top', 'left', 'bottom', 'right'].map(x => LINE(x, 6, A)).join('') })), NOB, '<w:top w:w="85" w:type="dxa"/><w:left w:w="140" w:type="dxa"/><w:bottom w:w="85" w:type="dxa"/><w:right w:w="140" w:type="dxa"/>') + xp('', { after: 100 }));
+            for (const x of its) {
+              if (!filmRel[x.key]) try { const n = media.length + 1; media.push({ n, bytes: await filmPNG(x.key, acc.c), ext: 'png' }); filmRel[x.key] = n; } catch {}
+            }
+            const wE = Math.round(inner / 56.6929 * 36000), hE = Math.round(wE * 9 / 16);
+            cells = its.map((x, i) => { const num = fm === 'benennen' || fm === 'wirkung' ? xr((i + 1) + '  ', { b: 1, sz: 16, color: A }) : '';
+              const pic = filmRel[x.key] ? xp(picXml(filmRel[x.key], wE, hE, x.label), { after: 40 }) : '';
+              const t = xp(num + xr(x.label, { b: 1, sz: 18 }), { after: 20 });
+              let body = '';
+              if (fm === 'benennen') body = (v.lehrer ? xp(num + xr(x.label, { b: 1, sz: 18, color: A })) : xp(num, { line: TW(7), rule: 'exact', bdr: lineBdr })) + (nl ? (v.lehrer && b.ehW !== false ? ehX(x.wirk) : lines(nl)) : '');
+              else if (fm === 'wirkung') body = t + (b.def ? xp(xr(x.def, { sz: 16 })) : '') + (v.lehrer ? ehX(x.wirk) : lines(Math.max(1, nl)));
+              else if (fm === 'karte') body = xp(xr(x.label, { b: 1, sz: 18 }), { jc: 'center' });
+              else body = t + (b.def === false ? '' : xp(xr(x.def, { sz: 16 }), { after: 20 })) + (b.wirk === false ? '' : xp(xr('Wirkung: ', { b: 1, sz: 16, color: A }) + xr(x.wirk, { sz: 16, color: '5A606C' }))) + lines(nl);
+              return pic + body + xp('', { line: 120, rule: 'exact' }); });
+          }
+          const rowsX = []; for (let i = 0; i < cells.length; i += cols) rowsX.push(xtr(ws.map((w, j) => xtc(cells[i + j] || '', { w })).join(''), { cant: 1 }));
+          if (rowsX.length) parts.push(xtbl(ws, rowsX.join(''), NOB, '<w:top w:w="40" w:type="dxa"/><w:left w:w="100" w:type="dxa"/><w:bottom w:w="40" w:type="dxa"/><w:right w:w="100" w:type="dxa"/>'));
+          parts.push(xp('', { after: 80 }));
           break;
         }
         case 'vitrine': {

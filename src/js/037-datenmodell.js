@@ -32,6 +32,7 @@ function newBlock(type) {
       opt: { time: true, names: true, read: true, frame: true, bar: true }, width: 72, fiktiv: true };
     case 'table': return { id, type, title: '', cols: ['', '', ''], rows: [['', '', ''], ['', '', ''], ['', '', '']], rowHeight: 'normal', firstBold: false };
     case 'lines': return { id, type, count: 8, style: 'linien' };
+    case 'film': return { id, type, fk: 'groesse', fm: 'merke', title: '', on: {}, seed: 1 + Math.floor(Math.random() * 1e6) };
     case 'vitrine': return { id, type, title: '', sockel: '', n: 2, h: 90, lines: 4, faecher: [vitFach(), vitFach()] };
     case 'gsa': return { id, type, gk: 'kreuz', title: '', mode: '', items: [{ t: '', ok: true }, { t: '', ok: false }, { t: '', ok: true }], words: '', text: '', lin: '', mb: false, size: '10', dirs: 'hv', showList: true, count: true, per: '1', fh: '80', rows: 3, seed: 1 + Math.floor(Math.random() * 1e6), src: '', ex: '' };
     case 'quote': return { id, type, text: '', author: '' };

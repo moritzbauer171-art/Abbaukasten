@@ -109,6 +109,8 @@ const TYPE_ICON = {
   quelle: '<path d="M8 4h9.5A2.5 2.5 0 0 1 20 6.5V18a2 2 0 0 1-2 2H9"/><path d="M8 4a2.5 2.5 0 0 0-2.5 2.5V9H9"/><path d="M9 20a2 2 0 0 1-2-2V6.5"/><path d="M11.5 9h5M11.5 12.5h5M11.5 16h3"/>',
   darstellung: '<path d="M3.5 5.5A1.5 1.5 0 0 1 5 4h5.5A1.5 1.5 0 0 1 12 5.5V20a2 2 0 0 0-2-2H3.5z"/><path d="M20.5 5.5A1.5 1.5 0 0 0 19 4h-5.5A1.5 1.5 0 0 0 12 5.5V20a2 2 0 0 1 2-2h6.5z"/>',
   zeitleiste: '<path d="M3 12h18"/><path d="M6.5 8.5v7M12 6.5v11M17.5 8.5v7"/>',
+  film: '<rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3 8.5h18M3 15.5h18M6.5 5v3.5M10.5 5v3.5M14.5 5v3.5M18 5v3.5M6.5 15.5V19M10.5 15.5V19M14.5 15.5V19M18 15.5V19"/>',
+  storyboard: '<rect x="3" y="4" width="8" height="6" rx="1"/><rect x="13" y="4" width="8" height="6" rx="1"/><rect x="3" y="13" width="8" height="6" rx="1"/><rect x="13" y="13" width="8" height="6" rx="1"/><path d="M3 21h8M13 21h8"/>',
   vitrine: '<rect x="3.5" y="3.5" width="17" height="12.5" rx="1"/><path d="M12 3.5V16M7.5 6.5l-2 2.5M16.5 6.5l-2 2.5M2.5 16h19v3.5h-19z"/>',
   protokoll: '<path d="M9 3.5h6M10 3.5v6l-5 8.6A1.9 1.9 0 0 0 6.6 21h10.8a1.9 1.9 0 0 0 1.6-2.9L14 9.5v-6"/><path d="M7.4 15.5h9.2"/>',
   zeichnung: '<rect x="3.5" y="3.5" width="17" height="17" rx="1.5"/><path d="m8 16 1-3.2 6.2-6.2 2.2 2.2-6.2 6.2z"/>',
@@ -116,7 +118,7 @@ const TYPE_ICON = {
 };
 Object.keys({ kreuz: 1, ordnen: 1, suchsel: 1, silben: 1, abschreib: 1, bildschreib: 1, selbst: 1 }).forEach(k => { TYPE_ICON['gs-' + k] = () => GSA[k].ic; });
 const typeIcon = (k, cls = 'ty-i') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${typeof TYPE_ICON[k] === 'function' ? TYPE_ICON[k]() : TYPE_ICON[k] || TYPE_ICON.text}</svg>`;
-const iconKey = b => b.type === 'material' && b.post ? 'post' : b.type === 'material' && b.mk === 'q' ? 'quelle' : b.type === 'material' && b.mk === 'd' ? 'darstellung' : b.type === 'material' && b.form === 'gedicht' ? 'poem' : b.type === 'lines' && b.style === 'rahmen' ? 'zeichnung' : b.type === 'gsa' ? 'gs-' + gsaK(b) : b.type === 'image' && Array.isArray(b.lb) ? 'beschriftet' : b.type;
+const iconKey = b => b.type === 'film' ? (b.fk === 'storyboard' ? 'storyboard' : 'film') : b.type === 'material' && b.post ? 'post' : b.type === 'material' && b.mk === 'q' ? 'quelle' : b.type === 'material' && b.mk === 'd' ? 'darstellung' : b.type === 'material' && b.form === 'gedicht' ? 'poem' : b.type === 'lines' && b.style === 'rahmen' ? 'zeichnung' : b.type === 'gsa' ? 'gs-' + gsaK(b) : b.type === 'image' && Array.isArray(b.lb) ? 'beschriftet' : b.type;
 // Tabellen: Höhe einer Zeile in mm (Voreinstellung, eigene Höhe oder Höhe dieser Zeile)
 const TB_H = { normal: 8, hoch: 16, sehrhoch: 28, gross: 40 };
 const tbBaseMM = b => b.rowHeight === 'eigen' ? Math.max(5, Math.min(250, Number(b.rowMM) || 50)) : TB_H[b.rowHeight] || 8;
@@ -126,7 +128,7 @@ const tbRowMM = (b, ri) => { const own = b.rowEach && Array.isArray(b.rowH) ? Nu
 const tbEh = (b, ri, ci) => String((b.eh && b.eh[ri] && b.eh[ri][ci]) || '').split('\n').map(x => x.trim().replace(/^[-–•]\s*/, '')).filter(Boolean);
 const tbEhCount = b => b.rows.reduce((n, r, ri) => n + r.reduce((k, _, ci) => k + (tbEh(b, ri, ci).length ? 1 : 0), 0), 0);
 const tbLines = h => Math.max(1, Math.round(h / 9));
-const typeLabel = b => b.type === 'gsa' ? GSA[gsaK(b)].label : b.type === 'a3' ? (a3Fmt(b) === 'a4' ? 'A4-Vorlage' : 'A3-Vorlage') : b.type === 'material' && b.post ? 'Post' : b.type === 'image' && Array.isArray(b.lb) ? 'Bild mit Beschriftungen' : b.type === 'image' && b.mk === 'q' ? 'Bildquelle' : b.type === 'image' && b.mk === 'a' ? 'Abbildung' : b.type === 'lines' && b.style === 'rahmen' ? 'Zeichenfläche' : b.type === 'material' && b.mk === 'q' ? 'Quelle' : b.type === 'material' && b.mk === 'd' ? 'Darstellung' : b.type === 'material' && b.form === 'gedicht' ? 'Gedicht' : (TYPES[b.type] || {}).label || '';
+const typeLabel = b => b.type === 'film' ? (b.fk === 'storyboard' ? 'Storyboard' : 'Filmische Mittel') : b.type === 'gsa' ? GSA[gsaK(b)].label : b.type === 'a3' ? (a3Fmt(b) === 'a4' ? 'A4-Vorlage' : 'A3-Vorlage') : b.type === 'material' && b.post ? 'Post' : b.type === 'image' && Array.isArray(b.lb) ? 'Bild mit Beschriftungen' : b.type === 'image' && b.mk === 'q' ? 'Bildquelle' : b.type === 'image' && b.mk === 'a' ? 'Abbildung' : b.type === 'lines' && b.style === 'rahmen' ? 'Zeichenfläche' : b.type === 'material' && b.mk === 'q' ? 'Quelle' : b.type === 'material' && b.mk === 'd' ? 'Darstellung' : b.type === 'material' && b.form === 'gedicht' ? 'Gedicht' : (TYPES[b.type] || {}).label || '';
 const TYPES = {
   material: { label:'Material',      desc:'Text mit Zeilennummern' },
   poem:     { label:'Gedicht',       desc:'Verse und Strophen' },
@@ -146,6 +148,7 @@ const TYPES = {
   image:    { label:'Bild',          desc:'Grafik, Schaubild' },
   chat:     { label:'Chat',          desc:'Chatverlauf wie im Messenger' },
   pagebreak:{ label:'Seitenumbruch', desc:'Rest auf neue Seite' },
+  film:     { label:'Filmische Mittel', desc:'Bildkarten: Einstellungsgrößen, Perspektiven, Kamera, Montage, Licht, Ton' },
   vitrine:  { label:'Museumsvitrine', desc:'Gegenstände zeichnen, Museumsschild beschriften' },
   gsa:      { label:'Grundschul-Aufgabe', desc:'Ankreuzen, Reihenfolge, Suchsel, Silben, Abschreiben, Bild und Schreiben, Selbsteinschätzung' }
 };
@@ -156,7 +159,7 @@ const PAL = (type, o = {}) => ({ k: o.k || type, type, label: o.label || TYPES[t
 const PAL_LB = () => PAL('image', { k: 'beschriftet', label: 'Bild mit Beschriftungen', desc: 'Bild in der Mitte, Kästen mit Pfeilen rundherum', ic: 'beschriftet', pre: { width: 42, lb: [{ h: '', t: '', s: 'l', at: 'o' }, { h: '', t: '', s: 'l', at: 'u' }, { h: '', t: '', s: 'r', at: 'o' }, { h: '', t: '', s: 'r', at: 'u' }] } });
 const PAL_SORT = () => PAL('match', { k: 'sortieren', label: 'Sortieren', desc: 'Wörter Oberbegriffen zuordnen, mehrere je Begriff', pre: { sort: true, cats: [{ id: 'c1', t: '' }, { id: 'c2', t: '' }], words: [{ t: '', c: 'c1' }, { t: '', c: 'c1' }, { t: '', c: 'c2' }, { t: '', c: 'c2' }] } });
 const PALETTE = {
-  get deutsch() { const v = ['material', 'poem', 'post', 'chat', 'tasks', 'match', 'sort', 'info', 'phrases', 'tafel', 'a3', 'step', 'table', 'lines', 'heading', 'text', 'quote', 'qr', 'image', 'beschriftet', 'pagebreak'].map(t => t === 'post' ? PAL_POST() : t === 'sort' ? PAL_SORT() : t === 'beschriftet' ? PAL_LB() : PAL(t)).concat(PAL_GSA()); Object.defineProperty(this, 'deutsch', { value: v }); return v; },
+  get deutsch() { const v = ['material', 'poem', 'post', 'chat', 'tasks', 'match', 'sort', 'info', 'phrases', 'tafel', 'a3', 'step', 'table', 'lines', 'heading', 'text', 'quote', 'qr', 'image', 'beschriftet', 'film', 'storyboard', 'filmprotokoll', 'pagebreak'].map(t => t === 'post' ? PAL_POST() : t === 'sort' ? PAL_SORT() : t === 'beschriftet' ? PAL_LB() : t === 'film' || t === 'storyboard' || t === 'filmprotokoll' ? PAL_FILM(t) : PAL(t)).concat(PAL_GSA()); Object.defineProperty(this, 'deutsch', { value: v }); return v; },
   get en() { return this.deutsch; }, get es() { return this.deutsch; }, get fr() { return this.deutsch; },
   ma: [
     PAL('tasks', { desc: 'mit Operator-Check (KMK Mathematik)' }), PAL('lines', { k: 'rechen', label: 'Rechenkästchen', desc: 'Kariertes Feld zum Rechnen', pre: { style: 'kaestchen', count: 8 } }),
@@ -184,6 +187,10 @@ const PALETTE = {
     PAL('lines', { desc: 'Linien oder Kästchen' }), PAL('heading'), PAL('text'), PAL('qr'), PAL('pagebreak')
   ]
 };
+// Filmanalyse (Deutsch): Bildkarten, Storyboard, Filmprotokoll
+const PAL_FILM = t => t === 'storyboard' ? PAL('film', { k: 'storyboard', label: 'Storyboard', desc: 'Bildfelder zum Zeichnen mit Einstellung, Perspektive, Kamera, Ton', ic: 'storyboard', pre: { fk: 'storyboard', title: '', n: 6, cols: 3, lines: 2 } })
+  : t === 'filmprotokoll' ? PAL('table', { k: 'filmprotokoll', label: 'Filmprotokoll', desc: 'Sequenzprotokoll: Bild, Einstellung, Kamera, Ton, Wirkung', ic: 'film', pre: { title: 'Filmprotokoll', cols: ['Nr.', 'Zeit', 'Bild / Handlung', 'Einstellungsgröße', 'Perspektive', 'Kamera', 'Ton / Musik', 'Wirkung'], rows: Array.from({ length: 6 }, (_, i) => [String(i + 1), '', '', '', '', '', '', '']), rowHeight: 'hoch', firstBold: true, cw: [5, 8, 22, 12, 11, 11, 13, 18] } })
+  : PAL('film', { desc: 'Bildkarten: Einstellungsgrößen, Perspektiven, Kamera, Montage, Licht, Ton, Bildkomposition, Zeit', pre: { fk: 'groesse', fm: 'merke' } });
 const PAL_GSA = () => Object.entries(GSA).map(([k, x]) => PAL('gsa', { k: 'gs-' + k, label: x.label, desc: x.desc, ic: 'gs-' + k, pre: { gk: k, ...(k === 'ordnen' ? { items: [{ t: '' }, { t: '' }, { t: '' }, { t: '' }] } : k === 'selbst' ? { items: [{ t: 'Ich kann …' }, { t: 'Ich kann …' }, { t: 'Ich kann …' }] } : {}) } }));
 const PALETTE_GS = () => [PAL('material', { label: 'Lesetext', desc: 'Text zum Lesen, große Schrift, auf Wunsch mit Silben' }), PAL('poem'), PAL('tasks', { desc: 'Arbeitsaufträge mit Handlungsverben' }), ...PAL_GSA(),
   PAL('match', { label: 'Verbinden', desc: 'Wörter, Sätze oder Bilder mit Linien verbinden' }), PAL_SORT(), PAL('lines', { k: 'lineatur', label: 'Lineatur', desc: 'Schreiblinien passend zur Klassenstufe', pre: { count: 4 } }), PAL('lines', { k: 'malfeld', label: 'Malfeld', desc: 'Freie Fläche zum Malen', ic: 'zeichnung', pre: { style: 'rahmen', count: 9 } }),
