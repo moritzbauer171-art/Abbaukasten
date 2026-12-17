@@ -368,25 +368,27 @@ function facts(si){
 function gen(si){
   const f=facts(si),s=vn(f.s);
   if(!f.es.length)return `Für ${s} liegen noch keine Einschätzungen vor.`;
-  const out=[];
-  const W={q:["bei nahezu jeder Gelegenheit, auch bei anspruchsvollen Fragen,","sehr regelmäßig","häufig","gelegentlich","nur selten","praktisch nicht"],
-   l:["durchweg richtig, präzise und zusammenhängend formuliert","fast immer richtig sowie präzise und zusammenhängend formuliert","überwiegend richtig und verständlich formuliert","meist angemessen, jedoch nicht immer zusammenhängend formuliert","nur selten angemessen und teilweise schwer nachvollziehbar","in der Regel nicht angemessen"],
-   a:["sehr engagiert, konzentriert und selbstständig und übernahm Verantwortung für das Gruppenergebnis","engagiert und trug verlässlich zum Gruppenergebnis bei","überwiegend aktiv und bearbeitete die Aufgaben meist vollständig","wechselhaft; Aufgaben wurden nur teilweise bearbeitet","kaum aktiv und trug wenig zum Gruppenergebnis bei","ohne erkennbare Mitarbeit"]};
+  const out=[],R=x=>fr(mr(x.map(y=>pr(y.e))));
+  const W={q:["bei nahezu jeder Gelegenheit, auch bei anspruchsvollen Fragen,","regelmäßig","häufig","gelegentlich","selten","nicht"],
+   l:["durchweg richtig, präzise und zusammenhängend formuliert","fast immer richtig, präzise und zusammenhängend formuliert","überwiegend richtig und verständlich","meist angemessen, aber nicht immer zusammenhängend","nur selten angemessen und teilweise nicht nachvollziehbar","in der Regel nicht angemessen"],
+   a:[`arbeitete ${s} konzentriert und selbstständig und übernahm Verantwortung für das Gruppenergebnis`,`arbeitete ${s} zuverlässig mit und trug zum Gruppenergebnis bei`,`arbeitete ${s} überwiegend mit und bearbeitete die Aufgaben meist vollständig`,`arbeitete ${s} wechselhaft mit und bearbeitete die Aufgaben nur teilweise`,`arbeitete ${s} kaum mit und trug wenig zum Gruppenergebnis bei`,`war keine Mitarbeit von ${s} erkennbar`]};
   const [q,l,a]=f.crit.map(v=>v==null?null:lvOf(v));
-  if(q!=null)out.push(`${s} beteiligte sich im ersten Halbjahr ${W.q[q]} am Unterrichtsgespräch.`);
+  if(q!=null)out.push(`${s} beteiligte sich im Halbjahr ${W.q[q]} am Unterrichtsgespräch.`);
   if(l!=null)out.push(`Die Beiträge waren ${W.l[l]}.`);
-  if(a!=null)out.push(`In Arbeitsphasen und Gruppenarbeiten zeigte sich ${s} ${W.a[a]}.`);
-  if(f.es.length>=3){const h=Math.floor(f.es.length/2),m=x=>x.reduce((p,c)=>p+c.p,0)/x.length,d=m(f.es.slice(-h))-m(f.es.slice(0,h));
-    if(d>=2)out.push("Im Verlauf des Halbjahres ist eine deutliche Steigerung erkennbar.");
-    else if(d<=-2)out.push("Im Verlauf des Halbjahres hat die Mitarbeit spürbar nachgelassen.");
-    else out.push("Die Mitarbeit blieb über das Halbjahr hinweg weitgehend konstant.");}
-  const ps=f.es.map(x=>x.p),best=f.es.reduce((a,b)=>b.p>a.p?b:a);
-  if(f.es.length>=3&&Math.max(...ps)-Math.min(...ps)>=3)out.push(`Besonders überzeugend war die Mitarbeit in der Reihe „${best.b.r}“.`);
+  if(a!=null)out.push(`In Arbeitsphasen und Gruppenarbeiten ${W.a[a]}.`);
+  if(f.es.length>=3){const h=Math.floor(f.es.length/2),A=f.es.slice(0,h),Z=f.es.slice(-h),m=x=>x.reduce((p,c)=>p+c.p,0)/x.length,d=m(Z)-m(A);
+    if(d>=2)out.push(`Die Werte stiegen im Verlauf des Halbjahres (anfangs ${R(A)}, zuletzt ${R(Z)} Punkte).`);
+    else if(d<=-2)out.push(`Die Werte sanken im Verlauf des Halbjahres (anfangs ${R(A)}, zuletzt ${R(Z)} Punkte).`);
+    else out.push("Die Werte blieben über das Halbjahr weitgehend gleich.");}
+  const ps=f.es.map(x=>x.p);
+  if(f.es.length>=3&&Math.max(...ps)-Math.min(...ps)>=3){const hi=f.es.reduce((a,b)=>b.p>a.p?b:a),lo=f.es.reduce((a,b)=>b.p<a.p?b:a);
+    out.push(`Am höchsten lagen die Werte in der Reihe „${hi.b.r}“ (${fr(pr(hi.e))} Punkte), am niedrigsten in „${lo.b.r}“ (${fr(pr(lo.e))} Punkte).`)}
   const afb=f.es.reduce((a,x)=>a+AF(x.e),0);
-  if(afb)out.push(`Im Anforderungsbereich III (Beurteilen, Stellung nehmen, Transfer) überzeugte ${s} ${["","einmal","zweimal","dreimal","viermal","fünfmal","sechsmal","siebenmal","achtmal","neunmal","zehnmal"][afb]||afb+"-mal"} mit besonders gelungenen Beiträgen.`);
+  if(afb)out.push(`Im Anforderungsbereich III (Beurteilen, Stellung nehmen, Transfer) ${afb==1?"ist ein Beitrag":`sind ${afb} Beiträge`} vermerkt.`);
   const pos=f.tags.filter(t=>!t.neg).slice(0,3).map(t=>t.p),neg=f.tags.filter(t=>t.neg).slice(0,2).map(t=>t.p);
-  if(pos.length)out.push(`Positiv hervorzuheben ist, dass ${s} ${joinDe(pos)}.`);
-  if(neg.length)out.push(`Entwicklungspotenzial besteht vor allem darin, ${joinDe(neg)}.`);
+  if(pos.length)out.push(`Beobachtet wurde, dass ${s} ${joinDe(pos)}.`);
+  if(neg.length)out.push(`Entwicklungsbedarf besteht darin, ${joinDe(neg)}.`);
+  if(f.abs)out.push(`In ${f.abs==1?"einer Doppelwoche":f.abs+" Doppelwochen"} war keine Einschätzung möglich.`);
   out.push((([a,b])=>a==b?`Als rechnerischer Anhaltspunkt ergeben sich ${a} Punkte`:`Als rechnerische Anhaltsspanne ergeben sich ${a} bis ${b} Punkte`)([Math.round(f.r.lo),Math.round(f.r.hi)])+"; die Note wird unter Einbeziehung des Gesamteindrucks festgelegt.");
   return out.join(" ");
 }
@@ -464,10 +466,10 @@ const SCSS=`.sh{page-break-after:always;font-size:8pt}.sh:last-child{page-break-
 .sh td.m{background:#e4e4e4}.sh th.m{background:#e4e4e4}.sh .ab{text-align:left;font-size:7pt;line-height:1.15}.sh .ab b{font-size:9pt}
 .sh .cd{font-size:7pt;line-height:1.6;word-spacing:2px;color:#222;text-align:left}.sh .g{border-left:2.5px solid #000}.sh .lg{font-size:7pt;margin-top:2mm;line-height:1.35}.sh .bm{border:1px solid #555;height:13mm;margin-top:2mm;padding:1mm 2mm;font-size:7pt;color:#444}`;
 function pSheet(si){
-  const s=S[si],n=(typeof nm=="function"?nm(s):"");
+  const s=S[si];
   const head=C.map(c=>LB.map((l,i)=>`<th class="v${i==0?" g":""}">${l}</th>`+(i<5?`<th class="m"></th>`:"")).join("")).join("");
   const rows=B.map(b=>`<tr><td class="ab"><b>${b.id}</b> ${esc(b.d)}<br>${esc(b.r)}</td>${C.map(()=>LB.map((l,i)=>`<td class="v${i==0?" g":""}"></td>`+(i<5?`<td class="m"></td>`:"")).join("")).join("")}<td class="g"></td><td class="cd">${Object.values(TC).join(" ")}</td><td></td><td></td></tr>`).join("");
-  return `<section class="sh"><div class="hd"><div><h2>Mündliche Mitarbeit · Erfassungsbogen</h2><div class="sub" style="margin:0">${esc((typeof KURS=="string"&&KURS)||"Kurs")} · Pro Doppelwoche und Kriterium ein Kreuz. Kreuz im schmalen grauen Feld = zwischen zwei Stufen. Beobachtungen: Kürzel einkreisen.</div></div><div class="kz">${esc(s)}${n?`<div style="font:normal 9pt Arial">${esc(n)}</div>`:""}</div></div>
+  return `<section class="sh"><div class="hd"><div><h2>Mündliche Mitarbeit · Erfassungsbogen</h2><div class="sub" style="margin:0">${esc((typeof KURS=="string"&&KURS)||"Kurs")} · Pro Doppelwoche und Kriterium ein Kreuz. Kreuz im schmalen grauen Feld = zwischen zwei Stufen. Beobachtungen: Kürzel einkreisen.</div></div><div class="kz">${esc(s)}</div></div>
   <table><colgroup><col style="width:30mm">${C.map(()=>LB.map((l,i)=>`<col style="width:6mm">`+(i<5?`<col style="width:2.6mm">`:"")).join("")).join("")}<col style="width:9mm"><col style="width:20mm"><col style="width:34mm"><col></colgroup>
   <thead><tr><th rowspan="2" class="l">Doppelwoche</th>${C.map(c=>`<th colspan="11" class="g">${c.n}</th>`).join("")}<th rowspan="2" class="g">fehlte</th><th rowspan="2">Beob.</th><th rowspan="2">AFB III – Anmerkung</th><th rowspan="2">Notiz</th></tr><tr>${head}</tr></thead>${rows}</table>
   <div class="bm">Bemerkung (Halbjahr):</div>
