@@ -249,6 +249,22 @@ const rst = b => !!b.restart && !foOnly(b);
 // Arbeitsteiliger Aufgabenbaustein (b.par): läuft parallel zum Aufgabenbaustein davor, beginnt mit derselben Nummer;
 // der nächste normale Baustein zählt hinter der höchsten Nummer weiter. TN = Zähler-Gedächtnis je Durchlauf.
 const parB = b => !!(b && b.type === 'tasks' && b.par);
+// Arbeitsteilige Gruppe im Blatt: Aufgabenbaustein + direkt folgende arbeitsteilige Bausteine. head.nb = auf dem Blatt nebeneinander,
+// je Spalte eine Markierung (b.seite), z. B. Wandseite / Fensterseite; leer = automatisch nach Spaltenzahl
+function parGrp(b, blocks) {
+  const B = blocks || state.sheet.blocks; let i = B.indexOf(b); if (i < 0 || !b || b.type !== 'tasks') return null;
+  while (parB(B[i]) && i > 0 && B[i - 1].type === 'tasks') i--; if (parB(B[i])) return null;
+  const G = [B[i]]; while (i + G.length < B.length && parB(B[i + G.length])) G.push(B[i + G.length]);
+  return G.length > 1 ? G : null;
+}
+const SEITE_AUTO = n => n === 2 ? ['Wandseite', 'Fensterseite'] : n === 3 ? ['Wandseite', 'Mitte', 'Fensterseite'] : Array.from({ length: n }, (_, k) => 'Gruppe ' + String.fromCharCode(65 + k));
+const SEITE_VORSCHLAG = ['Wandseite', 'Fensterseite', 'Türseite', 'Tafelseite', 'Mitte', 'Gruppe A', 'Gruppe B', 'Gruppe C', 'Gruppe D', 'Tisch 1', 'Tisch 2', 'Tisch 3', 'Tisch 4'];
+const seiteOf = (b, G) => { const k = G ? G.indexOf(b) : -1; return String(b.seite || '').trim() || (k >= 0 ? SEITE_AUTO(G.length)[k] : ''); };
+// Markierung nur, wenn die Gruppe auf dem Blatt nebeneinander steht oder eine eigene Markierung gesetzt ist
+const seiteOn = (b, blocks) => { const G = parGrp(b, blocks); return G && (G[0].nb || String(b.seite || '').trim()) ? seiteOf(b, G) : ''; };
+const SEITE_IC = { wand: '<path d="M3 5h18v14H3zM3 9.7h18M3 14.3h18M9 5v4.7M15 5v4.7M6 9.7v4.6M12 9.7v4.6M18 9.7v4.6M9 14.3V19M15 14.3V19"/>', fenster: '<rect x="4" y="3.5" width="16" height="17" rx="1"/><path d="M12 3.5v17M4 12h16"/>', tuer: '<path d="M6 21V3.5h12V21M3 21h18"/><circle cx="15" cy="12.5" r="1"/>', tafel: '<rect x="3" y="4" width="18" height="12" rx="1"/><path d="M8 20l2-4M16 20l-2-4"/>', mitte: '<path d="M12 3v18M5 8l-3 4 3 4M19 8l3 4-3 4"/>', grp: '<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2.5 19c.6-3.5 2.7-5 5.5-5s4.9 1.5 5.5 5M10.5 19c.6-3.5 2.7-5 5.5-5s4.9 1.5 5.5 5"/>' };
+const seiteIcKey = s => { const t = String(s).toLowerCase(); return /wand/.test(t) ? 'wand' : /fenster/.test(t) ? 'fenster' : /t[üu]r/.test(t) ? 'tuer' : /tafel/.test(t) ? 'tafel' : /mitte/.test(t) ? 'mitte' : 'grp'; };
+const seiteHTML = s => `<div class="ps-lab"><svg viewBox="0 0 24 24" aria-hidden="true">${SEITE_IC[seiteIcKey(s)]}</svg><span>${esc(s)}</span></div>`;
 // Wahlaufgabe (b.wahl): die zählbaren Aufgaben des Bausteins sind Alternativen mit einer Nummer (3a, 3b, 3c),
 // je mit Schwierigkeitsgrad it.wl (b ★ / s ★★ / e ★★★). L = die Liste, aus der gezählt wird (z. B. itemsFor).
 const wahlB = b => !!(b && b.type === 'tasks' && b.wahl);

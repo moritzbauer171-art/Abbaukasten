@@ -216,6 +216,7 @@ function onClick(e) {
     case 'task-del': { const i = +a.dataset.i; snapshot(); b.items.splice(i, 1); changed(true); toast('Aufgabe entfernt', 'Rückgängig', histUndo); return; }
     case 'task-up': { const i = +a.dataset.i; if (i > 0) { [b.items[i - 1], b.items[i]] = [b.items[i], b.items[i - 1]]; changed(true); } return; }
     case 'it-rk': { const it = (b.items || [])[+a.dataset.i]; if (!it) return; snapshot(); if (it.rk) delete it.rk; else it.rk = true; if (rkStyle(state.sheet.meta) === 'abschnitt') rkSort(b); changed(true); renderEditor(); return; }
+    case 'par-nb': { const G = parGrp(b); if (!G) return; snapshot(); if (G[0].nb) delete G[0].nb; else G[0].nb = true; changed(true); renderEditor(); return; }
     case 'rk-style': snapshot(); if (a.dataset.v === 'abschnitt') { state.sheet.meta.rkStyle = 'abschnitt'; state.sheet.blocks.forEach(rkSort); } else delete state.sheet.meta.rkStyle; changed(true); renderEditor(); return;
     case 'chat-dev': b.opt = b.opt || {}; if (a.dataset.v) b.opt.dev = a.dataset.v; else delete b.opt.dev; changed(true); renderEditor(); return;
     case 'chat-st': b.style = a.dataset.v; changed(true); renderEditor(); return;

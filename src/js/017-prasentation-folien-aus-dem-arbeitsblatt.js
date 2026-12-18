@@ -141,7 +141,7 @@ function parSegs(cols) {
 }
 function presParMerge(S, sh) {
   const B = sh.blocks; const at = id => B.findIndex(x => x.id === id);
-  const colOf = (s, k) => { const i = at(s.bid), b = B[i]; let n = b && tfStr(b.title).trim() ? plainText(b.title).trim() : '';
+  const colOf = (s, k) => { const i = at(s.bid), b = B[i]; const sl = b ? seiteOn(b, B) : ''; if (sl) return { g: '', name: sl, sub: b && tfStr(b.title).trim() ? plainText(b.title).trim() : '', items: s.items.map(x => ({ ...x, abl: sl })) }; let n = b && tfStr(b.title).trim() ? plainText(b.title).trim() : '';
     if (!n) for (let j = i - 1; j >= 0; j--) { if (B[j].type === 'tasks') break; if (B[j].type === 'heading' && plainText(B[j].text || '').trim()) { n = plainText(B[j].text).trim(); break; } }
     if (!n) n = 'Gruppe ' + String.fromCharCode(65 + k);
     const mm = n.match(/^(.{2,40}?)\s+[-–—:]\s+(.+)$/); const name = mm ? mm[1] : n, sub = mm ? mm[2] : '';

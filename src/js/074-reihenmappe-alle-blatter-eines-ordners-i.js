@@ -245,8 +245,11 @@ async function exportDOCX() {
     secOpen = true;
 
     let mNo = 0, tNo = tnStart(blocksV); const TN = {}; const foot = [];
+    let PS = null; // arbeitsteilige Aufgaben nebeneinander: Spalten sammeln
     for (const b of blocksV) {
       if (b.type === 'tasks') tNo = tnAt(b, tNo, TN);
+      const psG = b.type === 'tasks' ? parGrp(b, blocksV) : null, psK = psG && psG[0].nb ? psG.indexOf(b) : -1; let psStart = -1;
+      if (psK >= 0) { if (psK === 0 || !PS) PS = { cols: [], cw0: CW }; CW = Math.floor(PS.cw0 / psG.length) - TW(5); psStart = parts.length; }
       if (b.type === 'pagebreak') { parts.push('<w:p><w:pPr><w:suppressLineNumbers/></w:pPr><w:r><w:br w:type="page"/></w:r></w:p>'); continue; }
       if (b.type === 'material') {
         mNo++;
@@ -421,6 +424,7 @@ async function exportDOCX() {
           break;
         }
         case 'tasks': {
+          { const sl = seiteOn(b, blocksV); if (sl) parts.push(xp(xr('▌ ' + sl.toUpperCase(), { b: 1, sz: 17, color: A, sp: 10 }), { keepNext: true, before: 160, after: 60 })); }
           if (b.title) parts.push(xp(xr(b.title, { b: 1, caps: 1, sz: 16, color: A, sp: 14 }), { keepNext: true, after: 60 }));
           const ITW = itemsFor(b, v); const wArb = Math.max(0, ...ITW.map(it => arbOf(it).filter(k => arbRel[k]).length)); const sW = (ITW.some(it => sozRel[it.soz]) ? TW(10) : 0) + (wArb ? TW(1 + wArb * 6.5) : 0);
           const showA = m.showAFB || v.lehrer; const anyPts = isK && ITW.some(it => String(it.pts || '').trim());
@@ -625,6 +629,9 @@ async function exportDOCX() {
           break;
         }
       }
+      if (psStart >= 0 && PS) { PS.cols.push(parts.splice(psStart).join('')); CW = PS.cw0;
+        if (psK === psG.length - 1) { const n = PS.cols.length, w = Math.floor(CW / n), ws = Array(n).fill(w); ws[n - 1] += CW - w * n;
+          parts.push(xtbl(ws, xtr(PS.cols.map((c, k) => xtc(c + xp(''), { w: ws[k], borders: k ? LINE('left', 4, 'C9CED7') : '' })).join('')), NOB, `<w:top w:w="0" w:type="dxa"/><w:left w:w="${TW(2.5)}" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="${TW(2.5)}" w:type="dxa"/>`)); PS = null; } }
     }
     const body = parts.join('') + sect(false);
     const NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"';

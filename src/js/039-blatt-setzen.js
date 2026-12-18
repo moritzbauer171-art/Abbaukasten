@@ -36,6 +36,17 @@ function numbering(sheet) {
   }
   return map;
 }
+// Arbeitsteilige Aufgaben auf dem Blatt nebeneinander (Gruppenkopf mit nb): je Baustein eine Spalte mit Markierung (Wandseite, Fensterseite …)
+function parSide(items, body, blocks) {
+  for (let i = 0; i < items.length; i++) {
+    const it = items[i], b = it && it.b; if (!b || b.type !== 'tasks' || parB(b) || !b.nb || !it.el) continue;
+    let j = i; while (j + 1 < items.length && items[j + 1] && items[j + 1].b && parB(items[j + 1].b) && items[j + 1].el) j++;
+    if (j === i) continue; const grp = items.slice(i, j + 1), G = grp.map(g => g.b);
+    const w = el(`<div class="blk blk-parside" style="--pc:${grp.length}"></div>`); w.dataset.bid = b.id; body.insertBefore(w, it.el);
+    grp.forEach(g => { const c = el('<div class="ps-col"></div>'); c.dataset.bid = g.b.id; c.appendChild(el(seiteHTML(seiteOf(g.b, G)))); c.appendChild(g.el); w.appendChild(c); });
+    items.splice(i, grp.length, { type: 'parside', el: w, b });
+  }
+}
 function el(html) { const d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstElementChild; }
 
 function buildHead(meta, body) {
@@ -555,7 +566,8 @@ function layout() {
   if (meta.mode === 'klausur') items.push(buildCover(meta, sh, v, body), { type: 'pagebreak' }, buildRunHead(meta, body));
   else { items.push(buildHead(meta, body)); if (v.lvl !== 'all') { const hd = items[items.length - 1].el; if (hd) hd.insertAdjacentHTML('beforeend', `<span class="lv-mark" title="Niveau ${LV[v.lvl].name}">${LV[v.lvl].sym}</span>`); } }
   if (v.grp !== 'all') items.push(buildGroupBadge(meta, v.grp, body));
-  for (const b of sh.blocks) { if (!blockVisible(b, v)) continue; if (b.type === 'tafel' && b.onSheet === 'aus') continue; if (b.type === 'a3' || b.type === 'step') continue; if (b.type === 'tasks') ctx.t = tnAt(b, ctx.t, ctx.tn || (ctx.tn = {})); items.push(buildBlock(b, ctx)); }
+  for (const b of sh.blocks) { if (!blockVisible(b, v)) continue; if (b.type === 'tafel' && b.onSheet === 'aus') continue; if (b.type === 'a3' || b.type === 'step') continue; if (b.type === 'tasks') ctx.t = tnAt(b, ctx.t, ctx.tn || (ctx.tn = {})); const bi = buildBlock(b, ctx); if (bi) bi.b = b; items.push(bi); }
+  parSide(items, body, sh.blocks);
   items.forEach(it => { if (it.el) measure(it); });
   // Bild mit Beschriftungen soll mit dem Kopf auf eine Seite passen: Bild schrittweise verkleinern (nicht unter 40 mm)
   { const hd = items.find(it => it.type === 'head' && it.el); const lim = AVAIL - (hd ? hd.h + GAP : 0);
