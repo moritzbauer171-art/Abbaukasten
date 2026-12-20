@@ -6,6 +6,7 @@ Arbeitsblätter für den Deutschunterricht aus Bausteinen setzen, als A4 ansehen
 
 ## Was die Seite kann
 
+- **Logo = Startseite:** Ein Klick auf „LehrWerk“ oben links öffnet die Startseite (auch in Basis), ein Doppelklick wie bisher das Board.
 - **Ganze Stunde ausgeben:** standardmäßig nur Arbeitsblätter (PDF) und Präsentation (PowerPoint). Lehrerfassung und Erwartungshorizont nur, wenn im Arbeitsblatt Erwartungen oder Lösungen stehen. Word, digitale Fassung und Zusatzmaterial (Tippkarten, Tafel, Druckvorlagen, Exit-Tickets, Inhaltsliste) nur per Haken.
 - **Rahmenlehrpläne aus dem Repo:** Die Rahmenlehrpläne Deutsch (Jahrgangsstufen 1–10 und gymnasiale Oberstufe, jeweils Teil C) liegen als unveränderte Kopien in `rlp/` und werden von dort geladen – mit Suche und „Stelle merken“, ohne eigenes Hochladen.
 - **Basis als solider Einstieg:** Direkt nach dem Anmelden wählt man Basis oder Experte (später über den Knopf neben dem Logo). Basis zeigt nur Arbeitsblatt und Präsentation: ohne Stundenzeit, Verlaufsplan, Phase und Zeit, Tafel, Lehrerzimmer, Rahmenlehrplan, digitale Fassung, A5, Klausur und Feineinstellungen; die Bausteinliste startet mit einem Kernsatz, der Rest steht unter „Alle Bausteine“. In der Oberstufe keine Grundschul-Übungen. Aufgabenkarte neu: Rakete oben, Sozialform und Arbeitsform übersichtlich in einem Kasten. Ein Wächtertest prüft Basis bei jeder Änderung.

@@ -1326,6 +1326,10 @@ body.basis #btn-rlp,body.basis #btn-tafel,body.basis #btn-forum{display:none!imp
 .umfang-chip:hover{color:var(--ink);border-color:var(--tinte)}
 .umfang-chip.exp{color:var(--tinte);border-color:color-mix(in srgb,var(--tinte) 40%,transparent)}
 @media (max-width:760px){.umfang-chip{display:none!important}}
+/* Logo führt zur Startseite */
+button.logo{appearance:none;background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;display:inline-flex;align-items:center;text-align:left;border-radius:6px}
+button.logo:hover .logo-i{filter:brightness(1.08)}
+button.logo:focus-visible{outline:2px solid var(--tinte);outline-offset:3px}
 /* =================== DAS BLATT (Papier, mm-genau) =================== */
 .page{width:210mm;height:297mm;padding:14mm 18mm 0 18mm;background:var(--paper);color:var(--paper-ink);font-family:var(--f-ui);font-size:10.5pt;line-height:1.42;overflow:hidden;position:relative;-webkit-font-smoothing:antialiased}
 .page *{box-sizing:border-box}
@@ -3995,11 +3999,11 @@ body.home-on{overflow:hidden}
 .kl-stufe .seg button{min-width:96px}
 
 /* Logo LehrWerk */
-.brand b.logo,.hm-brand b.logo{display:inline-flex;align-items:center;font-family:var(--f-ui);font-weight:800;letter-spacing:.01em;white-space:nowrap}
+.brand .logo,.hm-brand b.logo{display:inline-flex;align-items:center;font-family:var(--f-ui);font-weight:800;letter-spacing:.01em;white-space:nowrap}
 .logo-i{width:1.12em;height:1.12em;margin-right:.3em;color:var(--tinte);flex:0 0 auto;transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
 .brand:hover .logo-i{transform:rotate(-8deg) scale(1.06)}
-.brand b.logo span.logo-l,.brand b.logo span.logo-w,.hm-brand b.logo span.logo-l,.hm-brand b.logo span.logo-w{font-family:var(--f-ui);font-size:inherit;letter-spacing:-.005em;text-transform:none;line-height:inherit;transform:none;display:inline;color:var(--ink);font-weight:600}
-.brand b.logo span.logo-w,.hm-brand b.logo span.logo-w{font-weight:850;color:var(--tinte)}
+.brand .logo span.logo-l,.brand .logo span.logo-w,.hm-brand b.logo span.logo-l,.hm-brand b.logo span.logo-w{font-family:var(--f-ui);font-size:inherit;letter-spacing:-.005em;text-transform:none;line-height:inherit;transform:none;display:inline;color:var(--ink);font-weight:600}
+.brand .logo span.logo-w,.hm-brand b.logo span.logo-w{font-weight:850;color:var(--tinte)}
 /* Lehrerzimmer */
 .fo-btn{position:relative;display:inline-flex;align-items:center;gap:6px}.fo-btn svg{flex:0 0 auto}
 .fo-badge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#E0565B;color:#fff;font:700 11px/18px var(--f-ui);font-style:normal;text-align:center;box-shadow:0 0 0 2px var(--panel)}
@@ -4318,7 +4322,7 @@ body.home-on{overflow:hidden}
 <body>
 <div id="app">
   <header class="bar">
-    <div class="brand"><div class="brand-t"><b class="logo" aria-label="LehrWerk"><svg class="logo-i" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5" fill="currentColor"/><path d="M7.2 16.8 13.9 10.1M13.9 10.1l2.6-2.6a1.3 1.3 0 0 1 1.8 0l.0 0a1.3 1.3 0 0 1 0 1.8l-2.6 2.6M7.2 16.8l-.6 1.9 1.9-.6" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="17.6" cy="6.4" r="1.6" fill="#F5B400"/></svg><span class="logo-l">Lehr</span><span class="logo-w">Werk</span></b><small class="brand-c">© 2026 Moritz Bauer</small></div><button type="button" class="fach-btn" id="btn-fach" aria-haspopup="true" aria-expanded="false" title="Fach wechseln"><span>Deutsch</span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></button><div class="fach-pop" id="fach-pop" hidden></div></div>
+    <div class="brand"><div class="brand-t"><button type="button" class="logo" data-act="home" aria-label="LehrWerk – zur Startseite" title="Zur Startseite"><svg class="logo-i" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5" fill="currentColor"/><path d="M7.2 16.8 13.9 10.1M13.9 10.1l2.6-2.6a1.3 1.3 0 0 1 1.8 0l.0 0a1.3 1.3 0 0 1 0 1.8l-2.6 2.6M7.2 16.8l-.6 1.9 1.9-.6" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="17.6" cy="6.4" r="1.6" fill="#F5B400"/></svg><span class="logo-l">Lehr</span><span class="logo-w">Werk</span></button><small class="brand-c">© 2026 Moritz Bauer</small></div><button type="button" class="fach-btn" id="btn-fach" aria-haspopup="true" aria-expanded="false" title="Fach wechseln"><span>Deutsch</span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></button><div class="fach-pop" id="fach-pop" hidden></div></div>
     <button type="button" class="umfang-chip" id="umfang-chip" data-act="umf-open" title="Funktionsumfang wechseln: Basis oder Experte"></button>
     <nav class="crumbs" id="crumbs" aria-label="Wo du gerade bist">
       <button type="button" class="cr" id="cr-kl" data-mmk="kl" aria-haspopup="true" aria-expanded="false" title="Klasse wechseln"></button><i class="cr-sep" aria-hidden="true">›</i>
@@ -4412,7 +4416,7 @@ body.home-on{overflow:hidden}
 (() => {
 'use strict';
 
-const LW_BUILD = '4e90bb14b4';
+const LW_BUILD = '0113695489';
 /* ================= Grundlagen ================= */
 const MMPX = 96 / 25.4;
 // Digitale Fassung per Link (…/#d=ID): Die Seite zeigt nur das Blatt für Schülerinnen und Schüler
@@ -19204,6 +19208,7 @@ function lfcWatch() {
   }, 1500);
 }
 
+let logoT = 0; // Logo: Klick = Startseite, Doppelklick = Board
 /* ================= Start ================= */
 function boot() {
   if (DG_VIEW) { dgViewer(DG_VIEW); return; }
@@ -19212,7 +19217,7 @@ function boot() {
   { const E = $('#editor'), Pn = $('#pp-panel'); if (E && Pn) { const orig = E.addEventListener.bind(E); E.addEventListener = (t, f, o) => { orig(t, f, o); try { Pn.addEventListener(t, f, o); } catch {} }; } }
   // Verstecktes Kanban-Board: Doppelklick (oder Doppeltipp) aufs Logo
   document.addEventListener('dblclick', e => { const tb = e.target.closest && e.target.closest('#pages .blk-table[data-bid]'); if (tb && state.out === 'blatt') { e.preventDefault(); try { getSelection().removeAllRanges(); } catch { } tbmOpen(tb.dataset.bid); return; } });
-  document.addEventListener('dblclick', e => { if (e.target.closest && e.target.closest('.brand .logo')) { e.preventDefault(); try { getSelection().removeAllRanges(); } catch {} if (isBasis()) { toast('Das Board gibt es im Modus „Experte“ (Einstellungen ⚙ → App).'); return; } openKanban(); } });
+  document.addEventListener('dblclick', e => { if (e.target.closest && e.target.closest('.brand .logo')) { e.preventDefault(); clearTimeout(logoT); try { getSelection().removeAllRanges(); } catch {} if (isBasis()) { toast('Das Board gibt es im Modus „Experte“ (Einstellungen ⚙ → App).'); return; } openKanban(); } });
   setUmfang(lsGet(LS_UMFANG) === 'basis' ? 'basis' : 'experte', true); state.a3p = lsGet('abw.a3p') === 'a4x2' ? 'a4x2' : 'a3';
   const ed = $('#editor');
   ed.addEventListener('change', e => { if (e.target && e.target.dataset && e.target.dataset.stz) stZeitSet(e.target); });
@@ -19499,7 +19504,7 @@ function boot() {
     if (act === 'saveas') openSaveAs();
     if (act === 'out') openOut();
     if (act === 'new') openNew();
-    if (act === 'home') homeOpen();
+    if (act === 'home') { if (e.target.closest('.brand .logo')) { clearTimeout(logoT); logoT = setTimeout(homeOpen, 240); } else homeOpen(); }
     if (act === 'forum') forumOpen();
     if (act === 'tafel-open') openPres(0, { board: true });
     if (act === 'help') { state.dlg = { mode: 'help' }; renderDlg(); }
