@@ -96,13 +96,23 @@ function mobileInit() {
   mbarSync();
 }
 async function rlpOpen() { rlpv.open = true; rlpv.err = ''; await rlpLoad(); rlpRender(); if (!rlpv.rec) rlpAutoFetch(); }
-// Ohne gespeicherte PDF einmal versuchen, sie selbst zu laden (geht nur, wenn der Server das erlaubt); dann gibt es Suche und „Stelle merken“
+// Ohne gespeicherte PDF selbst laden: zuerst die Kopie im LehrWerk-Repo (rlp/, CC BY-ND 4.0, unverändert), dann die amtliche Adresse
+// (die Server der Senatsverwaltung erlauben das meist nicht); danach gibt es Suche und „Stelle merken“
+const RLP_REPO = { dego: 'deutsch-go-teil-c.pdf', de1: 'deutsch-1-10-teil-c.pdf' };
+const RLP_GH = 'moritzbauer171-art/abbaukasten';
+const rlpSources = d => { const f = RLP_REPO[d[0]], L = [];
+  if (f) { if (/^https?:$/.test(location.protocol) && !/claude|claudeusercontent/.test(location.hostname)) L.push(new URL('rlp/' + f, location.href).href);
+    L.push(`https://cdn.jsdelivr.net/gh/${RLP_GH}@main/rlp/${f}`, `https://raw.githubusercontent.com/${RLP_GH}/main/rlp/${f}`); }
+  if (/\.pdf$/i.test(d[2])) L.push(d[2]); return L; };
 async function rlpAutoFetch() {
-  const { d } = rlpSel(); if (!/\.pdf$/i.test(d[2]) || rlpAutoFetch.tried[d[0]]) return; rlpAutoFetch.tried[d[0]] = 1;
-  try { const ac = new AbortController(); const to = setTimeout(() => ac.abort(), 20000); const r = await fetch(d[2], { mode: 'cors', signal: ac.signal }); clearTimeout(to);
-    if (!r.ok) return; const b = await r.blob(); if (b.size < 20000 || !/pdf/i.test(b.type || 'application/pdf')) return;
-    await OFF.set('rlp:' + d[0], { name: d[2].split('/').pop(), at: Date.now(), blob: b }); if (rlpv.open && rlpv.doc === d[0]) { await rlpLoad(); rlpRender(); }
-  } catch {}
+  const { d } = rlpSel(); if (rlpAutoFetch.tried[d[0]]) return; rlpAutoFetch.tried[d[0]] = 1;
+  for (const url of rlpSources(d)) {
+    try { const ac = new AbortController(); const to = setTimeout(() => ac.abort(), 20000); const r = await fetch(url, { mode: 'cors', signal: ac.signal }); clearTimeout(to);
+      if (!r.ok) continue; const b = await r.blob(); if (b.size < 20000 || !/pdf|octet/i.test(b.type || 'application/pdf')) continue;
+      await OFF.set('rlp:' + d[0], { name: d[2].split('/').pop(), at: Date.now(), blob: new Blob([b], { type: 'application/pdf' }) }); if (rlpv.open && rlpv.doc === d[0]) { await rlpLoad(); rlpRender(); }
+      return;
+    } catch {}
+  }
 }
 rlpAutoFetch.tried = {};
 function rlpClose() { rlpPosSave(); rlpv.open = false; rlpRender(); if (rlpv.url) { URL.revokeObjectURL(rlpv.url); rlpv.url = ''; } }
