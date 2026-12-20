@@ -57,7 +57,7 @@ const tourDue = () => !lsGet(LS_TOUR) && !lsGet(LS_TIPS);
 function tourMaybe(tries = 0) {
   if (!tourDue() || tour.i >= 0 || DG_VIEW || MAPPE_LOCK) return;
   const uiReady = state.klReady && !!document.querySelector('#reiter .rt') && !document.querySelector('#dlg-root .dlg, #dlg-root [role="dialog"]');
-  if (!uiReady || hmS.open || state.dlg || state.needSetup || state.libOpen || [...document.querySelectorAll('.nw-ov, .rlpv')].some(x => x.offsetParent || x.getClientRects().length)) { if (tries < 400) setTimeout(() => tourMaybe(tries + 1), 1500); return; }
+  if (!uiReady || hmS.open || state.dlg || state.needSetup || state.libOpen || [...document.querySelectorAll('.rlpv')].some(x => x.offsetParent || x.getClientRects().length)) { if (tries < 400) setTimeout(() => tourMaybe(tries + 1), 1500); return; }
   tourStart();
 }
 function tourStart() { showTip(-1); lsSet(LS_TIPS, 1); if (hmS.open) homeClose(); if (isNarrow()) setView('edit'); tour.i = 0; tourShow(); }

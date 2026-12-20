@@ -24,7 +24,7 @@ function applyKlassen() {
   state.lib.forEach(d => { d.klasse = KL(d.kraw || d.klasse).id; });
   if (!KLASSEN.some(k => k.id === state.klasse)) { state.klasse = KLASSEN[0].id; lsSet(LS.klasse, state.klasse); }
   // Neues Konto: keine Hinweise auf frühere Neuerungen; Startseite und Tour erst nach der Einrichtung
-  if (state.needSetup) { state.newAcct = true; lsSet(LS_NEWS, NEWS_ID); }
+  if (state.needSetup) state.newAcct = true;
   state.klReady = true;
   if (!state.needSetup && state.dlg && state.dlg.mode === 'klassen' && state.dlg.setup) { state.dlg = null; renderDlg(); }
   renderTabs(); if (state.libOpen) renderLib();
@@ -88,7 +88,7 @@ async function klassenSave() {
   state.lib.forEach(x => { x.klasse = KL(x.kraw || x.klasse).id; });
   if (setup || !KLASSEN.some(k => k.id === state.klasse)) { state.klasse = KLASSEN[0].id; lsSet(LS.klasse, state.klasse); openSheet(draftFor(state.klasse)); }
   renderTabs(); renderEditor(); if (state.libOpen) renderLib();
-  if (setup) { setUmfang(state.prefs.umfang, true); lsSet(LS_UMFANG, state.prefs.umfang); basisClamp(); renderEditor(); lsSet(LS_NEWS, NEWS_ID); state.newAcct = true; if (hmS.open) homeClose(); toast(`${ks.length === 1 ? 'Klasse' : ks.length + ' Klassen'} eingerichtet · über „+ Neue Stunde“ oben gibt es Vorlagen`); setTimeout(() => tourMaybe(), 900); }
+  if (setup) { setUmfang(state.prefs.umfang, true); lsSet(LS_UMFANG, state.prefs.umfang); basisClamp(); renderEditor(); state.newAcct = true; if (hmS.open) homeClose(); toast(`${ks.length === 1 ? 'Klasse' : ks.length + ' Klassen'} eingerichtet · über „+ Neue Stunde“ oben gibt es Vorlagen`); setTimeout(() => tourMaybe(), 900); }
   else if (d.single) { const nk = ks.find(x => !oldIds.has(x.id)); toast(nk ? `„${nk.label}“ in ${FAECHER[nk.fach].label} angelegt` : 'Klasse angelegt'); }
   else { const other = ks.filter(k => !oldIds.has(k.id) && k.fach !== curF); toast(other.length && !d.wantFach ? `„${other[0].label}“ steht im Fach ${FAECHER[other[0].fach].label}. Wechseln über „${FAECHER[curF].label}“ oben neben dem Titel.` : 'Klassen gespeichert'); }
   if (!setup && d.wantFach) { const nk = d.single && d.rows[0] ? ks.find(x => !oldIds.has(x.id) && x.fach === d.wantFach) : null; const k = nk || KLASSEN.find(x => x.fach === d.wantFach); if (k) switchKlasse(k.id); }

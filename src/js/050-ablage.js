@@ -310,39 +310,4 @@ function rlpJump(i) {
   rlpDraw(h.p).then(() => { rpv.pages.forEach((_, j) => rlpMarks(j + 1)); const m = x.el.querySelector('.rlp-mk.cur'); host.scrollTop = x.el.offsetTop - host.offsetTop + (m ? m.offsetTop - host.clientHeight / 3 : 0); });
   const hn = document.getElementById('rlp-hn'); if (hn) hn.textContent = `${rpv.hi + 1} von ${rpv.hits.length}`;
 }
-// Einmaliger Hinweis auf Neues: erscheint beim nächsten Laden genau einmal
-const LS_NEWS = 'abw.news', NEWS_ID = 'kollegium-2026-11';
-function newsMaybe() {
-  if (DG_VIEW || MAPPE_LOCK || String(lsGet(LS_NEWS) || '') === NEWS_ID) return;
-  if (!state.klReady || state.needSetup) { setTimeout(newsMaybe, 1500); return; }
-  if (state.newAcct) { lsSet(LS_NEWS, NEWS_ID); return; }
-  if (state.dlg || state.libOpen || document.querySelector('.pr-ov, #rlpv, .nw-ov')) { setTimeout(newsMaybe, 1500); return; }
-  const box = document.createElement('div'); box.className = 'nw-ov'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'nw-t');
-  box.innerHTML = `<div class="nw-scrim" data-nw="x"></div><div class="nw-card">
-    <div class="nw-art" aria-hidden="true"><svg viewBox="0 0 320 150" fill="none">
-      <defs><linearGradient id="nwg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity=".04"/></linearGradient></defs>
-      <circle class="nw-dot d1" cx="44" cy="34" r="5" fill="#FDE68A"/><circle class="nw-dot d2" cx="276" cy="28" r="4" fill="#fff"/><circle class="nw-dot d3" cx="290" cy="112" r="6" fill="#FDE68A" opacity=".8"/><circle class="nw-dot d1" cx="30" cy="118" r="3" fill="#fff"/>
-      <g class="nw-book"><path d="M58 40h120a14 14 0 0 1 14 14v40a14 14 0 0 1-14 14H104l-28 22v-22H58a14 14 0 0 1-14-14V54a14 14 0 0 1 14-14z" fill="url(#nwg)" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
-        <path d="M66 62h96M66 78h70" stroke="#fff" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/>
-        <path d="M206 64h50a12 12 0 0 1 12 12v32a12 12 0 0 1-12 12h-6v18l-22-18h-22a12 12 0 0 1-12-12V76a12 12 0 0 1 12-12z" fill="url(#nwg)" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
-        <path d="M216 86h38" stroke="#FDE68A" stroke-width="6" stroke-linecap="round"/></g>
-      <g class="nw-lens"><circle cx="150" cy="118" r="13" fill="#E0A526"/><circle cx="150" cy="118" r="9" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.6"/><path d="M142 128l-4 14 6-3 3 5 3-12M158 128l4 14-6-3-3 5-3-12" fill="#E0A526" opacity=".85"/></g>
-    </svg><span class="nw-badge">Neu</span></div>
-    <div class="nw-in"><h2 id="nw-t">Neu: das Lehrerzimmer</h2>
-      <p class="nw-lead">Das LehrWerk wird zum Treffpunkt fürs Kollegium. Oben in der Leiste öffnen die Sprechblasen das <b class="nw-k">Lehrerzimmer</b> (am Handy unter ⋯).</p>
-      <ul class="nw-list">
-        <li><i>1</i><span><b>Fragen, Tipps, Austausch.</b> Ein Forum nach Fach und Art sortiert, etwa „Vertretung“ oder „Material gesucht“. Ein roter Zähler zeigt neue Beiträge.</span></li>
-        <li><i>2</i><span><b>Teilen in zwei Schritten.</b> Stunde wählen, dann Klassenstufe und Kategorien. Unter „Geteilte Stunden“ lässt sich danach filtern.</span></li>
-        <li><i>3</i><span><b>Aufsteigen.</b> Wer teilt, wird vom „Abendspender“ zur „Absoluten Lehrlegende“. Ab 50 geteilten Stunden gibt es einen Platz an der Wall of Fame.</span></li>
-      </ul>
-      <div class="nw-acts"><button type="button" class="btn primary" data-nw="go">Lehrerzimmer öffnen</button><button type="button" class="btn" data-nw="tour">Kurze Tour</button><button type="button" class="btn" data-nw="x">Später</button></div></div></div>`;
-  document.body.appendChild(box);
-  const close = go => { lsSet(LS_NEWS, NEWS_ID); box.classList.add('out'); setTimeout(() => box.remove(), 220); document.removeEventListener('keydown', onK, true);
-    const b = $('#btn-forum'); if (b) { b.classList.add('nw-pulse'); setTimeout(() => b.classList.remove('nw-pulse'), 4200); }
-    if (go === 'go') setTimeout(() => forumOpen(), 230); if (go === 'tour') setTimeout(tourStart, 260); };
-  const onK = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(false); } };
-  document.addEventListener('keydown', onK, true);
-  box.addEventListener('click', e => { const a = e.target.closest('[data-nw]'); if (a) close(a.dataset.nw); });
-  setTimeout(() => { const g = box.querySelector('[data-nw="go"]'); if (g) g.focus(); }, 60);
-}
 
