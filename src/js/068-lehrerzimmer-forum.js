@@ -351,7 +351,7 @@ function authMsg(err) {
 /* Anmeldung ist Pflicht: solange Online-Ablage verfügbar und niemand angemeldet ist, bleibt nur das Anmeldefenster */
 const loginForced = () => !!(store.sb && !store.user && backend && backend.kind === 'local');
 function openDlg(mode) { if (!store.sb) return; state.dlg = { mode, email: (state.dlg && state.dlg.email) || '' }; renderDlg(); }
-function closeDlg() { const d = state.dlg; if (d && d.mode === 'klassen' && d.setup) return; if (d && d.mode === 'login' && loginForced()) return; if (d && d.mode === 'ocr') { ocrRun++; ocrStop(); if (d.url) URL.revokeObjectURL(d.url); } if (d && d.mode === 'dg') dgRead(); if (d && d.mode === 'out' && !d.done && d.orig) { state.dlg = null; outApply(d.orig); renderOut(); } state.dlg = null; renderDlg(); if (d && d.mode === 'login') setTimeout(() => maybeSetup(true), 0); }
+function closeDlg() { const d = state.dlg; if (d && ((d.mode === 'klassen' && d.setup) || (d.mode === 'umf' && d.then === 'setup'))) return; if (d && d.mode === 'login' && loginForced()) return; if (d && d.mode === 'ocr') { ocrRun++; ocrStop(); if (d.url) URL.revokeObjectURL(d.url); } if (d && d.mode === 'dg') dgRead(); if (d && d.mode === 'out' && !d.done && d.orig) { state.dlg = null; outApply(d.orig); renderOut(); } state.dlg = null; renderDlg(); if (d && d.mode === 'login') setTimeout(() => maybeSetup(true), 0); }
 /* ---------- Geändert auf einem anderen Gerät ---------- */
 function conflictHTML() {
   const t = new Date(state.dlg.remote).toLocaleString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });

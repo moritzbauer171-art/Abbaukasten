@@ -30,7 +30,7 @@ function applyKlassen() {
   renderTabs(); if (state.libOpen) renderLib();
 }
 // Ohne Anmeldung, aber mit Online-Ablage: erst anmelden lassen (die Einrichtung folgt nur für neue Konten)
-function maybeSetup(afterLogin) { if (COMPANION_PAGE()) return; if (!state.klReady || !state.needSetup || state.dlg) return; if (!afterLogin && store.sb && !store.user) { openDlg('login'); return; } openKlassen(true); }
+function maybeSetup(afterLogin) { if (COMPANION_PAGE()) return; if (!state.klReady || !state.needSetup || state.dlg) return; if (!afterLogin && store.sb && !store.user) { openDlg('login'); return; } umfAsk('setup'); }
 function openKlassen(setup, addFach) {
   const rows = (setup || addFach ? [] : KLASSEN).map(k => ({ ...k }));
   if (addFach) rows.push(normKlasse({ id: 'k-' + uid(), label: '', course: FAECHER[addFach].course, school: (KLASSEN.find(x => x.fach === addFach) || KLASSEN[KLASSEN.length - 1] || {}).school || '', accent: ({ deutsch: 'tinte', gp: 'wein', bio: 'petrol', en: 'wein', es: 'graphit' })[addFach] || Object.keys(ACCENTS)[FACH_ORDER.indexOf(addFach) % Object.keys(ACCENTS).length], anrede: (KLASSEN[KLASSEN.length - 1] || {}).anrede, fach: addFach }, rows.length));
@@ -69,7 +69,6 @@ function klassenHTML() {
     ${d.setup ? `<label class="f"><span>Deine Schule</span><input class="inp" id="kl-school" value="${esc(d.school || '')}" placeholder="z. B. Musterschule Berlin" maxlength="80"></label>` : ''}
     <div class="kl-list">${d.rows.map(row).join('')}</div>
     <button type="button" class="link" data-act="kl-add">+ Weitere Klasse</button>
-    ${d.setup ? `<div class="f kl-umf"><span>Wie viel soll LehrWerk zeigen?</span><div class="kl-umfo" role="radiogroup" aria-label="Funktionsumfang">${[['basis', 'Basis', 'Arbeitsblätter und die Präsentation dazu. Übersichtlich für den Einstieg.'], ['experte', 'Experte', 'Alles: dazu Stundenplanung mit Zeiten und Verlaufsplan, Tafelbilder, Karten, Druck-Extras, Startseite und Board.']].map(([v, l, t]) => `<button type="button" role="radio" class="kl-uo" data-act="kl-umf" data-v="${v}" aria-checked="${(d.umf || 'basis') === v}"><b>${l}</b><small>${t}</small></button>`).join('')}</div><small class="hint">Lässt sich jederzeit ändern: Einstellungen ⚙ → App → Funktionsumfang.</small></div>` : ''}
     <div class="err" id="dlg-err" role="alert"></div><div class="ok" id="dlg-ok" role="status" hidden></div>
     <div class="row"><button class="btn primary" type="button" data-act="kl-save">${d.setup ? 'Los geht’s' : 'Fertig'}</button>${d.setup ? '' : '<button class="btn" type="button" data-act="dlg-close">Abbrechen</button>'}</div>${d.setup ? '<p class="copy-l">LehrWerk · © 2026 Moritz Bauer</p>' : ''}`;
 }

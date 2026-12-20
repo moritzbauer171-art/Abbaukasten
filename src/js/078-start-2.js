@@ -299,6 +299,7 @@ function boot() {
     if (act === 'help') { state.dlg = { mode: 'help' }; renderDlg(); }
     if (act === 'rlp-view') rlpOpen();
     if (act === 'settings') openSettings();
+    if (act === 'umf-open') umfAsk();
     if (act === 'umfang') { setUmfang(a.dataset.v); toast(a.dataset.v === 'basis' ? 'Basis: nur Arbeitsblätter und die Präsentation dazu. Stundenplanung, Tafelbilder, Druck-Extras, Startseite und Board sind ausgeblendet. Gelöscht wird nichts.' : 'Experte: alle Funktionen.'); }
     if (act === 'pdf') exportPDF();
     if (act === 'docx') exportDOCX();

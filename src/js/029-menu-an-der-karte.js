@@ -10,7 +10,7 @@ function renderMenu() {
   root.innerHTML = `<div class="mn" id="mn" role="menu">
     ${(() => { const L = state.sheet.blocks; const i = L.findIndex(x => x.id === o.bid); return i < 0 ? '' : `<button type="button" role="menuitem" data-mn="up"${i === 0 ? ' disabled' : ''}>Nach oben</button><button type="button" role="menuitem" data-mn="down"${i === L.length - 1 ? ' disabled' : ''}>Nach unten</button><hr>`; })()}
     <button type="button" role="menuitem" data-mn="dup">Duplizieren</button>
-    ${PHT_NO.has(b.type) ? '' : `<button type="button" role="menuitem" data-mn="pht">${itPh(b) || itMin(b) ? 'Phase und Zeit ändern' : 'Phase und Zeit festlegen'}</button>`}
+    ${PHT_NO.has(b.type) || (isBasis() && !itPh(b) && !itMin(b)) ? '' : `<button type="button" role="menuitem" data-mn="pht">${itPh(b) || itMin(b) ? 'Phase und Zeit ändern' : 'Phase und Zeit festlegen'}</button>`}
     ${b.type === 'tasks' ? '<button type="button" role="menuitem" data-mn="oph-all">Tipps zu allen Aufgaben vorschlagen</button>' : ''}
     ${b.type === 'pagebreak' ? '' : '<button type="button" role="menuitem" data-mn="snip">In der Sammlung speichern</button>'}
     ${state.sheet.meta.levelsOn && b.type !== 'pagebreak' ? `<hr><small>Niveau</small>${Object.entries(LV).map(([k, x]) => `<button type="button" role="menuitemcheckbox" aria-checked="${!Array.isArray(b.lv) || b.lv.includes(k)}" data-mn="lv" data-v="${k}">${x.sym} ${x.name}</button>`).join('')}` : ''}

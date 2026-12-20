@@ -8,6 +8,8 @@ function anredeGuess(label, stufe) {
   const m = L.match(/(?:^|\D)(\d{1,2})(?!\d)/); if (m) return +m[1] >= 11 ? 'sie' : 'du';
   return 'du';
 }
+// Oberstufe (Grundkurs, Q1–Q4, Klasse 11 und höher): keine Grundschul-Übungen in der Bausteinliste
+const isSek2 = kl => { const k = KL(kl || (state.sheet ? state.sheet.klasse : state.klasse)); return k.stufe !== 'gs' && anredeGuess(k.label + ' ' + (k.course || ''), k.stufe) === 'sie'; };
 const jgGuess = label => { const m = String(label || '').match(/(?:^|\D)([1-6])(?!\d)/); return m ? +m[1] : 0; };
 // Lineaturen: Ober-, Mittel- und Unterband in mm, Abstand zur nächsten Zeile
 const LIN = {

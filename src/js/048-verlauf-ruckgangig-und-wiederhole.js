@@ -131,6 +131,7 @@ function onClick(e) {
   if (act === 'bk-open') { bkOpen(); return; }
   if (act === 'ol-go') { olGo(a.dataset.ob); return; }
   if (act === 'bk-close') { state.insAt = null; bkClose(); return; }
+  if (act === 'bk-all') { state.bkAll = !state.bkAll; const l = $('#bk-list'); if (l) l.innerHTML = bkList(); else renderEditor(); return; }
   if (a.dataset.bkArea) { state.bkOpen = false; state.bkQ = ''; const ar = a.dataset.bkArea; if (ar !== (state.area || 'blatt')) { state.area = ar; state.out = areaOutFor(ar); if (ar === 'extras' && a.dataset.act === 'st-new') state.out = 'exit'; } }
   const card = a.closest('[data-bid]'); const bid = card && card.dataset.bid;
   const blocks = state.sheet.blocks; const idx = blocks.findIndex(b => b.id === bid); const b = blocks[idx];

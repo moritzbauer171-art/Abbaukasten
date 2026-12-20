@@ -50,7 +50,7 @@ function designEditor(m) {
   const tile = ([k, x]) => `<button type="button" class="dz" data-act="design" data-v="${k}" aria-pressed="${d === k}"><span class="dz-p dz-${k}" aria-hidden="true">${DZ_PREV[k]}</span><b>${x.label}</b></button>`;
   const gs = isGS() || DESIGNS[d].gs; const E = Object.entries(DESIGNS);
   const more = state.dzMore || !!DESIGNS[d].more, X = E.filter(([, x]) => x.more);
-  const moreH = more ? `<small class="dz-h">Weitere Designs</small>${X.map(tile).join('')}<button type="button" class="dz-more" data-act="dz-more" aria-expanded="true">Weniger anzeigen</button>` : `<button type="button" class="dz-more" data-act="dz-more" aria-expanded="false">Mehr Designs (${X.length}) …</button>`;
+  const moreH = isBasis() && !DESIGNS[d].more ? '' : more ? `<small class="dz-h">Weitere Designs</small>${X.map(tile).join('')}<button type="button" class="dz-more" data-act="dz-more" aria-expanded="true">Weniger anzeigen</button>` : `<button type="button" class="dz-more" data-act="dz-more" aria-expanded="false">Mehr Designs (${X.length}) …</button>`;
   const base = E.filter(([, x]) => !x.gs && !x.more);
   const tiles = (gs ? `<small class="dz-h">Für die Grundschule</small>${E.filter(([, x]) => x.gs).map(tile).join('')}<small class="dz-h">Weitere</small>${base.map(tile).join('')}` : base.map(tile).join('')) + moreH;
   let opts = '';

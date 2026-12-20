@@ -1305,6 +1305,27 @@ body{transition:background-color .3s,border-color .25s}
 }
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 
+/* Basis: nur Arbeitsblatt und Präsentation – Rahmenlehrplan, Tafel und Lehrerzimmer oben ausblenden */
+body.basis #btn-rlp,body.basis #btn-tafel,body.basis #btn-forum{display:none!important}
+/* Wahl Basis / Experte */
+.umf-lead{color:var(--muted);margin:-4px 0 14px}
+.umf-g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:620px){.umf-g{grid-template-columns:1fr}}
+.umf-c{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:16px 16px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);cursor:pointer;font:inherit;transition:border-color .15s,box-shadow .15s,transform .15s}
+.umf-c:hover{border-color:var(--tinte);transform:translateY(-1px)}
+.umf-c[aria-checked="true"]{border-color:var(--tinte);box-shadow:0 0 0 3px color-mix(in srgb,var(--tinte) 20%,transparent)}
+.umf-i{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--tinte) 12%,transparent);color:var(--tinte)}
+.umf-i svg{width:24px;height:24px}
+.umf-c b{font-size:17px}
+.umf-c>small{color:var(--muted);font-size:13px;margin-top:-3px}
+.umf-c ul{margin:4px 0 0;padding-left:18px;font-size:13px;line-height:1.45;color:var(--ink)}
+.umf-c li i{font-style:normal;font-weight:700;color:var(--tinte)}
+.umf-go{margin-top:auto;padding-top:10px;font-weight:700;font-size:13.5px;color:var(--tinte)}
+.umf-c[aria-checked="true"] .umf-go{background:var(--tinte);color:var(--tinte-ink);padding:7px 12px;border-radius:9px;margin-top:10px}
+.umfang-chip{cursor:pointer;background:transparent;margin-right:6px;align-self:center}
+.umfang-chip:hover{color:var(--ink);border-color:var(--tinte)}
+.umfang-chip.exp{color:var(--tinte);border-color:color-mix(in srgb,var(--tinte) 40%,transparent)}
+@media (max-width:760px){.umfang-chip{display:none!important}}
 /* =================== DAS BLATT (Papier, mm-genau) =================== */
 .page{width:210mm;height:297mm;padding:14mm 18mm 0 18mm;background:var(--paper);color:var(--paper-ink);font-family:var(--f-ui);font-size:10.5pt;line-height:1.42;overflow:hidden;position:relative;-webkit-font-smoothing:antialiased}
 .page *{box-sizing:border-box}
@@ -3767,6 +3788,26 @@ html[data-prvt]::view-transition-old(root){display:none}html[data-prvt]::view-tr
 .ps-set-h small{color:var(--muted)}
 .ps-set .ps-lab{--acc:var(--accent,#2B45B8);display:inline-flex;align-items:center;gap:5px;padding:2px 8px 2px 6px;border:1.5px solid var(--acc);border-radius:5px;color:var(--acc);font:700 11px/1.3 system-ui;letter-spacing:.05em;text-transform:uppercase}
 .ps-set .ps-lab svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bk-all{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:10px 0 2px;padding:9px 12px;border:1px dashed var(--line);border-radius:10px;background:transparent;color:var(--accent);font:600 13px/1.2 inherit;cursor:pointer}
+.bk-all:hover{background:var(--hover,rgba(0,0,0,.04));border-style:solid}
+.bk-all small{color:var(--muted);font-weight:500}
+/* Aufgabenkarte: Sozialform und Arbeitsform in einem ruhigen Kasten mit Beschriftung, Rakete prominent oben */
+.tk-meta{display:flex;flex-direction:column;gap:5px;padding:8px 10px 9px;border-radius:9px;background:var(--panel-2,rgba(120,130,150,.07));border:1px solid var(--line)}
+.tk-l+.soz,.tk-l+.tk-arbw{margin-bottom:3px}
+.tk-l{font-size:10.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.tk-meta .soz{gap:5px}
+.tk-meta .soz button{padding:3px 8px;border-radius:8px}
+.tk-arbw{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-width:0}
+.tk-meta .soz.arb{gap:4px}
+.tk-meta .soz.arb button{width:30px;height:28px;padding:0;justify-content:center;border-radius:7px}
+.tk-meta .soz.arb button svg{width:18px;height:18px}
+.tk-meta .arb-sel{font-size:11.5px;color:var(--tinte);font-weight:600}
+.tk-rk{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;height:28px;padding:0 10px 0 8px;border:1.5px solid var(--line-strong);border-radius:999px;background:var(--field);color:var(--muted);font:600 12.5px/1 inherit;cursor:pointer}
+.tk-rk .rk-i{width:16px;height:16px}
+.tk-rk:hover{color:var(--ink);border-color:#E08A1E}
+.tk-rk.on{background:#E08A1E;border-color:#E08A1E;color:#fff;box-shadow:0 1px 0 rgba(0,0,0,.08)}
+.task-ed{gap:8px;padding:10px}
+@media (max-width:420px){.tk-rk span{display:none}.tk-rk{padding:0 7px}}
 /* ===== Startseite ===== */
 #home-root:empty{display:none}
 .hm{position:fixed;inset:0;z-index:38;background:var(--desk);overflow:auto;-webkit-overflow-scrolling:touch;contain:layout paint}
@@ -4278,6 +4319,7 @@ body.home-on{overflow:hidden}
 <div id="app">
   <header class="bar">
     <div class="brand"><div class="brand-t"><b class="logo" aria-label="LehrWerk"><svg class="logo-i" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5" fill="currentColor"/><path d="M7.2 16.8 13.9 10.1M13.9 10.1l2.6-2.6a1.3 1.3 0 0 1 1.8 0l.0 0a1.3 1.3 0 0 1 0 1.8l-2.6 2.6M7.2 16.8l-.6 1.9 1.9-.6" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="17.6" cy="6.4" r="1.6" fill="#F5B400"/></svg><span class="logo-l">Lehr</span><span class="logo-w">Werk</span></b><small class="brand-c">© 2026 Moritz Bauer</small></div><button type="button" class="fach-btn" id="btn-fach" aria-haspopup="true" aria-expanded="false" title="Fach wechseln"><span>Deutsch</span><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg></button><div class="fach-pop" id="fach-pop" hidden></div></div>
+    <button type="button" class="umfang-chip" id="umfang-chip" data-act="umf-open" title="Funktionsumfang wechseln: Basis oder Experte"></button>
     <nav class="crumbs" id="crumbs" aria-label="Wo du gerade bist">
       <button type="button" class="cr" id="cr-kl" data-mmk="kl" aria-haspopup="true" aria-expanded="false" title="Klasse wechseln"></button><i class="cr-sep" aria-hidden="true">›</i>
       <button type="button" class="cr" id="cr-st" data-mmk="st" aria-haspopup="true" aria-expanded="false" title="Stunde wechseln"></button><i class="cr-sep" aria-hidden="true">›</i>
@@ -4370,7 +4412,7 @@ body.home-on{overflow:hidden}
 (() => {
 'use strict';
 
-const LW_BUILD = '58b023d68a';
+const LW_BUILD = '4f995f713a';
 /* ================= Grundlagen ================= */
 const MMPX = 96 / 25.4;
 // Digitale Fassung per Link (…/#d=ID): Die Seite zeigt nur das Blatt für Schülerinnen und Schüler
@@ -5566,7 +5608,7 @@ function designEditor(m) {
   const tile = ([k, x]) => `<button type="button" class="dz" data-act="design" data-v="${k}" aria-pressed="${d === k}"><span class="dz-p dz-${k}" aria-hidden="true">${DZ_PREV[k]}</span><b>${x.label}</b></button>`;
   const gs = isGS() || DESIGNS[d].gs; const E = Object.entries(DESIGNS);
   const more = state.dzMore || !!DESIGNS[d].more, X = E.filter(([, x]) => x.more);
-  const moreH = more ? `<small class="dz-h">Weitere Designs</small>${X.map(tile).join('')}<button type="button" class="dz-more" data-act="dz-more" aria-expanded="true">Weniger anzeigen</button>` : `<button type="button" class="dz-more" data-act="dz-more" aria-expanded="false">Mehr Designs (${X.length}) …</button>`;
+  const moreH = isBasis() && !DESIGNS[d].more ? '' : more ? `<small class="dz-h">Weitere Designs</small>${X.map(tile).join('')}<button type="button" class="dz-more" data-act="dz-more" aria-expanded="true">Weniger anzeigen</button>` : `<button type="button" class="dz-more" data-act="dz-more" aria-expanded="false">Mehr Designs (${X.length}) …</button>`;
   const base = E.filter(([, x]) => !x.gs && !x.more);
   const tiles = (gs ? `<small class="dz-h">Für die Grundschule</small>${E.filter(([, x]) => x.gs).map(tile).join('')}<small class="dz-h">Weitere</small>${base.map(tile).join('')}` : base.map(tile).join('')) + moreH;
   let opts = '';
@@ -5705,6 +5747,8 @@ function anredeGuess(label, stufe) {
   const m = L.match(/(?:^|\D)(\d{1,2})(?!\d)/); if (m) return +m[1] >= 11 ? 'sie' : 'du';
   return 'du';
 }
+// Oberstufe (Grundkurs, Q1–Q4, Klasse 11 und höher): keine Grundschul-Übungen in der Bausteinliste
+const isSek2 = kl => { const k = KL(kl || (state.sheet ? state.sheet.klasse : state.klasse)); return k.stufe !== 'gs' && anredeGuess(k.label + ' ' + (k.course || ''), k.stufe) === 'sie'; };
 const jgGuess = label => { const m = String(label || '').match(/(?:^|\D)([1-6])(?!\d)/); return m ? +m[1] : 0; };
 // Lineaturen: Ober-, Mittel- und Unterband in mm, Abstand zur nächsten Zeile
 const LIN = {
@@ -5882,7 +5926,7 @@ const UMF = { basis: false };
 function setUmfang(v, quiet) {
   UMF.basis = v === 'basis'; const basis = UMF.basis; document.body.classList.toggle('basis', basis);
   document.querySelectorAll('[data-act="umfang"]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === (basis ? 'basis' : 'experte'))));
-  const uc = document.getElementById('umfang-chip'); if (uc) uc.textContent = basis ? 'Basis' : '';
+  const uc = document.getElementById('umfang-chip'); if (uc) { uc.textContent = basis ? 'Basis' : 'Experte'; uc.classList.toggle('exp', !basis); }
   if (!quiet) { lsSet(LS_UMFANG, basis ? 'basis' : 'experte'); if (state.prefs && state.klReady && state.prefs.umfang !== (basis ? 'basis' : 'experte')) { state.prefs.umfang = basis ? 'basis' : 'experte'; savePrefs(); } }
   if (!quiet) { if (basis && state.area === 'start') state.area = 'blatt'; basisClamp(); state.insAt = null; closeGloss(); closeZl(); closeMenu(); renderEditor(); clearTimeout(renderTimer); renderPreview(); }
 }
@@ -5894,6 +5938,25 @@ function basisClamp() {
   if (!['einst', 'blatt', 'pres'].includes(state.area)) state.area = 'blatt'; if (!BASIS_OUTS.includes(state.out)) state.out = state.area === 'pres' ? 'pres' : 'blatt';
 }
 
+
+// Zentrale Wahl nach dem Anmelden (und über den Chip oben): Basis oder Experte
+function umfAsk(then) { state.dlg = { mode: 'umf', then: then || '', pick: isBasis() || then === 'setup' ? 'basis' : 'experte' }; renderDlg(); }
+function umfHTML() {
+  const d = state.dlg, ic = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+  const card = (v, t, sub, icon, L, cta) => `<button type="button" class="umf-c" role="radio" data-act="umf-pick" data-v="${v}" aria-checked="${d.pick === v}"><span class="umf-i">${ic(icon)}</span><b>${t}</b><small>${sub}</small><ul>${L.map(x => `<li>${x}</li>`).join('')}</ul><span class="umf-go">${cta}</span></button>`;
+  return `<h2 id="dlg-t">Wie möchtest du mit LehrWerk arbeiten?</h2>
+    <p class="umf-lead">Du kannst jederzeit wechseln: oben über den Knopf neben dem Logo oder unter Einstellungen → App. Gelöscht wird dabei nichts.</p>
+    <div class="umf-g" role="radiogroup" aria-label="Funktionsumfang">
+      ${card('basis', 'Basis', 'Arbeitsblätter und die Präsentation dazu', '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 8h7M8.5 11.5h7M8.5 15h4"/>', ['Material, Aufgaben, Infokästen und Bilder', 'Erwartungen und Tipps, Lehrerfassung', 'Präsentieren am Beamer, PDF, Word, PowerPoint', '<i>So geht’s:</i> Material einfügen → Aufgaben schreiben → präsentieren oder ausgeben'], 'Mit Basis starten')}
+      ${card('experte', 'Experte', 'Alles, was LehrWerk kann', '<path d="M4 20h16M6 16V9M10 16V5M14 16v-6M18 16V7"/>', ['Alles aus Basis', 'Stundenplanung mit Zeiten und Verlaufsplan', 'Tafelbilder, Tafelkarten, Druck-Extras, Exit-Tickets', 'Startseite, Board, Standards, Gruppen und Niveaus'], 'Mit Experte arbeiten')}
+    </div>`;
+}
+function umfPick(v) {
+  const d = state.dlg; if (!d || d.mode !== 'umf') return; const then = d.then;
+  if (then === 'setup') { openKlassen(true); if (state.dlg) state.dlg.umf = v; renderDlg(); return; }
+  state.dlg = null; renderDlg(); if ((v === 'basis') !== isBasis() || !(state.prefs && state.prefs.umfang)) setUmfang(v);
+  toast(v === 'basis' ? 'Basis: Arbeitsblätter und die Präsentation dazu.' : 'Experte: alle Werkzeuge sind sichtbar.');
+}
 /* ================= Stunde: ein oder mehrere Arbeitsblätter =================
    Das gespeicherte Dokument ist die Stunde. Das aktive AB liegt wie bisher in meta (nr, title, topic, dg, paper), blocks und zrefs;
    weitere ABs liegen in abs[k] (aktives Fach: { id, active: true }). Kurs, Design, Anrede, Tafelkarten, Verlaufsplan usw. gelten für die ganze Stunde. */
@@ -5927,6 +5990,7 @@ const stBlocks = () => stABs().flatMap(x => x.blocks);
 const abLabel = (m, k) => (String(m.nr || '').trim() ? 'AB ' + m.nr : 'AB ' + (k + 1));
 // Zeit der Stunde, gut sichtbar unter dem Titel: Zeitfenster der Schule als Knöpfe, sonst Beginn + Länge
 function stZeitHTML() {
+  if (isBasis()) return '';
   const m = state.sheet.meta, vp = vpOf(), Z = zeitenOf(m.school).filter(z => z.s && z.e), len = Number(m.lesson) || 45, s = hm(vp.start), ok = Number.isFinite(s);
   return `<div class="st-zeit" role="group" aria-label="Zeit der Stunde"><div class="st-zh"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 5.5V10l3 2"/></svg><b>${ok ? `${hmFmt(s)}–${hmFmt(s + len)} Uhr` : 'Zeit der Stunde'}</b><span>${len} Min.</span></div>
     <div class="st-zr">${Z.map(z => `<button type="button" class="st-zc" data-act="stz-slot" data-z="${esc(z.id)}" aria-pressed="${vp.slot === z.id}"><b>${esc(z.l || '')}</b><i>${esc(z.s)}–${esc(z.e)}</i></button>`).join('')}
@@ -6401,7 +6465,7 @@ function settingsHTML() {
       ${basis ? '' : '<small class="hint">Gruppen, Stundenziel und Stundenlänge stellst du im Bereich <button class="link" type="button" data-act="area-set" data-v="stunde">Stunde</button> ein.</small>'}
     </div></div>`;
   else if (tab === 'blatt') c = `<div class="card set-card" data-bid="meta"><div class="card-b">
-      <div class="f"><span>Art</span><div class="seg sm" role="group" aria-label="Art des Blatts"><button type="button" data-act="mode" data-v="blatt" aria-pressed="${!isK}">Arbeitsblatt</button><button type="button" data-act="mode" data-v="klausur" aria-pressed="${isK}">Klausur</button></div></div>
+      <div class="f x-pro${isK ? ' used' : ''}"><span>Art</span><div class="seg sm" role="group" aria-label="Art des Blatts"><button type="button" data-act="mode" data-v="blatt" aria-pressed="${!isK}">Arbeitsblatt</button><button type="button" data-act="mode" data-v="klausur" aria-pressed="${isK}">Klausur</button></div></div>
       <div class="row">${fSelect('lineStep', 'Zeilenzählung', m.lineStep, [[5, 'jede 5. Zeile'], [1, 'jede Zeile']])}</div>
       <div class="chks">${isK ? '' : fCheck('showName', 'Namensfeld', m.showName) + fCheck('showDate', 'Datumsfeld', m.showDate)}${fCheck('showAFB', 'AFB neben Aufgaben drucken', m.showAFB) + fCheck('noHy', 'Keine Silbentrennung in Materialtexten', m.noHy)}<span class="x-wrap x-pro${m.showMin ? ' used' : ''}">${fCheck('showMin', 'Bearbeitungszeit neben Aufgaben drucken', m.showMin)}</span>${fCheck('opBold', 'Operatoren fett', m.opBold !== false)}</div>
       <small class="hint">Gilt für ${state.sheet.abs ? 'alle Arbeitsblätter der Stunde' : 'das Arbeitsblatt'}.</small>
@@ -6412,20 +6476,20 @@ function settingsHTML() {
       ${zeitSchulen().map(sch => { const L = zeitenOf(sch); return `<div class="zt-sch"><b>${esc(sch)}</b>${L.length ? `<div class="zt-list">${L.map((z, i) => { const d = hm(z.e) - hm(z.s); return `<div class="zt-row"><input type="text" data-zt="${esc(sch)}|${i}|l" value="${esc(z.l)}" placeholder="Bezeichnung, z. B. 1./2. Stunde" aria-label="Bezeichnung"><input type="time" data-zt="${esc(sch)}|${i}|s" value="${esc(z.s)}" aria-label="Beginn"><span>bis</span><input type="time" data-zt="${esc(sch)}|${i}|e" value="${esc(z.e)}" aria-label="Ende"><small class="zt-d">${d > 0 ? d + ' Min.' : ''}</small><button class="ib" type="button" data-act="zt-del" data-sch="${esc(sch)}" data-i="${i}" title="Entfernen" aria-label="Entfernen">${I.x}</button></div>`; }).join('')}</div>` : '<small class="hint">Noch keine Zeiten.</small>'}<button class="link" type="button" data-act="zt-add" data-sch="${esc(sch)}">+ Zeitfenster</button></div>`; }).join('')}
     </div></div>`;
   else if (tab === 'pres') c = `<div class="card set-card"><div class="card-b">
-      <label class="chk"><input type="checkbox" data-uhr${uhrOn() ? ' checked' : ''}><span>Timer nach der Uhr: Arbeitsphasen enden zur geplanten Uhrzeit, wenn die Stunde einen Beginn hat</span></label>
+      <div class="x-wrap x-pro"><label class="chk"><input type="checkbox" data-uhr${uhrOn() ? ' checked' : ''}><span>Timer nach der Uhr: Arbeitsphasen enden zur geplanten Uhrzeit, wenn die Stunde einen Beginn hat</span></label>
       <small class="hint">Die Endzeit ergibt sich aus Beginn, Länge und den Minuten der Bausteine. Steht bei einem Baustein „fertig bis“, gilt diese Uhrzeit als fester Punkt; sonst ist das Stundenende der feste Punkt. Beginnt eine Phase später, wird sie kürzer, damit das Folgende noch passt. Außerhalb der Stundenzeit zählen die Timer wie bisher nur die Minuten herunter. Bei 30 % Restzeit wird der Timer auf der Folie orange.</small>
       <label class="chk"><input type="checkbox" data-prph${m.presPhase === false ? '' : ' checked'}><span>Phasenleiste unten auf den Folien (aus den Phasen der Aufgaben)</span></label>
-      <div class="f"><span>Schrift der Phasenleiste</span><div class="seg sm" role="group" aria-label="Schriftgröße der Phasenleiste">${Object.entries(PH_SIZES).map(([k, v]) => `<button type="button" data-act="ph-size" data-v="${k}" aria-pressed="${(PH_SIZES[m.presPhSize] ? m.presPhSize : 'm') === k}">${v.label}</button>`).join('')}</div></div>
+      <div class="f"><span>Schrift der Phasenleiste</span><div class="seg sm" role="group" aria-label="Schriftgröße der Phasenleiste">${Object.entries(PH_SIZES).map(([k, v]) => `<button type="button" data-act="ph-size" data-v="${k}" aria-pressed="${(PH_SIZES[m.presPhSize] ? m.presPhSize : 'm') === k}">${v.label}</button>`).join('')}</div></div></div>
       ${ADM.is ? `<div class="f"><span>Folienübergang <small class="vt-own">nur in deinem Konto</small></span><div class="seg sm" role="group" aria-label="Folienübergang">${Object.entries(PR_VT).map(([k, v]) => `<button type="button" data-act="pr-trans" data-v="${k}" aria-pressed="${(state.prefs.trans || 'none') === k}">${v}</button>`).join('')}</div><small>${document.startViewTransition ? 'Morphen lässt Titel, Kopfzeile, Phasenleiste und Timer von Folie zu Folie gleiten, der Rest wird überblendet. Gilt beim Weiterblättern, auch im Beamerfenster.' : 'Dieser Browser kann keine Folienübergänge; in Chrome, Edge und der Windows-App geht es.'}</small></div>` : ''}
       <div class="f"><span>Anzeige des Timers auf den Folien</span><div class="seg sm" role="group" aria-label="Anzeige des Timers">${Object.entries(TM_SHOW).map(([k, v]) => `<button type="button" data-act="tm-show" data-v="${k}" aria-pressed="${tmMode() === k}" title="${v.hint}">${v.label}</button>`).join('')}</div><small>Beides: Restminuten und „bis 10:35“. Nur Endzeit: „bis 10:35“; die Endzeit pulsiert ab 30 % Restzeit und blinkt rot, wenn die Zeit um ist. Vor dem Start steht dort die geplante Dauer, solange die Endzeit noch offen ist. Gilt für alle Stunden.</small></div>
       <div class="f"><span>Größe des Timers auf den Folien</span><div class="seg sm" role="group" aria-label="Größe des Timers">${Object.entries(TM_SIZES).map(([k, v]) => `<button type="button" data-act="tm-size" data-v="${k}" aria-pressed="${tmSize() === k}">${v.label}</button>`).join('')}</div><small>Gilt für alle Stunden, im Browser und in PowerPoint. „klein“ ist so groß wie die übrigen Angaben oben rechts.</small></div>
-      <div class="f"><span>Sicherungen</span>
+      <div class="f x-pro"><span>Sicherungen</span>
         <label class="chk"><input type="checkbox" data-pref="sichLast"${sichLastOn() ? ' checked' : ''}><span>In der Phasenleiste nur die letzte Sicherung der Stunde zeigen; bei den Sicherungen davor bleibt die vorige Phase hervorgehoben</span></label></div>
       <small class="hint">Welche Folien gezeigt werden und die Zeiten je Folie stellst du im Bereich <button class="link" type="button" data-act="area-set" data-v="pres">Präsentation</button> ein.</small>
     </div></div>`;
   else c = `<div class="card set-card"><div class="card-b">
       <div class="f"><span>Funktionsumfang</span><div class="seg sm umfang" role="group" aria-label="Funktionsumfang"><button type="button" data-act="umfang" data-v="basis" aria-pressed="${isBasis()}">Basis</button><button type="button" data-act="umfang" data-v="experte" aria-pressed="${!isBasis()}">Experte</button></div><small>${isBasis() ? '<b>Basis:</b> nur Arbeitsblätter und die Präsentation dazu. Stundenplanung (Ziel, Zeiten, Verlaufsplan), Tafelbilder und Karten, Druck-Extras, Startseite und Board sind ausgeblendet, ebenso Standards, Phase und Zeit, Gruppen und Niveaus, solange sie nicht benutzt werden. Gelöscht wird nichts.' : '<b>Experte:</b> alle Funktionen. Mit „Basis“ bleiben nur Arbeitsblätter und die Präsentation dazu.'}</small></div>
-      <div class="f"><span>Startseite von selbst zeigen</span><div class="seg sm" role="group" aria-label="Startseite von selbst zeigen">${HOME_MODES.map(([v, l]) => `<button type="button" data-act="home-pref" data-v="${v}" aria-pressed="${homeMode() === v}">${l}</button>`).join('')}</div><small class="hint">„Nach einer Pause“: beim ersten Öffnen und wenn die App mindestens drei Stunden zu war. Über das Haus-Symbol kommst du jederzeit hin.</small></div>
+      <div class="f x-pro"><span>Startseite von selbst zeigen</span><div class="seg sm" role="group" aria-label="Startseite von selbst zeigen">${HOME_MODES.map(([v, l]) => `<button type="button" data-act="home-pref" data-v="${v}" aria-pressed="${homeMode() === v}">${l}</button>`).join('')}</div><small class="hint">„Nach einer Pause“: beim ersten Öffnen und wenn die App mindestens drei Stunden zu war. Über das Haus-Symbol kommst du jederzeit hin.</small></div>
       <div class="f"><span>Darstellung</span><div class="seg sm" role="group" aria-label="Darstellung">${[['light', 'Hell'], ['dark', 'Dunkel'], ['auto', 'Wie das Gerät']].map(([v, l]) => `<button type="button" data-act="theme-set" data-v="${v}" aria-pressed="${themePref() === v}">${l}</button>`).join('')}</div></div>
       <div class="f"><span>Ansicht</span><div class="set-chks">
         ${true ? '' : `<button type="button" class="link onecard" data-act="start-pref" aria-pressed="${String(lsGet(LS_START)) !== '0'}"><span class="cb" aria-hidden="true"></span>Beim Öffnen einer Stunde die Übersicht zeigen</button>`}
@@ -6460,10 +6524,13 @@ function extrasHTML(num) {
 // „+ Baustein“: alle Bausteine der Stunde an einem Ort, mit Suche; der Baustein landet in seinem Bereich
 const BK_KW = { material: 'text prosa auszug roman erzählung sachtext zeilennummern', poem: 'lyrik verse strophen', tasks: 'aufgabe arbeitsauftrag operator', match: 'verbinden paare linien', sortieren: 'ordnen kategorien oberbegriffe', info: 'merke tipp definition kasten', phrases: 'satzanfänge schreibhilfe wendungen', tafel: 'sicherung schaubild tafel lückentafelbild', table: 'raster ausfüllen', lines: 'linien schreibzeilen kästchen zeichenfläche', heading: 'zwischentitel', text: 'absatz hinweis einleitung', quote: 'zitat impuls', qr: 'link video', image: 'foto abbildung karikatur grafik', pagebreak: 'neue seite', post: 'social media instagram tiktok x', a3: '' };
 const bkNorm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); // gleiche Länge wie das Original, damit die Markierung sitzt
+// Basis: Kernsatz an Bausteinen, der Rest unter „Alle Bausteine“ (Suche findet immer alle)
+const BK_CORE = new Set(['material', 'poem', 'tasks', 'info', 'quote', 'image', 'table', 'lines', 'heading', 'text', 'pagebreak']);
 function bkItems() {
   const L = []; const basis = isBasis(); const ic = k => typeIcon(k);
   const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-  paletteFor().filter(t => !['step', 'tafel', 'a3'].includes(t.type)).forEach(t => L.push({ g: ['Material', 'Aufgaben und Übungen', 'Gestaltung'][PAL_GRP(t)], ar: 'blatt', label: t.label, desc: t.desc, kw: BK_KW[t.k] || BK_KW[t.type] || '', ic: ic(t.ic), attrs: `data-act="add" data-type="${t.type}" data-pk="${t.k}"` }));
+  const sek2 = isSek2();
+  paletteFor().filter(t => !['step', 'tafel', 'a3'].includes(t.type) && !(sek2 && t.type === 'gsa')).forEach(t => L.push({ core: BK_CORE.has(t.k), g: ['Material', 'Aufgaben und Übungen', 'Gestaltung'][PAL_GRP(t)], ar: 'blatt', label: t.label, desc: t.desc, kw: BK_KW[t.k] || BK_KW[t.type] || '', ic: ic(t.ic), attrs: `data-act="add" data-type="${t.type}" data-pk="${t.k}"` }));
   allSnips().forEach(x => L.push({ g: 'Aus der Sammlung', ar: 'blatt', label: x.name, desc: x.builtin ? 'vorbereitet' : (TYPES[x.type] || {}).label || '', kw: 'sammlung gespeichert', ic: ic(x.type), attrs: `data-act="snip-add" data-id="${esc(x.id)}"` }));
   if (!basis) {
     const SG = { ein: 'Unterrichtsschritt · Einstieg', sich: 'Unterrichtsschritt · Sicherung', end: 'Unterrichtsschritt · Schluss' };
@@ -6487,9 +6554,11 @@ function bkList() {
     return order.map(g => bkGroup(g, L.filter(x => x.g === g), A)).join('');
   }
   if (!L.length) return '<div class="bk-none">Kein Baustein gefunden. Versuch es mit einem anderen Wort, etwa „Tabelle“, „Karten“ oder „Einstieg“.</div>';
+  let moreBtn = '';
+  if (isBasis()) { const nX = L.filter(x => !x.core).length; if (!state.bkAll) L = L.filter(x => x.core); if (nX) moreBtn = `<button type="button" class="bk-all" data-act="bk-all" aria-expanded="${!!state.bkAll}">${state.bkAll ? 'Weniger Bausteine zeigen' : `Alle Bausteine zeigen <small>${nX} weitere</small>`}</button>`; }
   // aktueller Bereich zuerst
   const order = [...new Set([...L.filter(x => x.ar === A).map(x => x.g), ...L.map(x => x.g)])];
-  return order.map(g => bkGroup(g, L.filter(x => x.g === g), A)).join('');
+  return order.map(g => bkGroup(g, L.filter(x => x.g === g), A)).join('') + moreBtn;
 }
 const bkGroup = (g, G, A) => `<div class="bk-g"><small>${esc(g)}${G[0].ar !== A && !isBasis() ? ` <i>→ ${esc(AREA_NAME[G[0].ar])}</i>` : ''}</small><div class="bk-grid">${G.map(x => `<button type="button" class="bk-it" ${x.attrs} data-bk-area="${x.ar}" title="${esc(x.desc)}"><i class="add-ic">${x.ic}</i><span><b>${esc(x.label)}</b><small>${esc(x.desc)}</small></span></button>`).join('')}</div></div>`;
 function bkHTML() {
@@ -6528,11 +6597,9 @@ function cmdItems() {
   C('Befehle', 'Speichern unter …', clk('btn-saveas'), 'Strg ⇧ S', 'kopie');
   C('Befehle', state.fassung === 'lehrer' ? 'Schülerfassung zeigen' : 'Lehrerfassung zeigen', () => { state.fassung = state.fassung === 'lehrer' ? 'schueler' : 'lehrer'; renderEditor(); renderPreview(); }, '', 'lösung erwartung');
   C('Befehle', 'In den Materialien suchen', () => { if (state.out !== 'blatt') setOut && setOut('blatt'); msrToggle(true); }, 'Strg ⇧ F', 'finden wort');
-  C('Befehle', (typeof GLS !== 'undefined' && GLS.on ? 'Vorschläge zum Glossieren ausblenden' : 'Vorschläge zum Glossieren zeigen'), () => glSugSet(!GLS.on), '', 'worterklärung glossar');
+  if (!isBasis()) C('Befehle', (typeof GLS !== 'undefined' && GLS.on ? 'Vorschläge zum Glossieren ausblenden' : 'Vorschläge zum Glossieren zeigen'), () => glSugSet(!GLS.on), '', 'worterklärung glossar');
   C('Befehle', 'Weiteres Arbeitsblatt in dieser Stunde', () => abAdd(), '', 'ab neu');
-  C('Befehle', 'Tafel öffnen', clk('btn-tafel'), '', 'whiteboard stift');
-  C('Befehle', 'Rahmenlehrplan', clk('btn-rlp'), '', 'rlp standards');
-  C('Befehle', 'Lehrerzimmer', clk('btn-forum'), '', 'forum kollegium');
+  if (!isBasis()) { C('Befehle', 'Tafel öffnen', clk('btn-tafel'), '', 'whiteboard stift'); C('Befehle', 'Rahmenlehrplan', clk('btn-rlp'), '', 'rlp standards'); C('Befehle', 'Lehrerzimmer', clk('btn-forum'), '', 'forum kollegium'); }
   C('Befehle', 'Hilfe und Kniffe', clk('btn-help'), '', 'kniffe tour');
   C('Befehle', 'Tastenkürzel', () => keysOpen(), '?', 'shortcuts tasten');
   if (!isBasis()) C('Befehle', 'Startseite', clk('btn-home'), '', 'home');
@@ -10594,7 +10661,7 @@ function renderMenu() {
   root.innerHTML = `<div class="mn" id="mn" role="menu">
     ${(() => { const L = state.sheet.blocks; const i = L.findIndex(x => x.id === o.bid); return i < 0 ? '' : `<button type="button" role="menuitem" data-mn="up"${i === 0 ? ' disabled' : ''}>Nach oben</button><button type="button" role="menuitem" data-mn="down"${i === L.length - 1 ? ' disabled' : ''}>Nach unten</button><hr>`; })()}
     <button type="button" role="menuitem" data-mn="dup">Duplizieren</button>
-    ${PHT_NO.has(b.type) ? '' : `<button type="button" role="menuitem" data-mn="pht">${itPh(b) || itMin(b) ? 'Phase und Zeit ändern' : 'Phase und Zeit festlegen'}</button>`}
+    ${PHT_NO.has(b.type) || (isBasis() && !itPh(b) && !itMin(b)) ? '' : `<button type="button" role="menuitem" data-mn="pht">${itPh(b) || itMin(b) ? 'Phase und Zeit ändern' : 'Phase und Zeit festlegen'}</button>`}
     ${b.type === 'tasks' ? '<button type="button" role="menuitem" data-mn="oph-all">Tipps zu allen Aufgaben vorschlagen</button>' : ''}
     ${b.type === 'pagebreak' ? '' : '<button type="button" role="menuitem" data-mn="snip">In der Sammlung speichern</button>'}
     ${state.sheet.meta.levelsOn && b.type !== 'pagebreak' ? `<hr><small>Niveau</small>${Object.entries(LV).map(([k, x]) => `<button type="button" role="menuitemcheckbox" aria-checked="${!Array.isArray(b.lv) || b.lv.includes(k)}" data-mn="lv" data-v="${k}">${x.sym} ${x.name}</button>`).join('')}` : ''}
@@ -10633,7 +10700,7 @@ function taskExtras(b, i, it) {
   const nT = tipsOf(it).length, hasEh = ehLines(it).length > 0, hasTag = !!String(it.tag || '').trim();
   const mo = moreOn(`t:${b.id}:${i}`);
   const pill = (w, label, filled) => `<button type="button" class="tx${open(w) ? ' on' : ''}${filled ? ' filled' : ''}${w === 'tag' || w === 'rlp' ? ' x-pro' + (filled || open(w) ? ' used' : '') : ''}" data-act="tx" data-i="${i}" data-w="${w}" aria-expanded="${open(w)}">${label}</button>`;
-  let h = `<div class="tx-row"><button type="button" class="tx tx-rk${it.rk ? ' on filled' : ''}" data-act="it-rk" data-i="${i}" aria-pressed="${!!it.rk}" title="Als Raketenaufgabe markieren – Zusatzaufgabe für alle, die schon fertig sind">${RK_SVG}Rakete</button>${pill('eh', 'Erwartung', hasEh)}${pill('tips', nT ? `Tipps ${nT}` : 'Tipps', nT)}${mo ? (pill('tag', hasTag ? 'Etikett: ' + esc(it.tag) : 'Etikett', hasTag)) + (pill('rlp', rlpOf(it).length ? 'Standards · ' + esc(rlpOf(it).map(id => rlpInfo(id).own ? 'eigen' : rlpInfo(id).code).slice(0, 3).join(', ')) + (rlpOf(it).length > 3 ? ' …' : '') : 'Standards', rlpOf(it).length)) + (state.sheet.meta.levelsOn ? pill('lv', 'Niveaus' + (Array.isArray(it.lv) ? ' · ' + it.lv.map(x => LV[x].sym).join(' ') : ''), Array.isArray(it.lv) || String(it.lvb || '').trim() || String(it.lve || '').trim()) : '') : ''}${isK ? `<label class="tx-pts"><span>Gewichtung</span><input type="text" data-k="items.${i}.pts" value="${esc(it.pts || '')}" placeholder="z. B. 30 %"></label>` : ''}${mo ? `<button type="button" class="ck-chip tx-fo x-pro${it.fo ? ' used' : ''}" data-act="it-fo" data-i="${i}" aria-pressed="${!!it.fo}" title="${it.fo ? 'Steht nur in Präsentation und PowerPoint, nicht auf dem Arbeitsblatt. Anklicken, um sie wieder aufs Blatt zu nehmen.' : 'Nur auf der Folie zeigen, nicht auf dem Arbeitsblatt (etwa für mündliche Aufträge oder die Besprechung). Die Aufgaben auf dem Blatt werden ohne sie nummeriert.'}"><span class="cbx" aria-hidden="true"></span>Nur auf der Folie</button>${it.fo ? '' : `<button type="button" class="ck-chip tx-dg x-pro${it.noDg ? ' used' : ''}" data-act="it-dg" data-i="${i}" aria-pressed="${!it.noDg}" title="${it.noDg ? 'In der digitalen Fassung gibt es zu dieser Aufgabe kein Antwortfeld. Anklicken, um es wieder anzubieten.' : 'In der digitalen Fassung (Tablet, QR-Code) gibt es zu dieser Aufgabe ein Antwortfeld. Abwählen bei Aufgaben, zu denen nichts geschrieben wird, etwa Lesen, mündlich oder im Heft.'}"><span class="cbx" aria-hidden="true"></span>Digital bearbeitbar</button>`}` : ''}${moreBtn(`t:${b.id}:${i}`, itMoreSum(it))}</div>`;
+  let h = `<div class="tx-row">${pill('eh', 'Erwartung', hasEh)}${pill('tips', nT ? `Tipps ${nT}` : 'Tipps', nT)}${mo ? (pill('tag', hasTag ? 'Etikett: ' + esc(it.tag) : 'Etikett', hasTag)) + (pill('rlp', rlpOf(it).length ? 'Standards · ' + esc(rlpOf(it).map(id => rlpInfo(id).own ? 'eigen' : rlpInfo(id).code).slice(0, 3).join(', ')) + (rlpOf(it).length > 3 ? ' …' : '') : 'Standards', rlpOf(it).length)) + (state.sheet.meta.levelsOn ? pill('lv', 'Niveaus' + (Array.isArray(it.lv) ? ' · ' + it.lv.map(x => LV[x].sym).join(' ') : ''), Array.isArray(it.lv) || String(it.lvb || '').trim() || String(it.lve || '').trim()) : '') : ''}${isK ? `<label class="tx-pts"><span>Gewichtung</span><input type="text" data-k="items.${i}.pts" value="${esc(it.pts || '')}" placeholder="z. B. 30 %"></label>` : ''}${mo ? `<button type="button" class="ck-chip tx-fo x-pro${it.fo ? ' used' : ''}" data-act="it-fo" data-i="${i}" aria-pressed="${!!it.fo}" title="${it.fo ? 'Steht nur in Präsentation und PowerPoint, nicht auf dem Arbeitsblatt. Anklicken, um sie wieder aufs Blatt zu nehmen.' : 'Nur auf der Folie zeigen, nicht auf dem Arbeitsblatt (etwa für mündliche Aufträge oder die Besprechung). Die Aufgaben auf dem Blatt werden ohne sie nummeriert.'}"><span class="cbx" aria-hidden="true"></span>Nur auf der Folie</button>${it.fo ? '' : `<button type="button" class="ck-chip tx-dg x-pro${it.noDg ? ' used' : ''}" data-act="it-dg" data-i="${i}" aria-pressed="${!it.noDg}" title="${it.noDg ? 'In der digitalen Fassung gibt es zu dieser Aufgabe kein Antwortfeld. Anklicken, um es wieder anzubieten.' : 'In der digitalen Fassung (Tablet, QR-Code) gibt es zu dieser Aufgabe ein Antwortfeld. Abwählen bei Aufgaben, zu denen nichts geschrieben wird, etwa Lesen, mündlich oder im Heft.'}"><span class="cbx" aria-hidden="true"></span>Digital bearbeitbar</button>`}` : ''}${moreBtn(`t:${b.id}:${i}`, itMoreSum(it))}</div>`;
   if (open('eh')) h += `<div class="f tx-f"><span>Erwartung (erscheint nur in der Lehrerfassung)</span>${rtField(`items.${i}.eh`, it.eh || '', { mode: 'inline', rows: 3, ph: 'Ein Punkt pro Zeile', aria: 'Erwartung' })}</div>`;
   if (open('tips')) h += ophBox(b, i, it, nT);
   if (open('tips')) { const t = Array.isArray(it.tips) ? it.tips : []; h += `<div class="f tx-f"><span>Gestufte Hilfen (werden zu Tippkarten)</span>${[0, 1, 2].map(j => rtField(`items.${i}.tips.${j}`, t[j] || '', { mode: 'line', ph: `Tipp ${j + 1}${j === 0 ? ': kleiner Anstoß' : j === 1 ? ': konkreter' : ': fast die Lösung'}`, aria: `Tipp ${j + 1}` })).join('')}</div>`; }
@@ -13029,12 +13096,14 @@ function bodyFor(b, num) {
       const hasPrev = state.sheet.blocks.slice(0, state.sheet.blocks.indexOf(b)).some(x => x.type === 'tasks');
       return `${b.items.map((it, i) => `<div class="task-ed${itFo(it) ? ' fo' : ''}">
           <div class="task-ed-h">${itFo(it) ? `<span class="no fo" title="Nur auf der Folie: steht in Präsentation und PowerPoint, nicht auf dem Arbeitsblatt"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${AREA_IC.pres}</svg></span>` : itRkN(it) ? `<span class="no rk" title="Raketenaufgabe – zählt nicht mit">${RK_SVG}</span>` : wahlB(b) && wxLet(b, it) ? `<span class="no">${nos[i]}</span>` : `<input class="no no-in${it.no ? ' own' : ''}" type="text" data-k="items.${i}.no" value="${esc(it.no || String(nos[i]))}"${it.no ? '' : ` data-auto="${esc(String(nos[i]))}"`} maxlength="5" size="3" aria-label="Nummer von Aufgabe ${esc(String(nos[i]))}, leer = automatisch" title="Nummer: leer = automatisch (${esc(String(nos[i]))}). Eine Zahl wie 5 oder 2a setzen; die folgenden Aufgaben zählen von dort weiter.">`}${wahlB(b) && itCnt0(it) ? `<span class="seg sm wl-seg" role="group" aria-label="Schwierigkeit">${Object.entries(WL).map(([k, x]) => `<button type="button" data-act="wl" data-i="${i}" data-v="${k}" aria-pressed="${it.wl === k}" title="${x.n}">${x.s}</button>`).join('')}</span>` : ''}${opSelect(i)}
+            <button type="button" class="tk-rk${it.rk ? ' on' : ''}" data-act="it-rk" data-i="${i}" aria-pressed="${!!it.rk}" title="${it.rk ? 'Raketenaufgabe: Zusatzaufgabe für alle, die schon fertig sind. Klicken zum Aufheben.' : 'Als Raketenaufgabe markieren – Zusatzaufgabe für alle, die schon fertig sind'}">${RK_SVG}<span>Rakete</span></button>
             <button class="ib" type="button" data-act="task-up" data-i="${i}" title="Nach oben"${i === 0 ? ' disabled' : ''}>${I.up}</button>
             <button class="ib" type="button" data-act="task-del" data-i="${i}" title="Aufgabe entfernen">${I.x}</button></div>
           ${rtField(`items.${i}.text`, it.text, { rows: 2, ph: state.sheet.meta.anrede === 'du' ? 'Analysiere …' : 'Analysieren Sie …', aria: nos[i] ? `Aufgabe ${nos[i]}` : 'Auftrag nur auf der Folie' })}
           <div class="chips" data-chips="${i}">${chipsHTML(it.text)}</div>
-          <div class="soz-row"><div class="soz" role="group" aria-label="Sozialform">${Object.entries(SOZ).map(([k, sz]) => `<button type="button" data-act="soz" data-i="${i}" data-v="${k}" aria-pressed="${it.soz === k}" title="${sz.label}">${sozSVG(k, 'currentColor', 'var(--soz-bg)')}<span>${sz.short}</span></button>`).join('')}</div>${moreOn(`t:${b.id}:${i}`) ? grpCtl(i, it) + phCtl(i, it) : ''}</div>
-          <div class="soz arb" role="group" aria-label="Arbeitsform"><small class="arb-l">Arbeitsform</small>${Object.entries(ARB).filter(([k, x]) => !x.gs || isGS() || arbOf(it).includes(k)).map(([k, x]) => `<button type="button" data-act="arb" data-i="${i}" data-v="${k}" aria-pressed="${arbOf(it).includes(k)}" title="${x.label}">${arbSVG(k, 'currentColor')}<span>${x.label}</span></button>`).join('')}</div>
+          <div class="tk-meta"><span class="tk-l">Sozialform</span><div class="soz" role="group" aria-label="Sozialform">${Object.entries(SOZ).map(([k, sz]) => `<button type="button" data-act="soz" data-i="${i}" data-v="${k}" aria-pressed="${it.soz === k}" title="${sz.label}">${sozSVG(k, 'currentColor', 'var(--soz-bg)')}<span>${sz.short}</span></button>`).join('')}</div>
+            <span class="tk-l">Arbeitsform</span><div class="tk-arbw"><div class="soz arb" role="group" aria-label="Arbeitsform">${Object.entries(ARB).filter(([k, x]) => !x.gs || isGS() || arbOf(it).includes(k)).map(([k, x]) => `<button type="button" data-act="arb" data-i="${i}" data-v="${k}" aria-pressed="${arbOf(it).includes(k)}" title="${x.label}" aria-label="${x.label}">${arbSVG(k, 'currentColor')}</button>`).join('')}</div>${arbOf(it).length ? `<small class="arb-sel">${arbOf(it).map(k => (ARB[k] || {}).label).filter(Boolean).map(esc).join(' · ')}</small>` : ''}</div></div>
+          ${moreOn(`t:${b.id}:${i}`) ? `<div class="soz-row">${grpCtl(i, it) + phCtl(i, it)}</div>` : ''}
           ${taskExtras(b, i, it)}
         </div>`).join('')}
         <button class="link" type="button" data-act="task-add">+ Aufgabe</button>
@@ -13186,10 +13255,10 @@ function seiteCard() {
     <div class="card-b">
       ${designEditor(m)}
       ${colors}
-      <div class="f"><span>Papier</span><div class="seg sm" role="group" aria-label="Papier">${[['a4', 'A4'], ['a4q', 'A4 quer'], ['buch', 'A5 als Buch'], ['a5x2', 'A5 doppelt']].map(([v, t]) => `<button type="button" data-act="paper" data-v="${v}" aria-pressed="${paper === v}">${t}</button>`).join('')}</div><small>${paper === 'buch' ? 'Zwei A5-Seiten nebeneinander auf A4 quer, wie ein aufgeschlagenes Buch.' : paper === 'a5x2' ? 'Dieselbe A5-Seite zweimal auf A4 quer, zum Schneiden.' : 'Normales A4 hoch.'}</small></div>
-      <div class="row">${[['headGap', 'Abstand nach dem Kopf'], ['botGap', 'Rand unten']].map(([f, l]) => `<div class="f"><span>${l}</span><div class="seg sm" role="group" aria-label="${l}">${[['w', 'weniger'], ['n', 'normal'], ['m', 'mehr'], ['l', 'viel']].map(([v, t]) => `<button type="button" data-act="meta-set" data-f="${f}" data-v="${v}" aria-pressed="${((m[f] || 'n') === 'n' ? 'n' : m[f]) === v}">${t}</button>`).join('')}</div></div>`).join('')}</div>
-      <div class="f"><span>Worterklärungen unter dem Material</span><div class="seg sm" role="group" aria-label="Worterklärungen unter dem Material">${[['1', 'untereinander'], ['2', '2 Spalten'], ['3', '3 Spalten']].map(([v, t]) => `<button type="button" data-act="meta-set" data-f="glCols" data-v="${v}" aria-pressed="${(['2', '3'].includes(m.glCols) ? m.glCols : '1') === v}">${t}</button>`).join('')}</div></div>
-      <div class="f"><span>Wörter mit Worterklärung</span><div class="seg sm" role="group" aria-label="Wörter mit Worterklärung">${[['fett', 'halbfett in Blattfarbe'], ['aus', 'nur Nummer']].map(([v, t]) => `<button type="button" data-act="meta-set" data-f="glHi" data-v="${v}" aria-pressed="${(m.glHi === 'aus' ? 'aus' : 'fett') === v}">${t}</button>`).join('')}</div></div>
+      <div class="f"><span>Papier</span><div class="seg sm" role="group" aria-label="Papier">${[['a4', 'A4'], ['a4q', 'A4 quer'], ['buch', 'A5 als Buch'], ['a5x2', 'A5 doppelt']].filter(([v]) => !isBasis() || v === 'a4' || v === 'a4q' || v === paper).map(([v, t]) => `<button type="button" data-act="paper" data-v="${v}" aria-pressed="${paper === v}">${t}</button>`).join('')}</div><small>${paper === 'buch' ? 'Zwei A5-Seiten nebeneinander auf A4 quer, wie ein aufgeschlagenes Buch.' : paper === 'a5x2' ? 'Dieselbe A5-Seite zweimal auf A4 quer, zum Schneiden.' : 'Normales A4 hoch.'}</small></div>
+      <div class="row x-pro${(m.headGap && m.headGap !== 'n') || (m.botGap && m.botGap !== 'n') ? ' used' : ''}">${[['headGap', 'Abstand nach dem Kopf'], ['botGap', 'Rand unten']].map(([f, l]) => `<div class="f"><span>${l}</span><div class="seg sm" role="group" aria-label="${l}">${[['w', 'weniger'], ['n', 'normal'], ['m', 'mehr'], ['l', 'viel']].map(([v, t]) => `<button type="button" data-act="meta-set" data-f="${f}" data-v="${v}" aria-pressed="${((m[f] || 'n') === 'n' ? 'n' : m[f]) === v}">${t}</button>`).join('')}</div></div>`).join('')}</div>
+      <div class="f x-pro${['2', '3'].includes(m.glCols) ? ' used' : ''}"><span>Worterklärungen unter dem Material</span><div class="seg sm" role="group" aria-label="Worterklärungen unter dem Material">${[['1', 'untereinander'], ['2', '2 Spalten'], ['3', '3 Spalten']].map(([v, t]) => `<button type="button" data-act="meta-set" data-f="glCols" data-v="${v}" aria-pressed="${(['2', '3'].includes(m.glCols) ? m.glCols : '1') === v}">${t}</button>`).join('')}</div></div>
+      <div class="f x-pro${m.glHi === 'aus' ? ' used' : ''}"><span>Wörter mit Worterklärung</span><div class="seg sm" role="group" aria-label="Wörter mit Worterklärung">${[['fett', 'halbfett in Blattfarbe'], ['aus', 'nur Nummer']].map(([v, t]) => `<button type="button" data-act="meta-set" data-f="glHi" data-v="${v}" aria-pressed="${(m.glHi === 'aus' ? 'aus' : 'fett') === v}">${t}</button>`).join('')}</div></div>
 
     </div></div>`;
 }
@@ -13460,6 +13529,7 @@ function onClick(e) {
   if (act === 'bk-open') { bkOpen(); return; }
   if (act === 'ol-go') { olGo(a.dataset.ob); return; }
   if (act === 'bk-close') { state.insAt = null; bkClose(); return; }
+  if (act === 'bk-all') { state.bkAll = !state.bkAll; const l = $('#bk-list'); if (l) l.innerHTML = bkList(); else renderEditor(); return; }
   if (a.dataset.bkArea) { state.bkOpen = false; state.bkQ = ''; const ar = a.dataset.bkArea; if (ar !== (state.area || 'blatt')) { state.area = ar; state.out = areaOutFor(ar); if (ar === 'extras' && a.dataset.act === 'st-new') state.out = 'exit'; } }
   const card = a.closest('[data-bid]'); const bid = card && card.dataset.bid;
   const blocks = state.sheet.blocks; const idx = blocks.findIndex(b => b.id === bid); const b = blocks[idx];
@@ -14950,8 +15020,8 @@ function mmoreHTML(kind) {
     return H('Arbeitsblätter dieser Stunde') + A.map(x => `<button type="button" role="menuitem" data-crab="${x.k}" class="${x.k === (P.abActive || 0) ? 'on' : ''}"><b style="margin-right:8px">${esc(abLabel(x.meta, x.k))}</b>${esc(plainText(x.meta.title || '') || 'ohne Titel')}</button>`).join('')
       + SEP + `<button type="button" role="menuitem" data-cra="abx-add"><span class="mm-i">${ICON.plus}</span>Weiteres Arbeitsblatt</button>` + (A.length > 1 ? `<button type="button" role="menuitem" data-cra="abx-out"><span class="mm-i">${ICON.save}</span>Ganze Stunde ausgeben</button>` : ''); }
   const n = (typeof FO !== 'undefined' && FO.threads) ? FO.threads.filter(foUnread).length : 0;
-  return H('Werkzeuge') + it('btn-tafel', ICON.tafel, 'Tafel öffnen') + (isPhone() ? it('btn-rlp', ICON.rlp, 'Rahmenlehrplan') : '') + it('btn-forum', ICON.forum, 'Lehrerzimmer' + (n ? ` <em class="fo-badge" style="margin-left:6px">${n > 9 ? '9+' : n}</em>` : ''))
-    + SEP + it('btn-set', ICON.set, 'Einstellungen') + it('btn-help', '<b>?</b>', 'Hilfe und Kniffe') + `<button type="button" role="menuitem" data-cra="keys"><span class="mm-i"><b>⌨</b></span>Tastenkürzel<span class="mm-k">?</span></button>` + (isPhone() ? it('btn-saveas', ICON.save, 'Speichern unter …') : '')
+  return (isBasis() ? '' : H('Werkzeuge') + it('btn-tafel', ICON.tafel, 'Tafel öffnen') + (isPhone() ? it('btn-rlp', ICON.rlp, 'Rahmenlehrplan') : '') + it('btn-forum', ICON.forum, 'Lehrerzimmer' + (n ? ` <em class="fo-badge" style="margin-left:6px">${n > 9 ? '9+' : n}</em>` : '')) + SEP)
+    + it('btn-set', ICON.set, 'Einstellungen') + it('umfang-chip', ICON.set, isBasis() ? 'Umschalten auf Experte …' : 'Umschalten auf Basis …') + it('btn-help', '<b>?</b>', 'Hilfe und Kniffe') + `<button type="button" role="menuitem" data-cra="keys"><span class="mm-i"><b>⌨</b></span>Tastenkürzel<span class="mm-k">?</span></button>` + (isPhone() ? it('btn-saveas', ICON.save, 'Speichern unter …') : '')
     + (vis('btn-login') ? it('btn-login', ICON.login, 'Anmelden') : '') + SEP + it('btn-coffee', ICON.coffee, 'Einen Kaffee spendieren');
 }
 let MM_KIND = 'mehr';
@@ -15539,7 +15609,7 @@ async function initBackend() {
       const ou = lsGet(LS_OFFUSER);
       if (!store.user && !navigator.onLine && ou && ou.id) { await useBackend(offlineOnlyB(ou)); return; }
       await useBackend(store.user ? supaB(sb, store.user) : localB);
-      if (store.user) { offerMigration(); admCheck(); }
+      if (store.user) { offerMigration(); admCheck(); umfAfterLogin(false); }
       else openDlg('login');
       return;
     } catch (err) {
@@ -15556,8 +15626,8 @@ function onAuth(ev, session) {
   const cur = store.user && store.user.id;
   if (user && user.id !== cur) {
     store.user = user;
-    if (state.dlg && state.dlg.mode === 'login') closeDlg();
-    useBackend(supaB(store.sb, user)).then(() => { offerMigration(); admCheck(); });
+    const viaLogin = !!(state.dlg && state.dlg.mode === 'login'); if (viaLogin) closeDlg();
+    useBackend(supaB(store.sb, user)).then(() => { offerMigration(); admCheck(); umfAfterLogin(viaLogin); });
   } else if (!user && cur) {
     store.user = null; lsDel(LS.cur); state.touched = false;
     useBackend(localB).then(() => openDlg('login'));
@@ -15566,6 +15636,10 @@ function onAuth(ev, session) {
 }
 function updateAccountUI() { $('#btn-login').hidden = !(store.sb && !store.user); if (state.libOpen) renderLib(); }
 
+
+function umfAfterLogin(viaLogin) { if (COMPANION_PAGE() || state.needSetup || state.prefsFail) return; if (!viaLogin && state.prefs && state.prefs.umfang) return;
+  // auf diesem Gerät schon gewählt: still ins Konto übernehmen statt zu fragen
+  const ls = lsGet(LS_UMFANG); if (!viaLogin && state.prefs && (ls === 'basis' || ls === 'experte')) { state.prefs.umfang = ls; savePrefs(); return; } const go = () => { if (state.dlg) { if (go.n = (go.n || 0) + 1, go.n < 20) setTimeout(go, 600); return; } umfAsk(); }; setTimeout(go, 400); }
 /* ---------- Blätter aus diesem Browser in die Online-Ablage ---------- */
 function offerMigration() {
   if (COMPANION_PAGE()) return;
@@ -15660,7 +15734,7 @@ function applyKlassen() {
   renderTabs(); if (state.libOpen) renderLib();
 }
 // Ohne Anmeldung, aber mit Online-Ablage: erst anmelden lassen (die Einrichtung folgt nur für neue Konten)
-function maybeSetup(afterLogin) { if (COMPANION_PAGE()) return; if (!state.klReady || !state.needSetup || state.dlg) return; if (!afterLogin && store.sb && !store.user) { openDlg('login'); return; } openKlassen(true); }
+function maybeSetup(afterLogin) { if (COMPANION_PAGE()) return; if (!state.klReady || !state.needSetup || state.dlg) return; if (!afterLogin && store.sb && !store.user) { openDlg('login'); return; } umfAsk('setup'); }
 function openKlassen(setup, addFach) {
   const rows = (setup || addFach ? [] : KLASSEN).map(k => ({ ...k }));
   if (addFach) rows.push(normKlasse({ id: 'k-' + uid(), label: '', course: FAECHER[addFach].course, school: (KLASSEN.find(x => x.fach === addFach) || KLASSEN[KLASSEN.length - 1] || {}).school || '', accent: ({ deutsch: 'tinte', gp: 'wein', bio: 'petrol', en: 'wein', es: 'graphit' })[addFach] || Object.keys(ACCENTS)[FACH_ORDER.indexOf(addFach) % Object.keys(ACCENTS).length], anrede: (KLASSEN[KLASSEN.length - 1] || {}).anrede, fach: addFach }, rows.length));
@@ -15699,7 +15773,6 @@ function klassenHTML() {
     ${d.setup ? `<label class="f"><span>Deine Schule</span><input class="inp" id="kl-school" value="${esc(d.school || '')}" placeholder="z. B. Musterschule Berlin" maxlength="80"></label>` : ''}
     <div class="kl-list">${d.rows.map(row).join('')}</div>
     <button type="button" class="link" data-act="kl-add">+ Weitere Klasse</button>
-    ${d.setup ? `<div class="f kl-umf"><span>Wie viel soll LehrWerk zeigen?</span><div class="kl-umfo" role="radiogroup" aria-label="Funktionsumfang">${[['basis', 'Basis', 'Arbeitsblätter und die Präsentation dazu. Übersichtlich für den Einstieg.'], ['experte', 'Experte', 'Alles: dazu Stundenplanung mit Zeiten und Verlaufsplan, Tafelbilder, Karten, Druck-Extras, Startseite und Board.']].map(([v, l, t]) => `<button type="button" role="radio" class="kl-uo" data-act="kl-umf" data-v="${v}" aria-checked="${(d.umf || 'basis') === v}"><b>${l}</b><small>${t}</small></button>`).join('')}</div><small class="hint">Lässt sich jederzeit ändern: Einstellungen ⚙ → App → Funktionsumfang.</small></div>` : ''}
     <div class="err" id="dlg-err" role="alert"></div><div class="ok" id="dlg-ok" role="status" hidden></div>
     <div class="row"><button class="btn primary" type="button" data-act="kl-save">${d.setup ? 'Los geht’s' : 'Fertig'}</button>${d.setup ? '' : '<button class="btn" type="button" data-act="dlg-close">Abbrechen</button>'}</div>${d.setup ? '<p class="copy-l">LehrWerk · © 2026 Moritz Bauer</p>' : ''}`;
 }
@@ -16316,7 +16389,7 @@ function authMsg(err) {
 /* Anmeldung ist Pflicht: solange Online-Ablage verfügbar und niemand angemeldet ist, bleibt nur das Anmeldefenster */
 const loginForced = () => !!(store.sb && !store.user && backend && backend.kind === 'local');
 function openDlg(mode) { if (!store.sb) return; state.dlg = { mode, email: (state.dlg && state.dlg.email) || '' }; renderDlg(); }
-function closeDlg() { const d = state.dlg; if (d && d.mode === 'klassen' && d.setup) return; if (d && d.mode === 'login' && loginForced()) return; if (d && d.mode === 'ocr') { ocrRun++; ocrStop(); if (d.url) URL.revokeObjectURL(d.url); } if (d && d.mode === 'dg') dgRead(); if (d && d.mode === 'out' && !d.done && d.orig) { state.dlg = null; outApply(d.orig); renderOut(); } state.dlg = null; renderDlg(); if (d && d.mode === 'login') setTimeout(() => maybeSetup(true), 0); }
+function closeDlg() { const d = state.dlg; if (d && ((d.mode === 'klassen' && d.setup) || (d.mode === 'umf' && d.then === 'setup'))) return; if (d && d.mode === 'login' && loginForced()) return; if (d && d.mode === 'ocr') { ocrRun++; ocrStop(); if (d.url) URL.revokeObjectURL(d.url); } if (d && d.mode === 'dg') dgRead(); if (d && d.mode === 'out' && !d.done && d.orig) { state.dlg = null; outApply(d.orig); renderOut(); } state.dlg = null; renderDlg(); if (d && d.mode === 'login') setTimeout(() => maybeSetup(true), 0); }
 /* ---------- Geändert auf einem anderen Gerät ---------- */
 function conflictHTML() {
   const t = new Date(state.dlg.remote).toLocaleString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
@@ -16565,15 +16638,15 @@ function outHTML() {
   const fmts = [['pdf', 'PDF', 'zum Drucken und Teilen', '<path d="M5 2.5h6.5l3 3V17.5H5z"/><path d="M11.5 2.5v3h3"/><path d="M7.5 11h5M7.5 14h3.5"/>'],
     ['docx', 'Word', state.out === 'blatt' || state.out === 'vp' ? 'zum Weiterbearbeiten' : 'für das Arbeitsblatt', '<path d="M5 2.5h6.5l3 3V17.5H5z"/><path d="M11.5 2.5v3h3"/><path d="m7 9.5 1.2 5 1.8-3.8 1.8 3.8 1.2-5"/>'],
     ...(canPrint ? [['print', 'Drucken', 'direkt an den Drucker', '<path d="M6 7V2.5h8V7"/><rect x="3" y="7" width="14" height="6.5" rx="1.2"/><path d="M6 11.5h8v6H6z"/>']] : []),
-    ['digital', 'Digital', state.out === 'blatt' ? 'zum Ausfüllen am Tablet, mit QR-Code' : 'nur fürs Arbeitsblatt', '<rect x="4" y="2.5" width="12" height="15" rx="1.8"/><path d="M7.5 7h5M7.5 10h3"/><path d="m8 13.2 1.3 1.3 2.7-2.7"/>'],
+    ...(isBasis() && d.fmt !== 'digital' ? [] : [['digital', 'Digital', state.out === 'blatt' ? 'zum Ausfüllen am Tablet, mit QR-Code' : 'nur fürs Arbeitsblatt', '<rect x="4" y="2.5" width="12" height="15" rx="1.8"/><path d="M7.5 7h5M7.5 10h3"/><path d="m8 13.2 1.3 1.3 2.7-2.7"/>']]),
     ['pptx', 'PowerPoint', state.out === 'blatt' || state.out === 'pres' ? 'Folien der Stunde, bearbeitbar' : 'für Blatt und Präsentation', '<rect x="2.5" y="3.5" width="15" height="10" rx="1.2"/><path d="M10 13.5v3M7 17.5h6"/><path d="M6 7h4M6 10h7"/>']];
   const pages = document.querySelectorAll('#pages .pout').length;
   const checks = outChecks();
   const go = { pdf: 'PDF erstellen', docx: 'Word-Datei erstellen', print: 'Drucken', digital: 'Weiter zur digitalen Fassung', pptx: 'PowerPoint erstellen' }[d.fmt];
   const W = [['Arbeitsblatt', [['blatt', 'Arbeitsblatt', 0, 1], ['tipps', 'Tippkarten', nT]]], ['Präsentation', [['pres', 'Präsentation', 0, 1]]], ['Tafel', [['tafel', 'Tafelbild', nTf], ['karten', 'Tafelkarten', nK]]], ['Druck-Extras', [['a4', 'A4-Vorlagen', nA4], ['a3', 'A3-Vorlagen', nA3], ['exit', 'Exit-Tickets', nE]]]]
-    .map(([g, L]) => [g, L.filter(o => !isBasis() || BASIS_OUTS.includes(o[0]))]).filter(([, L]) => L.length);
+    .map(([g, L]) => [g, L.filter(o => !isBasis() || (BASIS_OUTS.includes(o[0]) && (o[3] || o[2])))]).filter(([, L]) => L.length);
   const what = `<nav class="out-what" aria-label="Was ausgeben">${isBasis() ? '' : `<button type="button" class="ow ow-all" data-act="out-set" data-f="whole" data-v="1" aria-pressed="${!!d.whole}"><b>Ganze Stunde</b><small>alles in einem Ordner</small></button>`}
-    ${W.map(([g, L]) => `<small class="ow-g">${g}</small>${L.map(([k, l, n, always]) => `<button type="button" class="ow" data-act="out-set" data-f="out" data-v="${k}" aria-pressed="${!d.whole && state.out === k}"${!always && !n ? ' disabled title="Noch nichts angelegt"' : ''}><b>${l}</b>${n ? `<em>${n}</em>` : ''}</button>`).join('')}`).join('')}<small class="ow-g">Planung</small><button type="button" class="ow" data-act="out-vp"><b>Verlaufsplan</b><small>Word oder PDF</small></button></nav>`;
+    ${W.map(([g, L]) => `<small class="ow-g">${g}</small>${L.map(([k, l, n, always]) => `<button type="button" class="ow" data-act="out-set" data-f="out" data-v="${k}" aria-pressed="${!d.whole && state.out === k}"${!always && !n ? ' disabled title="Noch nichts angelegt"' : ''}><b>${l}</b>${n ? `<em>${n}</em>` : ''}</button>`).join('')}`).join('')}${isBasis() ? '' : '<small class="ow-g">Planung</small><button type="button" class="ow" data-act="out-vp"><b>Verlaufsplan</b><small>Word oder PDF</small></button>'}</nav>`;
   if (d.whole) { const A = stABs(); const WO = wholeOpts(); const P2 = state.sheet;
     const abBl = x => (P2.abs && x.k !== (P2.abActive || 0) ? (P2.abs[x.k] || {}).blocks : P2.blocks) || [];
     const L = ['PowerPoint mit allen Folien', ...A.map(x => { const eh = abHasEH(abBl(x)); return `${esc(abLabel(x.meta, x.k))}: Arbeitsblatt als PDF${eh ? ', Lehrerfassung und Erwartungshorizont' : ''}${WO.word ? ', Word' : ''}${WO.dig ? ', digitale Fassung' : ''}`; }),
@@ -16588,7 +16661,7 @@ function outHTML() {
     ${state.out === 'blatt' ? `<div class="f"><span>Fassung</span>${seg('fassung', [['schueler', 'Schülerfassung'], ['lehrer', 'Lehrerfassung']], state.fassung)}</div>
       ${sh.meta.groupsOn ? `<div class="f"><span>Gruppe</span>${seg('grp', [['all', 'Alle'], ...grpList(sh.meta).map(x => [x.k, esc(grpName(sh.meta, x.k))])], sheetView().grp)}</div>` : ''}
       ${sh.meta.levelsOn ? `<div class="f"><span>Niveau</span>${seg('lvl', [['all', 'Alle'], ['b', '★ Basis'], ['s', '★★ Standard'], ['e', '★★★ Experte']], state.lvl || 'all')}</div>` : ''}
-      <div class="f"><span>Papier</span>${seg('paper', [['a4', 'A4'], ['a4q', 'A4 quer'], ['buch', 'A5 als Buch'], ['a5x2', 'A5 doppelt']], sh.meta.paper || 'a4')}</div>` : ''}
+      <div class="f"><span>Papier</span>${seg('paper', [['a4', 'A4'], ['a4q', 'A4 quer'], ['buch', 'A5 als Buch'], ['a5x2', 'A5 doppelt']].filter(([v]) => !isBasis() || v === 'a4' || v === 'a4q' || v === (sh.meta.paper || 'a4')), sh.meta.paper || 'a4')}</div>` : ''}
     ${state.out === 'a3' ? `<div class="f"><span>Papier</span>${seg('a3p', [['a3', 'A3'], ['a4x2', '2 × A4 zum Kleben']], state.a3p || 'a3')}</div>` : ''}
     ${state.out === 'tafel' ? `<div class="f"><span>Fassung</span>${seg('fassung', [['lehrer', 'Vollständig'], ['schueler', 'Lückenfassung']], state.fassung)}</div>` : ''}</div>
     ${d.fmt === 'pptx' && (state.out === 'blatt' || state.out === 'pres') ? presPickHTML() : ''}
@@ -16685,7 +16758,7 @@ function renderDlg() {
   const r = $('#dlg-root'); const d = state.dlg; r.classList.toggle('dlg-must', !!(d && d.mode === 'login' && loginForced()));
   if (!d) { r.innerHTML = ''; return; }
   const msgs = '<div class="err" id="dlg-err" role="alert"></div><div class="ok" id="dlg-ok" role="status" hidden></div>';
-  const body = d.mode === 'fass' ? fassHTML() : d.mode === 'sharepick' ? sharePickHTML() : d.mode === 'share' ? shareDlgHTML(d) : d.mode === 'vp' ? vpHTML() : d.mode === 'dg' ? dgHTML() : d.mode === 'ocr' ? ocrHTML() : d.mode === 'mappe' ? mappeHTML() : d.mode === 'rlp' ? rlpDlgHTML() : d.mode === 'klassen' ? klassenHTML() : d.mode === 'conflict' ? conflictHTML() : d.mode === 'help' ? helpHTML() : d.mode === 'new' ? newDlgHTML() : d.mode === 'out' ? outHTML() : d.mode === 'saveas' ? saveAsHTML() : d.mode === 'newpw'
+  const body = d.mode === 'umf' ? umfHTML() : d.mode === 'fass' ? fassHTML() : d.mode === 'sharepick' ? sharePickHTML() : d.mode === 'share' ? shareDlgHTML(d) : d.mode === 'vp' ? vpHTML() : d.mode === 'dg' ? dgHTML() : d.mode === 'ocr' ? ocrHTML() : d.mode === 'mappe' ? mappeHTML() : d.mode === 'rlp' ? rlpDlgHTML() : d.mode === 'klassen' ? klassenHTML() : d.mode === 'conflict' ? conflictHTML() : d.mode === 'help' ? helpHTML() : d.mode === 'new' ? newDlgHTML() : d.mode === 'out' ? outHTML() : d.mode === 'saveas' ? saveAsHTML() : d.mode === 'newpw'
     ? `<h2 id="dlg-t">Neues Passwort</h2><p>Leg ein neues Passwort für dein Konto fest.</p>
       <form id="dlg-form" data-mode="newpw" novalidate>
         <label class="f"><span>Neues Passwort</span><input class="inp" id="dlg-pw" type="password" autocomplete="new-password"></label>
@@ -16743,6 +16816,7 @@ async function onDlgClick(e) {
   const a = e.target.closest('[data-act]'); if (!a || !state.dlg) return;
   const act = a.dataset.act;
   if (act === 'dlg-close') { if (state.dlg.mode === 'login' && loginForced()) return; closeDlg(); return; }
+  if (act === 'umf-pick') { umfPick(a.dataset.v === 'experte' ? 'experte' : 'basis'); return; }
   if (act === 'sa-file') { saveAsFile(); return; }
   if (act === 'sp-pick') { spPick(a.dataset.id); return; }
   if (act === 'sp-go') { spKeep(); shareGo(); return; }
@@ -19418,6 +19492,7 @@ function boot() {
     if (act === 'help') { state.dlg = { mode: 'help' }; renderDlg(); }
     if (act === 'rlp-view') rlpOpen();
     if (act === 'settings') openSettings();
+    if (act === 'umf-open') umfAsk();
     if (act === 'umfang') { setUmfang(a.dataset.v); toast(a.dataset.v === 'basis' ? 'Basis: nur Arbeitsblätter und die Präsentation dazu. Stundenplanung, Tafelbilder, Druck-Extras, Startseite und Board sind ausgeblendet. Gelöscht wird nichts.' : 'Experte: alle Funktionen.'); }
     if (act === 'pdf') exportPDF();
     if (act === 'docx') exportDOCX();

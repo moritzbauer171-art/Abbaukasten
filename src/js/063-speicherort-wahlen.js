@@ -40,7 +40,7 @@ async function initBackend() {
       const ou = lsGet(LS_OFFUSER);
       if (!store.user && !navigator.onLine && ou && ou.id) { await useBackend(offlineOnlyB(ou)); return; }
       await useBackend(store.user ? supaB(sb, store.user) : localB);
-      if (store.user) { offerMigration(); admCheck(); }
+      if (store.user) { offerMigration(); admCheck(); umfAfterLogin(false); }
       else openDlg('login');
       return;
     } catch (err) {
@@ -57,8 +57,8 @@ function onAuth(ev, session) {
   const cur = store.user && store.user.id;
   if (user && user.id !== cur) {
     store.user = user;
-    if (state.dlg && state.dlg.mode === 'login') closeDlg();
-    useBackend(supaB(store.sb, user)).then(() => { offerMigration(); admCheck(); });
+    const viaLogin = !!(state.dlg && state.dlg.mode === 'login'); if (viaLogin) closeDlg();
+    useBackend(supaB(store.sb, user)).then(() => { offerMigration(); admCheck(); umfAfterLogin(viaLogin); });
   } else if (!user && cur) {
     store.user = null; lsDel(LS.cur); state.touched = false;
     useBackend(localB).then(() => openDlg('login'));
@@ -67,3 +67,7 @@ function onAuth(ev, session) {
 }
 function updateAccountUI() { $('#btn-login').hidden = !(store.sb && !store.user); if (state.libOpen) renderLib(); }
 
+
+function umfAfterLogin(viaLogin) { if (COMPANION_PAGE() || state.needSetup || state.prefsFail) return; if (!viaLogin && state.prefs && state.prefs.umfang) return;
+  // auf diesem Gerät schon gewählt: still ins Konto übernehmen statt zu fragen
+  const ls = lsGet(LS_UMFANG); if (!viaLogin && state.prefs && (ls === 'basis' || ls === 'experte')) { state.prefs.umfang = ls; savePrefs(); return; } const go = () => { if (state.dlg) { if (go.n = (go.n || 0) + 1, go.n < 20) setTimeout(go, 600); return; } umfAsk(); }; setTimeout(go, 400); }

@@ -31,6 +31,7 @@ const stBlocks = () => stABs().flatMap(x => x.blocks);
 const abLabel = (m, k) => (String(m.nr || '').trim() ? 'AB ' + m.nr : 'AB ' + (k + 1));
 // Zeit der Stunde, gut sichtbar unter dem Titel: Zeitfenster der Schule als Knöpfe, sonst Beginn + Länge
 function stZeitHTML() {
+  if (isBasis()) return '';
   const m = state.sheet.meta, vp = vpOf(), Z = zeitenOf(m.school).filter(z => z.s && z.e), len = Number(m.lesson) || 45, s = hm(vp.start), ok = Number.isFinite(s);
   return `<div class="st-zeit" role="group" aria-label="Zeit der Stunde"><div class="st-zh"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 5.5V10l3 2"/></svg><b>${ok ? `${hmFmt(s)}–${hmFmt(s + len)} Uhr` : 'Zeit der Stunde'}</b><span>${len} Min.</span></div>
     <div class="st-zr">${Z.map(z => `<button type="button" class="st-zc" data-act="stz-slot" data-z="${esc(z.id)}" aria-pressed="${vp.slot === z.id}"><b>${esc(z.l || '')}</b><i>${esc(z.s)}–${esc(z.e)}</i></button>`).join('')}

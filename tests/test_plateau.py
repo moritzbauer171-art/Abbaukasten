@@ -1,7 +1,7 @@
 """Plateau als eigene Phase (Phasierung nach Tilman von Brand)."""
 
 def test_plateau_phase(lw):
-    pg = lw.open(init="localStorage.setItem('abw.umfang', 'experte')"); lw.new_lesson(pg)
+    pg = lw.open(init="localStorage.setItem('abw.umfang', JSON.stringify('experte'))"); lw.new_lesson(pg)
     lw.setup(pg, [{'id': 't1', 'type': 'tasks', 'title': '', 'items': [{'text': 'Arbeiten Sie heraus …', 'soz': 'ea', 'ph': 'era', 'min': '12'}]},
                   {'id': 't2', 'type': 'tasks', 'title': '', 'items': [{'text': 'Legen Sie die Begriffe fest.', 'soz': 'pl', 'ph': 'plat', 'min': '5'}]},
                   {'id': 't3', 'type': 'tasks', 'title': '', 'items': [{'text': 'Analysieren Sie den Chat.', 'soz': 'pa', 'ph': 'era', 'min': '13'}]}])
