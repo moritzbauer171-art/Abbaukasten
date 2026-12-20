@@ -409,7 +409,7 @@ function boot() {
   if (TAFEL_APP) { lfcPage(); return; }
   setTimeout(hyInit, 50); lfcWatch();
   setupPWA(); setTimeout(newsMaybe, 1500); pvInit(); tourInit(); mobileInit(); admInit(); foInit();
-  $('#home-root').addEventListener('click', homeClick); $('#home-root').addEventListener('change', e => { if (e.target.dataset.hm === 'auto') homeClick(e); });
+  $('#home-root').addEventListener('click', homeClick); $('#home-root').addEventListener('input', e => { if (e.target.id === 'hm-sq') { clearTimeout(hmS.qt); const v = e.target.value; hmS.qt = setTimeout(() => { hmSF().q = v; hmS.focusQ = true; homeRenderNow(); }, 200); } }); $('#home-root').addEventListener('change', e => { if (e.target.dataset.hm === 'auto') homeClick(e); });
   document.addEventListener('keydown', e => { if (hmS.open && e.key === 'Escape' && !state.dlg && !state.libOpen && !document.querySelector('.nw-ov,.rlpv')) { e.preventDefault(); homeClose(); } });
 
   if (isNarrow()) setView(state.area === 'start' ? 'edit' : 'preview');

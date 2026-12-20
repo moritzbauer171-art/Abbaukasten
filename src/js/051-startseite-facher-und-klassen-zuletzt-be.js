@@ -28,7 +28,7 @@ const HM_IC = {
 const hmI = k => `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${HM_IC[k]}</svg>`;
 function homeOpen(auto) {
   if (DG_VIEW || MAPPE_LOCK) return;
-  closeGloss(); closeZl(); closeMenu(); const was = hmS.open; hmS.open = true; hmS.seen = +(lsGet(LS_SHSEEN) || 0); hmS.auto = !!auto; hmS.html = '';
+  closeGloss(); closeZl(); closeMenu(); const was = hmS.open; hmS.open = true; if (!was) hmS.view = ''; hmS.seen = +(lsGet(LS_SHSEEN) || 0); hmS.auto = !!auto; hmS.html = '';
   if (auto) { hmS.hold = true; const go = () => setTimeout(homeFlushPreview, 0); if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 2500 }); else setTimeout(go, 1200); }
   if (canShare()) shareLoad().then(homeRender).catch(() => {});
   homeRenderNow(); if (!was) { const r = $('#home-root'); r.classList.remove('out'); r.classList.add('in'); setTimeout(() => r.classList.remove('in'), 260); } document.body.classList.add('home-on');
@@ -98,7 +98,7 @@ function homeRenderNow() {
         <div class="hm-hero-in"><p class="hm-date">${esc(now.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' }))}</p>
           <h1 id="hm-t">${greet}${autor ? `, ${esc(autor)}` : ''}</h1>
           <p class="hm-lead">${lib.length ? `${lib.length} ${lib.length === 1 ? 'Stunde' : 'Stunden'} in ${KLASSEN.length} ${KLASSEN.length === 1 ? 'Klasse' : 'Klassen'}${nNew ? ` · <b>${nNew} neu geteilt</b>` : ''}` : `Leg deine erste Stunde an${nNew ? ` · <b>${nNew} neu geteilt</b>` : '.'}`}</p>
-          <div class="hm-hero-a"><button type="button" class="btn hm-cta" data-hm="new" data-k="${esc(state.klasse)}">${hmI('plus')}Neue Stunde in ${esc(KL(state.klasse).label)}</button>${cur ? `<button type="button" class="btn hm-ghost" data-hm="x">${hmI('go')}Weiterarbeiten</button>` : ''}</div></div>
+          <div class="hm-hero-a"><button type="button" class="btn hm-cta" data-hm="new" data-k="${esc(state.klasse)}">${hmI('plus')}Neue Stunde in ${esc(KL(state.klasse).label)}</button>${cur ? `<button type="button" class="btn hm-ghost" data-hm="x">${hmI('go')}Weiterarbeiten</button>` : ''}${canShare() ? `<button type="button" class="btn hm-ghost" data-hm="shared">${hmI('share')}Geteilte Stunden${state.shared ? ` <span class="hm-cnt">${sharedVis().filter(x => !x.mine).length}</span>` : ''}${nNew ? ` <span class="hm-new">${nNew} neu</span>` : ''}</button>` : ''}</div></div>
         ${giveH('hm-give-hero')}
       </section>
       <section class="hm-sec" aria-labelledby="hm-kt"><div class="hm-sec-h"><h2 id="hm-kt">Fächer und Klassen</h2><button type="button" class="link" data-hm="klassen">Klassen bearbeiten</button></div>
@@ -114,9 +114,11 @@ function homeRenderNow() {
           <button type="button" class="btn hm-fo-b" data-hm="forum-new">+ Neues Thema</button></section>`; })() : ''}
       ${donateHTML()}
     </div>`;
-  if (html === hmS.html) return; hmS.html = html;
+  const html2 = hmS.view === 'shared' ? html.slice(0, html.indexOf('<div class="hm-wrap">')) + hmSharedHTML() : html;
+  if (html2 === hmS.html) return; hmS.html = html2;
   let box = root.querySelector('.hm'); if (!box) { root.innerHTML = '<div class="hm" role="dialog" aria-modal="true" aria-labelledby="hm-t"></div>'; box = root.firstChild; }
-  const st = box.scrollTop; box.innerHTML = html; box.scrollTop = st;
+  const st = box.scrollTop; box.innerHTML = html2; box.scrollTop = hmS.top ? 0 : st; hmS.top = false;
+  if (hmS.view === 'shared' && hmS.focusQ) { hmS.focusQ = false; const q = box.querySelector('#hm-sq'); if (q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } }
 }
 async function homeClick(e) {
   const a = e.target.closest('[data-hm]'); if (!a) return; const k = a.dataset.hm;
@@ -127,7 +129,11 @@ async function homeClick(e) {
   if (k === 'open') { const d = (state.lib || []).find(x => x.id === a.dataset.id); if (!d) return; homeClose(); await toKl(d.klasse); if (!state.sheet || state.sheet.id !== d.id) await openById(d.id); if (isNarrow()) setView('preview'); return; }
   if (k === 'new') { const kl = a.dataset.k; homeClose(); if (kl !== state.klasse) await switchKlasse(kl); openNew(); return; }
   if (k === 'all') { const kl = a.dataset.k; homeClose(); if (kl !== state.klasse) await switchKlasse(kl); state.libTab = 'mine'; state.libOpen = true; renderLib(); return; }
-  if (k === 'shared') { homeClose(); state.libTab = 'shared'; state.libOpen = true; renderLib(); return; }
+  if (k === 'shared') { hmS.view = 'shared'; hmS.top = true; if (!state.shared) shareLoad(true); homeRenderNow(); return; }
+  if (k === 'back') { hmS.view = ''; hmS.top = true; homeRenderNow(); return; }
+  if (k === 'sf') { const F = hmSF(); const f = a.dataset.f, v = a.dataset.v || ''; F[f] = F[f] === v ? '' : v; homeRenderNow(); return; }
+  if (k === 'sf-reset') { hmS.sf = null; homeRenderNow(); return; }
+  if (k === 'edit') { homeClose(); const x = (state.shared || []).find(y => y.id === a.dataset.sid); if (x) openShare(x.sheetId); return; }
   if (k === 'give') { homeClose(); openSharePick(); return; }
   if (k === 'forum') { homeClose(); forumOpen(); return; }
   if (k === 'forum-t') { homeClose(); forumOpen('thread', a.dataset.id); return; }
@@ -137,3 +143,40 @@ async function homeClick(e) {
   if (k === 'take') { hmS.busy = a.dataset.sid; homeRender(); await shareTake(a.dataset.sid); hmS.busy = ''; homeClose(); return; }
 }
 
+
+/* Übersicht „Geteilte Stunden“ auf der Startseite: alle geteilten Stunden aus den eigenen Fächern als Karten, mit Suche und Filtern */
+const hmSF = () => hmS.sf || (hmS.sf = { q: '', fach: '', stufe: '', cat: '', sort: 'neu', mine: '' });
+function hmSharedHTML() {
+  const F = hmSF(); const head = (n, extra = '') => `<div class="hm-wrap hm-shv"><div class="hm-shv-h"><button type="button" class="link hm-back" data-hm="back">${hmI('go')}Zurück zur Startseite</button>
+      <h1 id="hm-t">Geteilte Stunden</h1><p class="hm-lead">${n}</p></div>${extra}`;
+  if (!canShare()) return head('Geteilte Stunden siehst du, wenn du angemeldet bist.') + `${store.sb ? '<button type="button" class="btn primary" data-hm="login">Anmelden</button>' : ''}</div>`;
+  if (!state.shared) return head('Wird geladen …') + '</div>';
+  const V = sharedVis(); const fmt = t => new Date(t).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  const words = F.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const L = V.filter(x => (!words.length || words.every(w => (x.title + ' ' + x.klasse + ' ' + x.autor + ' ' + (x.text || '') + ' ' + (x.q || '') + ' ' + (x.cats || []).join(' ')).toLowerCase().includes(w)))
+      && (!F.fach || (x.fach || 'deutsch') === F.fach) && (!F.stufe || x.stufe === F.stufe) && (!F.cat || (x.cats || []).includes(F.cat)) && (!F.mine || (F.mine === 'ich' ? x.mine : !x.mine)))
+    .sort((a, b) => F.sort === 'az' ? String(a.title).localeCompare(String(b.title), 'de') : +new Date(b.updatedAt) - +new Date(a.updatedAt));
+  const fachs = [...new Set(V.map(x => x.fach || 'deutsch'))], stufen = STUFEN.filter(([v]) => v && V.some(x => x.stufe === v));
+  const cats = [...new Set([...SHARE_CATS.filter(c => V.some(x => (x.cats || []).includes(c))), ...V.flatMap(x => x.cats || []).filter(c => !SHARE_CATS.includes(c))])];
+  const chip = (f, v, l, n) => `<button type="button" class="hm-chip" data-hm="sf" data-f="${f}" data-v="${esc(v)}" aria-pressed="${F[f] === v}">${esc(l)}${n != null ? `<small>${n}</small>` : ''}</button>`;
+  const cnt = (f, v) => V.filter(x => f === 'fach' ? (x.fach || 'deutsch') === v : f === 'stufe' ? x.stufe === v : (x.cats || []).includes(v)).length;
+  const nNew = V.filter(x => !x.mine && +new Date(x.updatedAt) > hmS.seen).length, nMine = V.filter(x => x.mine).length;
+  const any = F.q || F.fach || F.stufe || F.cat || F.mine;
+  const tools = `<div class="hm-shv-tools"><div class="hm-shv-row"><input class="inp" id="hm-sq" type="search" placeholder="Titel, Thema, Autorin oder Autor suchen" value="${esc(F.q)}" aria-label="Geteilte Stunden durchsuchen">
+      <div class="seg sm" role="group" aria-label="Sortieren"><button type="button" data-hm="sf" data-f="sort" data-v="neu" aria-pressed="${F.sort !== 'az'}">Neueste</button><button type="button" data-hm="sf" data-f="sort" data-v="az" aria-pressed="${F.sort === 'az'}">A–Z</button></div>
+      ${nMine ? `<div class="seg sm" role="group" aria-label="Von wem"><button type="button" data-hm="sf" data-f="mine" data-v="andere" aria-pressed="${F.mine === 'andere'}">Von anderen</button><button type="button" data-hm="sf" data-f="mine" data-v="ich" aria-pressed="${F.mine === 'ich'}">Von mir</button></div>` : ''}</div>
+    ${fachs.length > 1 ? `<div class="hm-chips"><span>Fach</span>${fachs.map(f => chip('fach', f, (FAECHER[f] || FAECHER.deutsch).label, cnt('fach', f))).join('')}</div>` : ''}
+    ${stufen.length ? `<div class="hm-chips"><span>Stufe</span>${stufen.map(([v, l]) => chip('stufe', v, l, cnt('stufe', v))).join('')}</div>` : ''}
+    ${cats.length ? `<div class="hm-chips"><span>Art</span>${cats.map(c => chip('cat', c, c, cnt('cat', c))).join('')}</div>` : ''}
+    ${any ? `<button type="button" class="link" data-hm="sf-reset">Filter zurücksetzen</button>` : ''}</div>`;
+  const card = x => { const nu = !x.mine && +new Date(x.updatedAt) > hmS.seen; return `<article class="hm-shc${nu ? ' nu' : ''}">
+      <div class="hm-shc-h"><b>${esc(x.title)}</b>${nu ? '<span class="hm-new">neu</span>' : ''}${x.mine ? '<span class="hm-mine">von dir</span>' : ''}</div>
+      ${shareTags(x, 4)}
+      <div class="hm-shc-m">${autorBadge(x)}${esc([(FAECHER[x.fach] || {}).label, x.klasse, x.autor ? 'von ' + x.autor : '', 'geteilt ' + fmt(x.updatedAt)].filter(Boolean).join(' · '))}</div>
+      ${x.text ? `<p>${esc(x.text.length > 220 ? x.text.slice(0, 218) + ' …' : x.text)}</p>` : ''}
+      <div class="hm-shc-a">${hmS.busy === x.id ? '<small>Wird übernommen …</small>' : `<button type="button" class="btn sm" data-hm="take" data-sid="${esc(x.id)}">${hmI('take')}In „${esc(KL(state.klasse).label)}“ übernehmen</button>${x.mine ? `<button type="button" class="link" data-hm="edit" data-sid="${esc(x.id)}">Bearbeiten</button>` : ''}`}</div></article>`; };
+  const lead = `${V.length} ${V.length === 1 ? 'Stunde' : 'Stunden'} aus deinen Fächern${nNew ? ` · <b>${nNew} neu</b>` : ''}${any ? ` · ${L.length} passend` : ''}`;
+  return head(lead, tools) + (state.sharedErr ? `<div class="notice"><span>${esc(state.sharedErr)}</span></div>` : '')
+    + (L.length ? `<div class="hm-shg">${L.map(card).join('')}</div>` : `<div class="hm-empty"><p>${V.length ? 'Keine geteilte Stunde passt zur Suche oder zum Filter.' : 'In deinen Fächern hat noch niemand eine Stunde geteilt.'}</p>${V.length ? '' : '<button type="button" class="btn" data-hm="give">Eine Stunde teilen</button>'}</div>`)
+    + `<small class="hint hm-shv-hint">„Übernehmen“ legt eine eigene Kopie in „${esc(KL(state.klasse).label)}“ an; das Original bleibt unverändert. Angezeigt werden Stunden aus Fächern, in denen du eine Klasse hast.</small></div>`;
+}
