@@ -7,9 +7,10 @@ function loadScript(src) {
 const fileBase = () => { const m = state.sheet.meta; return (m.nr ? 'AB' + slug(m.nr) + '_' : '') + slug(m.title); };
 /* Ganze Stunde in einen Ordner: im Browser als ZIP, in der Windows-App direkt in einen gewählten Ordner */
 let CAPTURE = null, stundeRun = false;
-// Ganze Stunde: Zusätze (Word, digital) nur auf Wunsch; Lehrerfassung nur, wenn im AB Erwartungen stehen
+// Ganze Stunde: standardmäßig nur Arbeitsblätter und Präsentation; Lehrerfassung und Erwartungshorizont nur, wenn im AB etwas drinsteht;
+// Word, digitale Fassung und Zusatzmaterial (Tippkarten, Tafel, Druckvorlagen, Exit-Tickets, Inhaltsliste) nur auf Wunsch
 const LS_WHOLE = 'abw.whole';
-const wholeOpts = () => { const o = lsGet(LS_WHOLE) || {}; return { word: !!o.word, dig: !!o.dig }; };
+const wholeOpts = () => { const o = lsGet(LS_WHOLE) || {}; return { word: !!o.word, dig: !!o.dig, extra: !!o.extra }; };
 const ehFilled = v => Array.isArray(v) ? v.some(ehFilled) : v && typeof v === 'object' ? Object.values(v).some(ehFilled) : !!String(v == null ? '' : v).trim();
 function abHasEH(blocks) {
   return (blocks || []).some(b => (b.type === 'tasks' && (b.items || []).some(it => ehLines(it).length))
@@ -34,21 +35,23 @@ async function exportStunde() {
       for (const f of eh ? ['schueler', 'lehrer'] : ['schueler']) { show('blatt', f); const r = await capture(() => exportPDF()); if (r) add(`${base}${f === 'lehrer' ? '_Lehrerfassung' : ''}.pdf`, r.blob, `${lab}: ${f === 'lehrer' ? 'Lehrerfassung mit Erwartungen' : 'Arbeitsblatt'} (PDF)`); }
       if (WO.word) { show('blatt', 'schueler'); const r = await capture(() => exportDOCX()); if (r) add(`${base}.docx`, r.blob, `${lab}: Word-Datei zum Weiterbearbeiten`); }
       if (eh) add(`${base}_Erwartungshorizont.md`, new Blob([ehMarkdown()], { type: 'text/markdown' }), `${lab}: Erwartungshorizont`);
-      if (tipCards().length) { show('tipps'); const r = await capture(() => exportPDF()); if (r) add(`${base}_Tippkarten.pdf`, r.blob, `${lab}: Tippkarten`); show('blatt'); }
+      if (WO.extra && tipCards().length) { show('tipps'); const r = await capture(() => exportPDF()); if (r) add(`${base}_Tippkarten.pdf`, r.blob, `${lab}: Tippkarten`); show('blatt'); }
       if (WO.dig) try { overlay(`Digitale Fassung … ${lab}`); const m = P.meta; const html = dgDoc(await dgBuild({ id: (m.dg && m.dg.id) || dgId(), ...dgOpts() })); add(`${base}_digital.html`, new Blob([html], { type: 'text/html' }), `${lab}: digitale Fassung zum Ausfüllen im Browser`); } catch (err) { console.error(err); notes.push(`${lab}: digitale Fassung ließ sich nicht erstellen.`); }
     }
     if (P.abs) abSwitch(keep.ab, true);
     const stem = P.abs ? 'Stunde' : fileBase(); const SB = stBlocks();
+    if (WO.extra) {
     if ((P.cards || []).length) { overlay('Tafelkarten …'); show('karten'); const r = await capture(() => exportPDF()); if (r) add(`${stem}_Tafelkarten.pdf`, r.blob, 'Tafelkarten'); }
     if (SB.some(b => b.type === 'tafel')) { overlay('Tafelbild …'); for (const f of ['lehrer', 'schueler']) { show('tafel', f); const r = await capture(() => exportPDF()); if (r) add(`${stem}_Tafelbild${f === 'schueler' ? '_Lueckenfassung' : ''}.pdf`, r.blob, f === 'schueler' ? 'Tafelbild als Lückenfassung' : 'Tafelbild vollständig (A4 quer)'); } }
     if (SB.some(b => b.type === 'a3' && a3Fmt(b) === 'a4')) { overlay('A4-Vorlagen …'); show('a4'); const r = await capture(() => exportPDF()); if (r) add(`${stem}_A4-Vorlagen.pdf`, r.blob, 'A4-Vorlagen: Karten, Lernkarten, Satzstreifen, Tandembogen'); }
     if (SB.some(b => b.type === 'a3' && a3Fmt(b) === 'a3')) { overlay('A3-Vorlagen …'); for (const p of ['a3', 'a4x2']) { state.a3p = p; show('a3'); const r = await capture(() => exportPDF()); if (r) add(`${stem}_A3-Vorlagen${p === 'a4x2' ? '_2xA4' : ''}.pdf`, r.blob, p === 'a4x2' ? 'A3-Vorlagen verteilt auf je zwei A4-Blätter zum Kleben' : 'A3-Vorlagen in A3'); } state.a3p = keep.a3p; }
     if (exitSteps().length) { overlay('Exit-Tickets …'); show('exit'); const r = await capture(() => exportPDF()); if (r) add(`${stem}_Exit-Tickets.pdf`, r.blob, 'Exit-Tickets zum Ausdrucken und Ausschneiden'); }
+    }
     show('blatt', 'schueler');
     overlay('Präsentation …'); { const r = await capture(() => exportPPTX()); if (r) add(`${stem}_Praesentation.pptx`, r.blob, 'Präsentation (PowerPoint)'); else notes.push('Die PowerPoint-Datei fehlt: Dafür braucht der Browser Internet.'); }
     const title = stTitle(P); const folder = slug(title) ? (P.abs ? 'Stunde_' : (stNr(P) ? 'AB' + slug(String(stNr(P))) + '_' : '')) + slug(title) : 'Stunde';
     const inhalt = [`Stunde: ${title}`, [P.meta.course, P.meta.school].filter(Boolean).join(' · '), `Zusammengestellt mit dem LehrWerk am ${new Date().toLocaleDateString('de-DE')}`, '', 'Inhalt:', ...files.map(f => `${f.name}  –  ${f.what}`), ...(notes.length ? ['', 'Hinweise:', ...notes] : [])].join('\r\n');
-    files.push({ name: '00_Inhalt.txt', blob: new Blob([inhalt], { type: 'text/plain' }) });
+    if (WO.extra) files.push({ name: '00_Inhalt.txt', blob: new Blob([inhalt], { type: 'text/plain' }) }); else if (notes.length) setTimeout(() => toast(notes.join(' ')), 1500);
     overlay('Ordner wird gespeichert …');
     if (window.abDesktop && window.abDesktop.saveFolder) {
       const list = []; for (const f of files) list.push({ name: f.name, bytes: new Uint8Array(await f.blob.arrayBuffer()) });

@@ -34,3 +34,16 @@ def test_mit_word(lw, tmp_path):
     pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
     li, names = run(pg, tmp_path)
     assert sum(n.endswith('.docx') for n in names) == 2, names
+
+def test_zusatzmaterial_nur_auf_wunsch(lw, tmp_path):
+    pg = setup(lw)
+    pg.evaluate("() => { __S.sheet.blocks[0].items[0].tips = ['Lies den ersten Absatz zweimal.']; __S.sheet.blocks[0].items[0].eh = ''; __RE(); __RP(); }"); pg.wait_for_timeout(400)
+    li, names = run(pg, tmp_path)
+    assert not any('Tippkarten' in x or 'Inhaltsliste' in x or 'Lehrerfassung' in x for x in li), li
+    assert not any('Inhalt.txt' in n or 'Erwartungshorizont' in n for n in names), names
+    pg.locator('#editor [data-act="abx-out"]').first.click(); pg.wait_for_timeout(500)
+    cb = pg.locator('#dlg-root input[data-whole="extra"]'); assert cb.count() == 1 and 'Tippkarten' in pg.locator('#dlg-root .out-whole').inner_text()
+    cb.check(); pg.wait_for_timeout(300); pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
+    li, names = run(pg, tmp_path)
+    assert any('Tippkarten' in x for x in li) and any('Inhaltsliste' in x for x in li), li
+    assert any(n == '00_Inhalt.txt' for n in names), names

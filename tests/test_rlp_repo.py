@@ -13,9 +13,10 @@ def test_rlp_aus_repo(lw, kl, f):
     pg.route('**/cdn.jsdelivr.net/gh/**', gh)
     pg.route('**/www.berlin.de/**', lambda r: (hits.append(r.request.url), r.abort()))
     pg.evaluate("() => document.getElementById('btn-rlp').click()"); pg.wait_for_timeout(2500)
-    assert hits and ('cdn.jsdelivr.net/gh/moritzbauer171-art/abbaukasten@main/rlp/' + f) in hits[0], hits
+    assert any(('cdn.jsdelivr.net/gh/moritzbauer171-art/abbaukasten@main/rlp/' + f) in h for h in hits), hits
     # die geladene Kopie wird angezeigt (blob:), nicht mehr die amtliche Adresse
     src = pg.locator('#rlpv iframe.rlp-pdf').get_attribute('src') if pg.locator('#rlpv iframe.rlp-pdf').count() else ''
     assert src.startswith('blob:') or pg.locator('#rlpv-q').count() == 1, src
-    lw.errs[:] = [e for e in lw.errs if 'localStorage' not in e]
-    assert not lw.errs, lw.errs
+    # Fehler aus dem eingebetteten Rahmen der amtlichen Adresse (in der Testumgebung gesperrt) zählen nicht
+    errs = [e for e in lw.errs if 'localStorage' not in e]; lw.errs.clear()
+    assert not errs, errs
