@@ -15,8 +15,9 @@ def esc(pg):
 def test_basis_nur_blatt_und_praesentation(lw):
     pg = lw.open(init=BASIS); lw.new_lesson(pg); pg.wait_for_timeout(500)
     assert pg.evaluate("document.body.classList.contains('basis')")
-    # Kopfleiste: kein Rahmenlehrplan, keine Tafel, kein Lehrerzimmer; Chip zeigt „Basis“
-    for s in ['#btn-rlp', '#btn-tafel', '#btn-forum']: assert vis(pg, s) == 0, s
+    # Kopfleiste: keine Tafel, kein Lehrerzimmer; der Rahmenlehrplan bleibt (Planungshilfe fürs Blatt); Chip zeigt „Basis“
+    for s in ['#btn-tafel', '#btn-forum']: assert vis(pg, s) == 0, s
+    assert vis(pg, '#btn-rlp') == 1
     assert pg.locator('#umfang-chip').inner_text().strip() == 'Basis'
     # keine Stundenzeit in der linken Leiste
     assert vis(pg, '#editor .st-zeit') == 0
@@ -30,7 +31,8 @@ def test_basis_nur_blatt_und_praesentation(lw):
     esc(pg)
     # Strg+K
     pg.keyboard.press('Control+k'); pg.wait_for_timeout(400); t = pg.locator('body').inner_text()
-    for w in ['Tafel öffnen', 'Lehrerzimmer', 'Rahmenlehrplan', 'Glossieren', 'Unterrichtsschritt']: assert w not in t, w
+    for w in ['Tafel öffnen', 'Lehrerzimmer', 'Glossieren', 'Unterrichtsschritt']: assert w not in t, w
+    assert 'Rahmenlehrplan' in t
     esc(pg)
     # Menü „…“
     pg.click('#btn-mmore'); pg.wait_for_timeout(300); t = texts(pg, '#mmore-pop')

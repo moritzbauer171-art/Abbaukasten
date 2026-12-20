@@ -25,7 +25,7 @@ function mmoreHTML(kind) {
     return H('Arbeitsblätter dieser Stunde') + A.map(x => `<button type="button" role="menuitem" data-crab="${x.k}" class="${x.k === (P.abActive || 0) ? 'on' : ''}"><b style="margin-right:8px">${esc(abLabel(x.meta, x.k))}</b>${esc(plainText(x.meta.title || '') || 'ohne Titel')}</button>`).join('')
       + SEP + `<button type="button" role="menuitem" data-cra="abx-add"><span class="mm-i">${ICON.plus}</span>Weiteres Arbeitsblatt</button>` + (A.length > 1 ? `<button type="button" role="menuitem" data-cra="abx-out"><span class="mm-i">${ICON.save}</span>Ganze Stunde ausgeben</button>` : ''); }
   const n = (typeof FO !== 'undefined' && FO.threads) ? FO.threads.filter(foUnread).length : 0;
-  return (isBasis() ? '' : H('Werkzeuge') + it('btn-tafel', ICON.tafel, 'Tafel öffnen') + (isPhone() ? it('btn-rlp', ICON.rlp, 'Rahmenlehrplan') : '') + it('btn-forum', ICON.forum, 'Lehrerzimmer' + (n ? ` <em class="fo-badge" style="margin-left:6px">${n > 9 ? '9+' : n}</em>` : '')) + SEP)
+  return (isBasis() ? (isPhone() ? H('Werkzeuge') + it('btn-rlp', ICON.rlp, 'Rahmenlehrplan') + SEP : '') : H('Werkzeuge') + it('btn-tafel', ICON.tafel, 'Tafel öffnen') + (isPhone() ? it('btn-rlp', ICON.rlp, 'Rahmenlehrplan') : '') + it('btn-forum', ICON.forum, 'Lehrerzimmer' + (n ? ` <em class="fo-badge" style="margin-left:6px">${n > 9 ? '9+' : n}</em>` : '')) + SEP)
     + it('btn-set', ICON.set, 'Einstellungen') + it('umfang-chip', ICON.set, isBasis() ? 'Umschalten auf Experte …' : 'Umschalten auf Basis …') + it('btn-help', '<b>?</b>', 'Hilfe und Kniffe') + `<button type="button" role="menuitem" data-cra="keys"><span class="mm-i"><b>⌨</b></span>Tastenkürzel<span class="mm-k">?</span></button>` + (isPhone() ? it('btn-saveas', ICON.save, 'Speichern unter …') : '')
     + (vis('btn-login') ? it('btn-login', ICON.login, 'Anmelden') : '') + SEP + it('btn-coffee', ICON.coffee, 'Einen Kaffee spendieren');
 }
@@ -106,27 +106,31 @@ const rlpSources = d => { const f = RLP_REPO[d[0]], L = [];
   if (/\.pdf$/i.test(d[2])) L.push(d[2]); return L; };
 async function rlpAutoFetch() {
   const { d } = rlpSel(); if (rlpAutoFetch.tried[d[0]]) return; rlpAutoFetch.tried[d[0]] = 1;
+  const k = d[0], repo = !!RLP_REPO[k]; rlpv.busy = { ...(rlpv.busy || {}), [k]: true }; rlpv.fail = { ...(rlpv.fail || {}), [k]: false }; if (repo && rlpv.open && rlpv.doc === k) rlpRender();
+  const done = ok => { rlpv.busy[k] = false; if (!ok) rlpv.fail[k] = true; if (rlpv.open && rlpv.doc === k) rlpRender(); };
   for (const url of rlpSources(d)) {
     try { const ac = new AbortController(); const to = setTimeout(() => ac.abort(), 20000); const r = await fetch(url, { mode: 'cors', signal: ac.signal }); clearTimeout(to);
       if (!r.ok) continue; const b = await r.blob(); if (b.size < 20000 || !/pdf|octet/i.test(b.type || 'application/pdf')) continue;
-      await OFF.set('rlp:' + d[0], { name: d[2].split('/').pop(), at: Date.now(), blob: new Blob([b], { type: 'application/pdf' }) }); if (rlpv.open && rlpv.doc === d[0]) { await rlpLoad(); rlpRender(); }
+      await OFF.set('rlp:' + d[0], { name: d[2].split('/').pop(), at: Date.now(), blob: new Blob([b], { type: 'application/pdf' }), repo }); if (rlpv.open && rlpv.doc === d[0]) await rlpLoad(); rlpv.busy[k] = false; if (rlpv.open && rlpv.doc === k) rlpRender();
       return;
     } catch {}
   }
+  done(false);
 }
 rlpAutoFetch.tried = {};
 function rlpClose() { rlpPosSave(); rlpv.open = false; rlpRender(); if (rlpv.url) { URL.revokeObjectURL(rlpv.url); rlpv.url = ''; } }
 async function rlpClick(e) {
   const a = e.target.closest('[data-rlp]'); if (!a) return; const k = a.dataset.rlp;
   if (k === 'x') return rlpClose();
-  if (k === 'st') { rlpSave({ st: a.dataset.v, d: '' }); await rlpLoad(); return rlpRender(); }
-  if (k === 'del') { await OFF.del('rlp:' + rlpv.doc); rpv.key = ''; await rlpLoad(); return rlpRender(); }
+  if (k === 'st') { rlpPosSave(); rlpSave({ st: a.dataset.v, d: '' }); await rlpLoad(); rlpRender(); if (!rlpv.rec) rlpAutoFetch(); return; }
+  if (k === 'del') { await OFF.del('rlp:' + rlpv.doc); rpv.key = ''; await rlpLoad(); rlpRender(); if (RLP_REPO[rlpv.doc]) { delete rlpAutoFetch.tried[rlpv.doc]; rlpAutoFetch(); } return; }
+  if (k === 'retry') { delete rlpAutoFetch.tried[rlpv.doc]; return rlpAutoFetch(); }
   if (k === 'hx') return rlpJump(rpv.hi + 1);
   if (k === 'hp') return rlpJump(rpv.hi - 1);
   if (k === 'zi' || k === 'zo') { const host = document.getElementById('rlp-view'); const f = host ? host.scrollTop / Math.max(1, host.scrollHeight) : 0; rpv.zoom = Math.max(0.5, Math.min(3, rpv.zoom * (k === 'zi' ? 1.25 : 0.8))); await rlpViewer(); rpv.pages.forEach((_, j) => rlpMarks(j + 1)); if (host) host.scrollTop = f * host.scrollHeight; return; }
 }
 async function rlpChange(e) {
-  if (e.target.matches('[data-rlp-doc]')) { rlpSave({ d: e.target.value }); await rlpLoad(); return rlpRender(); }
+  if (e.target.matches('[data-rlp-doc]')) { rlpPosSave(); rlpSave({ d: e.target.value }); await rlpLoad(); rlpRender(); if (!rlpv.rec) rlpAutoFetch(); return; }
   if (e.target.matches('[data-rlp-file]')) rlpImport(e.target.files[0]);
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && rlpv.open) { e.preventDefault(); e.stopImmediatePropagation(); rlpClose(); } }, true);

@@ -40,6 +40,7 @@ const TOUR = [
   { t: 'Willkommen beim LehrWerk', d: 'In gut einer Minute siehst du das Wichtigste. Links baust du die Stunde aus Bausteinen, rechts entsteht das fertige Arbeitsblatt.' },
   { sel: '#btn-fach', t: 'Fach wechseln', d: 'Hier wechselst du das Fach. Angezeigt werden nur Fächer, in denen du Klassen hast; darunter kannst du ein Fach hinzufügen.' },
   { sel: '#cr-kl', t: 'Deine Klassen', d: 'Oben links siehst du, wo du bist: Klasse › Stunde › Arbeitsblatt. Ein Klick auf die Klasse wechselt sie; jede Klasse hat eigene Stunden, Farbe, Anrede (du oder Sie) und Schulform. Dort legst du auch neue Klassen an.' },
+  { sel: () => { const b = document.getElementById('btn-rlp'); return b && b.getClientRects().length ? '#btn-rlp' : '#btn-mmore'; }, t: 'Der Rahmenlehrplan ist eingebaut', d: '„RLP“ öffnet den Berliner Rahmenlehrplan passend zur Klasse, ohne Suchen im Netz und ohne Hochladen. In Deutsch sind Klasse 1–10 und die Oberstufe direkt dabei, oben schaltest du zwischen beiden um. Mit Suche, und das LehrWerk merkt sich die Stelle, an der du warst. Auf dem Handy liegt er unter den drei Punkten.' },
   { sel: '#editor .area-bar', prep: () => { if ((state.area || 'blatt') !== 'blatt') setArea('blatt'); }, t: 'Arbeitsblatt und Präsentation', d: 'Oben schaltest du zwischen Arbeitsblatt und Präsentation. Unter „Mehr“ liegen Tafelkarten und Druckvorlagen wie Placemat, Pro und Contra oder der Fotobogen.' },
   { sel: '#editor .qbar', t: 'Bausteine einfügen', d: 'Die meistgebrauchten Bausteine liegen hier griffbereit: Material, Aufgaben, Infokasten und mehr. „Weitere“ (oder Strg+K) zeigt alle, mit Suche.' },
   { sel: '#editor .card[data-bid]:not([data-bid="meta"])', t: 'Karten bearbeiten', d: 'Jeder Baustein ist eine Karte. Aufklappen, Text eingeben, Phase und Zeit festlegen. Aufgaben prüfen die Operatoren und bekommen auf Wunsch Sozialform und Arbeitsform.' },
@@ -49,7 +50,6 @@ const TOUR = [
   { t: 'Teilen spart Abende', d: 'Über „Teilen“ gibst du eine Stunde ans Kollegium weiter: erst Stunde wählen, dann Klassenstufe und Kategorien. Wer teilt, steigt auf, vom „Abendspender“ bis zur „Absoluten Lehrlegende“. Ab 50 geteilten Stunden darfst du ein Bild an die Wall of Fame hängen.' },
   { sel: '#btn-mmore', t: 'Lehrerzimmer', d: 'Das Forum fürs Kollegium: Fragen stellen, Material suchen, Tipps teilen, nach Fach und Art sortiert. Ein roter Zähler zeigt neue Beiträge. Auf dem Handy liegt es unter den drei Punkten.' },
   { sel: '#btn-stunden', t: 'Startseite', d: 'Unter „Stunden“ findest du auch die Startseite: deine Klassen, zuletzt bearbeitete und neu geteilte Stunden, dein Rang und die neuesten Themen aus dem Lehrerzimmer.' },
-  { sel: '#btn-mmore', t: 'Rahmenlehrplan', d: '„RLP“ öffnet den Berliner Rahmenlehrplan für das Fach der Klasse, in der du gerade bist, mit Suche. Auf dem Handy liegt er unter den drei Punkten.' },
   { sel: '#btn-mmore', t: 'Fertig!', d: 'Unter „?“ (auf dem Handy unter den drei Punkten) findest du alle Kniffe und kannst diese Tour jederzeit noch einmal starten. Viel Freude beim Bauen!' }
 ];
 const tour = { i: -1 };

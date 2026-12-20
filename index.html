@@ -1306,7 +1306,7 @@ body{transition:background-color .3s,border-color .25s}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 
 /* Basis: nur Arbeitsblatt und Präsentation – Rahmenlehrplan, Tafel und Lehrerzimmer oben ausblenden */
-body.basis #btn-rlp,body.basis #btn-tafel,body.basis #btn-forum{display:none!important}
+body.basis #btn-tafel,body.basis #btn-forum{display:none!important}
 /* Wahl Basis / Experte */
 .umf-lead{color:var(--muted);margin:-4px 0 14px}
 .umf-g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -4416,7 +4416,7 @@ body.home-on{overflow:hidden}
 (() => {
 'use strict';
 
-const LW_BUILD = '0113695489';
+const LW_BUILD = '792d4eb74d';
 /* ================= Grundlagen ================= */
 const MMPX = 96 / 25.4;
 // Digitale Fassung per Link (…/#d=ID): Die Seite zeigt nur das Blatt für Schülerinnen und Schüler
@@ -6603,7 +6603,8 @@ function cmdItems() {
   C('Befehle', 'In den Materialien suchen', () => { if (state.out !== 'blatt') setOut && setOut('blatt'); msrToggle(true); }, 'Strg ⇧ F', 'finden wort');
   if (!isBasis()) C('Befehle', (typeof GLS !== 'undefined' && GLS.on ? 'Vorschläge zum Glossieren ausblenden' : 'Vorschläge zum Glossieren zeigen'), () => glSugSet(!GLS.on), '', 'worterklärung glossar');
   C('Befehle', 'Weiteres Arbeitsblatt in dieser Stunde', () => abAdd(), '', 'ab neu');
-  if (!isBasis()) { C('Befehle', 'Tafel öffnen', clk('btn-tafel'), '', 'whiteboard stift'); C('Befehle', 'Rahmenlehrplan', clk('btn-rlp'), '', 'rlp standards'); C('Befehle', 'Lehrerzimmer', clk('btn-forum'), '', 'forum kollegium'); }
+  C('Befehle', 'Rahmenlehrplan', clk('btn-rlp'), '', 'rlp standards');
+  if (!isBasis()) { C('Befehle', 'Tafel öffnen', clk('btn-tafel'), '', 'whiteboard stift'); C('Befehle', 'Lehrerzimmer', clk('btn-forum'), '', 'forum kollegium'); }
   C('Befehle', 'Hilfe und Kniffe', clk('btn-help'), '', 'kniffe tour');
   C('Befehle', 'Tastenkürzel', () => keysOpen(), '?', 'shortcuts tasten');
   if (!isBasis()) C('Befehle', 'Startseite', clk('btn-home'), '', 'home');
@@ -14544,17 +14545,20 @@ function rlpRender0() {
     box.addEventListener('keydown', e => { if (e.target.id === 'rlpv-q' && e.key === 'Enter') { e.preventDefault(); rlpJump(rpv.hi + (e.shiftKey ? -1 : 1)); } });
     box.addEventListener('dragover', e => { e.preventDefault(); box.classList.add('over'); });
     box.addEventListener('dragleave', e => { if (e.target === box || !box.contains(e.relatedTarget)) box.classList.remove('over'); });
-    box.addEventListener('drop', e => { e.preventDefault(); box.classList.remove('over'); if (e.dataTransfer.files[0]) rlpImport(e.dataTransfer.files[0]); }); }
-  const src = (rlpv.url || d[2]) + '#view=FitH';
+    box.addEventListener('drop', e => { e.preventDefault(); box.classList.remove('over'); if (e.dataTransfer.files[0] && !RLP_REPO[rlpv.doc]) rlpImport(e.dataTransfer.files[0]); }); }
+  const src = (rlpv.url || d[2]) + '#view=FitH', repo = !!RLP_REPO[d[0]], busy = repo && !R && (rlpv.busy || {})[d[0]], fail = repo && !R && !busy && (rlpv.fail || {})[d[0]];
+  const repoBody = busy || !fail ? '<div class="rlpv-b rlp-view"><div class="rlp-load">Rahmenlehrplan wird geladen …</div></div>' : `<div class="rlpv-b rlp-nomob"><div><b>Der Rahmenlehrplan ließ sich gerade nicht laden.</b><p>Vermutlich fehlt die Internetverbindung. Versuch es gleich noch einmal oder öffne die amtliche Fassung.</p><div class="row"><button type="button" class="btn" data-rlp="retry">Nochmal versuchen</button><a class="btn" href="${esc(d[2])}" target="_blank" rel="noopener">Amtliche Fassung ↗</a></div></div></div>`;
   box.querySelector('.rlpv-w').innerHTML = `<div class="rlpv-h"><div><b id="rlpv-t">Rahmenlehrplan Berlin</b><small>${esc(F.label)} · ${esc(kl.label)}</small></div><button type="button" class="ib" data-rlp="x" title="Schließen (Esc)" aria-label="Schließen">${I.x}</button></div>
     <div class="rlpv-tools"><div class="seg sm" role="group" aria-label="Stufe"><button type="button" data-rlp="st" data-v="s1" aria-pressed="${st === 's1'}">Klasse 1–10</button><button type="button" data-rlp="st" data-v="go" aria-pressed="${st === 'go'}">Oberstufe</button></div>
       ${L.length > 1 ? `<select data-rlp-doc aria-label="Plan">${L.map(x => `<option value="${x[0]}"${x[0] === d[0] ? ' selected' : ''}>${esc(x[1])}</option>`).join('')}</select>` : `<span class="rlp-dn">${esc(d[1])}</span>`}
       <span class="rlp-acts"><a class="btn sm" href="${esc(rlpv.url || d[2])}" target="_blank" rel="noopener">In neuem Tab ↗</a></span></div>
     ${R ? `<div class="rlpv-s"><input id="rlpv-q" class="inp" type="search" placeholder="Im Rahmenlehrplan suchen" aria-label="Im Rahmenlehrplan suchen" autocomplete="off"><span class="rlp-hn" id="rlp-hn"></span><button type="button" class="ib" data-rlp="hp" title="Voriger Treffer" aria-label="Voriger Treffer">‹</button><button type="button" class="ib" data-rlp="hx" title="Nächster Treffer" aria-label="Nächster Treffer">›</button><span class="rlp-zm"><button type="button" class="ib" data-rlp="zo" title="Kleiner" aria-label="Kleiner">−</button><button type="button" class="ib" data-rlp="zi" title="Größer" aria-label="Größer">+</button></span></div>
       <div class="rlpv-b rlp-view" id="rlp-view"><div class="rlp-load">PDF wird geladen …</div></div>`
+      : repo ? repoBody
       : RLP_MOBILE() ? `<div class="rlpv-b rlp-nomob"><div><b>Auf diesem Gerät kann der Browser die PDF nicht im Fenster zeigen.</b><p>Öffne sie mit „In neuem Tab“ oder lade sie einmal herunter und speichere sie hier mit „PDF hier speichern“. Dann zeigt das Fenster sie mit Suche, auch offline.</p><a class="btn" href="${esc(d[2])}" target="_blank" rel="noopener">PDF öffnen ↗</a></div></div>`
       : `<div class="rlpv-b"><iframe class="rlp-pdf" src="${esc(src)}" title="${esc(d[1])}"></iframe></div>`}
-    <div class="rlpv-f">${R ? `<span>Gespeicherte Fassung vom ${new Date(R.at).toLocaleDateString('de-DE')} (${esc(R.name)}) · geht auch offline</span><label class="link">ersetzen<input type="file" accept="application/pdf,.pdf" data-rlp-file hidden></label><button type="button" class="link" data-rlp="del">entfernen</button>`
+    <div class="rlpv-f">${repo ? `<span>Amtliche Fassung, unverändert aus dem LehrWerk geladen${R ? ' · geht jetzt auch offline' : ''}</span>${R ? '<button type="button" class="link" data-rlp="del">neu laden</button>' : ''}`
+      : R ? `<span>Gespeicherte Fassung vom ${new Date(R.at).toLocaleDateString('de-DE')} (${esc(R.name)}) · geht auch offline</span><label class="link">ersetzen<input type="file" accept="application/pdf,.pdf" data-rlp-file hidden></label><button type="button" class="link" data-rlp="del">entfernen</button>`
       : `<span>Amtliche Fassung von berlin.de. Suchen mit Strg+F im Dokument. Leer? Dann „In neuem Tab“ oder die PDF einmal hier ablegen. Gespeichert gibt es Suche, und das LehrWerk merkt sich die Stelle:</span><label class="link">PDF hier speichern (auch offline)<input type="file" accept="application/pdf,.pdf" data-rlp-file hidden></label>`}
       <a href="${esc(RLP_TB[st][1])}" target="_blank" rel="noopener">${esc(RLP_TB[st][0])} ↗</a><a href="${esc(RLP_OVR[st])}" target="_blank" rel="noopener">Alle Pläne ↗</a>${rlpv.err ? `<b class="rlp-err">${esc(rlpv.err)}</b>` : ''}</div>`;
 }
@@ -14948,6 +14952,7 @@ const TOUR = [
   { t: 'Willkommen beim LehrWerk', d: 'In gut einer Minute siehst du das Wichtigste. Links baust du die Stunde aus Bausteinen, rechts entsteht das fertige Arbeitsblatt.' },
   { sel: '#btn-fach', t: 'Fach wechseln', d: 'Hier wechselst du das Fach. Angezeigt werden nur Fächer, in denen du Klassen hast; darunter kannst du ein Fach hinzufügen.' },
   { sel: '#cr-kl', t: 'Deine Klassen', d: 'Oben links siehst du, wo du bist: Klasse › Stunde › Arbeitsblatt. Ein Klick auf die Klasse wechselt sie; jede Klasse hat eigene Stunden, Farbe, Anrede (du oder Sie) und Schulform. Dort legst du auch neue Klassen an.' },
+  { sel: () => { const b = document.getElementById('btn-rlp'); return b && b.getClientRects().length ? '#btn-rlp' : '#btn-mmore'; }, t: 'Der Rahmenlehrplan ist eingebaut', d: '„RLP“ öffnet den Berliner Rahmenlehrplan passend zur Klasse, ohne Suchen im Netz und ohne Hochladen. In Deutsch sind Klasse 1–10 und die Oberstufe direkt dabei, oben schaltest du zwischen beiden um. Mit Suche, und das LehrWerk merkt sich die Stelle, an der du warst. Auf dem Handy liegt er unter den drei Punkten.' },
   { sel: '#editor .area-bar', prep: () => { if ((state.area || 'blatt') !== 'blatt') setArea('blatt'); }, t: 'Arbeitsblatt und Präsentation', d: 'Oben schaltest du zwischen Arbeitsblatt und Präsentation. Unter „Mehr“ liegen Tafelkarten und Druckvorlagen wie Placemat, Pro und Contra oder der Fotobogen.' },
   { sel: '#editor .qbar', t: 'Bausteine einfügen', d: 'Die meistgebrauchten Bausteine liegen hier griffbereit: Material, Aufgaben, Infokasten und mehr. „Weitere“ (oder Strg+K) zeigt alle, mit Suche.' },
   { sel: '#editor .card[data-bid]:not([data-bid="meta"])', t: 'Karten bearbeiten', d: 'Jeder Baustein ist eine Karte. Aufklappen, Text eingeben, Phase und Zeit festlegen. Aufgaben prüfen die Operatoren und bekommen auf Wunsch Sozialform und Arbeitsform.' },
@@ -14957,7 +14962,6 @@ const TOUR = [
   { t: 'Teilen spart Abende', d: 'Über „Teilen“ gibst du eine Stunde ans Kollegium weiter: erst Stunde wählen, dann Klassenstufe und Kategorien. Wer teilt, steigt auf, vom „Abendspender“ bis zur „Absoluten Lehrlegende“. Ab 50 geteilten Stunden darfst du ein Bild an die Wall of Fame hängen.' },
   { sel: '#btn-mmore', t: 'Lehrerzimmer', d: 'Das Forum fürs Kollegium: Fragen stellen, Material suchen, Tipps teilen, nach Fach und Art sortiert. Ein roter Zähler zeigt neue Beiträge. Auf dem Handy liegt es unter den drei Punkten.' },
   { sel: '#btn-stunden', t: 'Startseite', d: 'Unter „Stunden“ findest du auch die Startseite: deine Klassen, zuletzt bearbeitete und neu geteilte Stunden, dein Rang und die neuesten Themen aus dem Lehrerzimmer.' },
-  { sel: '#btn-mmore', t: 'Rahmenlehrplan', d: '„RLP“ öffnet den Berliner Rahmenlehrplan für das Fach der Klasse, in der du gerade bist, mit Suche. Auf dem Handy liegt er unter den drei Punkten.' },
   { sel: '#btn-mmore', t: 'Fertig!', d: 'Unter „?“ (auf dem Handy unter den drei Punkten) findest du alle Kniffe und kannst diese Tour jederzeit noch einmal starten. Viel Freude beim Bauen!' }
 ];
 const tour = { i: -1 };
@@ -15024,7 +15028,7 @@ function mmoreHTML(kind) {
     return H('Arbeitsblätter dieser Stunde') + A.map(x => `<button type="button" role="menuitem" data-crab="${x.k}" class="${x.k === (P.abActive || 0) ? 'on' : ''}"><b style="margin-right:8px">${esc(abLabel(x.meta, x.k))}</b>${esc(plainText(x.meta.title || '') || 'ohne Titel')}</button>`).join('')
       + SEP + `<button type="button" role="menuitem" data-cra="abx-add"><span class="mm-i">${ICON.plus}</span>Weiteres Arbeitsblatt</button>` + (A.length > 1 ? `<button type="button" role="menuitem" data-cra="abx-out"><span class="mm-i">${ICON.save}</span>Ganze Stunde ausgeben</button>` : ''); }
   const n = (typeof FO !== 'undefined' && FO.threads) ? FO.threads.filter(foUnread).length : 0;
-  return (isBasis() ? '' : H('Werkzeuge') + it('btn-tafel', ICON.tafel, 'Tafel öffnen') + (isPhone() ? it('btn-rlp', ICON.rlp, 'Rahmenlehrplan') : '') + it('btn-forum', ICON.forum, 'Lehrerzimmer' + (n ? ` <em class="fo-badge" style="margin-left:6px">${n > 9 ? '9+' : n}</em>` : '')) + SEP)
+  return (isBasis() ? (isPhone() ? H('Werkzeuge') + it('btn-rlp', ICON.rlp, 'Rahmenlehrplan') + SEP : '') : H('Werkzeuge') + it('btn-tafel', ICON.tafel, 'Tafel öffnen') + (isPhone() ? it('btn-rlp', ICON.rlp, 'Rahmenlehrplan') : '') + it('btn-forum', ICON.forum, 'Lehrerzimmer' + (n ? ` <em class="fo-badge" style="margin-left:6px">${n > 9 ? '9+' : n}</em>` : '')) + SEP)
     + it('btn-set', ICON.set, 'Einstellungen') + it('umfang-chip', ICON.set, isBasis() ? 'Umschalten auf Experte …' : 'Umschalten auf Basis …') + it('btn-help', '<b>?</b>', 'Hilfe und Kniffe') + `<button type="button" role="menuitem" data-cra="keys"><span class="mm-i"><b>⌨</b></span>Tastenkürzel<span class="mm-k">?</span></button>` + (isPhone() ? it('btn-saveas', ICON.save, 'Speichern unter …') : '')
     + (vis('btn-login') ? it('btn-login', ICON.login, 'Anmelden') : '') + SEP + it('btn-coffee', ICON.coffee, 'Einen Kaffee spendieren');
 }
@@ -15105,27 +15109,31 @@ const rlpSources = d => { const f = RLP_REPO[d[0]], L = [];
   if (/\.pdf$/i.test(d[2])) L.push(d[2]); return L; };
 async function rlpAutoFetch() {
   const { d } = rlpSel(); if (rlpAutoFetch.tried[d[0]]) return; rlpAutoFetch.tried[d[0]] = 1;
+  const k = d[0], repo = !!RLP_REPO[k]; rlpv.busy = { ...(rlpv.busy || {}), [k]: true }; rlpv.fail = { ...(rlpv.fail || {}), [k]: false }; if (repo && rlpv.open && rlpv.doc === k) rlpRender();
+  const done = ok => { rlpv.busy[k] = false; if (!ok) rlpv.fail[k] = true; if (rlpv.open && rlpv.doc === k) rlpRender(); };
   for (const url of rlpSources(d)) {
     try { const ac = new AbortController(); const to = setTimeout(() => ac.abort(), 20000); const r = await fetch(url, { mode: 'cors', signal: ac.signal }); clearTimeout(to);
       if (!r.ok) continue; const b = await r.blob(); if (b.size < 20000 || !/pdf|octet/i.test(b.type || 'application/pdf')) continue;
-      await OFF.set('rlp:' + d[0], { name: d[2].split('/').pop(), at: Date.now(), blob: new Blob([b], { type: 'application/pdf' }) }); if (rlpv.open && rlpv.doc === d[0]) { await rlpLoad(); rlpRender(); }
+      await OFF.set('rlp:' + d[0], { name: d[2].split('/').pop(), at: Date.now(), blob: new Blob([b], { type: 'application/pdf' }), repo }); if (rlpv.open && rlpv.doc === d[0]) await rlpLoad(); rlpv.busy[k] = false; if (rlpv.open && rlpv.doc === k) rlpRender();
       return;
     } catch {}
   }
+  done(false);
 }
 rlpAutoFetch.tried = {};
 function rlpClose() { rlpPosSave(); rlpv.open = false; rlpRender(); if (rlpv.url) { URL.revokeObjectURL(rlpv.url); rlpv.url = ''; } }
 async function rlpClick(e) {
   const a = e.target.closest('[data-rlp]'); if (!a) return; const k = a.dataset.rlp;
   if (k === 'x') return rlpClose();
-  if (k === 'st') { rlpSave({ st: a.dataset.v, d: '' }); await rlpLoad(); return rlpRender(); }
-  if (k === 'del') { await OFF.del('rlp:' + rlpv.doc); rpv.key = ''; await rlpLoad(); return rlpRender(); }
+  if (k === 'st') { rlpPosSave(); rlpSave({ st: a.dataset.v, d: '' }); await rlpLoad(); rlpRender(); if (!rlpv.rec) rlpAutoFetch(); return; }
+  if (k === 'del') { await OFF.del('rlp:' + rlpv.doc); rpv.key = ''; await rlpLoad(); rlpRender(); if (RLP_REPO[rlpv.doc]) { delete rlpAutoFetch.tried[rlpv.doc]; rlpAutoFetch(); } return; }
+  if (k === 'retry') { delete rlpAutoFetch.tried[rlpv.doc]; return rlpAutoFetch(); }
   if (k === 'hx') return rlpJump(rpv.hi + 1);
   if (k === 'hp') return rlpJump(rpv.hi - 1);
   if (k === 'zi' || k === 'zo') { const host = document.getElementById('rlp-view'); const f = host ? host.scrollTop / Math.max(1, host.scrollHeight) : 0; rpv.zoom = Math.max(0.5, Math.min(3, rpv.zoom * (k === 'zi' ? 1.25 : 0.8))); await rlpViewer(); rpv.pages.forEach((_, j) => rlpMarks(j + 1)); if (host) host.scrollTop = f * host.scrollHeight; return; }
 }
 async function rlpChange(e) {
-  if (e.target.matches('[data-rlp-doc]')) { rlpSave({ d: e.target.value }); await rlpLoad(); return rlpRender(); }
+  if (e.target.matches('[data-rlp-doc]')) { rlpPosSave(); rlpSave({ d: e.target.value }); await rlpLoad(); rlpRender(); if (!rlpv.rec) rlpAutoFetch(); return; }
   if (e.target.matches('[data-rlp-file]')) rlpImport(e.target.files[0]);
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && rlpv.open) { e.preventDefault(); e.stopImmediatePropagation(); rlpClose(); } }, true);
