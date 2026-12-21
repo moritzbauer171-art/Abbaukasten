@@ -73,7 +73,7 @@ function pvInsOpen(at, anchor) {
 }
 const pvInsClose = () => { const p = $('#pv-insp'); if (p) { p.hidden = true; p.innerHTML = ''; } PVT.ins = null; document.querySelectorAll('#pv-tools [data-pv-ins].on').forEach(x => x.classList.remove('on')); };
 function pvInsert(at, pk, type) {
-  const blocks = state.sheet.blocks; const nb = paletteBlock(pk, type); at = Math.max(0, Math.min(blocks.length, at));
+  const blocks = state.sheet.blocks; const nb = paletteBlock(pk, type); bkCount(pk); at = Math.max(0, Math.min(blocks.length, at));
   blocks.splice(at, 0, nb); state.sel = nb.id; openOnly(nb.id); saveClosed(); changed(true);
   setTimeout(() => { const nc = $(`#editor [data-bid="${nb.id}"]`); if (nc) { nc.scrollIntoView({ block: 'start', behavior: 'smooth' }); const f = nc.querySelector('input[type=text],textarea,.rtx'); if (f) f.focus({ preventScroll: true }); } }, 60);
 }

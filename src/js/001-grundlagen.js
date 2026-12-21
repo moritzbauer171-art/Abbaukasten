@@ -197,6 +197,15 @@ const PALETTE_GS = () => [PAL('material', { label: 'Lesetext', desc: 'Text zum L
   PAL('image'), PAL_LB(), PAL('info', { desc: 'Merke, Tipp' }), PAL('table'), PAL('tafel'), PAL('a3'), PAL('step'), PAL('heading'), PAL('text'), PAL('quote'), PAL('qr'), PAL('pagebreak')];
 let PAL_GS_CACHE = null;
 const paletteFor = () => isGS() ? (PAL_GS_CACHE = PAL_GS_CACHE || PALETTE_GS()) : PALETTE[fachKey()] || PALETTE[fachBase()] || PALETTE.deutsch;
+// Wie oft ein Baustein eingefügt wurde: im Konto (geräteübergreifend), ohne Konto im Browser. Sortiert die Bausteinliste.
+const LS_BKUSE = 'abw.bkuse';
+function bkUse() { const p = state.prefs && state.prefs.bkUse; if (p && typeof p === 'object') return p; const l = lsGet(LS_BKUSE); return l && typeof l === 'object' ? l : {}; }
+function bkCount(k) {
+  if (!k || ['step', 'tafel', 'a3'].includes(k)) return; const U = { ...bkUse() }; const [n, ] = Array.isArray(U[k]) ? U[k] : [0];
+  U[k] = [n + 1, Date.now()]; lsSet(LS_BKUSE, U);
+  if (state.prefs && state.klReady && !state.prefsFail) { state.prefs.bkUse = U; if (typeof savePrefs === 'function') savePrefs(); }
+}
+const bkN = k => { const u = bkUse()[k]; return Array.isArray(u) ? +u[0] || 0 : 0; };
 function paletteBlock(k, type) {
   const e = paletteFor().find(x => x.k === k) || Object.values(PALETTE).flat().find(x => x.k === k);
   const nb = newBlock(e ? e.type : type);

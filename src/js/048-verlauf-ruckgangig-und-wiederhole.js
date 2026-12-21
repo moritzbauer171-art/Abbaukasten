@@ -194,13 +194,13 @@ function onClick(e) {
     case 'ins-open': state.insAt = +a.dataset.at; renderEditor(); { const p = $('#editor .ins-pal'); if (p) p.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } return;
     case 'ins-close': state.insAt = null; renderEditor(); return;
     case 'ins-add': {
-      const nb = paletteBlock(a.dataset.pk, a.dataset.type); const at = Math.max(0, Math.min(blocks.length, +a.dataset.at));
+      const nb = paletteBlock(a.dataset.pk, a.dataset.type); bkCount(a.dataset.pk); const at = Math.max(0, Math.min(blocks.length, +a.dataset.at));
       blocks.splice(at, 0, nb); state.sel = nb.id; state.insAt = null; openOnly(nb.id); changed(true);
       const nc = $(`#editor [data-bid="${nb.id}"]`); if (nc) { nc.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); const f = nc.querySelector('input[type=text],textarea,.rtx'); if (f) f.focus({ preventScroll: true }); }
       return;
     }
     case 'add': {
-      const nb = paletteBlock(a.dataset.pk, a.dataset.type);
+      const nb = paletteBlock(a.dataset.pk, a.dataset.type); bkCount(a.dataset.pk);
       if (state.insAt != null) { const at = Math.max(0, Math.min(blocks.length, state.insAt)); state.insAt = null; blocks.splice(at, 0, nb); state.sel = nb.id; openOnly(nb.id); changed(true); const nc = $(`#editor [data-bid="${nb.id}"]`); if (nc) { nc.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); const f = nc.querySelector('input[type=text],textarea,.rtx'); if (f) f.focus({ preventScroll: true }); } return; }
       const A = state.area || 'blatt'; const si = state.sel && state.sel !== 'meta' ? blocks.findIndex(x => x.id === state.sel) : -1;
       let at = si >= 0 && inArea(blocks[si], A) ? si + 1 : -1;
