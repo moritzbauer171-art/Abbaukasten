@@ -6,6 +6,7 @@ Arbeitsblätter für den Deutschunterricht aus Bausteinen setzen, als A4 ansehen
 
 ## Was die Seite kann
 
+- **Startseite in Basis schlank:** ohne Teilen-Werbung, Ränge, Wall of Fame, Lehrerzimmer und „Von selbst zeigen“; geteilte Stunden lesen und übernehmen geht weiterhin.
 - **Geteilte Stunden auf der Startseite:** Oben im Begrüßungsbereich führt „Geteilte Stunden“ (mit Anzahl und „neu“) zu einer Übersicht aller geteilten Stunden aus den eigenen Fächern: Karten mit Suche, Filter nach Fach, Stufe und Art, sortiert nach „Neueste“ oder A–Z, „Von anderen“/„Von mir“; direkt übernehmen oder eigene bearbeiten.
 - **Rahmenlehrplan überall:** In Deutsch lassen sich beide Pläne (1–10 und Oberstufe) aus jeder Klasse heraus öffnen und umschalten; sie kommen aus dem LehrWerk, Hochladen gibt es dort nicht mehr (nur noch in Fächern ohne hinterlegten Plan). Der RLP-Knopf steht auch in Basis, und die Funktionstour stellt ihn früh vor.
 - **Logo = Startseite:** Ein Klick auf „LehrWerk“ oben links öffnet die Startseite (auch in Basis), ein Doppelklick wie bisher das Board.

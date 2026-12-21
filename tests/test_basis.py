@@ -90,3 +90,14 @@ def test_wahl_nach_anmeldung_und_chip(lw):
     assert not pg.evaluate("document.body.classList.contains('basis')")
     assert pg.locator('#umfang-chip').inner_text().strip() == 'Experte'
     lw.errs.clear()
+
+def test_basis_startseite_schlank(lw):
+    pg = lw.open(init=BASIS); lw.new_lesson(pg); pg.wait_for_timeout(400)
+    pg.evaluate("() => { __S.shared = []; __S.sharedAt = Date.now() + 1e9; }")
+    pg.click('.brand .logo'); pg.wait_for_timeout(800)
+    t = pg.locator('#home-root').inner_text()
+    for w in ['Lehrerzimmer', 'Wall of Fame', 'Eine Stunde teilen', 'Von selbst zeigen']: assert w not in t, w
+    for w in ['Zuletzt bearbeitet', 'Neu geteilt', 'Geteilte Stunden']: assert w in t, w
+    assert pg.locator('#home-root [data-hm="new"]').count() >= 1
+    pg.screenshot(path='/tmp/home_basis2.png')
+    assert not lw.errs, lw.errs

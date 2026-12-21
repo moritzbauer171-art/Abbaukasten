@@ -87,7 +87,7 @@ function homeRenderNow() {
   const nNew = canShare() && state.shared ? sharedVis().filter(x => !x.mine && +new Date(x.updatedAt) > hmS.seen).length : 0;
   const html = `<div class="hm-top"><div class="hm-brand"><b class="logo" aria-label="LehrWerk"><svg class="logo-i" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5" fill="currentColor"/><path d="M7.2 16.8 13.9 10.1M13.9 10.1l2.6-2.6a1.3 1.3 0 0 1 1.8 0l.0 0a1.3 1.3 0 0 1 0 1.8l-2.6 2.6M7.2 16.8l-.6 1.9 1.9-.6" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="17.6" cy="6.4" r="1.6" fill="#F5B400"/></svg><span class="logo-l">Lehr</span><span class="logo-w">Werk</span></b><small>Startseite</small></div>
       <div class="hm-top-a">${cur ? `<button type="button" class="btn" data-hm="x">${hmI('go')}<span>Weiter${curT ? `<i>: ${esc(curT.length > 34 ? curT.slice(0, 32) + ' …' : curT)}</i>` : ''}</span></button>` : ''}
-      <label class="hm-auto"><span>Von selbst zeigen</span><select data-hm="auto" aria-label="Startseite von selbst zeigen">${HOME_MODES.map(([v, l]) => `<option value="${v}"${homeMode() === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label></div></div>
+      ${isBasis() ? '' : `<label class="hm-auto"><span>Von selbst zeigen</span><select data-hm="auto" aria-label="Startseite von selbst zeigen">${HOME_MODES.map(([v, l]) => `<option value="${v}"${homeMode() === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`}</div></div>
     <div class="hm-wrap">
       <section class="hm-hero">
         <svg class="hm-art" viewBox="0 0 400 200" aria-hidden="true"><g fill="none" stroke="#fff" stroke-linecap="round">
@@ -99,16 +99,16 @@ function homeRenderNow() {
           <h1 id="hm-t">${greet}${autor ? `, ${esc(autor)}` : ''}</h1>
           <p class="hm-lead">${lib.length ? `${lib.length} ${lib.length === 1 ? 'Stunde' : 'Stunden'} in ${KLASSEN.length} ${KLASSEN.length === 1 ? 'Klasse' : 'Klassen'}${nNew ? ` · <b>${nNew} neu geteilt</b>` : ''}` : `Leg deine erste Stunde an${nNew ? ` · <b>${nNew} neu geteilt</b>` : '.'}`}</p>
           <div class="hm-hero-a"><button type="button" class="btn hm-cta" data-hm="new" data-k="${esc(state.klasse)}">${hmI('plus')}Neue Stunde in ${esc(KL(state.klasse).label)}</button>${cur ? `<button type="button" class="btn hm-ghost" data-hm="x">${hmI('go')}Weiterarbeiten</button>` : ''}${canShare() ? `<button type="button" class="btn hm-ghost" data-hm="shared">${hmI('share')}Geteilte Stunden${state.shared ? ` <span class="hm-cnt">${sharedVis().filter(x => !x.mine).length}</span>` : ''}${nNew ? ` <span class="hm-new">${nNew} neu</span>` : ''}</button>` : ''}</div></div>
-        ${giveH('hm-give-hero')}
+        ${isBasis() ? '' : giveH('hm-give-hero')}
       </section>
       <section class="hm-sec" aria-labelledby="hm-kt"><div class="hm-sec-h"><h2 id="hm-kt">Fächer und Klassen</h2><button type="button" class="link" data-hm="klassen">Klassen bearbeiten</button></div>
         ${fachs.map(f => `<div class="hm-fach"><h3>${esc((FAECHER[f] || FAECHER.deutsch).label)}</h3><div class="hm-kls">${KLASSEN.filter(k => (k.fach || 'deutsch') === f).map(klCard).join('')}</div></div>`).join('')}
       </section>
       <div class="hm-cols">
         <section class="hm-sec hm-card" aria-labelledby="hm-rt"><div class="hm-sec-h"><h2 id="hm-rt">Zuletzt bearbeitet</h2>${lib.length > 8 ? `<button type="button" class="link" data-hm="all" data-k="${esc(state.klasse)}">Alle Stunden</button>` : ''}</div>${recentH}</section>
-        <section class="hm-sec hm-card" aria-labelledby="hm-st"><div class="hm-sec-h"><h2 id="hm-st">${hmI('share')}Neu geteilt${nNew ? ` <span class="hm-new">${nNew}</span>` : ''}</h2>${canShare() ? '<button type="button" class="link" data-hm="shared">Alle geteilten</button>' : ''}</div>${giveH('hm-give-card')}${shareH}</section>
+        <section class="hm-sec hm-card" aria-labelledby="hm-st"><div class="hm-sec-h"><h2 id="hm-st">${hmI('share')}Neu geteilt${nNew ? ` <span class="hm-new">${nNew}</span>` : ''}</h2>${canShare() ? '<button type="button" class="link" data-hm="shared">Alle geteilten</button>' : ''}</div>${isBasis() ? '' : giveH('hm-give-card')}${shareH}</section>
       </div>
-      ${canShare() ? (() => { const F = myFaecher(); const L = (FO.threads || []).filter(t => !t.fach || F.has(t.fach)).slice(0, 4); const nU = (FO.threads || []).filter(foUnread).length;
+      ${canShare() && !isBasis() ? (() => { const F = myFaecher(); const L = (FO.threads || []).filter(t => !t.fach || F.has(t.fach)).slice(0, 4); const nU = (FO.threads || []).filter(foUnread).length;
         return `<section class="hm-sec hm-card hm-fo" aria-labelledby="hm-fo"><div class="hm-sec-h"><h2 id="hm-fo">${FOI_SVG}Lehrerzimmer${nU ? ` <span class="hm-new">${nU}</span>` : ''}</h2><button type="button" class="link" data-hm="forum">Alle Themen</button></div>
           ${!FO.threads ? '<p class="hm-empty">Lädt …</p>' : L.length ? `<ul class="hm-fol">${L.map(t => `<li${foUnread(t) ? ' class="new"' : ''}><button type="button" data-hm="forum-t" data-id="${t.id}"><b>${foUnread(t) ? '<i class="fo-dot"></i>' : ''}${esc(t.title)}</b><small>${t.kategorie ? esc(t.kategorie) + ' · ' : ''}${esc(t.autor || '')} · ${t.n_replies ? t.n_replies + (t.n_replies === 1 ? ' Antwort' : ' Antworten') : 'neu'} · ${foWhen(t.last_at)}</small></button></li>`).join('')}</ul>` : '<p class="hm-empty">Noch ist es still. Stell die erste Frage oder teile einen Tipp.</p>'}
           <button type="button" class="btn hm-fo-b" data-hm="forum-new">+ Neues Thema</button></section>`; })() : ''}
