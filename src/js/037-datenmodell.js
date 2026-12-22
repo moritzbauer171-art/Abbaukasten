@@ -2,7 +2,7 @@
 function defaultMeta(nr, klasse) {
   const k = KL(klasse);
   return { nr: nr || '', title: '', topic: '', course: k.course, school: k.school,
-    fmtV: 2, showName: true, showDate: true, showAFB: false, opBold: true, accent: k.accent, lineStep: 5, anrede: k.anrede, design: k.stufe === 'gs' ? 'fibel' : 'klar', headGap: 'n', botGap: 'n',
+    fmtV: 2, showName: true, showDate: true, showAFB: false, opBold: true, accent: k.accent, lineStep: 5, anrede: k.anrede, design: k.stufe === 'gs' ? 'fibel' : 'klar', headGap: 'w', botGap: 'w',
     mode: 'blatt', exam: { label: 'Klausur', halbjahr: '', datum: '', zeit: '', hilfsmittel: 'Wörterbuch der deutschen Rechtschreibung' },
     levelsOn: false, lvTip: true, groupsOn: false, groups: [{ k: 'A', name: '', add: 'für Gruppe 1 und 3' }, { k: 'B', name: '', add: 'für Gruppe 2 und 4' }], paper: 'a4', cardsPer: 3, kk: { ...KK_DEF } };
 }
@@ -47,8 +47,15 @@ function newBlock(type) {
     default: return { id, type: 'pagebreak' };
   }
 }
+// Oberstufe (Grundkurs): Material und Aufgaben standardmäßig in 9,5 pt, wenn nichts anderes eingestellt ist
+function sekFont(b, kl) {
+  if (!b || !isSek2(kl)) return b;
+  if (b.type === 'material') { b.fmt = b.fmt || {}; if (!b.fmt.size) b.fmt.size = 'S'; }
+  if (b.type === 'tasks' && !b.fs) b.fs = 'S';
+  return b;
+}
 function blankSheet(nr, klasse) {
-  const m = newBlock('material'); const t = newBlock('tasks');
+  const m = sekFont(newBlock('material'), klasse); const t = sekFont(newBlock('tasks'), klasse);
   return { id: 'ab-' + uid(), klasse: KL(klasse).id, example: false, updatedAt: Date.now(), meta: { ...defaultMeta(nr, klasse), title: 'Neues Arbeitsblatt' }, blocks: [m, t] };
 }
 /* ---------- Vorlagen für neue Blätter ---------- */
@@ -352,6 +359,7 @@ function tplSheet(key, kl) {
         ])
       ]; break;
   }
+  sh.blocks.forEach(b => sekFont(b, kl));
   return sh;
 }
 // Neues Blatt: erst die wichtigsten Angaben (Klasse, Vorlage, Titel, Nummer, Thema, Papier, Ordner), dann direkt bearbeiten

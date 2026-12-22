@@ -219,6 +219,7 @@ function paletteBlock(k, type) {
     if (nb.type === 'gsa' && (lm.style === '' || lm.style === 'linien' || LIN[lm.style])) nb.lin = lm.style;
     if ((nb.type === 'lines' && LIN[nb.style]) || nb.type === 'gsa') { nb.mb = !!lm.mb; nb.heft = lm.heft !== false; nb.haus = !!lm.haus; } } }
   if (nb.type === 'match' && nb.sort) { nb.title = MT_DEF(true, nb.mode, state.sheet && state.sheet.meta && state.sheet.meta.anrede === 'du'); nb.cats.forEach(c => { const o = c.id; c.id = mtCid(); nb.words.forEach(w => { if (w.c === o) w.c = c.id; }); }); }
+  sekFont(nb);
   return nb;
 }
 /* Infokasten-Arten je Fach */

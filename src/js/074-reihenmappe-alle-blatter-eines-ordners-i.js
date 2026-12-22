@@ -240,7 +240,7 @@ async function exportDOCX() {
       parts.push(xp((m.nrRk ? xr('🚀 ', { sz: 24 }) : '') + (m.nr ? xr('AB ' + m.nr + '   ', { b: 1, sz: 24, color: A }) : '') + xr(deQuoteStr(m.title || 'Ohne Titel'), { font: SERIF, b: 1, sz: 33 }), { before: 200, after: m.topic ? 40 : 0, keepNext: true }));
       if (m.topic) parts.push(xp(xr(deQuoteStr(m.topic), { sz: 18, color: GREY }), {}));
     }
-    if (H_SP.top[m.headGap]) parts.push(xp('', { line: TW(H_SP.top[m.headGap]), rule: 'exact' }));
+    if (H_SP.top[m.headGap] > 0) parts.push(xp('', { line: TW(H_SP.top[m.headGap]), rule: 'exact' }));
     if (tagW) parts.push(xp(xr(tagW, { b: 1, sz: 18, color: v.lehrer ? 'B3261E' : A }) + (v.grp !== 'all' && grpAdd(m, v.grp) ? xr('   ' + grpAdd(m, v.grp), { sz: 18, color: GREY }) : ''), { before: 120 }));
     secOpen = true;
 

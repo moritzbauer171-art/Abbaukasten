@@ -4419,7 +4419,7 @@ body.home-on{overflow:hidden}
 (() => {
 'use strict';
 
-const LW_BUILD = 'd7abec8299';
+const LW_BUILD = '60accd1dbd';
 /* ================= Grundlagen ================= */
 const MMPX = 96 / 25.4;
 // Digitale Fassung per Link (…/#d=ID): Die Seite zeigt nur das Blatt für Schülerinnen und Schüler
@@ -4640,6 +4640,7 @@ function paletteBlock(k, type) {
     if (nb.type === 'gsa' && (lm.style === '' || lm.style === 'linien' || LIN[lm.style])) nb.lin = lm.style;
     if ((nb.type === 'lines' && LIN[nb.style]) || nb.type === 'gsa') { nb.mb = !!lm.mb; nb.heft = lm.heft !== false; nb.haus = !!lm.haus; } } }
   if (nb.type === 'match' && nb.sort) { nb.title = MT_DEF(true, nb.mode, state.sheet && state.sheet.meta && state.sheet.meta.anrede === 'du'); nb.cats.forEach(c => { const o = c.id; c.id = mtCid(); nb.words.forEach(w => { if (w.c === o) w.c = c.id; }); }); }
+  sekFont(nb);
   return nb;
 }
 /* Infokasten-Arten je Fach */
@@ -6037,7 +6038,7 @@ function abAdd() {
   if (!P.abs) { P.abs = [{ id: 'ab' + uid(), active: true }]; P.abActive = 0; P.stunde = { title: P.meta.title || '' }; }
   const n = P.abs.length + 1; const nr0 = String(abMeta(0).nr || '').trim();
   const nr = /^\d+$/.test(nr0) ? nr0 + String.fromCharCode(96 + n) : '';
-  P.abs.push({ id: 'ab' + uid(), meta: { nr, title: 'Arbeitsblatt ' + n, topic: '' }, blocks: [newBlock('tasks')], zrefs: [] });
+  P.abs.push({ id: 'ab' + uid(), meta: { nr, title: 'Arbeitsblatt ' + n, topic: '' }, blocks: [sekFont(newBlock('tasks'))], zrefs: [] });
   abSwitch(P.abs.length - 1, true); state.sel = 'meta'; state.closed = new Set(cardIds().filter(x => x !== 'meta')); state.taskOpen = new Set();
   changed(true); clearTimeout(renderTimer); renderPreview(); toast(`${abLabel(P.meta, P.abActive)} angelegt · Titel und Nummer oben im Kopf`, 'Rückgängig', histUndo);
 }
@@ -11212,7 +11213,7 @@ function setOut(k) {
 function defaultMeta(nr, klasse) {
   const k = KL(klasse);
   return { nr: nr || '', title: '', topic: '', course: k.course, school: k.school,
-    fmtV: 2, showName: true, showDate: true, showAFB: false, opBold: true, accent: k.accent, lineStep: 5, anrede: k.anrede, design: k.stufe === 'gs' ? 'fibel' : 'klar', headGap: 'n', botGap: 'n',
+    fmtV: 2, showName: true, showDate: true, showAFB: false, opBold: true, accent: k.accent, lineStep: 5, anrede: k.anrede, design: k.stufe === 'gs' ? 'fibel' : 'klar', headGap: 'w', botGap: 'w',
     mode: 'blatt', exam: { label: 'Klausur', halbjahr: '', datum: '', zeit: '', hilfsmittel: 'Wörterbuch der deutschen Rechtschreibung' },
     levelsOn: false, lvTip: true, groupsOn: false, groups: [{ k: 'A', name: '', add: 'für Gruppe 1 und 3' }, { k: 'B', name: '', add: 'für Gruppe 2 und 4' }], paper: 'a4', cardsPer: 3, kk: { ...KK_DEF } };
 }
@@ -11257,8 +11258,15 @@ function newBlock(type) {
     default: return { id, type: 'pagebreak' };
   }
 }
+// Oberstufe (Grundkurs): Material und Aufgaben standardmäßig in 9,5 pt, wenn nichts anderes eingestellt ist
+function sekFont(b, kl) {
+  if (!b || !isSek2(kl)) return b;
+  if (b.type === 'material') { b.fmt = b.fmt || {}; if (!b.fmt.size) b.fmt.size = 'S'; }
+  if (b.type === 'tasks' && !b.fs) b.fs = 'S';
+  return b;
+}
 function blankSheet(nr, klasse) {
-  const m = newBlock('material'); const t = newBlock('tasks');
+  const m = sekFont(newBlock('material'), klasse); const t = sekFont(newBlock('tasks'), klasse);
   return { id: 'ab-' + uid(), klasse: KL(klasse).id, example: false, updatedAt: Date.now(), meta: { ...defaultMeta(nr, klasse), title: 'Neues Arbeitsblatt' }, blocks: [m, t] };
 }
 /* ---------- Vorlagen für neue Blätter ---------- */
@@ -11562,6 +11570,7 @@ function tplSheet(key, kl) {
         ])
       ]; break;
   }
+  sh.blocks.forEach(b => sekFont(b, kl));
   return sh;
 }
 // Neues Blatt: erst die wichtigsten Angaben (Klasse, Vorlage, Titel, Nummer, Thema, Papier, Ordner), dann direkt bearbeiten
@@ -13276,7 +13285,8 @@ function seiteCard() {
       ${designEditor(m)}
       ${colors}
       <div class="f"><span>Papier</span><div class="seg sm" role="group" aria-label="Papier">${[['a4', 'A4'], ['a4q', 'A4 quer'], ['buch', 'A5 als Buch'], ['a5x2', 'A5 doppelt']].filter(([v]) => !isBasis() || v === 'a4' || v === 'a4q' || v === paper).map(([v, t]) => `<button type="button" data-act="paper" data-v="${v}" aria-pressed="${paper === v}">${t}</button>`).join('')}</div><small>${paper === 'buch' ? 'Zwei A5-Seiten nebeneinander auf A4 quer, wie ein aufgeschlagenes Buch.' : paper === 'a5x2' ? 'Dieselbe A5-Seite zweimal auf A4 quer, zum Schneiden.' : 'Normales A4 hoch.'}</small></div>
-      <div class="row x-pro${(m.headGap && m.headGap !== 'n') || (m.botGap && m.botGap !== 'n') ? ' used' : ''}">${[['headGap', 'Abstand nach dem Kopf'], ['botGap', 'Rand unten']].map(([f, l]) => `<div class="f"><span>${l}</span><div class="seg sm" role="group" aria-label="${l}">${[['w', 'weniger'], ['n', 'normal'], ['m', 'mehr'], ['l', 'viel']].map(([v, t]) => `<button type="button" data-act="meta-set" data-f="${f}" data-v="${v}" aria-pressed="${((m[f] || 'n') === 'n' ? 'n' : m[f]) === v}">${t}</button>`).join('')}</div></div>`).join('')}</div>
+      ${allFsRow()}
+      <div class="row x-pro${['m', 'l'].includes(m.headGap) || ['m', 'l'].includes(m.botGap) ? ' used' : ''}">${[['headGap', 'Abstand nach dem Kopf'], ['botGap', 'Rand unten']].map(([f, l]) => `<div class="f"><span>${l}</span><div class="seg sm" role="group" aria-label="${l}">${[['w', 'weniger'], ['n', 'normal'], ['m', 'mehr'], ['l', 'viel']].map(([v, t]) => `<button type="button" data-act="meta-set" data-f="${f}" data-v="${v}" aria-pressed="${((m[f] || 'n') === 'n' ? 'n' : m[f]) === v}">${t}</button>`).join('')}</div></div>`).join('')}</div>
       <div class="f x-pro${['2', '3'].includes(m.glCols) ? ' used' : ''}"><span>Worterklärungen unter dem Material</span><div class="seg sm" role="group" aria-label="Worterklärungen unter dem Material">${[['1', 'untereinander'], ['2', '2 Spalten'], ['3', '3 Spalten']].map(([v, t]) => `<button type="button" data-act="meta-set" data-f="glCols" data-v="${v}" aria-pressed="${(['2', '3'].includes(m.glCols) ? m.glCols : '1') === v}">${t}</button>`).join('')}</div></div>
       <div class="f x-pro${m.glHi === 'aus' ? ' used' : ''}"><span>Wörter mit Worterklärung</span><div class="seg sm" role="group" aria-label="Wörter mit Worterklärung">${[['fett', 'halbfett in Blattfarbe'], ['aus', 'nur Nummer']].map(([v, t]) => `<button type="button" data-act="meta-set" data-f="glHi" data-v="${v}" aria-pressed="${(m.glHi === 'aus' ? 'aus' : 'fett') === v}">${t}</button>`).join('')}</div></div>
 
@@ -13412,6 +13422,22 @@ function chatEdHTML(b) {
     <div class="f"><span>Format</span><div class="seg sm" role="group" aria-label="Format"><button type="button" data-act="chat-dev" data-v="" aria-pressed="${o.dev !== 'iphone'}">Frei – Höhe nach Inhalt</button><button type="button" data-act="chat-dev" data-v="iphone" aria-pressed="${o.dev === 'iphone'}">iPhone</button></div>${o.dev === 'iphone' ? '<small class="hint">Wie ein echter Bildschirm: Passen nicht alle Nachrichten hinein, werden oben die älteren abgeschnitten – wie beim Scrollen.</small>' : ''}</div>
     <label class="f"><span>${o.dev === 'iphone' ? 'Größe' : 'Breite'}: ${Math.round(+b.width || 72)} %</span><input type="range" min="40" max="100" step="2" value="${+b.width || 72}" data-k="width" data-num="1"></label>
     <div class="chks">${fCheck('opt.ln', 'Zeilenangaben (für Textbelege)', !!o.ln)}${o.dev === 'iphone' ? '' : fCheck('opt.frame', 'Handyrahmen', o.frame !== false)}${fCheck('opt.time', 'Uhrzeiten', o.time !== false)}${fCheck('opt.read', 'Lesehäkchen', o.read !== false)}${P.length > 2 ? fCheck('opt.names', 'Namen in der Gruppe', o.names !== false) : ''}${fCheck('opt.bar', 'Eingabezeile unten', o.bar !== false)}${fCheck('fiktiv', 'Hinweis „Fiktiver Chatverlauf“', b.fiktiv !== false)}</div>${o.ln ? '<small class="hint">Zeilenangabe: in der Vorschau auf eine Zeile im Chat klicken, für einen Bereich danach auf die letzte Zeile. Eingefügte Angaben wandern mit.</small>' : ''}`;
+}
+
+// Schriftgröße aller Bausteine (Material, Gedichte, Aufgaben) auf einmal
+const ALL_FS = [['XS', '9'], ['S', '9,5'], ['M10', '10'], ['M', '10,5'], ['M11', '11'], ['L', '12']];
+function allFsCur() {
+  const B = (state.sheet.blocks || []).filter(b => b.type === 'material' || b.type === 'tasks'); if (!B.length) return null;
+  const S = [...new Set(B.map(b => b.type === 'material' ? matFmt(b).size : (FMT_SIZE[b.fs] ? b.fs : 'M')))]; return S.length === 1 ? S[0] : '';
+}
+function allFsRow() {
+  const cur = allFsCur(); if (cur === null) return '';
+  return `<div class="f all-fs"><span>Schriftgröße aller Bausteine${cur === '' ? ' <em class="opt">gerade gemischt</em>' : ''}</span><div class="seg sm" role="group" aria-label="Schriftgröße aller Bausteine">${ALL_FS.map(([v, t]) => `<button type="button" data-act="all-fs" data-v="${v}" aria-pressed="${cur === v}">${t}</button>`).join('')}</div><small class="hint">Gilt für Material, Gedichte und Aufgaben dieses Arbeitsblatts, in pt.</small></div>`;
+}
+function allFsSet(v) {
+  if (!FMT_SIZE[v]) return; snapshot();
+  (state.sheet.blocks || []).forEach(b => { if (b.type === 'material') b.fmt = { ...(b.fmt || {}), size: v }; else if (b.type === 'tasks') { if (v === 'M') delete b.fs; else b.fs = v; } });
+  changed(true);
 }
 /* ---------- Änderungen ---------- */
 function target(bid) { return bid === 'meta' || bid === 'seite' || bid === 'stunde' ? state.sheet.meta : bid === 'karten' ? state.sheet : state.sheet.blocks.find(b => b.id === bid); }
@@ -13772,6 +13798,7 @@ function onClick(e) {
     case 'design': state.sheet.meta.design = a.dataset.v; loadDesignFonts(a.dataset.v); changed(true); return;
     case 'dz-more': state.dzMore = !(state.dzMore || !!DESIGNS[designOf(state.sheet.meta)].more); renderEditor(); return;
     case 'blk-stil': b.stil = a.dataset.v; changed(true); return;
+    case 'all-fs': allFsSet(a.dataset.v); return;
     case 'meta-set': { const mm = state.sheet.meta; const f = a.dataset.f; if (f === 'headGap' || f === 'botGap') { mm[f] = a.dataset.v || 'n'; changed(true); } else if (f === 'glHi' || f === 'glCols') { mm[f] = a.dataset.v; changed(true); } return; }
     case 'tb-mode': if (!state.tbPaint) state.tbPaint = {};
       if (a.dataset.v === 'farbe') { state.tbPaint[bid] = state.tbPaint[bid] || 'gelb'; state.tbEh.delete(bid); renderEditor(); return; }
@@ -17967,7 +17994,7 @@ async function exportDOCX() {
       parts.push(xp((m.nrRk ? xr('🚀 ', { sz: 24 }) : '') + (m.nr ? xr('AB ' + m.nr + '   ', { b: 1, sz: 24, color: A }) : '') + xr(deQuoteStr(m.title || 'Ohne Titel'), { font: SERIF, b: 1, sz: 33 }), { before: 200, after: m.topic ? 40 : 0, keepNext: true }));
       if (m.topic) parts.push(xp(xr(deQuoteStr(m.topic), { sz: 18, color: GREY }), {}));
     }
-    if (H_SP.top[m.headGap]) parts.push(xp('', { line: TW(H_SP.top[m.headGap]), rule: 'exact' }));
+    if (H_SP.top[m.headGap] > 0) parts.push(xp('', { line: TW(H_SP.top[m.headGap]), rule: 'exact' }));
     if (tagW) parts.push(xp(xr(tagW, { b: 1, sz: 18, color: v.lehrer ? 'B3261E' : A }) + (v.grp !== 'all' && grpAdd(m, v.grp) ? xr('   ' + grpAdd(m, v.grp), { sz: 18, color: GREY }) : ''), { before: 120 }));
     secOpen = true;
 

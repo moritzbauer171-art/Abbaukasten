@@ -390,7 +390,8 @@ function seiteCard() {
       ${designEditor(m)}
       ${colors}
       <div class="f"><span>Papier</span><div class="seg sm" role="group" aria-label="Papier">${[['a4', 'A4'], ['a4q', 'A4 quer'], ['buch', 'A5 als Buch'], ['a5x2', 'A5 doppelt']].filter(([v]) => !isBasis() || v === 'a4' || v === 'a4q' || v === paper).map(([v, t]) => `<button type="button" data-act="paper" data-v="${v}" aria-pressed="${paper === v}">${t}</button>`).join('')}</div><small>${paper === 'buch' ? 'Zwei A5-Seiten nebeneinander auf A4 quer, wie ein aufgeschlagenes Buch.' : paper === 'a5x2' ? 'Dieselbe A5-Seite zweimal auf A4 quer, zum Schneiden.' : 'Normales A4 hoch.'}</small></div>
-      <div class="row x-pro${(m.headGap && m.headGap !== 'n') || (m.botGap && m.botGap !== 'n') ? ' used' : ''}">${[['headGap', 'Abstand nach dem Kopf'], ['botGap', 'Rand unten']].map(([f, l]) => `<div class="f"><span>${l}</span><div class="seg sm" role="group" aria-label="${l}">${[['w', 'weniger'], ['n', 'normal'], ['m', 'mehr'], ['l', 'viel']].map(([v, t]) => `<button type="button" data-act="meta-set" data-f="${f}" data-v="${v}" aria-pressed="${((m[f] || 'n') === 'n' ? 'n' : m[f]) === v}">${t}</button>`).join('')}</div></div>`).join('')}</div>
+      ${allFsRow()}
+      <div class="row x-pro${['m', 'l'].includes(m.headGap) || ['m', 'l'].includes(m.botGap) ? ' used' : ''}">${[['headGap', 'Abstand nach dem Kopf'], ['botGap', 'Rand unten']].map(([f, l]) => `<div class="f"><span>${l}</span><div class="seg sm" role="group" aria-label="${l}">${[['w', 'weniger'], ['n', 'normal'], ['m', 'mehr'], ['l', 'viel']].map(([v, t]) => `<button type="button" data-act="meta-set" data-f="${f}" data-v="${v}" aria-pressed="${((m[f] || 'n') === 'n' ? 'n' : m[f]) === v}">${t}</button>`).join('')}</div></div>`).join('')}</div>
       <div class="f x-pro${['2', '3'].includes(m.glCols) ? ' used' : ''}"><span>Worterklärungen unter dem Material</span><div class="seg sm" role="group" aria-label="Worterklärungen unter dem Material">${[['1', 'untereinander'], ['2', '2 Spalten'], ['3', '3 Spalten']].map(([v, t]) => `<button type="button" data-act="meta-set" data-f="glCols" data-v="${v}" aria-pressed="${(['2', '3'].includes(m.glCols) ? m.glCols : '1') === v}">${t}</button>`).join('')}</div></div>
       <div class="f x-pro${m.glHi === 'aus' ? ' used' : ''}"><span>Wörter mit Worterklärung</span><div class="seg sm" role="group" aria-label="Wörter mit Worterklärung">${[['fett', 'halbfett in Blattfarbe'], ['aus', 'nur Nummer']].map(([v, t]) => `<button type="button" data-act="meta-set" data-f="glHi" data-v="${v}" aria-pressed="${(m.glHi === 'aus' ? 'aus' : 'fett') === v}">${t}</button>`).join('')}</div></div>
 
@@ -526,4 +527,20 @@ function chatEdHTML(b) {
     <div class="f"><span>Format</span><div class="seg sm" role="group" aria-label="Format"><button type="button" data-act="chat-dev" data-v="" aria-pressed="${o.dev !== 'iphone'}">Frei – Höhe nach Inhalt</button><button type="button" data-act="chat-dev" data-v="iphone" aria-pressed="${o.dev === 'iphone'}">iPhone</button></div>${o.dev === 'iphone' ? '<small class="hint">Wie ein echter Bildschirm: Passen nicht alle Nachrichten hinein, werden oben die älteren abgeschnitten – wie beim Scrollen.</small>' : ''}</div>
     <label class="f"><span>${o.dev === 'iphone' ? 'Größe' : 'Breite'}: ${Math.round(+b.width || 72)} %</span><input type="range" min="40" max="100" step="2" value="${+b.width || 72}" data-k="width" data-num="1"></label>
     <div class="chks">${fCheck('opt.ln', 'Zeilenangaben (für Textbelege)', !!o.ln)}${o.dev === 'iphone' ? '' : fCheck('opt.frame', 'Handyrahmen', o.frame !== false)}${fCheck('opt.time', 'Uhrzeiten', o.time !== false)}${fCheck('opt.read', 'Lesehäkchen', o.read !== false)}${P.length > 2 ? fCheck('opt.names', 'Namen in der Gruppe', o.names !== false) : ''}${fCheck('opt.bar', 'Eingabezeile unten', o.bar !== false)}${fCheck('fiktiv', 'Hinweis „Fiktiver Chatverlauf“', b.fiktiv !== false)}</div>${o.ln ? '<small class="hint">Zeilenangabe: in der Vorschau auf eine Zeile im Chat klicken, für einen Bereich danach auf die letzte Zeile. Eingefügte Angaben wandern mit.</small>' : ''}`;
+}
+
+// Schriftgröße aller Bausteine (Material, Gedichte, Aufgaben) auf einmal
+const ALL_FS = [['XS', '9'], ['S', '9,5'], ['M10', '10'], ['M', '10,5'], ['M11', '11'], ['L', '12']];
+function allFsCur() {
+  const B = (state.sheet.blocks || []).filter(b => b.type === 'material' || b.type === 'tasks'); if (!B.length) return null;
+  const S = [...new Set(B.map(b => b.type === 'material' ? matFmt(b).size : (FMT_SIZE[b.fs] ? b.fs : 'M')))]; return S.length === 1 ? S[0] : '';
+}
+function allFsRow() {
+  const cur = allFsCur(); if (cur === null) return '';
+  return `<div class="f all-fs"><span>Schriftgröße aller Bausteine${cur === '' ? ' <em class="opt">gerade gemischt</em>' : ''}</span><div class="seg sm" role="group" aria-label="Schriftgröße aller Bausteine">${ALL_FS.map(([v, t]) => `<button type="button" data-act="all-fs" data-v="${v}" aria-pressed="${cur === v}">${t}</button>`).join('')}</div><small class="hint">Gilt für Material, Gedichte und Aufgaben dieses Arbeitsblatts, in pt.</small></div>`;
+}
+function allFsSet(v) {
+  if (!FMT_SIZE[v]) return; snapshot();
+  (state.sheet.blocks || []).forEach(b => { if (b.type === 'material') b.fmt = { ...(b.fmt || {}), size: v }; else if (b.type === 'tasks') { if (v === 'M') delete b.fs; else b.fs = v; } });
+  changed(true);
 }

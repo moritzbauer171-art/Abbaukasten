@@ -62,7 +62,7 @@ function abAdd() {
   if (!P.abs) { P.abs = [{ id: 'ab' + uid(), active: true }]; P.abActive = 0; P.stunde = { title: P.meta.title || '' }; }
   const n = P.abs.length + 1; const nr0 = String(abMeta(0).nr || '').trim();
   const nr = /^\d+$/.test(nr0) ? nr0 + String.fromCharCode(96 + n) : '';
-  P.abs.push({ id: 'ab' + uid(), meta: { nr, title: 'Arbeitsblatt ' + n, topic: '' }, blocks: [newBlock('tasks')], zrefs: [] });
+  P.abs.push({ id: 'ab' + uid(), meta: { nr, title: 'Arbeitsblatt ' + n, topic: '' }, blocks: [sekFont(newBlock('tasks'))], zrefs: [] });
   abSwitch(P.abs.length - 1, true); state.sel = 'meta'; state.closed = new Set(cardIds().filter(x => x !== 'meta')); state.taskOpen = new Set();
   changed(true); clearTimeout(renderTimer); renderPreview(); toast(`${abLabel(P.meta, P.abActive)} angelegt · Titel und Nummer oben im Kopf`, 'Rückgängig', histUndo);
 }

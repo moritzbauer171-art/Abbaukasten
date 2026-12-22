@@ -1,7 +1,7 @@
-"""Abstand nach dem Kopf und Rand unten: Standard normal, Stufe weniger."""
+"""Abstand nach dem Kopf und Rand unten: Standard jetzt weniger."""
 def test_rand_weniger_normal(lw):
     pg = lw.open(); lw.new_lesson(pg)
-    assert pg.evaluate("__S.sheet.meta.headGap") == 'n' and pg.evaluate("__S.sheet.meta.botGap") == 'n'
+    assert pg.evaluate("__S.sheet.meta.headGap") == 'w' and pg.evaluate("__S.sheet.meta.botGap") == 'w'
     lw.setup(pg, [{'id': 't1', 'type': 'tasks', 'title': '', 'items': [{'text': 'Lesen Sie den Text.', 'soz': 'ea'}]}] + [{'id': f'l{i}', 'type': 'lines', 'count': 6, 'style': 'lines'} for i in range(8)])
     out = {}
     for g in ['w', 'n', 'm']:
