@@ -66,6 +66,7 @@ function renderPreview() { const r = renderPreview0(); if (GLS.on) requestAnimat
 function renderPreview0() {
   if (MAPPE_LOCK || DG_VIEW) return;
   if (hmS.open && hmS.hold) { hmS.pend = true; return; }
+  if (ibHold()) return;
   { const h = $('#pages'); if (h) h.lang = fachLang(); }
   if (state.out === 'vp' || state.out === 'pres') {
     const host = $('#pages'); host.style.removeProperty('zoom'); let n = 0;

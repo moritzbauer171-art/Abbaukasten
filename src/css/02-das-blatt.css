@@ -512,3 +512,22 @@ body.tbm-on #pv-tools,body.tbm-on #pv-ins{display:none!important}
 .ps-lab{display:inline-flex;align-items:center;gap:1.4mm;margin-bottom:2mm;padding:.8mm 2.4mm .8mm 1.6mm;border:.35mm solid var(--acc);border-radius:1.2mm;color:var(--acc);font:700 8pt/1.2 var(--sans,system-ui);letter-spacing:.06em;text-transform:uppercase}
 .ps-lab svg{width:4.2mm;height:4.2mm;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .blk-parside .task-afb{min-width:0}
+
+/* Direkt auf dem Blatt schreiben */
+@media screen{
+@media (hover:hover){#pages .page [data-ib]:not(.ib-on):hover{cursor:text;background:rgba(43,74,168,.07);box-shadow:0 0 0 3px rgba(43,74,168,.07);border-radius:2px}}
+#pages .page .ib-ed{display:block;border:0;background:transparent;padding:0;margin:0;min-height:1.3em;max-height:none;overflow:visible;font:inherit;line-height:inherit;color:inherit;letter-spacing:inherit;text-align:inherit;border-radius:2px;outline:0;box-shadow:0 0 0 3px rgba(43,74,168,.10),0 0 0 4.5px rgba(43,74,168,.55);cursor:text;white-space:pre-wrap;position:relative;min-width:20mm;text-indent:0}
+#pages .page .ib-ed.is-empty::before{content:attr(data-ph);position:absolute;left:0;top:0;color:#9AA0AE;font-weight:400;font-style:normal;pointer-events:none;white-space:nowrap}
+#pages .page span.ib-on{display:block}
+#pages .page .mat-title.ib-on{flex:1;min-width:0}
+#pages .page .task-body .ib-ed>div+div{margin-top:1.2mm}
+#pages .page .info-text .ib-ed>div+div,#pages .page .blk-text .ib-ed>div+div{margin-top:1.6mm}
+}
+
+/* Bausteine ziehen */
+#pv-tools .pvt-l{cursor:grab}#pv-tools .pvt-l svg{margin-right:5px;vertical-align:-2px;opacity:.6}
+body.bd-on,body.bd-on *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}
+.bd-src{opacity:.35}
+.bd-ghost{position:fixed;left:0;top:0;z-index:400;pointer-events:none;padding:6px 11px;border-radius:8px;background:var(--tinte);color:#fff;font:600 13px var(--f-ui);box-shadow:0 10px 24px -8px rgba(20,30,60,.5)}
+.bd-line{position:fixed;z-index:399;pointer-events:none;height:4px;border-radius:2px;background:var(--tinte)}
+.bd-line[hidden]{display:none}

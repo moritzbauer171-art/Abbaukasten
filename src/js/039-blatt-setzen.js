@@ -65,9 +65,9 @@ function buildBlock(b, ctx) {
       const n = put(`<div class="blk blk-tafel">${tafelHTML(b, { gaps: !lehrer && on === 'luecke', sol: lehrer && on === 'luecke' })}</div>`);
       tfDraw(n); return { type: 'tafel', el: n };
     }
-    case 'heading': return { type: 'heading', el: put(`<div class="blk blk-h" style="${H_SP.top[b.padTop] ? `padding-top:${H_SP.top[b.padTop]}mm;` : ''}${H_SP.bot[b.padBot] ? `padding-bottom:${H_SP.bot[b.padBot]}mm;` : ''}"><h2>${inlineHTML(b.text || 'Überschrift')}</h2></div>`) };
+    case 'heading': return { type: 'heading', el: put(`<div class="blk blk-h" style="${H_SP.top[b.padTop] ? `padding-top:${H_SP.top[b.padTop]}mm;` : ''}${H_SP.bot[b.padBot] ? `padding-bottom:${H_SP.bot[b.padBot]}mm;` : ''}"><h2 data-ib="text">${inlineHTML(b.text || 'Überschrift')}</h2></div>`) };
     case 'text': {
-      const n = put(`<div class="blk blk-text${b.stil ? ' st-' + b.stil : ''}">${parasHTML(b.text) || '<p style="color:var(--paper-hair)">Absatz</p>'}</div>`);
+      const n = put(`<div class="blk blk-text${b.stil ? ' st-' + b.stil : ''}" data-ib="text" data-ibm="full">${parasHTML(b.text) || '<p style="color:var(--paper-hair)">Absatz</p>'}</div>`);
       const atoms = splitParas(n);
       return { type: 'text', el: n, atoms: atoms.length > 1 ? atoms : null, keepFirst: 1, keepLast: 1, contPre: () => parseFloat(getComputedStyle(n).paddingTop) || 0 };
     }
@@ -82,9 +82,9 @@ function buildBlock(b, ctx) {
       const notesI = gmI.list.length ? `<div class="info-notes notes${glColsOf(meta, gmI.list.length) > 1 ? ' c' + glColsOf(meta, gmI.list.length) : ''}">${gmI.list.map(x => `<div><sup>${x.no}</sup> ${esc(normTerm(x.g.term))}: ${inlineHTML(x.g.text)}</div>`).join('')}</div>` : '';
       // Art „–“: ohne Bezeichnung. Stil „grau“: Art und Titel stehen über einem grauen Kasten, die Fußnoten darunter
       const kindI = b.kind === '-' ? '' : (b.kind || 'Info');
-      const headI = b.stil === 'grau' ? (kindI || b.title ? `<div class="ig-h">${kindI ? `<span class="ig-pill">${esc(kindI)}</span>` : ''}${b.title ? `<span class="ig-t">${inlineHTML(b.title)}</span>` : ''}</div>` : '')
-        : `${kindI ? `<div class="info-kind">${esc(kindI)}</div>` : ''}${b.title ? `<div class="info-title">${inlineHTML(b.title)}</div>` : ''}`;
-      const n = put(`<div class="blk blk-info${b.stil ? ' st-' + b.stil : ''}">${headI}<div class="info-text">${txtI}${notesI}</div></div>`);
+      const headI = b.stil === 'grau' ? (kindI || b.title ? `<div class="ig-h">${kindI ? `<span class="ig-pill">${esc(kindI)}</span>` : ''}${b.title ? `<span class="ig-t" data-ib="title">${inlineHTML(b.title)}</span>` : ''}</div>` : '')
+        : `${kindI ? `<div class="info-kind">${esc(kindI)}</div>` : ''}${b.title ? `<div class="info-title" data-ib="title">${inlineHTML(b.title)}</div>` : ''}`;
+      const n = put(`<div class="blk blk-info${b.stil ? ' st-' + b.stil : ''}">${headI}<div class="info-text" data-ib="text" data-ibm="full">${txtI}${notesI}</div></div>`);
       const body = n.querySelector('.info-text'); const heads = [...n.children].filter(x => x !== body); const parts = splitParas(body);
       if (parts.length < 2) return { type: 'info', el: n };
       const atoms = [...heads, ...parts];
@@ -170,7 +170,7 @@ function buildBlock(b, ctx) {
       return { type: 'lines', el: node, atoms: [...node.children], keepFirst: 2, keepLast: 1 };
     }
     case 'tasks': {
-      const show = meta.showAFB && !isGS(); const ITS = itemsFor(b, ctx.view); const anySoz = ITS.some(it => SOZ[it.soz]); const nArb = Math.max(0, ...ITS.map(it => arbOf(it).length)); const hasSoz = anySoz || nArb > 0;
+      const show = meta.showAFB && !isGS(); const ITS = itemsFor(b, ctx.view), IO = b.items.filter(x => itOk(x, ctx.view)); const anySoz = ITS.some(it => SOZ[it.soz]); const nArb = Math.max(0, ...ITS.map(it => arbOf(it).length)); const hasSoz = anySoz || nArb > 0;
       const picW = (anySoz ? 8 : 0) + nArb * 6.2 + (anySoz && nArb ? 1 : 0);
       let tn = ctx.t;
       const items = ITS.map((it, i) => {
@@ -179,11 +179,11 @@ function buildBlock(b, ctx) {
         const rkS = it.rk && rkStyle(meta) === 'abschnitt' && !(ITS[i - 1] && ITS[i - 1].rk) ? `<div class="task-rksec">${RK_SVG}<span>${esc(rkHead(meta))}</span><i></i></div>` : '';
         const rkn = itRkN(it, meta); const wx = wxLet(b, it, meta, ITS); if (itCnt(b, it, meta, ITS)) tn = itNx(it, tn); const wl = wlTag(b, it);
         const wh = wx === 'a' ? `<div class="task wx-h"><span class="task-no">${tn}</span>${hasSoz ? '<span class="task-soz"></span>' : ''}<div class="task-body"><b>Wahlaufgabe:</b> ${esc(wahlIntro(b, meta))}</div></div>` : '';
-        return `${rkS}${wh}<div class="task${it.rk ? ' rk' : ''}${wx ? ' wx' : ''}"><span class="task-no${rkn ? ' rk' : ''}${wx ? ' wx' : ''}"${rkn ? ' title="Raketenaufgabe"' : ''}>${rkn ? RK_SVG : wx ? wx + ')' : tnLab(it, tn)}</span>${soz}<div class="task-body">${wl ? `<span class="task-wl" title="Schwierigkeit: ${wl.n}">${wl.s}</span>` : ''}${ctx.view && ctx.view.grp === 'all' && meta.groupsOn && it.grp ? `<span class="task-tag grp">${esc(grpName(meta, it.grp))}</span>` : ''}${it.tag ? `<span class="task-tag">${esc(it.tag)}</span>` : ''}${(() => { const tt = taskText(it, meta); return (/\n/.test(tt.trim()) ? parasHTML(tt) : inlineHTML(tt)) || '<span style="color:var(--paper-hair)">Aufgabentext</span>'; })()}${(() => { const tp = lvTipOf(it, ctx.view, meta); return tp ? `<div class="task-tip"><b>Tipp:</b> ${inlineHTML(tp)}</div>` : ''; })()}${arbHints(it).map(h => `<div class="task-hint">${esc(h)}</div>`).join('')}${ctx.view && ctx.view.lvl === 'all' && meta.levelsOn && Array.isArray(it.lv) ? `<span class="lv-tag">${it.lv.map(x => LV[x].sym).join(' · ')}</span>` : ''}</div><span class="task-afb">${taskRight(it, r, meta, ctx.view, i === 0 && itMin(b) ? { min: itMin(b), n: ITS.length, from: ctx.t + 1, to: ctx.t + ITS.length } : null)}</span>${taskEH(it, ctx.view)}</div>`;
+        return `${rkS}${wh}<div class="task${it.rk ? ' rk' : ''}${wx ? ' wx' : ''}"><span class="task-no${rkn ? ' rk' : ''}${wx ? ' wx' : ''}"${rkn ? ' title="Raketenaufgabe"' : ''}>${rkn ? RK_SVG : wx ? wx + ')' : tnLab(it, tn)}</span>${soz}<div class="task-body">${wl ? `<span class="task-wl" title="Schwierigkeit: ${wl.n}">${wl.s}</span>` : ''}${ctx.view && ctx.view.grp === 'all' && meta.groupsOn && it.grp ? `<span class="task-tag grp">${esc(grpName(meta, it.grp))}</span>` : ''}${it.tag ? `<span class="task-tag">${esc(it.tag)}</span>` : ''}${(() => { const tt = taskText(it, meta); const mu = /\n/.test(tt.trim()), ii = b.items.indexOf(IO[i]), tg = mu ? 'div' : 'span', lk = ctx.view && ctx.view.lvl === 'b' && String(it.lvb || '').trim() ? 'lvb' : ctx.view && ctx.view.lvl === 'e' && String(it.lve || '').trim() ? 'lve' : 'text'; return `<${tg}${ii >= 0 ? ` data-ib="items.${ii}.${lk}" data-ibm="full"` : ''}>${(mu ? parasHTML(tt) : inlineHTML(tt)) || '<span style="color:var(--paper-hair)">Aufgabentext</span>'}</${tg}>`; })()}${(() => { const tp = lvTipOf(it, ctx.view, meta); return tp ? `<div class="task-tip"><b>Tipp:</b> ${inlineHTML(tp)}</div>` : ''; })()}${arbHints(it).map(h => `<div class="task-hint">${esc(h)}</div>`).join('')}${ctx.view && ctx.view.lvl === 'all' && meta.levelsOn && Array.isArray(it.lv) ? `<span class="lv-tag">${it.lv.map(x => LV[x].sym).join(' · ')}</span>` : ''}</div><span class="task-afb">${taskRight(it, r, meta, ctx.view, i === 0 && itMin(b) ? { min: itMin(b), n: ITS.length, from: ctx.t + 1, to: ctx.t + ITS.length } : null)}</span>${taskEH(it, ctx.view)}</div>`;
       }).join('');
       ctx.t = tn;
       const tfs = FMT_SIZE[b.fs]; const sty = [hasSoz ? `--picw:${picW}mm` : '', tfs ? `--tfs:${tfs}pt` : ''].filter(Boolean).join(';');
-      const n = put(`<div class="blk blk-tasks${hasSoz ? ' has-soz' : ''}${tfs ? ' tfs' : ''}"${sty ? ` style="${sty}"` : ''}>${b.title ? `<div class="tasks-title">${esc(b.title)}</div>` : ''}${items}</div>`);
+      const n = put(`<div class="blk blk-tasks${hasSoz ? ' has-soz' : ''}${tfs ? ' tfs' : ''}"${sty ? ` style="${sty}"` : ''}>${b.title ? `<div class="tasks-title" data-ib="title">${esc(b.title)}</div>` : ''}${items}</div>`);
       return { type: 'tasks', el: n, atoms: [...n.children], keepFirst: b.title ? 2 : 1, keepLast: 1 };
     }
     case 'table': {
@@ -237,7 +237,7 @@ function buildBlock(b, ctx) {
       const silX = fm.silben ? silEx(fm.silx) : null; const wH = w => silX ? silHTML(w.h, silX) : w.h;
       const fsty = `--mfs:${FMT_SIZE[fm.size]}pt;--mlh:${FMT_LH[fm.lh]};--mff:${fmtFF(fm.font)}${fm.margin ? `;--mrw:${fm.mrw}mm` : ''}`;
       const isPost = !!b.post && !poem; const two = fm.cols === 2 && !isPost;
-      const n = put(`<div class="blk blk-mat${fcls} glhi-${meta.glHi === 'aus' ? 'aus' : 'fett'}${two ? ' mc2 mc-m' : ''}${isPost ? ' post' : ''}${state.gapEdit === b.id ? ' gap-edit' : ''}" style="${fsty}"><div class="mat-head"><span class="mat-no">${matLab}</span><span class="mat-title">${inlineHTML(b.title) || (isPost ? `Beitrag von ${esc(String(b.post.name || '').trim() || '…')} (${esc(POST_PF[b.post.pf] || POST_PF[''])}${b.post.date ? ', ' + esc(b.post.date) : ''})` : '') || '&nbsp;'}</span></div><div class="mat-body" lang="de"${fm.margin && fm.mrh.trim() ? ` data-rh="${esc(fm.mrh.trim())}"` : ''}>${poem ? (verses.length ? verses : [{ t: 'Gedichttext' }]).map(v => `<p class="vs${v.st ? ' st' : ''}">${toWordsM(v.t, gapShow, b.gapW).map(w => `<span class="w${w.gl ? ' glw' : ''}${w.gp ? ' gapw' : ''}" data-t="${esc(w.t)}">${wH(w)}</span>`).join(' ')}</p>`).join('') : matParasHTML(paras.length ? paras : [['Materialtext']], seg => toWordsM(seg, gapShow, b.gapW).map(w => `<span class="w${w.gl ? ' glw' : ''}${w.gp ? ' gapw' : ''}" data-t="${esc(w.t)}">${wH(w)}</span>`).join(' '))}</div>${tail}</div>`);
+      const n = put(`<div class="blk blk-mat${fcls} glhi-${meta.glHi === 'aus' ? 'aus' : 'fett'}${two ? ' mc2 mc-m' : ''}${isPost ? ' post' : ''}${state.gapEdit === b.id ? ' gap-edit' : ''}" style="${fsty}"><div class="mat-head"><span class="mat-no">${matLab}</span><span class="mat-title"${isPost ? '' : ' data-ib="title"'}>${inlineHTML(b.title) || (isPost ? `Beitrag von ${esc(String(b.post.name || '').trim() || '…')} (${esc(POST_PF[b.post.pf] || POST_PF[''])}${b.post.date ? ', ' + esc(b.post.date) : ''})` : '') || '&nbsp;'}</span></div><div class="mat-body" lang="de"${fm.margin && fm.mrh.trim() ? ` data-rh="${esc(fm.mrh.trim())}"` : ''}>${poem ? (verses.length ? verses : [{ t: 'Gedichttext' }]).map(v => `<p class="vs${v.st ? ' st' : ''}">${toWordsM(v.t, gapShow, b.gapW).map(w => `<span class="w${w.gl ? ' glw' : ''}${w.gp ? ' gapw' : ''}" data-t="${esc(w.t)}">${wH(w)}</span>`).join(' ')}</p>`).join('') : matParasHTML(paras.length ? paras : [['Materialtext']], seg => toWordsM(seg, gapShow, b.gapW).map(w => `<span class="w${w.gl ? ' glw' : ''}${w.gp ? ' gapw' : ''}" data-t="${esc(w.t)}">${wH(w)}</span>`).join(' '))}</div>${tail}</div>`);
       // Zeilen ermitteln
       const bodyEl = n.querySelector('.mat-body');
       if (HY.fn && !poem && fm.align !== 'left' && !fm.silben && !noHyB) hyWords(bodyEl);

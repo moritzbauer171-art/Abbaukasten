@@ -1,5 +1,5 @@
 /* ---------- Leiste beim Markieren ---------- */
-function rtFieldSel() { const s = getSelection(); if (!s || !s.rangeCount) return null; const n = s.anchorNode; const e = n && (n.nodeType === 1 ? n : n.parentElement); const f = e && e.closest('#editor .rtx'); return f && f.contains(s.focusNode) ? f : null; }
+function rtFieldSel() { const s = getSelection(); if (!s || !s.rangeCount) return null; const n = s.anchorNode; const e = n && (n.nodeType === 1 ? n : n.parentElement); const f = e && e.closest('#editor .rtx, #pages .rtx'); return f && f.contains(s.focusNode) ? f : null; }
 function rtMarked() {
   const s = getSelection(); const f = rtFieldSel(); if (!f || !s.rangeCount) return false;
   for (let n = s.getRangeAt(0).startContainer; n && n !== f; n = n.parentNode) {

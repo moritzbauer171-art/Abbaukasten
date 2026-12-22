@@ -1844,6 +1844,25 @@ body.tbm-on #pv-tools,body.tbm-on #pv-ins{display:none!important}
 .ps-lab{display:inline-flex;align-items:center;gap:1.4mm;margin-bottom:2mm;padding:.8mm 2.4mm .8mm 1.6mm;border:.35mm solid var(--acc);border-radius:1.2mm;color:var(--acc);font:700 8pt/1.2 var(--sans,system-ui);letter-spacing:.06em;text-transform:uppercase}
 .ps-lab svg{width:4.2mm;height:4.2mm;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .blk-parside .task-afb{min-width:0}
+
+/* Direkt auf dem Blatt schreiben */
+@media screen{
+@media (hover:hover){#pages .page [data-ib]:not(.ib-on):hover{cursor:text;background:rgba(43,74,168,.07);box-shadow:0 0 0 3px rgba(43,74,168,.07);border-radius:2px}}
+#pages .page .ib-ed{display:block;border:0;background:transparent;padding:0;margin:0;min-height:1.3em;max-height:none;overflow:visible;font:inherit;line-height:inherit;color:inherit;letter-spacing:inherit;text-align:inherit;border-radius:2px;outline:0;box-shadow:0 0 0 3px rgba(43,74,168,.10),0 0 0 4.5px rgba(43,74,168,.55);cursor:text;white-space:pre-wrap;position:relative;min-width:20mm;text-indent:0}
+#pages .page .ib-ed.is-empty::before{content:attr(data-ph);position:absolute;left:0;top:0;color:#9AA0AE;font-weight:400;font-style:normal;pointer-events:none;white-space:nowrap}
+#pages .page span.ib-on{display:block}
+#pages .page .mat-title.ib-on{flex:1;min-width:0}
+#pages .page .task-body .ib-ed>div+div{margin-top:1.2mm}
+#pages .page .info-text .ib-ed>div+div,#pages .page .blk-text .ib-ed>div+div{margin-top:1.6mm}
+}
+
+/* Bausteine ziehen */
+#pv-tools .pvt-l{cursor:grab}#pv-tools .pvt-l svg{margin-right:5px;vertical-align:-2px;opacity:.6}
+body.bd-on,body.bd-on *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}
+.bd-src{opacity:.35}
+.bd-ghost{position:fixed;left:0;top:0;z-index:400;pointer-events:none;padding:6px 11px;border-radius:8px;background:var(--tinte);color:#fff;font:600 13px var(--f-ui);box-shadow:0 10px 24px -8px rgba(20,30,60,.5)}
+.bd-line{position:fixed;z-index:399;pointer-events:none;height:4px;border-radius:2px;background:var(--tinte)}
+.bd-line[hidden]{display:none}
 /* ===== Design: Akte ===== */
 .page.d-akte{--f-ui:"Courier Prime","Courier New",Courier,monospace,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";--f-text:"Courier Prime","Courier New",Courier,monospace,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";--f-disp:"Special Elite","Courier New",Courier,monospace,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";--paper-rule:#6F6A60;--paper-hair:#B9B2A2;--paper-muted:#5E5A52;font-size:10pt}
 .page.d-akte.tone{background:#F5EEDD}
@@ -4419,7 +4438,7 @@ body.home-on{overflow:hidden}
 (() => {
 'use strict';
 
-const LW_BUILD = '60accd1dbd';
+const LW_BUILD = '66b4d169a1';
 /* ================= Grundlagen ================= */
 const MMPX = 96 / 25.4;
 // Digitale Fassung per Link (…/#d=ID): Die Seite zeigt nur das Blatt für Schülerinnen und Schüler
@@ -5644,7 +5663,7 @@ function headHTML(meta) {
     const sig = (meta.showName ? '<div class="ak-f ak-line"><span>Bearbeitet von</span><u></u></div>' : '') + (meta.showDate ? '<div class="ak-f ak-line ak-dt"><span>Datum</span><u></u></div>' : '');
     return `<div class="blk blk-head ak" data-bid="meta"><div class="ak-box">
       <div class="ak-band"><span class="ak-tab">Akte</span><span class="ak-org">${org}</span></div>
-      <div class="ak-row">${meta.nr ? `<div class="ak-f ak-az"><span>Aktenzeichen</span><b>AB ${esc(meta.nr)}</b></div>` : ''}<div class="ak-f ak-betr"><span>Betreff</span><b>${title}</b>${meta.topic ? `<i>${esc(deQuoteStr(meta.topic))}</i>` : ''}</div></div>
+      <div class="ak-row">${meta.nr ? `<div class="ak-f ak-az"><span>Aktenzeichen</span><b>AB ${esc(meta.nr)}</b></div>` : ''}<div class="ak-f ak-betr"><span>Betreff</span><b data-ib="title">${title}</b>${meta.topic ? `<i data-ib="topic">${esc(deQuoteStr(meta.topic))}</i>` : ''}</div></div>
       ${sig ? `<div class="ak-row ak-sig">${sig}</div>` : ''}</div>
       ${stamp ? `<div class="ak-stamp">${esc(stamp)}</div>` : ''}</div>`;
   }
@@ -5655,7 +5674,7 @@ function headHTML(meta) {
       <div class="zt-top"><span>${meta.nr ? 'Ausgabe Nr. ' + esc(meta.nr) : '&nbsp;'}</span><span class="hd-fields">${fields}</span></div>
       <div class="zt-rule"></div><div class="zt-mast">${esc(mast || meta.course || 'Kurszeitung')}</div><div class="zt-rule b"></div>
       ${line ? `<div class="zt-line">${line}</div>` : ''}
-      <h1 class="zt-title">${title}</h1>${meta.topic ? `<p class="zt-deck">${esc(deQuoteStr(meta.topic))}</p>` : ''}</div>`;
+      <h1 class="zt-title" data-ib="title">${title}</h1>${meta.topic ? `<p class="zt-deck" data-ib="topic">${esc(deQuoteStr(meta.topic))}</p>` : ''}</div>`;
   }
   const course = [meta.course, meta.school].filter(Boolean).map(esc).join(' · ');
   const topic = meta.topic ? esc(deQuoteStr(meta.topic)) : '';
@@ -5663,30 +5682,30 @@ function headHTML(meta) {
     const nm = String(meta.course || meta.school || 'Kurs').trim(); const ini = nm.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() || 'K';
     const handle = nm.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 24) || 'kurs';
     return `<div class="blk blk-head fd" data-bid="meta"><div class="fd-bar"><span class="fd-av">${esc(ini)}</span><div class="fd-id"><b>${esc(nm)}</b><span>@${esc(handle)}${meta.school && meta.course ? ' · ' + esc(meta.school) : ''}</span></div><span class="hd-fields">${fields}</span></div>
-      <div class="fd-main">${meta.nr ? `<span class="fd-nr">#AB${esc(meta.nr)}</span>` : ''}<h1>${title}</h1>${topic ? `<p>${topic}</p>` : ''}</div><div class="fd-tabs"><span class="on">Beiträge</span><span>Aufgaben</span><span>Medien</span></div></div>`;
+      <div class="fd-main">${meta.nr ? `<span class="fd-nr">#AB${esc(meta.nr)}</span>` : ''}<h1 data-ib="title">${title}</h1>${topic ? `<p data-ib="topic">${topic}</p>` : ''}</div><div class="fd-tabs"><span class="on">Beiträge</span><span>Aufgaben</span><span>Medien</span></div></div>`;
   }
-  if (d === 'magazin') return `<div class="blk blk-head mz" data-bid="meta"><div class="mz-top"><span class="mz-kick">${course || 'Magazin'}</span><span class="hd-fields">${fields}</span></div><div class="mz-main">${meta.nr ? `<span class="mz-nr">Ausgabe<b>${esc(meta.nr)}</b></span>` : ''}<h1>${title}</h1>${topic ? `<p>${topic}</p>` : ''}</div></div>`;
-  if (d === 'wiki') return `<div class="blk blk-head wk" data-bid="meta"><div class="wk-top"><span>${course || '&nbsp;'}</span><span class="hd-fields">${fields}</span></div><div class="wk-h"><h1>${title}</h1><span class="wk-tabs"><span class="on">Artikel</span><span>Diskussion</span></span></div><div class="wk-sub">aus dem Kurslexikon${meta.nr ? ' · Artikel ' + esc(meta.nr) : ''}</div>${topic ? `<p class="wk-lead">${topic}</p>` : ''}</div>`;
-  if (d === 'archiv') return `<div class="blk blk-head ar" data-bid="meta"><div class="ar-top"><span>${['Archiv', ...[meta.course, meta.school].filter(Boolean)].map(esc).join(' · ')}</span><span class="hd-fields">${fields}</span></div><div class="ar-main"><div><h1>${title}</h1>${topic ? `<p>${topic}</p>` : ''}</div>${meta.nr ? `<div class="ar-sig"><small>Signatur</small><b>AB ${esc(meta.nr)}</b></div>` : ''}</div></div>`;
-  if (d === 'notiz') return `<div class="blk blk-head nb" data-bid="meta"><div class="nb-top"><span>${course || '&nbsp;'}</span><span class="hd-fields">${fields}</span></div><div class="nb-main"><span class="nb-tape"></span><h1>${title}</h1>${topic ? `<p>${topic}</p>` : ''}${meta.nr ? `<span class="nb-nr">#${esc(meta.nr)}</span>` : ''}</div></div>`;
-  if (d === 'programm') return `<div class="blk blk-head prg" data-bid="meta"><div class="prg-top"><span>${esc(meta.course || '') || '&nbsp;'}</span><span class="hd-fields">${fields}</span></div><div class="prg-main"><small>${meta.school ? esc(meta.school) + ' präsentiert' : 'Es spielt der Kurs'}</small><h1>${title}</h1><div class="prg-orn"><i></i>❦<i></i></div>${topic ? `<p>${topic}</p>` : ''}${meta.nr ? `<span class="prg-nr">Programm Nr. ${esc(meta.nr)}</span>` : ''}</div></div>`;
-  if (d === 'schlicht') return `<div class="blk blk-head sl" data-bid="meta"><div class="sl-top"><span>${course || '&nbsp;'}</span><span class="hd-fields">${fields}</span></div><div class="sl-main">${meta.nr || meta.nrRk ? `<span class="sl-nr">${meta.nrRk ? RK_SVG : ''}${meta.nr ? 'AB ' + esc(meta.nr) : ''}</span>` : ''}<h1>${title}</h1>${topic ? `<p>${topic}</p>` : ''}</div></div>`;
+  if (d === 'magazin') return `<div class="blk blk-head mz" data-bid="meta"><div class="mz-top"><span class="mz-kick">${course || 'Magazin'}</span><span class="hd-fields">${fields}</span></div><div class="mz-main">${meta.nr ? `<span class="mz-nr">Ausgabe<b>${esc(meta.nr)}</b></span>` : ''}<h1 data-ib="title">${title}</h1>${topic ? `<p data-ib="topic">${topic}</p>` : ''}</div></div>`;
+  if (d === 'wiki') return `<div class="blk blk-head wk" data-bid="meta"><div class="wk-top"><span>${course || '&nbsp;'}</span><span class="hd-fields">${fields}</span></div><div class="wk-h"><h1 data-ib="title">${title}</h1><span class="wk-tabs"><span class="on">Artikel</span><span>Diskussion</span></span></div><div class="wk-sub">aus dem Kurslexikon${meta.nr ? ' · Artikel ' + esc(meta.nr) : ''}</div>${topic ? `<p class="wk-lead" data-ib="topic">${topic}</p>` : ''}</div>`;
+  if (d === 'archiv') return `<div class="blk blk-head ar" data-bid="meta"><div class="ar-top"><span>${['Archiv', ...[meta.course, meta.school].filter(Boolean)].map(esc).join(' · ')}</span><span class="hd-fields">${fields}</span></div><div class="ar-main"><div><h1 data-ib="title">${title}</h1>${topic ? `<p data-ib="topic">${topic}</p>` : ''}</div>${meta.nr ? `<div class="ar-sig"><small>Signatur</small><b>AB ${esc(meta.nr)}</b></div>` : ''}</div></div>`;
+  if (d === 'notiz') return `<div class="blk blk-head nb" data-bid="meta"><div class="nb-top"><span>${course || '&nbsp;'}</span><span class="hd-fields">${fields}</span></div><div class="nb-main"><span class="nb-tape"></span><h1 data-ib="title">${title}</h1>${topic ? `<p data-ib="topic">${topic}</p>` : ''}${meta.nr ? `<span class="nb-nr">#${esc(meta.nr)}</span>` : ''}</div></div>`;
+  if (d === 'programm') return `<div class="blk blk-head prg" data-bid="meta"><div class="prg-top"><span>${esc(meta.course || '') || '&nbsp;'}</span><span class="hd-fields">${fields}</span></div><div class="prg-main"><small>${meta.school ? esc(meta.school) + ' präsentiert' : 'Es spielt der Kurs'}</small><h1 data-ib="title">${title}</h1><div class="prg-orn"><i></i>❦<i></i></div>${topic ? `<p data-ib="topic">${topic}</p>` : ''}${meta.nr ? `<span class="prg-nr">Programm Nr. ${esc(meta.nr)}</span>` : ''}</div></div>`;
+  if (d === 'schlicht') return `<div class="blk blk-head sl" data-bid="meta"><div class="sl-top"><span>${course || '&nbsp;'}</span><span class="hd-fields">${fields}</span></div><div class="sl-main">${meta.nr || meta.nrRk ? `<span class="sl-nr">${meta.nrRk ? RK_SVG : ''}${meta.nr ? 'AB ' + esc(meta.nr) : ''}</span>` : ''}<h1 data-ib="title">${title}</h1>${topic ? `<p data-ib="topic">${topic}</p>` : ''}</div></div>`;
   if (d === 'fibel' || d === 'entdecker' || d === 'bunt') {
     const deco = d === 'entdecker' ? '<svg class="gs-deco" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3l4.9 10.2 11.1 1.5-8.1 7.7 2 11-9.9-5.4-9.9 5.4 2-11-8.1-7.7 11.1-1.5z"/></svg>'
       : d === 'fibel' ? '<svg class="gs-deco" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="8.5"/><g stroke-width="2.6" stroke-linecap="round"><path d="M20 4v5M20 31v5M4 20h5M31 20h5M8.7 8.7l3.5 3.5M27.8 27.8l3.5 3.5M8.7 31.3l3.5-3.5M27.8 12.2l3.5-3.5"/></g></svg>' : '';
     return `<div class="blk blk-head gsh gsh-${d}" data-bid="meta">
       <div class="gsh-top"><span class="gsh-course">${course || '&nbsp;'}</span><span class="hd-fields">${fields}</span></div>
-      <div class="gsh-main">${meta.nr ? `<span class="gsh-nr">${esc(meta.nr)}</span>` : ''}<div class="gsh-t"><h1>${title}</h1>${meta.topic ? `<p>${esc(deQuoteStr(meta.topic))}</p>` : ''}</div>${deco}</div></div>`;
+      <div class="gsh-main">${meta.nr ? `<span class="gsh-nr">${esc(meta.nr)}</span>` : ''}<div class="gsh-t"><h1 data-ib="title">${title}</h1>${meta.topic ? `<p data-ib="topic">${esc(deQuoteStr(meta.topic))}</p>` : ''}</div>${deco}</div></div>`;
   }
   if (d === 'tagebuch') {
     return `<div class="blk blk-head tg" data-bid="meta">
       <div class="tg-top"><span class="tg-course">${course || '&nbsp;'}</span><span class="hd-fields">${fields}</span></div>
-      <div class="tg-main${meta.nr ? ' has-nr' : ''}">${meta.nr ? `<span class="tg-nr">Nr. ${esc(meta.nr)}</span>` : ''}<h1>${title}</h1>${meta.topic ? `<p>${esc(deQuoteStr(meta.topic))}</p>` : ''}</div></div>`;
+      <div class="tg-main${meta.nr ? ' has-nr' : ''}">${meta.nr ? `<span class="tg-nr">Nr. ${esc(meta.nr)}</span>` : ''}<h1 data-ib="title">${title}</h1>${meta.topic ? `<p data-ib="topic">${esc(deQuoteStr(meta.topic))}</p>` : ''}</div></div>`;
   }
   return `<div class="blk blk-head" data-bid="meta">
     <div class="hd-top"><span class="hd-course">${course || '&nbsp;'}</span><span class="hd-fields">${fields}</span></div>
     <div class="hd-main">${meta.nrRk ? `<div class="hd-nr hd-rk"><small>${meta.nr ? 'AB ' + esc(meta.nr) : 'Rakete'}</small>${RK_SVG}</div>` : meta.nr ? `<div class="hd-nr"><small>AB</small><b>${esc(meta.nr)}</b></div>` : ''}
-      <div class="hd-titles"><h1>${title}</h1>${meta.topic ? `<p>${esc(deQuoteStr(meta.topic))}</p>` : ''}</div></div></div>`;
+      <div class="hd-titles"><h1 data-ib="title">${title}</h1>${meta.topic ? `<p data-ib="topic">${esc(deQuoteStr(meta.topic))}</p>` : ''}</div></div></div>`;
 }
 
 /* ================= Sozialformen ================= */
@@ -11784,9 +11803,9 @@ function buildBlock(b, ctx) {
       const n = put(`<div class="blk blk-tafel">${tafelHTML(b, { gaps: !lehrer && on === 'luecke', sol: lehrer && on === 'luecke' })}</div>`);
       tfDraw(n); return { type: 'tafel', el: n };
     }
-    case 'heading': return { type: 'heading', el: put(`<div class="blk blk-h" style="${H_SP.top[b.padTop] ? `padding-top:${H_SP.top[b.padTop]}mm;` : ''}${H_SP.bot[b.padBot] ? `padding-bottom:${H_SP.bot[b.padBot]}mm;` : ''}"><h2>${inlineHTML(b.text || 'Überschrift')}</h2></div>`) };
+    case 'heading': return { type: 'heading', el: put(`<div class="blk blk-h" style="${H_SP.top[b.padTop] ? `padding-top:${H_SP.top[b.padTop]}mm;` : ''}${H_SP.bot[b.padBot] ? `padding-bottom:${H_SP.bot[b.padBot]}mm;` : ''}"><h2 data-ib="text">${inlineHTML(b.text || 'Überschrift')}</h2></div>`) };
     case 'text': {
-      const n = put(`<div class="blk blk-text${b.stil ? ' st-' + b.stil : ''}">${parasHTML(b.text) || '<p style="color:var(--paper-hair)">Absatz</p>'}</div>`);
+      const n = put(`<div class="blk blk-text${b.stil ? ' st-' + b.stil : ''}" data-ib="text" data-ibm="full">${parasHTML(b.text) || '<p style="color:var(--paper-hair)">Absatz</p>'}</div>`);
       const atoms = splitParas(n);
       return { type: 'text', el: n, atoms: atoms.length > 1 ? atoms : null, keepFirst: 1, keepLast: 1, contPre: () => parseFloat(getComputedStyle(n).paddingTop) || 0 };
     }
@@ -11801,9 +11820,9 @@ function buildBlock(b, ctx) {
       const notesI = gmI.list.length ? `<div class="info-notes notes${glColsOf(meta, gmI.list.length) > 1 ? ' c' + glColsOf(meta, gmI.list.length) : ''}">${gmI.list.map(x => `<div><sup>${x.no}</sup> ${esc(normTerm(x.g.term))}: ${inlineHTML(x.g.text)}</div>`).join('')}</div>` : '';
       // Art „–“: ohne Bezeichnung. Stil „grau“: Art und Titel stehen über einem grauen Kasten, die Fußnoten darunter
       const kindI = b.kind === '-' ? '' : (b.kind || 'Info');
-      const headI = b.stil === 'grau' ? (kindI || b.title ? `<div class="ig-h">${kindI ? `<span class="ig-pill">${esc(kindI)}</span>` : ''}${b.title ? `<span class="ig-t">${inlineHTML(b.title)}</span>` : ''}</div>` : '')
-        : `${kindI ? `<div class="info-kind">${esc(kindI)}</div>` : ''}${b.title ? `<div class="info-title">${inlineHTML(b.title)}</div>` : ''}`;
-      const n = put(`<div class="blk blk-info${b.stil ? ' st-' + b.stil : ''}">${headI}<div class="info-text">${txtI}${notesI}</div></div>`);
+      const headI = b.stil === 'grau' ? (kindI || b.title ? `<div class="ig-h">${kindI ? `<span class="ig-pill">${esc(kindI)}</span>` : ''}${b.title ? `<span class="ig-t" data-ib="title">${inlineHTML(b.title)}</span>` : ''}</div>` : '')
+        : `${kindI ? `<div class="info-kind">${esc(kindI)}</div>` : ''}${b.title ? `<div class="info-title" data-ib="title">${inlineHTML(b.title)}</div>` : ''}`;
+      const n = put(`<div class="blk blk-info${b.stil ? ' st-' + b.stil : ''}">${headI}<div class="info-text" data-ib="text" data-ibm="full">${txtI}${notesI}</div></div>`);
       const body = n.querySelector('.info-text'); const heads = [...n.children].filter(x => x !== body); const parts = splitParas(body);
       if (parts.length < 2) return { type: 'info', el: n };
       const atoms = [...heads, ...parts];
@@ -11889,7 +11908,7 @@ function buildBlock(b, ctx) {
       return { type: 'lines', el: node, atoms: [...node.children], keepFirst: 2, keepLast: 1 };
     }
     case 'tasks': {
-      const show = meta.showAFB && !isGS(); const ITS = itemsFor(b, ctx.view); const anySoz = ITS.some(it => SOZ[it.soz]); const nArb = Math.max(0, ...ITS.map(it => arbOf(it).length)); const hasSoz = anySoz || nArb > 0;
+      const show = meta.showAFB && !isGS(); const ITS = itemsFor(b, ctx.view), IO = b.items.filter(x => itOk(x, ctx.view)); const anySoz = ITS.some(it => SOZ[it.soz]); const nArb = Math.max(0, ...ITS.map(it => arbOf(it).length)); const hasSoz = anySoz || nArb > 0;
       const picW = (anySoz ? 8 : 0) + nArb * 6.2 + (anySoz && nArb ? 1 : 0);
       let tn = ctx.t;
       const items = ITS.map((it, i) => {
@@ -11898,11 +11917,11 @@ function buildBlock(b, ctx) {
         const rkS = it.rk && rkStyle(meta) === 'abschnitt' && !(ITS[i - 1] && ITS[i - 1].rk) ? `<div class="task-rksec">${RK_SVG}<span>${esc(rkHead(meta))}</span><i></i></div>` : '';
         const rkn = itRkN(it, meta); const wx = wxLet(b, it, meta, ITS); if (itCnt(b, it, meta, ITS)) tn = itNx(it, tn); const wl = wlTag(b, it);
         const wh = wx === 'a' ? `<div class="task wx-h"><span class="task-no">${tn}</span>${hasSoz ? '<span class="task-soz"></span>' : ''}<div class="task-body"><b>Wahlaufgabe:</b> ${esc(wahlIntro(b, meta))}</div></div>` : '';
-        return `${rkS}${wh}<div class="task${it.rk ? ' rk' : ''}${wx ? ' wx' : ''}"><span class="task-no${rkn ? ' rk' : ''}${wx ? ' wx' : ''}"${rkn ? ' title="Raketenaufgabe"' : ''}>${rkn ? RK_SVG : wx ? wx + ')' : tnLab(it, tn)}</span>${soz}<div class="task-body">${wl ? `<span class="task-wl" title="Schwierigkeit: ${wl.n}">${wl.s}</span>` : ''}${ctx.view && ctx.view.grp === 'all' && meta.groupsOn && it.grp ? `<span class="task-tag grp">${esc(grpName(meta, it.grp))}</span>` : ''}${it.tag ? `<span class="task-tag">${esc(it.tag)}</span>` : ''}${(() => { const tt = taskText(it, meta); return (/\n/.test(tt.trim()) ? parasHTML(tt) : inlineHTML(tt)) || '<span style="color:var(--paper-hair)">Aufgabentext</span>'; })()}${(() => { const tp = lvTipOf(it, ctx.view, meta); return tp ? `<div class="task-tip"><b>Tipp:</b> ${inlineHTML(tp)}</div>` : ''; })()}${arbHints(it).map(h => `<div class="task-hint">${esc(h)}</div>`).join('')}${ctx.view && ctx.view.lvl === 'all' && meta.levelsOn && Array.isArray(it.lv) ? `<span class="lv-tag">${it.lv.map(x => LV[x].sym).join(' · ')}</span>` : ''}</div><span class="task-afb">${taskRight(it, r, meta, ctx.view, i === 0 && itMin(b) ? { min: itMin(b), n: ITS.length, from: ctx.t + 1, to: ctx.t + ITS.length } : null)}</span>${taskEH(it, ctx.view)}</div>`;
+        return `${rkS}${wh}<div class="task${it.rk ? ' rk' : ''}${wx ? ' wx' : ''}"><span class="task-no${rkn ? ' rk' : ''}${wx ? ' wx' : ''}"${rkn ? ' title="Raketenaufgabe"' : ''}>${rkn ? RK_SVG : wx ? wx + ')' : tnLab(it, tn)}</span>${soz}<div class="task-body">${wl ? `<span class="task-wl" title="Schwierigkeit: ${wl.n}">${wl.s}</span>` : ''}${ctx.view && ctx.view.grp === 'all' && meta.groupsOn && it.grp ? `<span class="task-tag grp">${esc(grpName(meta, it.grp))}</span>` : ''}${it.tag ? `<span class="task-tag">${esc(it.tag)}</span>` : ''}${(() => { const tt = taskText(it, meta); const mu = /\n/.test(tt.trim()), ii = b.items.indexOf(IO[i]), tg = mu ? 'div' : 'span', lk = ctx.view && ctx.view.lvl === 'b' && String(it.lvb || '').trim() ? 'lvb' : ctx.view && ctx.view.lvl === 'e' && String(it.lve || '').trim() ? 'lve' : 'text'; return `<${tg}${ii >= 0 ? ` data-ib="items.${ii}.${lk}" data-ibm="full"` : ''}>${(mu ? parasHTML(tt) : inlineHTML(tt)) || '<span style="color:var(--paper-hair)">Aufgabentext</span>'}</${tg}>`; })()}${(() => { const tp = lvTipOf(it, ctx.view, meta); return tp ? `<div class="task-tip"><b>Tipp:</b> ${inlineHTML(tp)}</div>` : ''; })()}${arbHints(it).map(h => `<div class="task-hint">${esc(h)}</div>`).join('')}${ctx.view && ctx.view.lvl === 'all' && meta.levelsOn && Array.isArray(it.lv) ? `<span class="lv-tag">${it.lv.map(x => LV[x].sym).join(' · ')}</span>` : ''}</div><span class="task-afb">${taskRight(it, r, meta, ctx.view, i === 0 && itMin(b) ? { min: itMin(b), n: ITS.length, from: ctx.t + 1, to: ctx.t + ITS.length } : null)}</span>${taskEH(it, ctx.view)}</div>`;
       }).join('');
       ctx.t = tn;
       const tfs = FMT_SIZE[b.fs]; const sty = [hasSoz ? `--picw:${picW}mm` : '', tfs ? `--tfs:${tfs}pt` : ''].filter(Boolean).join(';');
-      const n = put(`<div class="blk blk-tasks${hasSoz ? ' has-soz' : ''}${tfs ? ' tfs' : ''}"${sty ? ` style="${sty}"` : ''}>${b.title ? `<div class="tasks-title">${esc(b.title)}</div>` : ''}${items}</div>`);
+      const n = put(`<div class="blk blk-tasks${hasSoz ? ' has-soz' : ''}${tfs ? ' tfs' : ''}"${sty ? ` style="${sty}"` : ''}>${b.title ? `<div class="tasks-title" data-ib="title">${esc(b.title)}</div>` : ''}${items}</div>`);
       return { type: 'tasks', el: n, atoms: [...n.children], keepFirst: b.title ? 2 : 1, keepLast: 1 };
     }
     case 'table': {
@@ -11956,7 +11975,7 @@ function buildBlock(b, ctx) {
       const silX = fm.silben ? silEx(fm.silx) : null; const wH = w => silX ? silHTML(w.h, silX) : w.h;
       const fsty = `--mfs:${FMT_SIZE[fm.size]}pt;--mlh:${FMT_LH[fm.lh]};--mff:${fmtFF(fm.font)}${fm.margin ? `;--mrw:${fm.mrw}mm` : ''}`;
       const isPost = !!b.post && !poem; const two = fm.cols === 2 && !isPost;
-      const n = put(`<div class="blk blk-mat${fcls} glhi-${meta.glHi === 'aus' ? 'aus' : 'fett'}${two ? ' mc2 mc-m' : ''}${isPost ? ' post' : ''}${state.gapEdit === b.id ? ' gap-edit' : ''}" style="${fsty}"><div class="mat-head"><span class="mat-no">${matLab}</span><span class="mat-title">${inlineHTML(b.title) || (isPost ? `Beitrag von ${esc(String(b.post.name || '').trim() || '…')} (${esc(POST_PF[b.post.pf] || POST_PF[''])}${b.post.date ? ', ' + esc(b.post.date) : ''})` : '') || '&nbsp;'}</span></div><div class="mat-body" lang="de"${fm.margin && fm.mrh.trim() ? ` data-rh="${esc(fm.mrh.trim())}"` : ''}>${poem ? (verses.length ? verses : [{ t: 'Gedichttext' }]).map(v => `<p class="vs${v.st ? ' st' : ''}">${toWordsM(v.t, gapShow, b.gapW).map(w => `<span class="w${w.gl ? ' glw' : ''}${w.gp ? ' gapw' : ''}" data-t="${esc(w.t)}">${wH(w)}</span>`).join(' ')}</p>`).join('') : matParasHTML(paras.length ? paras : [['Materialtext']], seg => toWordsM(seg, gapShow, b.gapW).map(w => `<span class="w${w.gl ? ' glw' : ''}${w.gp ? ' gapw' : ''}" data-t="${esc(w.t)}">${wH(w)}</span>`).join(' '))}</div>${tail}</div>`);
+      const n = put(`<div class="blk blk-mat${fcls} glhi-${meta.glHi === 'aus' ? 'aus' : 'fett'}${two ? ' mc2 mc-m' : ''}${isPost ? ' post' : ''}${state.gapEdit === b.id ? ' gap-edit' : ''}" style="${fsty}"><div class="mat-head"><span class="mat-no">${matLab}</span><span class="mat-title"${isPost ? '' : ' data-ib="title"'}>${inlineHTML(b.title) || (isPost ? `Beitrag von ${esc(String(b.post.name || '').trim() || '…')} (${esc(POST_PF[b.post.pf] || POST_PF[''])}${b.post.date ? ', ' + esc(b.post.date) : ''})` : '') || '&nbsp;'}</span></div><div class="mat-body" lang="de"${fm.margin && fm.mrh.trim() ? ` data-rh="${esc(fm.mrh.trim())}"` : ''}>${poem ? (verses.length ? verses : [{ t: 'Gedichttext' }]).map(v => `<p class="vs${v.st ? ' st' : ''}">${toWordsM(v.t, gapShow, b.gapW).map(w => `<span class="w${w.gl ? ' glw' : ''}${w.gp ? ' gapw' : ''}" data-t="${esc(w.t)}">${wH(w)}</span>`).join(' ')}</p>`).join('') : matParasHTML(paras.length ? paras : [['Materialtext']], seg => toWordsM(seg, gapShow, b.gapW).map(w => `<span class="w${w.gl ? ' glw' : ''}${w.gp ? ' gapw' : ''}" data-t="${esc(w.t)}">${wH(w)}</span>`).join(' '))}</div>${tail}</div>`);
       // Zeilen ermitteln
       const bodyEl = n.querySelector('.mat-body');
       if (HY.fn && !poem && fm.align !== 'left' && !fm.silben && !noHyB) hyWords(bodyEl);
@@ -12416,6 +12435,7 @@ function renderPreview() { const r = renderPreview0(); if (GLS.on) requestAnimat
 function renderPreview0() {
   if (MAPPE_LOCK || DG_VIEW) return;
   if (hmS.open && hmS.hold) { hmS.pend = true; return; }
+  if (ibHold()) return;
   { const h = $('#pages'); if (h) h.lang = fachLang(); }
   if (state.out === 'vp' || state.out === 'pres') {
     const host = $('#pages'); host.style.removeProperty('zoom'); let n = 0;
@@ -12812,7 +12832,7 @@ function mwCmd(btn) {
 const fRich = (k, label, v, o = {}) => `<div class="f rt-f"><span>${label}</span>${rtField(k, v, { aria: label, ...o })}${o.hint ? `<small class="fh">${o.hint}</small>` : ''}</div>`;
 
 /* ---------- Leiste beim Markieren ---------- */
-function rtFieldSel() { const s = getSelection(); if (!s || !s.rangeCount) return null; const n = s.anchorNode; const e = n && (n.nodeType === 1 ? n : n.parentElement); const f = e && e.closest('#editor .rtx'); return f && f.contains(s.focusNode) ? f : null; }
+function rtFieldSel() { const s = getSelection(); if (!s || !s.rangeCount) return null; const n = s.anchorNode; const e = n && (n.nodeType === 1 ? n : n.parentElement); const f = e && e.closest('#editor .rtx, #pages .rtx'); return f && f.contains(s.focusNode) ? f : null; }
 function rtMarked() {
   const s = getSelection(); const f = rtFieldSel(); if (!f || !s.rangeCount) return false;
   for (let n = s.getRangeAt(0).startContainer; n && n !== f; n = n.parentNode) {
@@ -14897,7 +14917,7 @@ function pvShow(n) {
     if (PVT.qx == null) { try { PVT.qx = localStorage.getItem('abw.pvqx') === '1'; } catch { PVT.qx = false; } }
     const qOn = b.type === 'material' && !b.post && PVT.qx && innerWidth >= 1100 && innerHeight >= 700;
     t.classList.toggle('has-q', qOn);
-    t.innerHTML = `<span class="pvt-l">${esc(typeLabel(b))}</span><button type="button" data-pv="edit" title="Links bearbeiten">${pvI('edit')}</button><button type="button" data-pv="up" title="Nach oben"${k <= 0 ? ' disabled' : ''}>${pvI('up')}</button><button type="button" data-pv="down" title="Nach unten"${k < 0 || k >= ord.length - 1 ? ' disabled' : ''}>${pvI('down')}</button>${extra}<button type="button" data-pv="dup" title="Verdoppeln">${pvI('dup')}</button><span class="pvt-sep" aria-hidden="true"></span><button type="button" data-pv-ins="a" title="Darüber einen Baustein einfügen">${pvI('insA')}</button><button type="button" data-pv-ins="b" title="Darunter einen Baustein einfügen">${pvI('insB')}</button><span class="pvt-sep" aria-hidden="true"></span><button type="button" data-pv="del" class="danger" title="Löschen">${pvI('del')}</button>`;
+    t.innerHTML = `<span class="pvt-l" title="Ziehen zum Verschieben (Mausrad scrollt dabei)"><svg viewBox="0 0 10 16" width="8" height="13" fill="currentColor" aria-hidden="true"><circle cx="2.5" cy="3" r="1.4"/><circle cx="7.5" cy="3" r="1.4"/><circle cx="2.5" cy="8" r="1.4"/><circle cx="7.5" cy="8" r="1.4"/><circle cx="2.5" cy="13" r="1.4"/><circle cx="7.5" cy="13" r="1.4"/></svg>${esc(typeLabel(b))}</span><button type="button" data-pv="edit" title="Links bearbeiten">${pvI('edit')}</button><button type="button" data-pv="up" title="Nach oben"${k <= 0 ? ' disabled' : ''}>${pvI('up')}</button><button type="button" data-pv="down" title="Nach unten"${k < 0 || k >= ord.length - 1 ? ' disabled' : ''}>${pvI('down')}</button>${extra}<button type="button" data-pv="dup" title="Verdoppeln">${pvI('dup')}</button><span class="pvt-sep" aria-hidden="true"></span><button type="button" data-pv-ins="a" title="Darüber einen Baustein einfügen">${pvI('insA')}</button><button type="button" data-pv-ins="b" title="Darunter einen Baustein einfügen">${pvI('insB')}</button><span class="pvt-sep" aria-hidden="true"></span><button type="button" data-pv="del" class="danger" title="Löschen">${pvI('del')}</button>`;
     if (b.type === 'material' && !b.post) { t.insertAdjacentHTML('beforeend', `<button type="button" data-pv="qx" class="pvq-x${qOn ? ' on' : ''}" aria-expanded="${qOn}" title="${qOn ? 'Schnelleinstellungen zuklappen' : 'Schnelleinstellungen: Spalten, Satz, Rand, Zeilennummern, Zwischenüberschriften'}">Aa</button>`); if (qOn) t.insertAdjacentHTML('beforeend', pvQuick(b)); }
   }
   PVT.bid = bid; PVT.el = n; t.hidden = false; ins.hidden = false;
@@ -14942,6 +14962,7 @@ function pvInit() {
   const keep = () => clearTimeout(PVT.hide), later = () => { clearTimeout(PVT.hide); PVT.hide = setTimeout(() => { if (!PVT.ins) pvHide(); }, 380); };
   // Ausblenden nur, wenn die Maus wirklich woanders hin bewegt wird (nicht, wenn die Leiste dem Baustein nachrückt)
   document.addEventListener('mousemove', e => {
+    if (BD.on) return;
     const t = e.target; if (t.closest && t.closest('#pv-tools, #pv-insp, .pvi')) { keep(); return; }
     const n = t.closest && t.closest('#pages') ? pvBlockEl(t) : null;
     if (n) { if (!pvOn()) return pvHide(); keep(); if (n !== PVT.el) pvShow(n); } else if (PVT.bid || PVT.el) later();
@@ -14960,6 +14981,239 @@ function pvInit() {
   let mo = 0; new MutationObserver(() => { clearTimeout(mo); mo = setTimeout(() => { const f = PVT.follow || PVT.bid; if (!f) return; const el = PVT.el; if (el && el.isConnected && !PVT.follow) return; let tries = 0; const look = () => { const n = $(`#pages [data-bid="${f}"]`); if (n && pvOn()) { PVT.follow = null; PVT.bid = null; pvShow(n); return; } if (++tries < 12) { setTimeout(look, 90); return; } PVT.follow = null; pvHide(); }; look(); }, 60); }).observe(pages, { childList: true });
 }
 
+
+/* ================= Direkt auf dem Blatt schreiben =================
+   Klick auf einen Text in der Vorschau macht ihn an Ort und Stelle bearbeitbar. Solange geschrieben wird,
+   ruht der Neuaufbau der Vorschau (IB.pend); danach wird einmal neu gesetzt. Läuft gerade ein Mausklick,
+   wartet der Neuaufbau, bis der Klick angekommen ist – sonst verschwände das angeklickte Ziel. */
+const IB = { el: null, n: null, bid: '', k: '', sheet: null, old: null, dirty: false, pend: false, fresh: null, down: false, flush: false };
+const IB_PH = { 'title': 'Titel', 'topic': 'Thema', 'text': 'Text' };
+const ibOK = () => state.out === 'blatt' && !MAPPE_LOCK && !DG_VIEW && !state.gapEdit && !hmS.open && !window.matchMedia('(max-width: 899px)').matches;
+const ibGet = (o, k) => k.split('.').reduce((x, y) => (x == null ? x : x[y]), o);
+const ibFind = (bid, k) => [...document.querySelectorAll('#pages [data-ib]')].find(n => n.dataset.ib === k && (n.closest('[data-bid]') || { dataset: {} }).dataset.bid === bid) || null;
+const ibRead = el => el.classList.contains('rtx') ? rtSerialize(el).raw : el.textContent.replace(/\s*\n\s*/g, ' ').replace(/\u00a0/g, ' ');
+// true: Vorschau gerade nicht neu aufbauen
+function ibHold() {
+  if (!IB.el) return false;
+  if (IB.el.isConnected && IB.sheet === state.sheet && state.out === 'blatt' && target(IB.bid)) { IB.pend = true; return true; }
+  IB.el = null; IB.n = null; IB.fresh = null; return false;
+}
+function ibFlush() { IB.flush = false; clearTimeout(renderTimer); renderEditor(); renderPreview(); }
+function ibOpen(bid, k, at) {
+  if (IB.el) ibClose(true); if (IB.flush) ibFlush();
+  const b = target(bid), n = b && ibFind(bid, k); if (!n) return false;
+  const v = String(ibGet(b, k) ?? ''), rich = n.dataset.ibm === 'full';
+  const e = document.createElement('div'); e.className = 'ib-ed' + (rich ? ' rtx rtx-full' : '') + (v.trim() ? '' : ' is-empty');
+  e.setAttribute('role', 'textbox'); e.setAttribute('spellcheck', 'true'); e.dataset.k = k;
+  const task = /^items\.\d+\.text$/.test(k);
+  e.dataset.ph = task ? 'Aufgabe schreiben · Enter = nächste Aufgabe' : IB_PH[k] || 'Text';
+  e.setAttribute('aria-label', task ? 'Aufgabe auf dem Blatt bearbeiten' : e.dataset.ph + ' auf dem Blatt bearbeiten');
+  if (rich) { e.setAttribute('contenteditable', 'true'); e.setAttribute('aria-multiline', 'true'); e.dataset.rt = 'full'; e.innerHTML = richHTML(v, 'full'); }
+  else { e.setAttribute('contenteditable', 'plaintext-only'); if (e.contentEditable !== 'plaintext-only') e.setAttribute('contenteditable', 'true'); e.textContent = v; }
+  IB.old = [...n.childNodes]; const keep = IB.old.filter(x => x.nodeType === 1 && x.classList.contains('notes')); n.replaceChildren(e, ...keep); n.classList.add('ib-on');
+  Object.assign(IB, { el: e, n, bid, k, sheet: state.sheet, dirty: false, pend: false, fresh: null });
+  pvHide(); e.focus({ preventScroll: true });
+  if (k === 'title' && bid === 'meta' && /^(Neues Arbeitsblatt|Ohne Titel|Arbeitsblatt \d+)$/.test(v.trim())) { const r = document.createRange(); r.selectNodeContents(e); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return true; }
+  let r = null; if (at && document.caretRangeFromPoint) r = document.caretRangeFromPoint(at.x, at.y);
+  if (r && e.contains(r.startContainer)) { const s = getSelection(); s.removeAllRanges(); s.addRange(r); } else rtCaretEnd(e);
+  if (!at) e.scrollIntoView({ block: 'nearest' });
+  return true;
+}
+function ibInput() {
+  const e = IB.el; if (!e) return; const b = target(IB.bid); if (!b || IB.sheet !== state.sheet) return;
+  const v = ibRead(e); e.classList.toggle('is-empty', !v.trim()); setPath(b, IB.k, v); IB.dirty = true;
+  // Das Feld links schreibt mit
+  const f = document.querySelector(`#editor [data-bid="${IB.bid}"] [data-k="${IB.k}"]`);
+  if (f) { if (f.classList.contains('rtx')) { f.innerHTML = e.innerHTML; f.classList.toggle('is-empty', !v.trim()); } else if ('value' in f) f.value = v; }
+  changed(false);
+}
+// quiet: der Aufrufer baut selbst neu auf
+function ibClose(quiet) {
+  const e = IB.el; if (!e) return; const b = target(IB.bid), same = IB.sheet === state.sheet; let need = IB.dirty || IB.pend;
+  if (b && same) {
+    const m = IB.k.match(/^items\.(\d+)\.text$/), it = m && b.items && b.items[+m[1]];
+    if (it && IB.fresh === it && !String(it.text || '').trim() && b.items.length > 1) { b.items.splice(+m[1], 1); need = true; changed(false); }
+    else if (it && IB.dirty && taskShort(it)) changed(false);
+  }
+  const { n, old } = IB; Object.assign(IB, { el: null, n: null, old: null, fresh: null, dirty: false, pend: false });
+  if (hist.timer) histCommit();
+  if (!need) { if (n && n.isConnected) { n.replaceChildren(...old); n.classList.remove('ib-on'); } return; }
+  if (quiet || IB.down) IB.flush = true; else ibFlush();
+}
+/* ---------- Aufgaben schneller schreiben (Karte links und Blatt) ---------- */
+const TS_SOZ = { EA: 'ea', PA: 'pa', GA: 'ga', TPS: 'tps', PL: 'pl' };
+// „… EA 10“, „… (PA, 15 Min.)“, „… . 10 Min“ am Ende: Sozialform und Zeit
+function taskShortParse(raw) {
+  const s = String(raw || '').replace(/\s+$/, ''); let m, soz = '', min = '';
+  if ((m = s.match(/(?:^|\s)\(?(EA|PA|GA|TPS|PL)\s*[,·/]?\s*(\d{1,3})\s*(?:[Mm]in(?:uten|\.)?|['’′])?\)?\.?$/))) { soz = m[1]; min = m[2]; }
+  else if ((m = s.match(/\s\((EA|PA|GA|TPS|PL)\)\.?$/)) || (m = s.match(/(?<=[.?!:“”"])\s*(EA|PA|GA|TPS|PL)$/))) soz = m[1];
+  else if ((m = s.match(/\s\((\d{1,3})\s*[Mm]in(?:uten|\.)?\)\.?$/)) || (m = s.match(/(?<=[.?!“”"])\s*(\d{1,3})\s*[Mm]in(?:uten|\.)?$/))) min = m[1];
+  if (!m || (min && !(+min >= 1 && +min <= 300))) return null;
+  const text = s.slice(0, m.index).replace(/\s+$/, ''); if (!text) return null;
+  return { text, soz: TS_SOZ[soz] || '', min: min ? String(+min) : '' };
+}
+function taskShort(it) {
+  const r = taskShortParse(it.text); if (!r) return false;
+  it.text = r.text; if (r.soz) it.soz = r.soz; if (r.min) it.min = r.min;
+  toast([r.soz ? SOZ[r.soz].label : '', r.min ? r.min + ' Min.' : ''].filter(Boolean).join(' · ') + ' eingetragen'); return true;
+}
+// Eingefügte Liste → einzelne Aufgaben: nummerierte Zeilen oder Zeilen, die alle mit einem Operator beginnen
+function taskSplit(raw) {
+  const L = String(raw || '').split('\n').map(x => x.replace(/\s+$/, '')); const full = L.filter(x => x.trim()); if (full.length < 2) return null;
+  const NO = /^\s*(?:\*{0,2}Aufgabe\s*)?(\d{1,2})[.):]\*{0,2}\s+(?=\S)/; let out = null;
+  if (NO.test(full[0])) {
+    const G = []; let next = +full[0].match(NO)[1];
+    for (const l of full) { const m = l.match(NO); if (m && +m[1] === next) { G.push([l.slice(m[0].length)]); next++; } else G[G.length - 1].push(l); }
+    if (G.length > 1) out = G.map(g => g.join('\n'));
+  }
+  if (!out) {
+    const C = full.map(x => x.replace(/^\s*[-–•*]\s+/, '').trim());
+    const starts = x => { const p = plainText(x).split(/\s+/); return detectOps(p.slice(0, 2).join(' ')).length > 0 || (/^\S+$/.test(p[0]) && detectOps(x.split(/(?<=[.!?;:])\s+/)[0]).length > 0 && (p[1] === 'Sie' || /^[A-ZÄÖÜ]/.test(p[0]))); };
+    if (C.every(starts)) out = C;
+  }
+  return out && out.map(t => { const r = taskShortParse(t); return { text: r ? r.text : t, tag: '', ...(r && r.soz ? { soz: r.soz } : {}), ...(r && r.min ? { min: r.min } : {}) }; });
+}
+const taskField = el => { const m = el && el.dataset && /^items\.(\d+)\.text$/.exec(el.dataset.k || ''); if (!m) return null; const c = el.closest('[data-bid]'), b = c && target(c.dataset.bid); return b && b.type === 'tasks' && b.items[+m[1]] ? { b, i: +m[1], it: b.items[+m[1]], page: el === IB.el } : null; };
+// Nach einer Änderung an der Aufgabenliste neu aufbauen und Aufgabe i öffnen (auf dem Blatt oder in der Karte)
+function taskGo(t, i, fresh) {
+  if (t.page) { Object.assign(IB, { el: null, n: null, old: null, fresh: null, dirty: false, pend: false }); changed(true); clearTimeout(renderTimer); renderPreview(); if (ibOpen(t.b.id, `items.${i}.text`) && fresh) IB.fresh = fresh; return; }
+  changed(true); const f = $(`#editor [data-bid="${t.b.id}"] [data-k="items.${i}.text"]`); if (f) { f.focus(); rtCaretEnd(f); }
+}
+function taskPaste(el, raw) {
+  const t = taskField(el); if (!t || String(t.it.text || '').trim()) return false;
+  const N = taskSplit(raw); if (!N) return false;
+  if (hist.timer) histCommit(); const g = t.it.grp;
+  Object.assign(t.it, N[0]); t.b.items.splice(t.i + 1, 0, ...N.slice(1).map(x => (g ? { ...x, grp: g } : x)));
+  taskGo(t, t.i + N.length - 1); toast(`${N.length} Aufgaben übernommen`); return true;
+}
+function taskKeys(e) {
+  if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || (e.key !== 'Enter' && e.key !== 'Backspace')) return false;
+  const el = e.target.closest && e.target.closest('.rtx'); const t = taskField(el); if (!t) return false;
+  const v = rtSerialize(el).raw, s = getSelection(); if (!s.rangeCount || !s.isCollapsed) return false;
+  if (e.key === 'Backspace') {
+    // Leere Aufgabe ohne weitere Angaben: löschen und in die davor springen
+    if (v.trim() || t.i < 1 || Object.entries(t.it).some(([k, x]) => !['text', 'tag', 'grp', 'soz', 'min', 'ph'].includes(k) && x && !(Array.isArray(x) && !x.join('').trim()))) return false;
+    e.preventDefault(); if (hist.timer) histCommit(); t.b.items.splice(t.i, 1); taskGo(t, t.i - 1); return true;
+  }
+  const r = s.getRangeAt(0), rest = document.createRange(); rest.selectNodeContents(el); rest.setStart(r.endContainer, r.endOffset);
+  if (rest.toString().trim()) return false; // mitten im Text: Zeilenumbruch
+  if (!v.trim()) { e.preventDefault(); if (t.page) ibClose(); return true; }
+  const last = v.split('\n').pop();
+  // In einer Aufzählung oder nach einem Doppelpunkt schreibt Enter die nächste Zeile; eine leere Zeile beendet sie
+  let ln = r.startContainer; while (ln !== el && !/^(DIV|P|LI)$/.test(ln.nodeName)) ln = ln.parentNode;
+  const leer = ln !== el && !ln.textContent.replace(/[\s\u00a0\u200b]/g, '');
+  if (!leer && last.trim() && (/^\s*([-–•*]\s|[a-z]\)|\d{1,2}[.)]\s)/.test(last) || /:\s*$/.test(plainText(last)))) return false;
+  e.preventDefault(); t.it.text = v.replace(/\s*(\n\s*[-–•*]?\s*)*$/, ''); taskShort(t.it); if (hist.timer) histCommit();
+  const nw = { text: '', tag: '' }; if (t.it.grp) nw.grp = t.it.grp; t.b.items.splice(t.i + 1, 0, nw); taskGo(t, t.i + 1, nw); return true;
+}
+function ibClick(e) {
+  if (IB.el && IB.el.contains(e.target)) return true;
+  const n = e.target.closest('[data-ib]'); if (!n || !ibOK()) return false;
+  const s = getSelection(); if (s && !s.isCollapsed && !IB.el) return true; // Text zum Kopieren markiert
+  const c = n.closest('[data-bid]'); if (!c || !target(c.dataset.bid)) return false;
+  const bid = c.dataset.bid, k = n.dataset.ib, fl = IB.flush; IB.flush = false;
+  if (state.dz) dzClose(); state.sel = bid; if (state.allOpen) state.closed.delete(bid); else openOnly(bid); saveClosed();
+  clearTimeout(renderTimer); renderEditor(); if (fl) renderPreview(); markSel();
+  if (!state.wide) { const card = $(`#editor .card[data-bid="${bid}"]`); if (card) card.scrollIntoView({ block: 'start' }); }
+  ibOpen(bid, k, { x: e.clientX, y: e.clientY }); return true;
+}
+function ibKeys(e) {
+  if (!IB.el || !IB.el.contains(e.target)) return; if (taskKeys(e)) return;
+  if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); ibClose(); return; }
+  const plain = !IB.el.classList.contains('rtx');
+  if (e.key === 'Tab' || (e.key === 'Enter' && plain && !e.isComposing)) {
+    const A = [...document.querySelectorAll('#pages [data-ib]')], j = A.indexOf(IB.n) + (e.key === 'Tab' && e.shiftKey ? -1 : 1), n = A[j]; e.preventDefault();
+    const bid = n && n.closest('[data-bid]').dataset.bid, k = n && n.dataset.ib; ibClose(); if (n) ibOpen(bid, k);
+  }
+}
+function ibInit(paste, track) {
+  const pg = $('#pages'), ed = $('#editor'); if (!pg) return;
+  pg.addEventListener('input', e => { if (IB.el && IB.el.contains(e.target)) { if (IB.el.classList.contains('rtx') && rtAuto(e, IB.el)) return; ibInput(); } });
+  pg.addEventListener('keydown', ibKeys);
+  ed.addEventListener('keydown', e => { taskKeys(e); });
+  pg.addEventListener('paste', e => { if (IB.el && IB.el.contains(e.target)) paste(e); });
+  ['focusin', 'keyup', 'mouseup', 'input', 'focusout'].forEach(ev => pg.addEventListener(ev, track));
+  pg.addEventListener('focusout', e => { if (IB.el && e.target === IB.el && document.hasFocus()) ibClose(); });
+  // Kürzel in der Karte links: beim Verlassen des Feldes
+  ed.addEventListener('focusout', e => { const t = taskField(e.target); if (!t || !document.hasFocus() || !taskShort(t.it)) return; changed(false); if (IB.down) IB.flush = true; else ibFlush(); });
+  document.addEventListener('pointerdown', () => { IB.down = true; }, true);
+  const up = () => { IB.down = false; if (IB.flush) setTimeout(() => { if (IB.flush) ibFlush(); }, 60); };
+  document.addEventListener('pointerup', up, true); document.addEventListener('pointercancel', up, true);
+  // Ausgeben, Drucken, Präsentieren: die Vorschau vor dem Klick auf den neuesten Stand bringen
+  document.addEventListener('click', e => { if (IB.flush && !e.target.closest('#pages, #editor')) { clearTimeout(renderTimer); renderPreview(); } }, true);
+  window.addEventListener('beforeprint', () => { if (IB.el) { IB.down = false; ibClose(); } });
+}
+
+/* ================= Bausteine mit der Maus ziehen =================
+   Eigene Zeigersteuerung statt HTML5-Drag-and-drop: Beim eingebauten Ziehen sperrt der Browser das Mausrad.
+   Gegriffen wird auf dem Blatt (Baustein oder Griff in der Leiste), an der Kopfzeile einer Karte oder am Gliederungsknopf;
+   abgelegt auf dem Blatt oder in der linken Leiste. Touch und Stift behalten das bisherige Verhalten. */
+const BD = { id: null, on: false, x0: 0, y0: 0, x: 0, y: 0, hit: null, raf: 0, ghost: null, line: null };
+function bdSource(e) {
+  const t = e.target; if (!t.closest) return null;
+  const c = t.closest('#editor .card-h[draggable="true"]'); if (c) return t.closest('input,textarea,select,.rtx') ? null : c.closest('.card').dataset.bid;
+  const o = t.closest('#editor .ol-c[draggable="true"]'); if (o) return o.dataset.ob;
+  if (t.closest('#pv-tools .pvt-l')) return PVT.bid;
+  // Auf dem Blatt: überall am Baustein, nur nicht im Materialtext (dort wird markiert) und nicht an Zieh- und Schaltpunkten
+  if (state.out !== 'blatt' || MAPPE_LOCK || DG_VIEW || state.gapEdit || t.closest('.mat-body,.ib-ed,button,a,input,.ch-lnn')) return null;
+  const n = pvBlockEl(t); return n ? n.dataset.bid : null;
+}
+function bdHit() {
+  const t = document.elementFromPoint(BD.x, BD.y); if (!t) return null;
+  const oc = t.closest('#editor .ol-c[draggable="true"]');
+  if (oc) { if (oc.dataset.ob === BD.id) return null; const r = oc.getBoundingClientRect(), before = BD.x < r.left + r.width / 2; return { el: oc, cls: before ? 'ol-b' : 'ol-a', ref: oc.dataset.ob, before }; }
+  if (t.closest('#editor')) {
+    const h = edTarget({ target: t, clientY: BD.y }); if (h || t.closest('.card[data-bid]')) return h;
+    // In der Lücke zwischen zwei Karten: die nächste Karte zählt
+    const C = [...document.querySelectorAll('#editor .card[data-bid]')].filter(c => state.sheet.blocks.some(b => b.id === c.dataset.bid)).map(c => { const r = c.getBoundingClientRect(); return { c, before: BD.y < r.top, d: Math.max(r.top - BD.y, BD.y - r.bottom) }; }).sort((x, y) => x.d - y.d)[0];
+    return C && C.d < 40 && C.c.dataset.bid !== BD.id ? { el: C.c, cls: C.before ? 'drop-before' : 'drop-after', ref: C.c.dataset.bid, before: C.before } : null;
+  }
+  if (state.out !== 'blatt' || !t.closest('#preview-scroll')) return null;
+  // Nächstgelegener Baustein auf der Seite unter dem Zeiger
+  const pg = t.closest('.page') || [...document.querySelectorAll('#pages .page')].map(p => [p, p.getBoundingClientRect()]).sort((a, b) => Math.min(Math.abs(a[1].top - BD.y), Math.abs(a[1].bottom - BD.y)) - Math.min(Math.abs(b[1].top - BD.y), Math.abs(b[1].bottom - BD.y))).map(x => x[0])[0];
+  if (!pg) return null; const all = [...document.querySelectorAll('#pages [data-bid]')];
+  const L = [...pg.querySelectorAll('[data-bid]')].filter(n => !n.classList.contains('blk-parside') && pvBlockEl(n) === n).map(n => ({ n, r: n.getBoundingClientRect() })); if (!L.length) return null;
+  const d = ({ r }) => Math.hypot(Math.max(r.left - BD.x, 0, BD.x - r.right), Math.max(r.top - BD.y, 0, BD.y - r.bottom));
+  const { n, r } = L.reduce((a, b) => (d(b) < d(a) ? b : a)); const bid = n.dataset.bid; if (bid === BD.id) return null;
+  const parts = all.filter(x => x.dataset.bid === bid && !x.classList.contains('blk-parside')); const before = BD.y < r.top + r.height / 2 && parts[0] === n;
+  if (!before && parts[parts.length - 1] !== n && BD.y < r.top + r.height / 2) return null;
+  return { line: { x: r.left, y: before ? r.top - 4 : r.bottom + 4, w: r.width }, ref: bid, before };
+}
+// Ablegen direkt neben sich selbst ändert nichts
+const bdNoop = h => { const B = state.sheet.blocks, i = B.findIndex(b => b.id === BD.id), j = B.findIndex(b => b.id === h.ref); return h.before ? j === i + 1 : j === i - 1; };
+function bdPaint() {
+  edClearDrop(); document.querySelectorAll('#editor .ol-b,#editor .ol-a').forEach(n => n.classList.remove('ol-b', 'ol-a'));
+  let h = bdHit(); if (h && bdNoop(h)) h = null; BD.hit = h; BD.ghost.style.transform = `translate(${BD.x + 14}px,${BD.y + 10}px)`;
+  const l = BD.line; l.hidden = !(h && h.line); if (h && h.line) { l.style.left = h.line.x + 'px'; l.style.top = h.line.y - 2 + 'px'; l.style.width = h.line.w + 'px'; }
+  if (h && h.el) h.el.classList.add(h.cls);
+}
+function bdStart() {
+  const b = state.sheet.blocks.find(x => x.id === BD.id); if (!b) { BD.id = null; return; }
+  if (IB.el) { IB.down = false; ibClose(); IB.down = true; }
+  BD.on = true; edDrag = BD.id; const s = getSelection(); if (s) s.removeAllRanges(); pvInsClose(); pvHide(); if (state.dz) dzClose();
+  document.body.classList.add('bd-on'); document.querySelectorAll('#pages [data-bid],#editor .card,#editor .ol-c').forEach(n => { if ((n.dataset.bid || n.dataset.ob) === BD.id) n.classList.add('bd-src'); });
+  BD.ghost = el(`<div class="bd-ghost">${esc(typeLabel(b))}</div>`); BD.line = el('<div class="bd-line" hidden></div>'); document.body.append(BD.ghost, BD.line);
+  // Am oberen und unteren Rand scrollt es auch ohne Mausrad
+  const tick = () => { if (!BD.on) return; const sc = [$('#preview-scroll'), $('#editor')].find(s => { const r = s && s.getBoundingClientRect(); return r && r.width && BD.x >= r.left && BD.x <= r.right && BD.y >= r.top - 20 && BD.y <= r.bottom + 20; });
+    if (sc) { const r = sc.getBoundingClientRect(), t = BD.y - r.top, u = r.bottom - BD.y, v = t < 48 ? -(48 - t) / 4 : u < 48 ? (48 - u) / 4 : 0; if (v) { const a = sc.scrollTop; sc.scrollTop += v; if (sc.scrollTop !== a) bdPaint(); } }
+    BD.raf = requestAnimationFrame(tick); }; BD.raf = requestAnimationFrame(tick);
+}
+function bdEnd(drop) {
+  const { id, on, hit } = BD; BD.id = null; BD.hit = null; if (!on) return; BD.on = false; cancelAnimationFrame(BD.raf); edDrag = null;
+  edClearDrop(); document.querySelectorAll('.bd-src,#editor .ol-b,#editor .ol-a').forEach(n => n.classList.remove('bd-src', 'ol-b', 'ol-a')); document.body.classList.remove('bd-on'); BD.ghost.remove(); BD.line.remove();
+  // Der Klick, der auf das Loslassen folgt, soll nichts öffnen
+  const eat = e => { e.stopPropagation(); e.preventDefault(); }; window.addEventListener('click', eat, { capture: true, once: true }); setTimeout(() => window.removeEventListener('click', eat, true), 80);
+  if (drop && hit) { edDrop(id, hit.ref, hit.before); toast('Baustein verschoben'); }
+}
+function bdInit() {
+  document.addEventListener('pointerdown', e => { BD.id = null; if (e.pointerType !== 'mouse' || e.button !== 0 || e.defaultPrevented) return; const id = bdSource(e); if (!id || !state.sheet.blocks.some(b => b.id === id)) return; Object.assign(BD, { id, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY }); });
+  document.addEventListener('dragstart', e => { if (BD.id) { e.preventDefault(); e.stopPropagation(); } }, true);
+  document.addEventListener('pointermove', e => { if (!BD.id) return; if (!(e.buttons & 1)) { bdEnd(false); return; } BD.x = e.clientX; BD.y = e.clientY; if (!BD.on) { if (Math.hypot(BD.x - BD.x0, BD.y - BD.y0) < 6) return; bdStart(); if (!BD.on) return; } e.preventDefault(); bdPaint(); });
+  document.addEventListener('selectstart', e => { if (BD.id && !(e.target.nodeType === 1 ? e.target : e.target.parentElement || document.body).closest('.ib-ed,.rtx,input,textarea')) e.preventDefault(); });
+  document.addEventListener('pointerup', () => bdEnd(true)); document.addEventListener('pointercancel', () => bdEnd(false)); window.addEventListener('blur', () => bdEnd(false));
+  document.addEventListener('keydown', e => { if (BD.on && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); bdEnd(false); } }, true);
+  ['#preview-scroll', '#editor'].forEach(q => $(q).addEventListener('scroll', () => { if (BD.on) bdPaint(); }, { passive: true }));
+}
 /* ================= Funktionstour beim ersten Mal ================= */
 const LS_TOUR = 'abw.tour';
 // Unterstützung: freiwilliger Kaffee über PayPal
@@ -19498,7 +19752,7 @@ function boot() {
     if (e.key === 'Enter' && f.dataset.rt === 'line') { e.preventDefault(); return; }
     if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'h' || e.key === 'H')) { e.preventDefault(); rtCmd('m'); }
   });
-  ed.addEventListener('paste', e => {
+  const edPaste = e => {
     const rt = e.target.closest && e.target.closest('.rtx');
     if (rt) {
       e.preventDefault();
@@ -19510,6 +19764,7 @@ function boot() {
       let raw = '', note = '';
       if (/<[a-z][^>]*>/i.test(html)) { try { raw = htmlToRaw(html, mode, { poem, hd: !!rt.dataset.hd }); } catch (err) { console.error(err); raw = ''; } if (raw.trim() && mode !== 'line') note = 'Mit Formatierung und Absätzen eingefügt · Strg+Umschalt+V fügt nur den Text ein'; }
       if (raw.trim()) {
+        if (taskPaste(rt, raw)) return;
         const pt = cd.getData('text/plain') || '';
         if (!raw.includes('\n')) { if (/^[ \t]/.test(pt) && !/^\s/.test(raw)) raw = ' ' + raw; if (/[ \t]$/.test(pt) && !/\s$/.test(raw)) raw += ' '; }
         rtInsertRaw(rt, raw); if (note) toast(note); return;
@@ -19522,6 +19777,7 @@ function boot() {
         if (g !== t) { t = g; note = (note ? note + ' · ' : '') + 'Jede Zeile als eigener Absatz übernommen'; }
         else { const j = joinLines(t); if (j !== t) { t = j; note = (note ? note + ' · ' : '') + 'Zeilenumbrüche der Vorlage zusammengezogen · Strg+Umschalt+V behält sie'; } }
       }
+      if (taskPaste(rt, t)) return;
       if (mode === 'line') t = t.replace(/\s*\n\s*/g, ' ');
       document.execCommand('insertText', false, deQuoteStr(t));
       if (note) toast(note);
@@ -19535,7 +19791,8 @@ function boot() {
     let ok = false; try { ok = document.execCommand('insertText', false, r.t); } catch {}
     if (!ok) { t.setRangeText(r.t, t.selectionStart, t.selectionEnd, 'end'); t.dispatchEvent(new Event('input', { bubbles: true })); }
     toast([r.hy ? `${r.hy} Trennstriche` : '', r.ln ? `${r.ln} Zeilennummern` : ''].filter(Boolean).join(' und ') + ' aus der Vorlage entfernt');
-  });
+  };
+  ed.addEventListener('paste', edPaste); ibInit(edPaste, trackField); bdInit();
   document.addEventListener('keydown', e => {
     if ((e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey && (e.key === 's' || e.key === 'S')) { e.preventDefault(); if (!state.dlg) openSaveAs(); return; }
     if (e.key !== 'Escape') return;
@@ -19617,6 +19874,7 @@ function boot() {
   });
   $('#pages').addEventListener('click', e => {
     if (skipClick) { skipClick = false; return; }
+    if (ibClick(e)) return;
     const lnno = e.target.closest('.ln-no');
     if (lnno && lnno.dataset.n) {
       const blk = lnno.closest('.blk-mat');

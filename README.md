@@ -6,6 +6,9 @@ Arbeitsblätter für den Deutschunterricht aus Bausteinen setzen, als A4 ansehen
 
 ## Was die Seite kann
 
+- **Direkt auf dem Blatt schreiben:** Klick auf Titel, Thema, Aufgabe, Infokasten, Text, Überschrift oder Materialtitel in der Vorschau und lostippen (ab 900 px Breite); die Karte links schreibt mit. Tab springt weiter, Esc beendet. Materialtexte werden weiter in der Karte bearbeitet.
+- **Aufgaben schneller schreiben:** Enter am Ende legt die nächste Aufgabe an (Umschalt+Enter = neue Zeile, Rücktaste in leerer Aufgabe löscht sie), eine eingefügte nummerierte Liste wird zu einzelnen Aufgaben, „EA 10“ oder „(PA, 15 Min.)“ am Ende setzt Sozialform und Zeit.
+- **Bausteine ziehen:** Mit der Maus auf dem Blatt, an der Karte oder in der Gliederung greifen und verschieben, auch von links aufs Blatt; das Mausrad scrollt dabei weiter, Esc bricht ab. Material greift man am Kopf oder am Griff in der Leiste.
 - Neue Blätter starten mit wenig Platz oben und unten; im Grundkurs stehen Material und Aufgaben von Anfang an in 9,5 pt. Unter „Aussehen der Seite“ in der Vorschau lässt sich die Schriftgröße aller Bausteine auf einmal ändern.
 - **Bausteine nach Nutzung:** Was man mindestens zweimal eingefügt hat, steht oben unter „Häufig genutzt“ (bis zu 6); in den Gruppen sortiert die Liste nach Nutzung. Die Zählung liegt im Konto und gilt auf allen Geräten; in Basis erscheinen oft genutzte Bausteine auch ohne „Alle Bausteine“.
 - **Startseite in Basis schlank:** ohne Teilen-Werbung, Ränge, Wall of Fame, Lehrerzimmer und „Von selbst zeigen“; geteilte Stunden lesen und übernehmen geht weiterhin.

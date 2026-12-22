@@ -230,7 +230,7 @@ function boot() {
     if (e.key === 'Enter' && f.dataset.rt === 'line') { e.preventDefault(); return; }
     if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'h' || e.key === 'H')) { e.preventDefault(); rtCmd('m'); }
   });
-  ed.addEventListener('paste', e => {
+  const edPaste = e => {
     const rt = e.target.closest && e.target.closest('.rtx');
     if (rt) {
       e.preventDefault();
@@ -242,6 +242,7 @@ function boot() {
       let raw = '', note = '';
       if (/<[a-z][^>]*>/i.test(html)) { try { raw = htmlToRaw(html, mode, { poem, hd: !!rt.dataset.hd }); } catch (err) { console.error(err); raw = ''; } if (raw.trim() && mode !== 'line') note = 'Mit Formatierung und Absätzen eingefügt · Strg+Umschalt+V fügt nur den Text ein'; }
       if (raw.trim()) {
+        if (taskPaste(rt, raw)) return;
         const pt = cd.getData('text/plain') || '';
         if (!raw.includes('\n')) { if (/^[ \t]/.test(pt) && !/^\s/.test(raw)) raw = ' ' + raw; if (/[ \t]$/.test(pt) && !/\s$/.test(raw)) raw += ' '; }
         rtInsertRaw(rt, raw); if (note) toast(note); return;
@@ -254,6 +255,7 @@ function boot() {
         if (g !== t) { t = g; note = (note ? note + ' · ' : '') + 'Jede Zeile als eigener Absatz übernommen'; }
         else { const j = joinLines(t); if (j !== t) { t = j; note = (note ? note + ' · ' : '') + 'Zeilenumbrüche der Vorlage zusammengezogen · Strg+Umschalt+V behält sie'; } }
       }
+      if (taskPaste(rt, t)) return;
       if (mode === 'line') t = t.replace(/\s*\n\s*/g, ' ');
       document.execCommand('insertText', false, deQuoteStr(t));
       if (note) toast(note);
@@ -267,7 +269,8 @@ function boot() {
     let ok = false; try { ok = document.execCommand('insertText', false, r.t); } catch {}
     if (!ok) { t.setRangeText(r.t, t.selectionStart, t.selectionEnd, 'end'); t.dispatchEvent(new Event('input', { bubbles: true })); }
     toast([r.hy ? `${r.hy} Trennstriche` : '', r.ln ? `${r.ln} Zeilennummern` : ''].filter(Boolean).join(' und ') + ' aus der Vorlage entfernt');
-  });
+  };
+  ed.addEventListener('paste', edPaste); ibInit(edPaste, trackField); bdInit();
   document.addEventListener('keydown', e => {
     if ((e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey && (e.key === 's' || e.key === 'S')) { e.preventDefault(); if (!state.dlg) openSaveAs(); return; }
     if (e.key !== 'Escape') return;
@@ -349,6 +352,7 @@ function boot() {
   });
   $('#pages').addEventListener('click', e => {
     if (skipClick) { skipClick = false; return; }
+    if (ibClick(e)) return;
     const lnno = e.target.closest('.ln-no');
     if (lnno && lnno.dataset.n) {
       const blk = lnno.closest('.blk-mat');

@@ -69,7 +69,7 @@ function headHTML(meta) {
     const sig = (meta.showName ? '<div class="ak-f ak-line"><span>Bearbeitet von</span><u></u></div>' : '') + (meta.showDate ? '<div class="ak-f ak-line ak-dt"><span>Datum</span><u></u></div>' : '');
     return `<div class="blk blk-head ak" data-bid="meta"><div class="ak-box">
       <div class="ak-band"><span class="ak-tab">Akte</span><span class="ak-org">${org}</span></div>
-      <div class="ak-row">${meta.nr ? `<div class="ak-f ak-az"><span>Aktenzeichen</span><b>AB ${esc(meta.nr)}</b></div>` : ''}<div class="ak-f ak-betr"><span>Betreff</span><b>${title}</b>${meta.topic ? `<i>${esc(deQuoteStr(meta.topic))}</i>` : ''}</div></div>
+      <div class="ak-row">${meta.nr ? `<div class="ak-f ak-az"><span>Aktenzeichen</span><b>AB ${esc(meta.nr)}</b></div>` : ''}<div class="ak-f ak-betr"><span>Betreff</span><b data-ib="title">${title}</b>${meta.topic ? `<i data-ib="topic">${esc(deQuoteStr(meta.topic))}</i>` : ''}</div></div>
       ${sig ? `<div class="ak-row ak-sig">${sig}</div>` : ''}</div>
       ${stamp ? `<div class="ak-stamp">${esc(stamp)}</div>` : ''}</div>`;
   }
@@ -80,7 +80,7 @@ function headHTML(meta) {
       <div class="zt-top"><span>${meta.nr ? 'Ausgabe Nr. ' + esc(meta.nr) : '&nbsp;'}</span><span class="hd-fields">${fields}</span></div>
       <div class="zt-rule"></div><div class="zt-mast">${esc(mast || meta.course || 'Kurszeitung')}</div><div class="zt-rule b"></div>
       ${line ? `<div class="zt-line">${line}</div>` : ''}
-      <h1 class="zt-title">${title}</h1>${meta.topic ? `<p class="zt-deck">${esc(deQuoteStr(meta.topic))}</p>` : ''}</div>`;
+      <h1 class="zt-title" data-ib="title">${title}</h1>${meta.topic ? `<p class="zt-deck" data-ib="topic">${esc(deQuoteStr(meta.topic))}</p>` : ''}</div>`;
   }
   const course = [meta.course, meta.school].filter(Boolean).map(esc).join(' · ');
   const topic = meta.topic ? esc(deQuoteStr(meta.topic)) : '';
@@ -88,29 +88,29 @@ function headHTML(meta) {
     const nm = String(meta.course || meta.school || 'Kurs').trim(); const ini = nm.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase() || 'K';
     const handle = nm.toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 24) || 'kurs';
     return `<div class="blk blk-head fd" data-bid="meta"><div class="fd-bar"><span class="fd-av">${esc(ini)}</span><div class="fd-id"><b>${esc(nm)}</b><span>@${esc(handle)}${meta.school && meta.course ? ' · ' + esc(meta.school) : ''}</span></div><span class="hd-fields">${fields}</span></div>
-      <div class="fd-main">${meta.nr ? `<span class="fd-nr">#AB${esc(meta.nr)}</span>` : ''}<h1>${title}</h1>${topic ? `<p>${topic}</p>` : ''}</div><div class="fd-tabs"><span class="on">Beiträge</span><span>Aufgaben</span><span>Medien</span></div></div>`;
+      <div class="fd-main">${meta.nr ? `<span class="fd-nr">#AB${esc(meta.nr)}</span>` : ''}<h1 data-ib="title">${title}</h1>${topic ? `<p data-ib="topic">${topic}</p>` : ''}</div><div class="fd-tabs"><span class="on">Beiträge</span><span>Aufgaben</span><span>Medien</span></div></div>`;
   }
-  if (d === 'magazin') return `<div class="blk blk-head mz" data-bid="meta"><div class="mz-top"><span class="mz-kick">${course || 'Magazin'}</span><span class="hd-fields">${fields}</span></div><div class="mz-main">${meta.nr ? `<span class="mz-nr">Ausgabe<b>${esc(meta.nr)}</b></span>` : ''}<h1>${title}</h1>${topic ? `<p>${topic}</p>` : ''}</div></div>`;
-  if (d === 'wiki') return `<div class="blk blk-head wk" data-bid="meta"><div class="wk-top"><span>${course || '&nbsp;'}</span><span class="hd-fields">${fields}</span></div><div class="wk-h"><h1>${title}</h1><span class="wk-tabs"><span class="on">Artikel</span><span>Diskussion</span></span></div><div class="wk-sub">aus dem Kurslexikon${meta.nr ? ' · Artikel ' + esc(meta.nr) : ''}</div>${topic ? `<p class="wk-lead">${topic}</p>` : ''}</div>`;
-  if (d === 'archiv') return `<div class="blk blk-head ar" data-bid="meta"><div class="ar-top"><span>${['Archiv', ...[meta.course, meta.school].filter(Boolean)].map(esc).join(' · ')}</span><span class="hd-fields">${fields}</span></div><div class="ar-main"><div><h1>${title}</h1>${topic ? `<p>${topic}</p>` : ''}</div>${meta.nr ? `<div class="ar-sig"><small>Signatur</small><b>AB ${esc(meta.nr)}</b></div>` : ''}</div></div>`;
-  if (d === 'notiz') return `<div class="blk blk-head nb" data-bid="meta"><div class="nb-top"><span>${course || '&nbsp;'}</span><span class="hd-fields">${fields}</span></div><div class="nb-main"><span class="nb-tape"></span><h1>${title}</h1>${topic ? `<p>${topic}</p>` : ''}${meta.nr ? `<span class="nb-nr">#${esc(meta.nr)}</span>` : ''}</div></div>`;
-  if (d === 'programm') return `<div class="blk blk-head prg" data-bid="meta"><div class="prg-top"><span>${esc(meta.course || '') || '&nbsp;'}</span><span class="hd-fields">${fields}</span></div><div class="prg-main"><small>${meta.school ? esc(meta.school) + ' präsentiert' : 'Es spielt der Kurs'}</small><h1>${title}</h1><div class="prg-orn"><i></i>❦<i></i></div>${topic ? `<p>${topic}</p>` : ''}${meta.nr ? `<span class="prg-nr">Programm Nr. ${esc(meta.nr)}</span>` : ''}</div></div>`;
-  if (d === 'schlicht') return `<div class="blk blk-head sl" data-bid="meta"><div class="sl-top"><span>${course || '&nbsp;'}</span><span class="hd-fields">${fields}</span></div><div class="sl-main">${meta.nr || meta.nrRk ? `<span class="sl-nr">${meta.nrRk ? RK_SVG : ''}${meta.nr ? 'AB ' + esc(meta.nr) : ''}</span>` : ''}<h1>${title}</h1>${topic ? `<p>${topic}</p>` : ''}</div></div>`;
+  if (d === 'magazin') return `<div class="blk blk-head mz" data-bid="meta"><div class="mz-top"><span class="mz-kick">${course || 'Magazin'}</span><span class="hd-fields">${fields}</span></div><div class="mz-main">${meta.nr ? `<span class="mz-nr">Ausgabe<b>${esc(meta.nr)}</b></span>` : ''}<h1 data-ib="title">${title}</h1>${topic ? `<p data-ib="topic">${topic}</p>` : ''}</div></div>`;
+  if (d === 'wiki') return `<div class="blk blk-head wk" data-bid="meta"><div class="wk-top"><span>${course || '&nbsp;'}</span><span class="hd-fields">${fields}</span></div><div class="wk-h"><h1 data-ib="title">${title}</h1><span class="wk-tabs"><span class="on">Artikel</span><span>Diskussion</span></span></div><div class="wk-sub">aus dem Kurslexikon${meta.nr ? ' · Artikel ' + esc(meta.nr) : ''}</div>${topic ? `<p class="wk-lead" data-ib="topic">${topic}</p>` : ''}</div>`;
+  if (d === 'archiv') return `<div class="blk blk-head ar" data-bid="meta"><div class="ar-top"><span>${['Archiv', ...[meta.course, meta.school].filter(Boolean)].map(esc).join(' · ')}</span><span class="hd-fields">${fields}</span></div><div class="ar-main"><div><h1 data-ib="title">${title}</h1>${topic ? `<p data-ib="topic">${topic}</p>` : ''}</div>${meta.nr ? `<div class="ar-sig"><small>Signatur</small><b>AB ${esc(meta.nr)}</b></div>` : ''}</div></div>`;
+  if (d === 'notiz') return `<div class="blk blk-head nb" data-bid="meta"><div class="nb-top"><span>${course || '&nbsp;'}</span><span class="hd-fields">${fields}</span></div><div class="nb-main"><span class="nb-tape"></span><h1 data-ib="title">${title}</h1>${topic ? `<p data-ib="topic">${topic}</p>` : ''}${meta.nr ? `<span class="nb-nr">#${esc(meta.nr)}</span>` : ''}</div></div>`;
+  if (d === 'programm') return `<div class="blk blk-head prg" data-bid="meta"><div class="prg-top"><span>${esc(meta.course || '') || '&nbsp;'}</span><span class="hd-fields">${fields}</span></div><div class="prg-main"><small>${meta.school ? esc(meta.school) + ' präsentiert' : 'Es spielt der Kurs'}</small><h1 data-ib="title">${title}</h1><div class="prg-orn"><i></i>❦<i></i></div>${topic ? `<p data-ib="topic">${topic}</p>` : ''}${meta.nr ? `<span class="prg-nr">Programm Nr. ${esc(meta.nr)}</span>` : ''}</div></div>`;
+  if (d === 'schlicht') return `<div class="blk blk-head sl" data-bid="meta"><div class="sl-top"><span>${course || '&nbsp;'}</span><span class="hd-fields">${fields}</span></div><div class="sl-main">${meta.nr || meta.nrRk ? `<span class="sl-nr">${meta.nrRk ? RK_SVG : ''}${meta.nr ? 'AB ' + esc(meta.nr) : ''}</span>` : ''}<h1 data-ib="title">${title}</h1>${topic ? `<p data-ib="topic">${topic}</p>` : ''}</div></div>`;
   if (d === 'fibel' || d === 'entdecker' || d === 'bunt') {
     const deco = d === 'entdecker' ? '<svg class="gs-deco" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3l4.9 10.2 11.1 1.5-8.1 7.7 2 11-9.9-5.4-9.9 5.4 2-11-8.1-7.7 11.1-1.5z"/></svg>'
       : d === 'fibel' ? '<svg class="gs-deco" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="8.5"/><g stroke-width="2.6" stroke-linecap="round"><path d="M20 4v5M20 31v5M4 20h5M31 20h5M8.7 8.7l3.5 3.5M27.8 27.8l3.5 3.5M8.7 31.3l3.5-3.5M27.8 12.2l3.5-3.5"/></g></svg>' : '';
     return `<div class="blk blk-head gsh gsh-${d}" data-bid="meta">
       <div class="gsh-top"><span class="gsh-course">${course || '&nbsp;'}</span><span class="hd-fields">${fields}</span></div>
-      <div class="gsh-main">${meta.nr ? `<span class="gsh-nr">${esc(meta.nr)}</span>` : ''}<div class="gsh-t"><h1>${title}</h1>${meta.topic ? `<p>${esc(deQuoteStr(meta.topic))}</p>` : ''}</div>${deco}</div></div>`;
+      <div class="gsh-main">${meta.nr ? `<span class="gsh-nr">${esc(meta.nr)}</span>` : ''}<div class="gsh-t"><h1 data-ib="title">${title}</h1>${meta.topic ? `<p data-ib="topic">${esc(deQuoteStr(meta.topic))}</p>` : ''}</div>${deco}</div></div>`;
   }
   if (d === 'tagebuch') {
     return `<div class="blk blk-head tg" data-bid="meta">
       <div class="tg-top"><span class="tg-course">${course || '&nbsp;'}</span><span class="hd-fields">${fields}</span></div>
-      <div class="tg-main${meta.nr ? ' has-nr' : ''}">${meta.nr ? `<span class="tg-nr">Nr. ${esc(meta.nr)}</span>` : ''}<h1>${title}</h1>${meta.topic ? `<p>${esc(deQuoteStr(meta.topic))}</p>` : ''}</div></div>`;
+      <div class="tg-main${meta.nr ? ' has-nr' : ''}">${meta.nr ? `<span class="tg-nr">Nr. ${esc(meta.nr)}</span>` : ''}<h1 data-ib="title">${title}</h1>${meta.topic ? `<p data-ib="topic">${esc(deQuoteStr(meta.topic))}</p>` : ''}</div></div>`;
   }
   return `<div class="blk blk-head" data-bid="meta">
     <div class="hd-top"><span class="hd-course">${course || '&nbsp;'}</span><span class="hd-fields">${fields}</span></div>
     <div class="hd-main">${meta.nrRk ? `<div class="hd-nr hd-rk"><small>${meta.nr ? 'AB ' + esc(meta.nr) : 'Rakete'}</small>${RK_SVG}</div>` : meta.nr ? `<div class="hd-nr"><small>AB</small><b>${esc(meta.nr)}</b></div>` : ''}
-      <div class="hd-titles"><h1>${title}</h1>${meta.topic ? `<p>${esc(deQuoteStr(meta.topic))}</p>` : ''}</div></div></div>`;
+      <div class="hd-titles"><h1 data-ib="title">${title}</h1>${meta.topic ? `<p data-ib="topic">${esc(deQuoteStr(meta.topic))}</p>` : ''}</div></div></div>`;
 }
 
