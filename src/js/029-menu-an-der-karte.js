@@ -28,7 +28,7 @@ function onMenuClick(e) {
   const blocks = state.sheet.blocks; const idx = blocks.findIndex(x => x.id === bid); const b = blocks[idx]; if (!b) return;
   switch (a.dataset.mn) {
     case 'dup': { const c = clone(b); c.id = 'b' + uid(); zlCloneFor(b.id, c.id); blocks.splice(idx + 1, 0, c); state.sel = c.id; changed(true); break; }
-    case 'up': case 'down': { const j = a.dataset.mn === 'up' ? idx - 1 : idx + 1; if (j < 0 || j >= blocks.length) return; [blocks[idx], blocks[j]] = [blocks[j], blocks[idx]]; state.sel = bid; changed(true); break; }
+    case 'up': case 'down': { const j = a.dataset.mn === 'up' ? idx - 1 : idx + 1; if (j < 0 || j >= blocks.length) return; flipDo(bid, () => { [blocks[idx], blocks[j]] = [blocks[j], blocks[idx]]; state.sel = bid; changed(true); }); break; }
     case 'pht': { state.fmtOpen.add('more:pht:' + bid); state.sel = bid; openOnly(bid); renderEditor(); const c = $(`#editor .card[data-bid="${bid}"] .pht`); if (c) c.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); break; }
     case 'oph-all': { const du = state.sheet.meta.anrede === 'du'; let n = 0, none = 0;
       b.items.forEach((it, i) => { if (tipsOf(it).length) return; const S = ophFor(it); if (!S) { none++; return; } it.tips = S.H.tips.slice(0, 3).map(x => duSie(x, du)).concat(['', '', '']).slice(0, 3); state.taskOpen.add(taskKey(b.id, i, 'tips')); n++; });

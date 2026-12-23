@@ -49,6 +49,7 @@ function onInput(e) {
   const card = t.closest('[data-bid]'); if (!card) return;
   let v = isRt ? rtSerialize(t).raw : t.value; if (isRt) t.classList.toggle('is-empty', !v.trim());
   if (t.type === 'number') { if (/^rowH\.\d+$/.test(k) && !String(t.value).trim()) v = ''; else { const lo = Number(t.min) || 1, hi = Number(t.max) || 40; v = Math.max(lo, Math.min(hi, parseInt(v, 10) || lo)); } }
+  if (k === 'text') { const tb = target(card.dataset.bid); if (tb && (tb.type === 'material' || tb.type === 'info')) glTrack(tb, tb.text, v); }
   setPath(target(card.dataset.bid), k, v);
   const m = k.match(/^items\.(\d+)\.text$/);
   if (m) { const c = card.querySelector(`[data-chips="${m[1]}"]`); if (c) c.innerHTML = chipsHTML(v); }
@@ -439,6 +440,7 @@ function onClick(e) {
     case 'kk-size': state.sheet.cards[+a.dataset.i].size = a.dataset.v; changed(true); return;
     case 'kk-set': { const m = state.sheet.meta; const f = a.dataset.f; m.kk = { ...kkOf(m), [f]: ['per', 'words', 'warn'].includes(f) ? +a.dataset.v : a.dataset.v }; changed(true); return; }
     case 'gl-add': glossFromTextarea(card, b, a); return;
+    case 'gm-on': if (window.matchMedia('(max-width: 899px)').matches) setView('preview'); gmSet(true); return;
     case 'gl-edit': { const i = +a.dataset.i; const g = b.glossary && b.glossary[i]; if (g) openGloss({ bid, term: normTerm(g.term), n: g.n || 0, count: occurrences(b.text, g.term).length, idx: i, rect: rectOf(a) }); return; }
     case 'gl-remove': removeGloss(b, +a.dataset.i); return;
   }

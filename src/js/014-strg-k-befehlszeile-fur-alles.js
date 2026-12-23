@@ -11,11 +11,12 @@ function cmdItems() {
   C('Befehle', 'Speichern unter …', clk('btn-saveas'), 'Strg ⇧ S', 'kopie');
   C('Befehle', state.fassung === 'lehrer' ? 'Schülerfassung zeigen' : 'Lehrerfassung zeigen', () => { state.fassung = state.fassung === 'lehrer' ? 'schueler' : 'lehrer'; renderEditor(); renderPreview(); }, '', 'lösung erwartung');
   C('Befehle', 'In den Materialien suchen', () => { if (state.out !== 'blatt') setOut && setOut('blatt'); msrToggle(true); }, 'Strg ⇧ F', 'finden wort');
+  if (!isBasis() && state.out === 'blatt' && state.sheet.blocks.some(b => b.type === 'material')) C('Befehle', GM.on ? 'Glossieren beenden' : 'Glossieren: Wörter nacheinander erklären', () => gmSet(!GM.on), '', 'worterklärung glossar phrase');
   if (!isBasis()) C('Befehle', (typeof GLS !== 'undefined' && GLS.on ? 'Vorschläge zum Glossieren ausblenden' : 'Vorschläge zum Glossieren zeigen'), () => glSugSet(!GLS.on), '', 'worterklärung glossar');
   C('Befehle', 'Weiteres Arbeitsblatt in dieser Stunde', () => abAdd(), '', 'ab neu');
   C('Befehle', 'Rahmenlehrplan', clk('btn-rlp'), '', 'rlp standards');
   if (!isBasis()) { C('Befehle', 'Tafel öffnen', clk('btn-tafel'), '', 'whiteboard stift'); C('Befehle', 'Lehrerzimmer', clk('btn-forum'), '', 'forum kollegium'); }
-  C('Befehle', 'Hilfe und Kniffe', clk('btn-help'), '', 'kniffe tour');
+  C('Befehle', 'Hilfe und häufige Fragen', clk('btn-help'), '', 'kniffe tour faq');
   C('Befehle', 'Tastenkürzel', () => keysOpen(), '?', 'shortcuts tasten');
   if (!isBasis()) C('Befehle', 'Startseite', clk('btn-home'), '', 'home');
   bkItems().forEach(x => C('Baustein · ' + x.g, x.label, fake(x.attrs + (x.ar ? ` data-bk-area="${x.ar}"` : '')), '', 'baustein einfügen ' + x.kw + ' ' + x.desc));

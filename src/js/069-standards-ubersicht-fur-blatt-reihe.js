@@ -65,19 +65,20 @@ function rlpCopy() {
   try { navigator.clipboard.writeText(txt).then(ok, fb); } catch { fb(); }
 }
 function helpHTML() {
-  return `<h2 id="dlg-t">Hilfe und Kniffe</h2>
+  return `<h2 id="dlg-t">Hilfe und häufige Fragen</h2>
     <div class="help">${HELP.map(([h, rows]) => `<section><h3>${h}</h3><dl>${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></section>`).join('')}</div>
     ${donateHTML('Hilft dir das LehrWerk?')}
     <div class="row"><button class="btn primary" type="button" data-act="dlg-close">Schließen</button><button class="link" type="button" data-act="tips-again">Funktionstour starten</button></div>
     <p class="copy-l">LehrWerk · © 2026 Moritz Bauer</p>`;
 }
 const TIPS = [
-  ['Bausteine einfügen und umsortieren', 'Mit „+“ zwischen zwei Karten fügst du einen Baustein genau dort ein. An der Kopfzeile einer Karte lässt sie sich verschieben.'],
-  ['Worterklärung per Klick', 'Klick in der Vorschau auf ein Wort im Material. Die Erklärung erscheint als Fußnote.'],
+  ['Bausteine einfügen und umsortieren', 'Mit „+“ zwischen zwei Karten fügst du einen Baustein genau dort ein. Zum Verschieben ziehst du die Karte links oder den Baustein direkt auf dem Blatt.'],
+  ['Direkt auf dem Blatt schreiben', 'Klick in der Vorschau in einen Text und schreib los. Esc beendet das Schreiben.'],
+  ['Wörter und Phrasen erklären', 'Doppelklick in der Vorschau auf ein Wort im Material; für eine Phrase weiterziehen. Die Erklärung erscheint als Fußnote.'],
   ['Zeilenangaben per Klick', 'Klick in der Vorschau auf eine Zeilennummer, für einen Bereich auf eine zweite. „Einfügen“ setzt die Angabe in die Aufgabe.'],
   ['Ausgeben', 'PDF, Word oder Drucken stecken jetzt in einem Fenster, mit Fassung, Papier und einer kurzen Prüfung vor dem Druck.'],
   ['Baustein suchen', '„+ Baustein hinzufügen“ unter den Karten oder Strg+K: tipp ein, was du brauchst, etwa „Tabelle“ oder „Karten“.'],
-  ['Rückgängig und Hilfe', 'Strg+Z oder der Pfeil über den Karten macht Schritte rückgängig. Alle Kniffe findest du oben unter „?“, Einstellungen unter dem Zahnrad.']
+  ['Rückgängig und Hilfe', 'Strg+Z oder der Pfeil über den Karten macht Schritte rückgängig. Alle Kniffe stehen hinter den drei Punkten oben unter „Hilfe und häufige Fragen“.']
 ];
 const LS_TIPS = 'abw.tips';
 let tipIdx = -1;

@@ -127,7 +127,7 @@ function settingsHTML() {
         <button type="button" class="link onecard" data-act="more-all" aria-pressed="${moreAll()}"><span class="cb" aria-hidden="true"></span>In den Karten immer alle Optionen zeigen (sonst unter „Mehr“)</button>
         <button type="button" class="link onecard" data-act="onecard" aria-pressed="${oneCard()}"><span class="cb" aria-hidden="true"></span>Nur eine Karte gleichzeitig offen</button></div></div>
       <div class="f"><span>Speicherort</span><div class="set-store">${esc(($('#status span') || {}).textContent || '')}</div>${$('#btn-login') && !$('#btn-login').hidden ? '<button class="btn sm" type="button" data-act="login">Anmelden und online speichern</button>' : ''}</div>
-      <div class="f"><span>Hilfe</span><div class="tf-ed-acts"><button class="btn sm" type="button" data-act="help">Hilfe und Kniffe</button></div><small>Tastenkürzel: Strg+K Baustein hinzufügen · Strg+Z rückgängig · Strg+Umschalt+S speichern unter</small></div>
+      <div class="f"><span>Hilfe</span><div class="tf-ed-acts"><button class="btn sm" type="button" data-act="help">Hilfe und häufige Fragen</button></div><small>Tastenkürzel: Strg+K Baustein hinzufügen · Strg+Z rückgängig · Strg+Umschalt+S speichern unter</small></div>
       ${donateHTML()}
     </div></div>`;
   return `<div class="set-h"><button class="link" type="button" data-act="settings-back">‹ Zurück${state.prevArea && state.prevArea !== 'einst' && !isBasis() ? ' zu „' + esc(AREA_NAME[state.prevArea] || 'Arbeitsblätter') + '“' : ''}</button><h2>Einstellungen</h2></div>

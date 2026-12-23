@@ -278,6 +278,7 @@ function boot() {
     if (menu.open) { closeMenu(); return; }
     if (zl.open) { closeZl(); return; }
     if (gl.open) { closeGloss(); return; }
+    if (GM.on) { gmSet(false); return; }
     if (state.dlg) { if (state.dlg.mode === 'conflict' || (state.dlg.mode === 'klassen' && state.dlg.setup)) return; if (state.dlg.mode === 'login' && loginForced()) return; closeDlg(); return; }
     if (state.libOpen) { if (state.fMenu || state.fDel || state.moveOpen) { state.fMenu = state.fDel = state.moveOpen = null; renderLib(); return; } state.libOpen = false; state.confirmDel = null; state.fNew = false; state.fEdit = null; renderLib(); }
   });
@@ -317,6 +318,8 @@ function boot() {
   $('#gl-root').addEventListener('click', e => {
     const a = e.target.closest('[data-act]'); if (!a || !gl.open) return;
     if (a.dataset.act === 'gl-close') closeGloss();
+    if (a.dataset.act === 'gl-ext') glExt(a.dataset.d);
+    if (a.dataset.act === 'gl-skip') { const o = gl.open; GM.skip.add(o.sug || gmKey(o.term)); closeGloss(); gmNext(); }
     if (a.dataset.act === 'gl-del') { const o = gl.open; const b = target(o.bid); closeGloss(); if (b && o.idx >= 0) removeGloss(b, o.idx); }
     if (a.dataset.act === 'gl-sg') { const f = $('#gl-text'); if (!f) return; const v = a.dataset.v || ''; f.value = a.dataset.m === 'add' && f.value.trim() ? f.value.replace(/[\s,;]+$/, '') + ', ' + v : v; glFit(); f.focus(); try { f.setSelectionRange(f.value.length, f.value.length); } catch {} }
   });
@@ -342,7 +345,7 @@ function boot() {
   $('#pages').addEventListener('mouseup', () => {
     const sel = window.getSelection(); if (!sel || sel.isCollapsed || !sel.rangeCount) return;
     const r = sel.getRangeAt(0); const sc = r.startContainer;
-    const blk = (sc.nodeType === 1 ? sc : sc.parentElement).closest('.blk-mat'); if (!blk) return;
+    const se = sc.nodeType === 1 ? sc : sc.parentElement; if (se.closest('.ib-ed')) return; const blk = se.closest('.blk-mat'); if (!blk) return;
     const bid = blk.dataset.bid; if (state.gapEdit === bid) return;
     const picked = [...document.querySelectorAll(`#pages [data-bid="${bid}"] .mat-body .w`)].filter(w => r.intersectsNode(w));
     if (!picked.length) return;

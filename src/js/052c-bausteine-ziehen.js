@@ -20,8 +20,8 @@ function bdSource(e) {
   const c = t.closest('#editor .card-h[draggable="true"]'); if (c) { const k = c.closest('.card'); return t.closest('input,textarea,select,.rtx') ? null : { id: k.dataset.bid, kind: 'cards', el: k }; }
   const o = t.closest('#editor .ol-c[draggable="true"]'); if (o) return { id: o.dataset.ob, kind: 'chips', el: o };
   if (t.closest('#pv-tools .pvt-l')) return PVT.bid ? { id: PVT.bid, kind: 'page', el: PVT.el } : null;
-  // Auf dem Blatt: überall am Baustein, nur nicht im Materialtext (dort wird markiert) und nicht an Zieh- und Schaltpunkten
-  if (!bdPageOK() || t.closest('.mat-body,.ib-ed,button,a,input,.ch-lnn')) return null;
+  // Auf dem Blatt: überall am Baustein, auch mitten im Text. Nur im Schreibfeld und beim Glossieren wird stattdessen markiert
+  if (!bdPageOK() || t.closest('.ib-ed,button,a,input,.ch-lnn') || (GM.on && t.closest('.mat-body'))) return null;
   const n = pvBlockEl(t); return n ? { id: n.dataset.bid, kind: 'page', el: n } : null;
 }
 const bdPageOK = () => state.out === 'blatt' && !MAPPE_LOCK && !DG_VIEW && !state.gapEdit;

@@ -126,7 +126,7 @@ function renderGloss() {
   const b = target(o.bid); const g = b && o.idx >= 0 ? b.glossary[o.idx] : null;
   const termPart = o.free
     ? `<label class="f"><span>Wort aus dem Text</span><input class="inp" id="gl-term" type="text" autocomplete="off" placeholder="z. B. kundgeworden" value="${esc(o.term)}"></label><div id="gl-occ"></div>`
-    : `<div class="gl-term">${esc(o.term)}${o.count > 1 ? `<span>${o.n + 1}. von ${o.count} Stellen</span>` : ''}</div>`;
+    : glTermRow(b, o);
   root.innerHTML = `<div class="gl-scrim" data-act="gl-close"></div>
     <div class="gpop" id="gpop" role="dialog" aria-labelledby="gl-h">
       <div class="gpop-h"><span id="gl-h">${g ? 'Worterklärung bearbeiten' : 'Worterklärung'}</span><button class="ib" type="button" data-act="gl-close" title="Schließen">${I.x}</button></div>
@@ -134,7 +134,7 @@ function renderGloss() {
         <label class="f"><span>Erklärung</span><textarea class="inp gl-ta" id="gl-text" rows="1" autocomplete="off" placeholder="z. B. bekannt geworden">${esc(g ? g.text : '')}</textarea></label>
         <div class="gl-wb" id="gl-wb" aria-live="polite"></div>
         <div class="err" id="gl-err" role="alert"></div>
-        <div class="gpop-a"><button class="btn primary" type="submit">${g ? 'Speichern' : 'Hinzufügen'}</button>${g ? '<button class="link danger" type="button" data-act="gl-del">Entfernen</button>' : '<small>Enter = übernehmen</small>'}</div>
+        <div class="gpop-a"><button class="btn primary" type="submit">${g ? 'Speichern' : 'Hinzufügen'}</button>${g ? '<button class="link danger" type="button" data-act="gl-del">Entfernen</button>' : '<small>Enter = übernehmen</small>'}${GM.on && !g ? '<button class="link" type="button" data-act="gl-skip">Überspringen</button>' : ''}</div>
       </form></div>`;
   glFit(); glWbRun(o.term);
   const f = o.free ? $('#gl-term') : $('#gl-text');
@@ -180,8 +180,10 @@ function onGlossSubmit(e) {
     idx = b.glossary.findIndex(g => normTerm(g.term) === term && (g.n || 0) === n);
   }
   if (!text) { if (idx >= 0) { closeGloss(); removeGloss(b, idx); return; } return fail('Bitte eine Erklärung eintragen.'); }
-  if (idx >= 0) b.glossary[idx].text = text; else b.glossary.push({ term, n, text });
+  if (idx >= 0) Object.assign(b.glossary[idx], { term, n, text }); else b.glossary.push({ term, n, text });
   closeGloss(); changed(true);
+  // Beim Glossieren gleich weiter zum nächsten Vorschlag
+  if (GM.on) { clearTimeout(renderTimer); renderPreview(); glSugMark(); if (document.querySelector('#pages .w.glsug')) gmNext(); }
 }
 
 /* ---------- Formatierung der Materialien ---------- */

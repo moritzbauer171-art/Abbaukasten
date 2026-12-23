@@ -312,7 +312,7 @@ function tplSheet(key, kl) {
     case 'b-text':
       sh.meta.title = 'Fachtext erschließen';
       sh.blocks = [
-        mat('Fachtext einfügen und Quelle ergänzen. Schwierige Wörter in der Vorschau anklicken und erklären.'),
+        mat('Fachtext einfügen und Quelle ergänzen. Schwierige Wörter in der Vorschau doppelt anklicken und erklären.'),
         tasks([
           ['Fassen Sie die wichtigsten Aussagen des Textes zusammen.', 'Fasse die wichtigsten Aussagen des Textes zusammen.'],
           ['Stellen Sie den beschriebenen Ablauf in einem Fließdiagramm dar.', 'Stelle den beschriebenen Ablauf in einem Fließdiagramm dar.'],

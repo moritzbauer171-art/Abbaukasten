@@ -12,7 +12,7 @@ function rtBar() {
   const bar = $('#rt-bar'); if (!bar) return;
   const f = rtFieldSel(); const s = getSelection();
   if (!f || s.isCollapsed || document.activeElement !== f || f.closest('.mw-word')) { bar.hidden = true; return; }
-  bar.dataset.mode = f.dataset.rt; bar.dataset.hd = f.dataset.hd ? '1' : '';
+  bar.dataset.mode = f.dataset.rt; bar.dataset.hd = f.dataset.hd ? '1' : ''; { const tb = f === IB.el && IB.k === 'text' ? target(IB.bid) : null; bar.dataset.gl = tb && (tb.type === 'material' || tb.type === 'info') ? '1' : ''; bar.dataset.lk = tb && tb.type === 'material' ? '1' : ''; }
   { let fb = ''; try { fb = document.queryCommandValue('formatBlock'); } catch {} const hb = bar.querySelector('[data-rt="h"]'); if (hb) hb.setAttribute('aria-pressed', /^h\d$/i.test(fb) ? 'true' : 'false'); }
   for (const [k, c] of Object.entries({ b: 'bold', i: 'italic', u: 'underline', ul: 'insertUnorderedList', ol: 'insertOrderedList' })) {
     let on = false; try { on = document.queryCommandState(c); } catch {}
@@ -25,10 +25,13 @@ function rtBar() {
   let top = r.top - h - 8; if (top < 8) top = r.bottom + 8;
   bar.style.left = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), innerWidth - w - 8) + 'px'; bar.style.top = top + 'px';
 }
+const bar0 = () => { const b = $('#rt-bar'); if (b) b.hidden = true; };
 function rtCmd(k) {
   const f = rtFieldSel(); if (!f) return;
   const ex = (c, v = null) => { try { document.execCommand(c, false, v); } catch {} };
   const full = f.dataset.rt === 'full';
+  if (k === 'gl') { bar0(); ibExplain(ibSel()); return; }
+  if (k === 'lk') { const o = ibSel(); bar0(); if (o) { ibClose(true); gapToggleTerm(o.bid, o.term, o.n); ibFlush(); } return; }
   switch (k) {
     case 'b': ex('bold'); break;
     case 'i': ex('italic'); break;
