@@ -4,10 +4,12 @@ import pytest
 from conftest import FIX
 from pruefstand.vergleich import nor, pruef
 
-ZN, ZU = FIX / 'blaetter' / 'zeilennummern', FIX / 'blaetter' / 'zufall'
-LESEN = """async ([b, n]) => { const u = Uint8Array.from(atob(b), c => c.charCodeAt(0)), f = new File([u], n, { type: /jpg$/.test(n) ? 'image/jpeg' : '' }), V = window.__VW; let d;
+ZN, ZU, SB = FIX / 'blaetter' / 'zeilennummern', FIX / 'blaetter' / 'zufall', FIX / 'blaetter' / 'schulbuch'
+LESEN = """async ([b, n]) => { const u = Uint8Array.from(atob(b), c => c.charCodeAt(0)), f = new File([u], n, { type: /jpg$/.test(n) ? 'image/jpeg' : /png$/.test(n) ? 'image/png' : '' }), V = window.__VW; let d;
   try { d = /docx$/.test(n) ? await V.docx(f) : /pdf$/.test(n) ? await V.pdf(f) : await V.foto([f]); } catch (e) { return { err: e.message }; }
   const T = V.erk(d), k = V.kl(d), sh = V.bau(d, T, k.id); return { art: T.map(t => t.art), meta: sh.meta, B: sh.blocks, lz: (d.lz || 0) + d.pages.reduce((a, p) => a + (p.lz || 0), 0) }; }"""
+
+def stamm(p): return re.sub(r'_(foto|s|h)$', '', p.stem)
 
 def lesen(pg, p):
     r = pg.evaluate(LESEN, [base64.b64encode(p.read_bytes()).decode(), p.name])
@@ -42,6 +44,15 @@ def test_foto_mit_grosser_ueberschrift(lw):
     """Die große Überschrift übersieht die Texterkennung im ersten Durchgang; die Nachlese holt sie."""
     r = lesen(lw.open(), ZU / 'c309_foto.jpg'); assert r['meta']['title'] == 'Dialoge lesen und spielen' and r['art'][:3] == ['kopf', 'material', 'material'], r['meta']
 
+@pytest.mark.parametrize('art', ['pdf', 'png', 'jpg'])
+def test_schulbuchseiten(lw, art):
+    """Zwei versetzte Spalten, Karikatur mit Sprechblasen, Zeilennummern links und rechts, weiße Aufgabennummern auf Farbe: als PDF, Bildschirmfoto der Seite (_s), des Handys (_h) und Foto."""
+    pg = lw.open(); falsch = {}; F = sorted(SB.glob(f'*.{art}')); assert F
+    for p in F:
+        ab = pruef(json.loads((SB / (stamm(p) + '.json')).read_text()), lesen(pg, p), art != 'pdf')
+        if ab: falsch[p.name] = ab
+    assert not falsch, falsch
+
 def test_hinweis_auf_alte_zeilennummern(lw):
     pg = lw.open(); pg.emulate_media(reduced_motion='reduce'); pg.evaluate("() => { const h = document.createElement('button'); h.dataset.cra = 'vw'; document.querySelector('#mmore-pop').append(h); h.click(); h.remove(); }")
     pg.wait_for_selector('#vw[data-st="wahl"]'); pg.set_input_files('#vw-file', str(ZN / 'w_tab.docx')); pg.wait_for_selector('#vw[data-st="fertig"]', timeout=60000); assert 'Alte Zeilennummern weggelassen' in pg.inner_text('.vw-cs')
@@ -50,6 +61,6 @@ def test_hinweis_auf_alte_zeilennummern(lw):
 def test_ordner(lw):
     pg = lw.open(); D, art = pathlib.Path(os.environ['LW_BLAETTER']), os.environ.get('LW_ART', 'docx'); F = sorted(D.glob(f'*.{art}')); gut = 0
     for p in F:
-        ab = pruef(json.loads((D / (re.sub(r'_foto$', '', p.stem) + '.json')).read_text()), lesen(pg, p), art == 'jpg'); gut += not ab
+        ab = pruef(json.loads((D / (stamm(p) + '.json')).read_text()), lesen(pg, p), art in ('jpg', 'png')); gut += not ab
         for x in ab: print(p.name, *x)
     print(f'{gut} von {len(F)} fehlerfrei')
