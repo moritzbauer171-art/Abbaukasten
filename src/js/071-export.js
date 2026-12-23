@@ -107,6 +107,27 @@ async function exportPDF() {
   try { await pagesToPdf(pages, fileBase() + outSuffix() + '.pdf', { title: (state.sheet.meta.nr ? 'AB ' + state.sheet.meta.nr + ' – ' : '') + (state.sheet.meta.title || ''), subject: state.sheet.meta.topic || '' }); }
   finally { busy = false; }
 }
+// Eine gesetzte Seite als Bild, ohne Vergrößerung und ohne die App darum herum (w, h in CSS-Pixeln)
+async function pageCanvas(pg, w, h, scale) {
+  await loadScript(LIBS.h2c); w = Math.round(w); h = Math.round(h); pg.setAttribute('data-x', '1');
+  try {
+    return await window.html2canvas(pg, {
+      scale, backgroundColor: '#ffffff', useCORS: true, logging: false,
+      x: 0, y: 0, width: w, height: h, scrollX: 0, scrollY: 0, windowWidth: Math.max(1400, w + 40), windowHeight: Math.max(1400, h + 40),
+      onclone: async doc => {
+        const c = doc.querySelector('[data-x="1"]');
+        const host = doc.createElement('div'); host.style.cssText = 'position:absolute;left:0;top:0;margin:0;padding:0;background:#fff;z-index:9999';
+        doc.body.appendChild(host); host.appendChild(c);
+        c.style.transform = 'none'; c.style.boxShadow = 'none'; c.style.position = 'relative';
+        c.querySelectorAll('.is-sel,.zsel').forEach(n => n.classList.remove('is-sel', 'zsel')); c.querySelectorAll('.lb-tip').forEach(n => n.remove());
+        const app = doc.getElementById('app'); if (app) app.style.display = 'none'; const vw = doc.getElementById('vw'); if (vw) vw.style.display = 'none';
+        const mh = doc.getElementById('measure-host'); if (mh) mh.remove();
+        doc.documentElement.style.padding = '0'; doc.body.style.padding = '0'; doc.body.style.margin = '0';
+        await fontsIn(doc);
+      }
+    });
+  } finally { pg.removeAttribute('data-x'); }
+}
 async function pagesToPdf(pages, name, props) {
   if (window.abDesktop && CAPTURE && window.abDesktop.pdfData) {
     try { await fontsIn(document); const info = preparePrint(); if (!info) return; const bytes = await window.abDesktop.pdfData(info); CAPTURE(new Blob([bytes], { type: 'application/pdf' }), name); } catch (err) { console.error(err); }
@@ -132,25 +153,7 @@ async function pagesToPdf(pages, name, props) {
     for (let i = 0; i < pages.length; i++) {
       overlay(`PDF wird erstellt … ${i + 1} von ${pages.length}`);
       const pg = pages[i]; const wmm = +pg.dataset.w || 210, hmm = +pg.dataset.h || 297; const orient = wmm > hmm ? 'landscape' : 'portrait';
-      pg.setAttribute('data-x', '1');
-      let canvas;
-      try {
-        canvas = await window.html2canvas(pg, {
-          scale: Math.max(wmm, hmm) > 300 ? 1.8 : 2.5, backgroundColor: '#ffffff', useCORS: true, logging: false,
-          x: 0, y: 0, width: Math.round(wmm * MMPX), height: Math.round(hmm * MMPX), scrollX: 0, scrollY: 0, windowWidth: Math.max(1400, Math.round(wmm * MMPX) + 40), windowHeight: Math.max(1400, Math.round(hmm * MMPX) + 40),
-          onclone: async doc => {
-            const c = doc.querySelector('[data-x="1"]');
-            const host = doc.createElement('div'); host.style.cssText = 'position:absolute;left:0;top:0;margin:0;padding:0;background:#fff;z-index:9999';
-            doc.body.appendChild(host); host.appendChild(c);
-            c.style.transform = 'none'; c.style.boxShadow = 'none'; c.style.position = 'relative';
-            c.querySelectorAll('.is-sel,.zsel').forEach(n => n.classList.remove('is-sel', 'zsel')); c.querySelectorAll('.lb-tip').forEach(n => n.remove());
-            const app = doc.getElementById('app'); if (app) app.style.display = 'none';
-            const mh = doc.getElementById('measure-host'); if (mh) mh.remove();
-            doc.documentElement.style.padding = '0'; doc.body.style.padding = '0'; doc.body.style.margin = '0';
-            await fontsIn(doc);
-          }
-        });
-      } finally { pg.removeAttribute('data-x'); }
+      const canvas = await pageCanvas(pg, wmm * MMPX, hmm * MMPX, Math.max(wmm, hmm) > 300 ? 1.8 : 2.5);
       const pf = Math.min(wmm, hmm) === 210 && Math.max(wmm, hmm) === 297 ? 'a4' : [Math.min(wmm, hmm), Math.max(wmm, hmm)];
       if (!pdf) pdf = new jsPDF({ unit: 'mm', format: pf, orientation: orient, compress: true }); else pdf.addPage(pf, orient);
       pdf.addImage(canvas.toDataURL('image/jpeg', .92), 'JPEG', 0, 0, wmm, hmm, undefined, 'FAST');

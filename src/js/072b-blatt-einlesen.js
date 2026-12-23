@@ -60,6 +60,8 @@ async function vwDocx(file) {
   const doc = { kind: 'docx', name: file.name || 'Blatt.docx', pages: [], els: [], warn: [] };
   const rels = async p => { const x = await xml(p), m = {}; if (x) xAll(x, 'Relationship').forEach(r => { m[r.getAttribute('Id')] = { t: r.getAttribute('Target'), ext: r.getAttribute('TargetMode') === 'External', ty: r.getAttribute('Type') || '' }; }); return m; };
   const [dx, sx, nx, fx, ex, dr] = [await xml('word/document.xml'), await xml('word/styles.xml'), await xml('word/numbering.xml'), await xml('word/footnotes.xml'), await xml('word/endnotes.xml'), await rels('word/_rels/document.xml.rels')];
+  // Der reine Text aus der Datei, an der Auswertung vorbei: daran misst sich später die Selbstkontrolle
+  doc.urtext = [dx, fx, ex].filter(Boolean).flatMap(x => xAll(x, 'p').map(p => [...p.getElementsByTagName('*')].map(t => (t.localName === 't' ? t.textContent : /^(?:tab|br|cr)$/.test(t.localName) ? ' ' : '')).join('')));
   // Formatvorlagen
   const ST = {}; let dR = {}, dP = {}, dStyle = ''; if (sx) { const dd = xAll(sx, 'docDefaults')[0]; if (dd) { dR = xRP(xK(xK(dd, 'rPrDefault'), 'rPr')); dP = xPP(xK(xK(dd, 'pPrDefault'), 'pPr')); }
     xAll(sx, 'style').forEach(s => { const id = xA(s, 'styleId'); ST[id] = { nm: (xA(xK(s, 'name'), 'val') || '').toLowerCase(), base: xA(xK(s, 'basedOn'), 'val'), r: xRP(xK(s, 'rPr')), p: xPP(xK(s, 'pPr')), tb: xK(s, 'tblPr') }; if (xA(s, 'type') === 'paragraph' && xA(s, 'default') === '1') dStyle = id; }); }
