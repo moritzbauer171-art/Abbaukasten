@@ -146,7 +146,7 @@ def test_tabelle_popup(lw):
     pg = lw.open(); lw.new_lesson(pg)
     lw.setup(pg, [{'id': 'tb1', 'type': 'table', 'title': '', 'cols': ['A', 'B'], 'rows': [['a1', 'b1'], ['a2', 'b2']], 'cw': [70, 30], 'bg': {'1.0': 'gelb'}, 'rowHeight': 'normal'}])
     pg.evaluate("__RP()"); pg.wait_for_timeout(500)
-    pg.locator('#pages .blk-table').dblclick(); pg.wait_for_timeout(500)
+    pg.locator('#pages .blk-table td').first.click(); pg.locator('#tb-bar [data-tb="gross"]').click(); pg.wait_for_timeout(500)
     assert pg.locator('#tbm .tbm-grid').count() == 1
     T = lambda: pg.evaluate("(({cols, rows, cw, bg}) => ({cols, rows, cw: cw || null, bg: bg || null}))(__S.sheet.blocks[0])")
     pg.locator('#tbm [data-act="tbx-row-ins"][data-ri="0"][data-pos="0"]').click(); pg.wait_for_timeout(300)

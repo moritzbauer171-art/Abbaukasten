@@ -6,7 +6,7 @@ function boot() {
   // Die Bearbeitung einer Folie (unter der großen Folie) nutzt dieselben Handgriffe wie die Karten links
   { const E = $('#editor'), Pn = $('#pp-panel'); if (E && Pn) { const orig = E.addEventListener.bind(E); E.addEventListener = (t, f, o) => { orig(t, f, o); try { Pn.addEventListener(t, f, o); } catch {} }; } }
   // Verstecktes Kanban-Board: Doppelklick (oder Doppeltipp) aufs Logo
-  document.addEventListener('dblclick', e => { const tb = e.target.closest && e.target.closest('#pages .blk-table[data-bid]'); if (tb && state.out === 'blatt') { e.preventDefault(); try { getSelection().removeAllRanges(); } catch { } tbmOpen(tb.dataset.bid); return; } });
+  document.addEventListener('dblclick', e => { const tb = e.target.closest && e.target.closest('#pages .blk-table[data-bid]'); if (tb && state.out === 'blatt' && !(ibOK() && e.target.closest('[data-ib]'))) { e.preventDefault(); try { getSelection().removeAllRanges(); } catch { } tbmOpen(tb.dataset.bid); return; } });
   document.addEventListener('dblclick', e => { if (e.target.closest && e.target.closest('.brand .logo')) { e.preventDefault(); clearTimeout(logoT); try { getSelection().removeAllRanges(); } catch {} if (isBasis()) { toast('Das Board gibt es im Modus „Experte“ (Einstellungen ⚙ → App).'); return; } openKanban(); } });
   setUmfang(lsGet(LS_UMFANG) === 'basis' ? 'basis' : 'experte', true); state.a3p = lsGet('abw.a3p') === 'a4x2' ? 'a4x2' : 'a3';
   const ed = $('#editor');
@@ -238,6 +238,7 @@ function boot() {
       const card = rt.closest('[data-bid]'); const blk = card && target(card.dataset.bid); const mode = rt.dataset.rt;
       const isMat = !!(blk && blk.type === 'material' && rt.dataset.k === 'text'); const poem = isMat && blk.form === 'gedicht';
       if (isMat && !(cd.getData('text/plain') || '').trim()) { const img = [...(cd.files || [])].find(x => /^image\//.test(x.type)); if (img) { openOcr(blk.id, img); return; } }
+      if (tbPaste(rt, cd)) return;
       const html = Date.now() < plainPasteUntil ? '' : (cd.getData('text/html') || '');
       let raw = '', note = '';
       if (/<[a-z][^>]*>/i.test(html)) { try { raw = htmlToRaw(html, mode, { poem, hd: !!rt.dataset.hd }); } catch (err) { console.error(err); raw = ''; } if (raw.trim() && mode !== 'line') note = 'Mit Formatierung und Absätzen eingefügt · Strg+Umschalt+V fügt nur den Text ein'; }
@@ -270,7 +271,7 @@ function boot() {
     if (!ok) { t.setRangeText(r.t, t.selectionStart, t.selectionEnd, 'end'); t.dispatchEvent(new Event('input', { bubbles: true })); }
     toast([r.hy ? `${r.hy} Trennstriche` : '', r.ln ? `${r.ln} Zeilennummern` : ''].filter(Boolean).join(' und ') + ' aus der Vorlage entfernt');
   };
-  ed.addEventListener('paste', edPaste); ibInit(edPaste, trackField); bdInit();
+  ED_PASTE = edPaste; ed.addEventListener('paste', edPaste); ibInit(edPaste, trackField); tbInit(); bdInit();
   document.addEventListener('keydown', e => {
     if ((e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey && (e.key === 's' || e.key === 'S')) { e.preventDefault(); if (!state.dlg) openSaveAs(); return; }
     if (e.key !== 'Escape') return;
@@ -311,6 +312,7 @@ function boot() {
     if (act === 'print') doPrint();
   });
   $('#btn-wide').addEventListener('click', () => { state.wide = !state.wide; applyResponsive(); });
+  $('#btn-fit').addEventListener('click', fitGo);
   $('#btn-zoom').addEventListener('click', () => { state.zoom = state.zoom === 'fit' ? 'full' : 'fit'; applyScale(); });
   $('#gl-root').addEventListener('submit', onGlossSubmit);
   $('#gl-root').addEventListener('keydown', e => { if (e.target.id === 'gl-text' && e.key === 'Enter' && !e.isComposing) { e.preventDefault(); const fm = $('#gl-form'); if (fm) fm.requestSubmit(); } });

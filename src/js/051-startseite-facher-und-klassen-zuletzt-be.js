@@ -101,7 +101,7 @@ function homeRenderNow() {
           <div class="hm-hero-a"><button type="button" class="btn hm-cta" data-hm="new" data-k="${esc(state.klasse)}">${hmI('plus')}Neue Stunde in ${esc(KL(state.klasse).label)}</button>${cur ? `<button type="button" class="btn hm-ghost" data-hm="x">${hmI('go')}Weiterarbeiten</button>` : ''}${canShare() ? `<button type="button" class="btn hm-ghost" data-hm="shared">${hmI('share')}Geteilte Stunden${state.shared ? ` <span class="hm-cnt">${sharedVis().filter(x => !x.mine).length}</span>` : ''}${nNew ? ` <span class="hm-new">${nNew} neu</span>` : ''}</button>` : ''}</div></div>
         ${isBasis() ? '' : giveH('hm-give-hero')}
       </section>
-      <section class="hm-sec" aria-labelledby="hm-kt"><div class="hm-sec-h"><h2 id="hm-kt">Fächer und Klassen</h2><button type="button" class="link" data-hm="klassen">Klassen bearbeiten</button></div>
+      ${rpHomeHTML()}<section class="hm-sec" aria-labelledby="hm-kt"><div class="hm-sec-h"><h2 id="hm-kt">Fächer und Klassen</h2><button type="button" class="link" data-hm="klassen">Klassen bearbeiten</button></div>
         ${fachs.map(f => `<div class="hm-fach"><h3>${esc((FAECHER[f] || FAECHER.deutsch).label)}</h3><div class="hm-kls">${KLASSEN.filter(k => (k.fach || 'deutsch') === f).map(klCard).join('')}</div></div>`).join('')}
       </section>
       <div class="hm-cols">
@@ -138,6 +138,7 @@ async function homeClick(e) {
   if (k === 'forum') { homeClose(); forumOpen(); return; }
   if (k === 'forum-t') { homeClose(); forumOpen('thread', a.dataset.id); return; }
   if (k === 'forum-new') { homeClose(); forumOpen().then(() => { FO.view = 'new'; FO.draft = {}; foRender(); }); return; }
+  if (k === 'rp') { rpOpen(a.dataset.fid); return; }
   if (k === 'klassen') { homeClose(); openKlassen(false); return; }
   if (k === 'login') { homeClose(); const b = $('#btn-login'); if (b) b.click(); return; }
   if (k === 'take') { hmS.busy = a.dataset.sid; homeRender(); await shareTake(a.dataset.sid); hmS.busy = ''; homeClose(); return; }

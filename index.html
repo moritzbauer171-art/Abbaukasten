@@ -1333,7 +1333,7 @@ button.logo:focus-visible{outline:2px solid var(--tinte);outline-offset:3px}
 /* =================== DAS BLATT (Papier, mm-genau) =================== */
 .page{width:210mm;height:297mm;padding:14mm 18mm 0 18mm;background:var(--paper);color:var(--paper-ink);font-family:var(--f-ui);font-size:10.5pt;line-height:1.42;overflow:hidden;position:relative;-webkit-font-smoothing:antialiased}
 .page *{box-sizing:border-box}
-.pg-body{display:flex;flex-direction:column;gap:5mm}
+.pg-body{display:flex;flex-direction:column;gap:var(--bgap,5mm)}
 .pg-foot{position:absolute;left:18mm;right:18mm;bottom:8mm;display:flex;justify-content:space-between;gap:6mm;font-size:7.5pt;color:var(--paper-muted);border-top:.2mm solid var(--paper-hair);padding-top:1.4mm}
 .blk{position:relative}
 #preview .page [data-bid]{cursor:pointer}
@@ -1926,6 +1926,56 @@ body.gm-on #pages .page .mat-body{cursor:default}
 .gl-tw{all:unset;cursor:pointer;border-radius:4px}.gl-tw:hover{text-decoration:line-through;background:var(--tinte-soft)}.gl-tw:focus-visible{outline:2px solid var(--tinte)}
 .gl-nb{border:1px dashed var(--line-strong);background:transparent;color:var(--muted);border-radius:99px;padding:2px 9px;font:500 12.5px var(--f-ui);cursor:pointer}
 .gl-nb:hover{background:var(--tinte-soft);color:var(--ink);border-style:solid}
+
+/* Tabellen direkt auf dem Blatt */
+@media screen{
+#pages .page .blk-table td[data-ib]:not(.ib-on):hover,#pages .page .blk-table th[data-ib]:not(.ib-on):hover{border-radius:0;box-shadow:inset 0 0 0 1.5px rgba(43,74,168,.3)}
+#pages .page .ib-cell{min-width:0;box-shadow:none;border-radius:0;overflow-wrap:break-word}
+#pages .page td.ib-on,#pages .page th.ib-on{box-shadow:inset 0 0 0 2px rgba(43,74,168,.75)}
+#pages .page td>.ib-cell,#pages .page th>.ib-cell{box-sizing:border-box;margin:-1.6mm -2mm;padding:1.6mm 2mm}
+#pages .page td>.ib-cell:not(:last-child){margin-bottom:0;padding-bottom:0}
+#pages .page .ib-cell.is-empty::before{left:2mm;top:1.6mm}
+#pages .page .tb-eh>.ib-cell,#pages .page td[data-ibm="eh"]>.ib-cell{font-size:8.6pt;line-height:1.35;font-weight:400}
+#pages .page td.ib-on[data-ibm="eh"]{background:#F1F2F4!important}
+#pages .page .tb-eh>.ib-cell{box-shadow:0 0 0 2px rgba(43,74,168,.55)}
+#pages .page .tb-eh>.ib-cell.is-empty::before{left:0;top:0}
+body.tb-ew #pages,body.tb-ew #pages *{cursor:col-resize!important}
+body.tb-ns #pages,body.tb-ns #pages *{cursor:row-resize!important}
+}
+#tb-bar{position:fixed;z-index:54;display:flex;align-items:center;gap:2px;padding:3px;border-radius:9px;background:var(--panel);border:1px solid var(--line-strong);box-shadow:var(--shadow)}
+#tb-bar[hidden]{display:none}
+#tb-bar button{border:0;background:transparent;color:var(--ink);font:600 12.5px var(--f-ui);padding:5px 9px;border-radius:6px;cursor:pointer;white-space:nowrap}
+#tb-bar button:hover:not(:disabled){background:var(--tinte-soft)}
+#tb-bar button:disabled{opacity:.35;cursor:default}
+#tb-bar button[aria-pressed="true"]{color:var(--tinte)}
+#tb-bar button[aria-pressed="true"]::before{content:'✓ '}
+#tb-bar i{width:1px;height:18px;background:var(--line);margin:0 3px}
+#tb-bar svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+@media print{#tb-bar{display:none!important}}
+
+/* Auf die Seite einpassen */
+#btn-fit{padding:4px 11px;font-size:12.5px;border-color:var(--tinte);color:var(--tinte);background:var(--card)}
+#btn-fit:hover{background:var(--tinte-soft)}
+#btn-fit[hidden]{display:none}
+
+/* Didaktischer Blick */
+.dcx h4{margin-bottom:8px}
+.dc-r{display:grid;grid-template-columns:88px minmax(0,1fr) auto;align-items:center;gap:10px;font-size:12.5px;color:var(--muted);margin-bottom:8px}
+.dc-r em{font-style:normal;white-space:nowrap}
+.dc-afb{display:flex;flex-wrap:wrap;gap:4px;grid-column:2/-1}
+.dc-afb button{display:inline-flex;align-items:baseline;gap:5px;border:1px solid var(--line);border-radius:7px;background:var(--panel);padding:3px 8px;font:inherit;font-size:12px;cursor:pointer;color:var(--ink)}
+.dc-afb button small{color:var(--muted);font-size:11px}
+.dc-afb button:hover{border-color:currentColor}
+.dc-afb .a1 b{color:var(--afb1)}.dc-afb .a2 b{color:var(--afb2)}.dc-afb .a3 b{color:var(--afb3)}.dc-afb .a0 b{color:#B45309}
+.dc-t{height:7px;border-radius:99px;background:var(--panel);overflow:hidden;box-shadow:inset 0 0 0 1px var(--line)}
+.dc-t i{display:block;height:100%;border-radius:99px;background:#1E9E5A}
+.dc-t.zu i{background:#D97706}.dc-t.zu+em{color:#B45309;font-weight:700}
+.dcx li{display:flex;align-items:center;gap:2px}
+.dcx li>button:first-child{flex:1;width:auto}
+.dcx li>button:disabled{cursor:default;color:var(--ink)}
+.dcx li .dc-a{width:auto;flex:none;color:var(--tinte);font-weight:700;font-size:12.5px}
+.dcx li .dc-x{width:auto;flex:none;color:var(--muted);font-size:16px;line-height:1;padding:5px 7px}
+.dc-all{font-size:12px;margin-top:4px}
 /* ===== Design: Akte ===== */
 .page.d-akte{--f-ui:"Courier Prime","Courier New",Courier,monospace,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";--f-text:"Courier Prime","Courier New",Courier,monospace,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";--f-disp:"Special Elite","Courier New",Courier,monospace,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";--paper-rule:#6F6A60;--paper-hair:#B9B2A2;--paper-muted:#5E5A52;font-size:10pt}
 .page.d-akte.tone{background:#F5EEDD}
@@ -4192,6 +4242,99 @@ body.home-on{overflow:hidden}
 .hm-shv-hint{display:block;margin:16px 2px 30px;color:var(--muted)}
 @media (max-width:700px){.hm-shv-tools{position:static}.hm-shv-h h1{font-size:24px}}
 .hm-shv .hm-lead b{color:#B45309}.hm-shv-tools{margin-top:4px}
+
+/* Reihenplanung */
+#rp{position:fixed;inset:0;z-index:45;background:var(--desk);display:flex;flex-direction:column;color:var(--ink);animation:hmIn .18s ease-out}
+.rp-h{display:flex;align-items:center;gap:12px;padding:10px 18px;background:var(--card);border-bottom:1px solid var(--line);flex:none}
+.rp-ht{flex:1;min-width:0;display:flex;flex-direction:column}
+.rp-ht small{font-size:12px;color:var(--muted);padding-left:9px}
+.rp-name{border:1px solid transparent;background:transparent;font:700 19px/1.25 var(--f-ui);color:var(--ink);padding:2px 8px;border-radius:7px;width:100%;max-width:560px}
+.rp-name:hover{border-color:var(--line)}.rp-name:focus{border-color:var(--tinte);background:var(--field);outline:0}
+.rp-hb{display:flex;gap:8px;flex:none}
+.rp-sc{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
+.rp-w{max-width:1040px;margin:0 auto;padding:18px 18px 90px}
+.rp-k{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:grid;gap:12px}
+.rp-k .f>span{display:block}
+.rp-k .f input[type=text],.rp-k .f input[type=date]{width:100%;font:inherit;font-size:14.5px;padding:8px 10px;border:1px solid var(--line-strong);border-radius:8px;background:var(--field);color:var(--ink)}
+.rp-kr{display:grid;grid-template-columns:170px 170px minmax(0,1fr);gap:14px;align-items:start}
+.rp-wd>div{display:flex;flex-wrap:wrap;gap:6px}
+.rp-wt{display:inline-flex;align-items:center;border:1px solid var(--line-strong);border-radius:8px;background:var(--field);overflow:hidden;height:37px}
+.rp-wt button{border:0;background:none;font:700 13.5px var(--f-ui);color:var(--muted);height:100%;padding:0 12px;cursor:pointer}
+.rp-wt button:hover{background:var(--tinte-soft)}
+.rp-wt.on{border-color:var(--tinte)}.rp-wt.on button{background:var(--tinte);color:#fff}
+#rp .rp-wt input{width:42px;min-width:0;height:100%;border:0;border-radius:0;box-shadow:none;background:none;font:inherit;font-size:13.5px;text-align:right;color:var(--ink);padding:0;-moz-appearance:textfield;appearance:textfield}
+.rp-bis{display:inline-flex;flex-wrap:wrap;gap:4px 18px}
+.rp-wt input::-webkit-inner-spin-button{display:none}
+.rp-wt small{padding:0 9px 0 4px;color:var(--muted);font-size:12px}
+.rp-kf{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;font-size:13.5px}
+.rp-st{display:flex;flex-wrap:wrap;gap:4px 18px;padding:16px 4px 4px;font-size:13.5px;color:var(--muted)}
+.rp-st:empty{display:none}
+.rp-st .ok{color:#1E7A46}.rp-st .zu{color:#B45309}
+:root[data-theme=dark] .rp-st .ok{color:#5CCB8B}:root[data-theme=dark] .rp-st .zu{color:#F0A95B}
+.rp-l{list-style:none;margin:0;padding:0;position:relative}
+.rp-wk{display:flex;gap:10px;align-items:baseline;padding:16px 4px 6px;font-size:12.5px;color:var(--muted)}
+.rp-wk b{color:var(--ink);font-size:13px}
+.rp-off{display:flex;gap:14px;align-items:center;font-size:13px;color:var(--muted);padding:7px 14px;margin:6px 0;border-radius:9px;background:repeating-linear-gradient(135deg,transparent 0 7px,color-mix(in srgb,var(--line) 45%,transparent) 7px 8px)}
+.rp-off .link{font-size:12.5px}
+.rp-r{display:grid;grid-template-columns:22px 96px minmax(0,1fr) 148px 30px;gap:0 12px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 10px 10px 6px;margin-bottom:7px;position:relative}
+.rp-r.alt{opacity:.62}.rp-r.alt:hover,.rp-r.alt:focus-within{opacity:1}
+.rp-r.heute{border-color:var(--tinte);box-shadow:0 0 0 1px var(--tinte)}
+.rp-r.late .rp-d b{color:#B45309}
+#rp .rp-r.drag{z-index:5;box-shadow:0 14px 36px -8px rgba(20,30,60,.38);opacity:1;transition:none}
+.rp-l.zieh .rp-r{transition:translate .22s cubic-bezier(.25,1,.5,1)}
+.rp-l.zieh .rp-wk,.rp-l.zieh .rp-off{opacity:0}
+.rp-grip{border:0;background:none;color:var(--faint);padding:9px 4px;cursor:grab;touch-action:none;display:grid;place-items:center}
+.rp-grip svg{width:10px;height:16px;display:block;opacity:1}
+.rp-grip:hover{color:var(--ink)}.drag .rp-grip{cursor:grabbing}
+.rp-d{border:1px solid transparent;background:none;text-align:left;font:inherit;color:var(--ink);padding:6px 8px;border-radius:8px;cursor:pointer;display:grid;gap:1px}
+.rp-d:hover,.rp-d[aria-expanded]{background:var(--tinte-soft)}
+.rp-d b{font-size:14.5px;white-space:nowrap;font-variant-numeric:tabular-nums}.rp-d small{font-size:12px;color:var(--muted)}
+.rp-m{min-width:0;display:grid;gap:2px 8px;grid-template-columns:minmax(0,1fr) auto}
+.rp-m>*{grid-column:1/-1}.rp-m:has(>.leer)>textarea,.rp-m:has(>.leer)>.rp-zl{grid-column:1}.rp-m>.rp-s.leer{grid-column:2;padding:3px 0 0}
+.rp-t{display:flex;align-items:center;gap:8px}
+.rp-t em{font-style:normal;font-size:11.5px;font-weight:700;color:#9D2F6E;border:1px solid currentColor;border-radius:99px;padding:0 8px;flex:none}
+.rp-t input,.rp-m textarea{width:100%;border:1px solid transparent;background:transparent;color:var(--ink);font:inherit;border-radius:7px;padding:4px 8px;resize:none;overflow:hidden}
+.rp-t input{font-size:15.5px;font-weight:700}.rp-m textarea{font-size:13.5px;line-height:1.4;color:var(--muted);min-height:29px}
+.rp-t input:hover,.rp-m textarea:hover{border-color:var(--line)}
+.rp-t input:focus,.rp-m textarea:focus{border-color:var(--tinte);background:var(--field);color:var(--ink);outline:0}
+.rp-tl{border:0;background:none;color:var(--ink);font:700 15.5px/1.3 var(--f-ui);text-align:left;padding:5px 8px;border-radius:7px;cursor:pointer;min-width:0}
+.rp-tl:hover{color:var(--tinte);text-decoration:underline;text-underline-offset:3px}
+.rp-zl{margin:0;padding:1px 8px 3px;font-size:13.5px;line-height:1.4;color:var(--muted)}
+.rp-s{display:flex;flex-wrap:wrap;gap:5px;padding:3px 8px 0;align-items:center}
+.rp-c{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:600;border:1px dashed var(--line-strong);border-radius:99px;padding:1px 9px;color:var(--muted)}
+.rp-c.ok{border-style:solid;border-color:transparent;background:#E3F3E9;color:#1E6B3E}
+:root[data-theme=dark] .rp-c.ok{background:#173D29;color:#8FE0B1}
+.rp-c button{border:0;background:none;color:inherit;font-size:14px;line-height:1;cursor:pointer;padding:0 0 0 3px;margin-right:-4px}
+.rp-sa{border:0;background:none;color:var(--muted);font:600 12.5px var(--f-ui);cursor:pointer;padding:2px 4px;border-radius:6px}
+.rp-sa:hover{color:var(--tinte)}
+.rp-a{display:grid;gap:4px;justify-items:end;text-align:right;padding-top:3px}
+.rp-a small{font-size:12px;color:var(--muted);line-height:1.3}
+.rp-mn{margin-top:3px}
+.rp-n input{width:100%;font:inherit;font-size:15px;padding:12px 14px;border:1.5px dashed var(--line-strong);border-radius:12px;background:transparent;color:var(--ink);margin-top:6px}
+.rp-n input:focus{border-style:solid;border-color:var(--tinte);background:var(--card);outline:0}
+.rp-tip{margin:10px 4px 0}
+#rp-pop{position:fixed;z-index:3;background:var(--card);border:1px solid var(--line-strong);border-radius:11px;box-shadow:var(--shadow);padding:6px;display:grid;gap:2px}
+#rp-pop>button{border:0;background:none;font:inherit;font-size:13.5px;text-align:left;color:var(--ink);padding:8px 10px;border-radius:7px;cursor:pointer}
+#rp-pop>button:hover:not(:disabled){background:var(--tinte-soft)}#rp-pop>button:disabled{opacity:.4;cursor:default}
+#rp-pop>button.danger{color:#B42318}
+#rp-pop .f{padding:6px 10px 8px}#rp-pop .f input{font:inherit;padding:6px 8px;border:1px solid var(--line-strong);border-radius:7px;background:var(--field);color:var(--ink)}
+.rp-sl{max-height:min(300px,44vh);overflow:auto;display:grid;gap:1px;margin-top:5px}
+.rp-si{display:grid;grid-template-columns:76px minmax(0,1fr);gap:8px;border:0;background:none;text-align:left;font:inherit;font-size:13px;line-height:1.35;color:var(--ink);padding:6px 8px;border-radius:7px;cursor:pointer}
+.rp-si code{font:700 12px var(--f-ui);color:var(--tinte)}
+.rp-si:hover{background:var(--panel)}.rp-si[aria-pressed=true]{background:var(--tinte-soft)}.rp-si[aria-pressed=true] code::before{content:'✓ '}
+.rp-ic{color:var(--muted)}
+body.rp-on{overflow:hidden}
+.sv-rp{display:flex;align-items:center;gap:11px;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:11px;padding:10px 13px;margin:0 0 12px;font:inherit;font-size:13.5px;color:var(--ink);cursor:pointer}
+.sv-rp:hover{border-color:var(--tinte)}.sv-rp i{width:9px;height:9px;border-radius:50%;flex:none}.sv-rp span{flex:1;min-width:0}.sv-rp small{display:block;color:var(--muted);font-size:12.5px;margin-top:1px}.sv-rp em{font-style:normal;font-weight:700;color:var(--tinte);white-space:nowrap;font-size:12.5px}
+.hm-rp .hm-rec em{min-width:62px;font-size:12.5px}
+@media (max-width:760px){
+  .rp-h{padding:8px 10px;gap:6px;flex-wrap:wrap}.rp-hb{width:100%;overflow-x:auto}.rp-hb .btn{flex:1;justify-content:center;padding:7px 8px;font-size:12.5px}
+  .rp-w{padding:12px 10px 90px}.rp-k{padding:13px}.rp-kr{grid-template-columns:1fr 1fr}.rp-wd{grid-column:1/-1}
+  .rp-r{grid-template-columns:24px minmax(0,1fr) 30px;gap:0 6px}
+  .rp-d{grid-column:2;grid-row:1;display:flex;align-items:baseline;gap:8px;justify-self:start}.rp-mn{grid-column:3;grid-row:1;margin-top:0}
+  .rp-m{grid-column:2/-1}.rp-a{grid-column:2/-1;display:flex;align-items:center;gap:10px;justify-content:flex-start;padding:8px 8px 0}
+  .rp-t input,.rp-m textarea,.rp-n input,.rp-k .f input{font-size:16px!important}
+}
 /* ===== Handy (Pixel & Co.): kompakte Kopfleiste, untere Leiste, große Tippziele ===== */
 #mbar,#btn-mmore{display:none}
 .mm-pop{position:fixed;z-index:46;min-width:220px;background:var(--card);border:1px solid var(--line-strong);border-radius:14px;box-shadow:0 14px 36px -14px rgba(20,30,60,.45);padding:6px;display:flex;flex-direction:column}
@@ -4452,7 +4595,7 @@ body.home-on{overflow:hidden}
   <div class="main">
     <section class="pane" id="editor" aria-label="Bausteine"></section>
     <section class="pane" id="preview" aria-label="Vorschau">
-      <div class="pv-bar"><div class="seg sm outsw" id="outsw" role="group" aria-label="Ausgabe"></div><div class="pv-opts" id="pv-opts"></div><span id="pagecount">A4</span>
+      <div class="pv-bar"><div class="seg sm outsw" id="outsw" role="group" aria-label="Ausgabe"></div><div class="pv-opts" id="pv-opts"></div><span id="pagecount">A4</span><button class="btn" type="button" id="btn-fit" hidden>Einpassen</button>
         <button class="btn ghost" type="button" id="btn-wide" title="Vorschau groß: Karten ausblenden" aria-pressed="false"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/></svg></button>
         <button class="btn ghost" type="button" id="btn-zoom" data-act="zoom">100 %</button></div>
       <div class="pv-hint" id="pv-hint">Tipp: Wort im Material anklicken für eine Worterklärung · Zeilennummer anklicken für eine Zeilenangabe</div>
@@ -4504,7 +4647,7 @@ body.home-on{overflow:hidden}
 (() => {
 'use strict';
 
-const LW_BUILD = '7685222143';
+const LW_BUILD = '8ef2d01c33';
 /* ================= Grundlagen ================= */
 const MMPX = 96 / 25.4;
 // Digitale Fassung per Link (…/#d=ID): Die Seite zeigt nur das Blatt für Schülerinnen und Schüler
@@ -4512,7 +4655,7 @@ const DG_VIEW = ((typeof location !== 'undefined' && location.hash.match(/^#d=([
 let ZL_MAP = {};                 // je Material: Wörter und ihre Zeilen- bzw. Versnummer aus dem letzten Satz
 let SPLIT_MATS = new Set();      // Materialien, die in der Vorschau über mehrere Seiten laufen (für die Fußnoten in Word)
 let AVAIL = 264 * MMPX;          // nutzbare Höhe je Seite (mm → px)
-const GAP = 5 * MMPX;              // Abstand zwischen Bausteinen
+let GAP = 5 * MMPX;                // Abstand zwischen Bausteinen (Einstellung blkGap, siehe 039b)
 const LIBS = {
   h2c: 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
   pdf: 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
@@ -4587,7 +4730,7 @@ const SUPABASE = { url: 'https://beggvunasgsckybbsbnc.supabase.co', key: 'sb_pub
 const INFO_KINDS = ['Info','Merke','Tipp','Hinweis','Methode','Definition'];
 // Zusätzlicher Abstand bei Überschriften (mm): mehr / viel
 // Abstand nach dem Kopf: mehr = Polster darunter, weniger = zieht den nächsten Baustein heran (in px, damit das Setzen es mitrechnet)
-const headSp = (node, meta) => { const v = H_SP.top[meta.headGap]; if (v > 0) node.style.paddingBottom = v + 'mm'; else if (v < 0) node.style.marginBottom = (v * MMPX) + 'px'; };
+const headSp = (node, meta) => { let v = H_SP.top[meta.headGap]; if (v < 0) v = -Math.min(-v, Math.max(0, blkGapMM(meta) - 2.5)); /* mindestens 2,5 mm bleiben */ if (v > 0) node.style.paddingBottom = v + 'mm'; else if (v < 0) node.style.marginBottom = (v * MMPX) + 'px'; };
 const H_SP = { top: { w: -2.5, m: 4, l: 9 }, bot: { m: 3, l: 7 } };
 // Piktogramme der Bausteine (24er-Raster, Strich in Textfarbe)
 const TYPE_ICON = {
@@ -6151,7 +6294,7 @@ function umfPick(v) {
 /* ================= Stunde: ein oder mehrere Arbeitsblätter =================
    Das gespeicherte Dokument ist die Stunde. Das aktive AB liegt wie bisher in meta (nr, title, topic, dg, paper), blocks und zrefs;
    weitere ABs liegen in abs[k] (aktives Fach: { id, active: true }). Kurs, Design, Anrede, Tafelkarten, Verlaufsplan usw. gelten für die ganze Stunde. */
-const AB_KEYS = ['nr', 'title', 'topic', 'dg', 'paper', 'par', 'abAcc', 'nrRk'];
+const AB_KEYS = ['nr', 'title', 'topic', 'dg', 'paper', 'par', 'abAcc', 'nrRk', 'blkGap', 'dcOk'];
 const stTitle = sh => (sh && sh.abs && sh.stunde && String(sh.stunde.title || '').trim()) || (sh && sh.meta && sh.meta.title) || 'Ohne Titel';
 const stNr = sh => (!sh.abs || !sh.abActive ? sh.meta.nr : ((sh.abs[0] && sh.abs[0].meta) || {}).nr) || '';
 function abNorm(sh) {
@@ -6623,7 +6766,7 @@ function startHTML() {
   const nTf = cnt(SB, ['tafel']), nK = (P.cards || []).length, nSt = cnt(SB, ['step']);
   const pl = (n, one, many) => `${n} ${n === 1 ? one : many}`;
   const tile = (act, attrs, ic, t, sub, cls = '') => `<button type="button" class="sv-t${cls}" data-act="${act}" ${attrs}><i>${ic}</i><b>${t}</b><small>${sub}</small></button>`;
-  const when = [vp.datum, vp.start ? vp.start + ' Uhr' : '', (Number(m.lesson) || 45) + ' Min.'].filter(Boolean).join(' · ');
+  const when = [vpDatum(), vp.start ? vp.start + ' Uhr' : '', (Number(m.lesson) || 45) + ' Min.'].filter(Boolean).join(' · ');
   const upd = P.updatedAt ? new Date(P.updatedAt) : null;
   return `<div class="sv">
     <div class="sv-h"><small>${esc(kl.label)}${m.course ? ' · ' + esc(m.course) : ''}</small><h2>${esc(plainText(stTitle(P)) || 'Ohne Titel')}</h2><span>${esc(when)}${upd ? ` · zuletzt geändert ${upd.toLocaleDateString('de-DE', { day: 'numeric', month: 'short' })}, ${upd.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}` : ''}</span>
@@ -6790,12 +6933,14 @@ function cmdItems() {
   C('Befehle', 'Meine Stunden', clk('btn-lib'), '', 'bibliothek öffnen ordner');
   C('Befehle', 'Speichern unter …', clk('btn-saveas'), 'Strg ⇧ S', 'kopie');
   C('Befehle', state.fassung === 'lehrer' ? 'Schülerfassung zeigen' : 'Lehrerfassung zeigen', () => { state.fassung = state.fassung === 'lehrer' ? 'schueler' : 'lehrer'; renderEditor(); renderPreview(); }, '', 'lösung erwartung');
+  if (state.out === 'blatt' && LAY && LAY.pages.length > 1) C('Befehle', `Auf ${pagesWord(LAY.pages.length - 1)} einpassen`, () => fitGo(), '', 'platz seite kleiner verkleinern passen');
   C('Befehle', 'In den Materialien suchen', () => { if (state.out !== 'blatt') setOut && setOut('blatt'); msrToggle(true); }, 'Strg ⇧ F', 'finden wort');
   if (!isBasis() && state.out === 'blatt' && state.sheet.blocks.some(b => b.type === 'material')) C('Befehle', GM.on ? 'Glossieren beenden' : 'Glossieren: Wörter nacheinander erklären', () => gmSet(!GM.on), '', 'worterklärung glossar phrase');
   if (!isBasis()) C('Befehle', (typeof GLS !== 'undefined' && GLS.on ? 'Vorschläge zum Glossieren ausblenden' : 'Vorschläge zum Glossieren zeigen'), () => glSugSet(!GLS.on), '', 'worterklärung glossar');
   C('Befehle', 'Weiteres Arbeitsblatt in dieser Stunde', () => abAdd(), '', 'ab neu');
   C('Befehle', 'Rahmenlehrplan', clk('btn-rlp'), '', 'rlp standards');
   if (!isBasis()) { C('Befehle', 'Tafel öffnen', clk('btn-tafel'), '', 'whiteboard stift'); C('Befehle', 'Lehrerzimmer', clk('btn-forum'), '', 'forum kollegium'); }
+  if (!isBasis()) { libFolders(KL(state.klasse).id).forEach(f => C('Befehle', 'Reihe planen: ' + f.name, () => rpOpen(f.id), '', 'reihenplanung termine ferien ordner')); C('Befehle', 'Neue Reihe planen', () => rpNeu(), '', 'reihenplanung ordner termine'); }
   C('Befehle', 'Hilfe und häufige Fragen', clk('btn-help'), '', 'kniffe tour faq');
   C('Befehle', 'Tastenkürzel', () => keysOpen(), '?', 'shortcuts tasten');
   if (!isBasis()) C('Befehle', 'Startseite', clk('btn-home'), '', 'home');
@@ -6886,7 +7031,7 @@ function phRowHTML(b, num) {
 function stundeCard() {
   const P = state.sheet, m = P.meta, vp = vpOf(); const closed = state.closed.has('stunde');
   return `<div class="card st-card${closed ? ' closed' : ''}" data-bid="stunde">
-    <div class="card-h" data-act="toggle"><button type="button" class="chev" data-act="toggle" aria-expanded="${!closed}" title="${closed ? 'Aufklappen' : 'Zuklappen'}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button><span class="kind-i">${areaIc('stunde')}</span><span class="kind">Zeit</span><span class="sum">${esc(stTitle(P))}${vp.datum ? ' · ' + esc(vp.datum) : ''}</span></div>
+    <div class="card-h" data-act="toggle"><button type="button" class="chev" data-act="toggle" aria-expanded="${!closed}" title="${closed ? 'Aufklappen' : 'Zuklappen'}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button><span class="kind-i">${areaIc('stunde')}</span><span class="kind">Zeit</span><span class="sum">${esc(stTitle(P))}${vpDatum() ? ' · ' + esc(vpDatum()) : ''}</span></div>
     <div class="card-b">
       ${P.abs ? `<label class="f"><span>Titel der Stunde</span><input type="text" data-st="title" value="${esc(stTitle(P))}" placeholder="Titel der Stunde"></label>` : fText('title', 'Titel der Stunde (zugleich Titel des Arbeitsblatts)', m.title, 'Titel')}
       <div class="row">${(() => { const Z = zeitenOf(m.school); return `<label class="f"><span>Zeitfenster</span><select data-k="vp.slot"><option value="">${Z.length ? 'eigene Zeit' : 'eigene Zeit (Zeitfenster in den Einstellungen)'}</option>${Z.filter(z => z.s && z.e).map(z => `<option value="${esc(z.id)}"${vp.slot === z.id ? ' selected' : ''}>${esc([z.l, z.s + '–' + z.e].filter(Boolean).join(' · '))}</option>`).join('')}</select></label>`; })()}</div>
@@ -6934,13 +7079,16 @@ function blkPhs(b) {
   const L = (b.items || []).map(it => itPh(it)).filter(Boolean); if (!L.length) return null;
   const w = L.filter(p => p !== 'ha'); return w.length ? [w[0], w[w.length - 1]] : ['ha', 'ha'];
 }
+// Folgt auf die Arbeitsphase in Baustein i keine Sicherung?
+function sichNeed(blocks, i) {
+  const P = blkPhs(blocks[i]); if (!P || !SICH_AFTER.includes(P[1])) return false;
+  let j = i + 1, nx = null; for (; j < blocks.length; j++) { nx = blkPhs(blocks[j]); if (nx) break; }
+  return !(nx && (!nx[0] || nx[0] === P[1] || nx[0] === 'sich' || nx[0] === 'plat')) && !(!nx && j < blocks.length);
+}
 function sichFill(quiet) {
   const blocks = state.sheet.blocks; let n = 0;
   for (let i = 0; i < blocks.length; i++) {
-    const P = blkPhs(blocks[i]); if (!P || !SICH_AFTER.includes(P[1])) continue;
-    let j = i + 1, nx = null; for (; j < blocks.length; j++) { nx = blkPhs(blocks[j]); if (nx) break; }
-    if (nx && (!nx[0] || nx[0] === P[1] || nx[0] === 'sich' || nx[0] === 'plat')) continue;
-    if (!nx && j < blocks.length) continue;
+    if (!sichNeed(blocks, i)) continue;
     const b = blocks[i]; const its = b.type === 'tasks' ? (b.items || []).filter(it => itPh(it) !== 'ha') : [b];
     const ga = its.some(it => it.soz === 'ga') || (b.type === 'tasks' && state.sheet.meta.groupsOn && its.some(it => it.grp));
     const nb = paletteBlock('step', 'step'); blocks.splice(i + 1, 0, nb); stepTplQuiet(nb, ga ? 'praes' : 'vergl'); nb.autoSich = true; n++; i++;
@@ -7028,7 +7176,7 @@ function presPickChange(t) {
 // Vorschau rechts: Verlaufsplan und Folien
 function renderVPPreview(host) {
   const P = state.sheet, m = P.meta, vp = vpOf();
-  host.innerHTML = `<div class="vp-paper"><div class="vp-ph"><b>Verlaufsplan</b><span>${esc(stTitle(P))}${vp.datum ? ' · ' + esc(vp.datum) : ''}${vp.start ? ' · Beginn ' + esc(vp.start) : ''}</span></div>${tfStr(vp.ziel).trim() ? `<p class="vp-z"><b>Stundenziel:</b> ${inlineHTML(vp.ziel)}</p>` : ''}${tfStr(m.frage).trim() ? `<p class="vp-z"><b>Stundenfrage:</b> „${inlineHTML(m.frage)}“</p>` : ''}${vpTableHTML()}</div>`;
+  host.innerHTML = `<div class="vp-paper"><div class="vp-ph"><b>Verlaufsplan</b><span>${esc(stTitle(P))}${vpDatum() ? ' · ' + esc(vpDatum()) : ''}${vp.start ? ' · Beginn ' + esc(vp.start) : ''}</span></div>${tfStr(vp.ziel).trim() ? `<p class="vp-z"><b>Stundenziel:</b> ${inlineHTML(vp.ziel)}</p>` : ''}${tfStr(m.frage).trim() ? `<p class="vp-z"><b>Stundenfrage:</b> „${inlineHTML(m.frage)}“</p>` : ''}${vpTableHTML()}</div>`;
 }
 /* ===================== Folien wie in PowerPoint =====================
    Links die Folienleiste (Abschnitte = Phasen), in der Mitte die große Folie, darunter die Bearbeitung der Folie,
@@ -8257,6 +8405,8 @@ function presSlideHTML(s, bar) {
 }
 /* ================= Verlaufsplan: aus Phase, Zeit, Sozialform, Auftrag und Erwartung der Aufgaben ================= */
 const vpOf = () => { const m = state.sheet.meta; if (!m.vp || typeof m.vp !== 'object') m.vp = {}; return m.vp; };
+// Datum der Stunde: selbst eingetragen oder aus der Reihenplanung
+const vpDatum = () => { const v = vpOf(), d = String(v.datum || '').trim(); return d && v.rp !== d ? d : rpDatum(state.sheet.id) || d; };
 const vpClock = (start, min) => { const t = /^(\d{1,2})[:.](\d{2})$/.exec(String(start || '').trim()); if (!t) return null; const x = (+t[1]) * 60 + (+t[2]) + min; return `${String(Math.floor(x / 60) % 24).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`; };
 function vpRows() {
   const P = state.sheet; const multi = !!P.abs; const v = { ...sheetView(), lehrer: true, grp: 'all', pres: true };
@@ -8314,7 +8464,7 @@ function vpHTML() {
   const m = state.sheet.meta, vp = vpOf();
   return `<h2 id="dlg-t">Verlaufsplan</h2>
     <p class="rlp-stat">Entsteht aus Phase, Zeit, Sozialform, Arbeitsauftrag und Erwartung der Aufgaben. Phase und Zeit trägst du neben den Sozialformen jeder Aufgabe ein; in Word lässt sich alles weiter bearbeiten.</p>
-    <div class="row vp-meta"><label class="f"><span>Datum</span><input type="text" data-vp="datum" value="${esc(vp.datum || '')}" placeholder="z. B. 12.11.2026"></label><label class="f narrow"><span>Beginn</span><input type="text" data-vp="start" value="${esc(vp.start || '')}" placeholder="08:00"></label><label class="f narrow"><span>Länge</span><select data-vp="lesson">${[45, 60, 75, 90, 135].map(n => `<option value="${n}"${n === (Number(m.lesson) || 45) ? ' selected' : ''}>${n} Min.</option>`).join('')}</select></label></div>
+    <div class="row vp-meta"><label class="f"><span>Datum</span><input type="text" data-vp="datum" value="${esc(vpDatum())}" placeholder="z. B. 12.11.2026"></label><label class="f narrow"><span>Beginn</span><input type="text" data-vp="start" value="${esc(vp.start || '')}" placeholder="08:00"></label><label class="f narrow"><span>Länge</span><select data-vp="lesson">${[45, 60, 75, 90, 135].map(n => `<option value="${n}"${n === (Number(m.lesson) || 45) ? ' selected' : ''}>${n} Min.</option>`).join('')}</select></label></div>
     <label class="f"><span>Stundenziel</span><textarea data-vp="ziel" rows="2" placeholder="Die Schülerinnen und Schüler …">${esc(vp.ziel || '')}</textarea></label>
     <label class="f"><span>Stundenfrage</span><input type="text" data-vp="frage" value="${esc(tfStr(m.frage))}" placeholder="optional, z. B. Wie erzeugen Politikerinnen und Politiker in sozialen Medien Nähe?"></label>
     <div id="vp-prev">${vpTableHTML()}</div>
@@ -8324,11 +8474,33 @@ function openVP() { state.dlg = { mode: 'vp' }; renderDlg(); }
 // Drucken bzw. „Als PDF speichern“ über den Druckdialog des Browsers (Querformat)
 function vpPrint() {
   const m = state.sheet.meta, vp = vpOf(); const css = [...document.styleSheets].length ? '' : '';
-  const head = `<h1>Verlaufsplan</h1><p class="m">${esc(stTitle(state.sheet))}${vp.datum ? ' · ' + esc(vp.datum) : ''}${vp.start ? ' · Beginn ' + esc(vp.start) : ''} · ${Number(m.lesson) || 45} Minuten · ${esc(KL(state.sheet.klasse).course || KL(state.sheet.klasse).label || '')}</p>${vp.ziel ? `<p><b>Stundenziel:</b> ${esc(vp.ziel)}</p>` : ''}${tfStr(m.frage).trim() ? `<p><b>Stundenfrage:</b> ${esc(tfStrip(m.frage))}</p>` : ''}`;
-  const doc = `<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Verlaufsplan</title><style>@page{size:A4 landscape;margin:14mm}body{font:10.5pt/1.35 system-ui,-apple-system,'Segoe UI',sans-serif;color:#111;margin:0}h1{font-size:16pt;margin:0 0 2mm}.m{color:#555;margin:0 0 3mm}p{margin:0 0 2mm}.vp-wrap{overflow:visible}table{border-collapse:collapse;width:100%;margin-top:3mm}th{background:#2B45B8;color:#fff;text-align:left;padding:4px 6px;font-size:9.5pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}td{border:1px solid #c9ced8;padding:4px 6px;vertical-align:top}td small{display:block;color:#555}tr{break-inside:avoid}</style></head><body>${head}${vpTableHTML()}</body></html>`;
+  const head = `<h1>Verlaufsplan</h1><p class="m">${esc(stTitle(state.sheet))}${vpDatum() ? ' · ' + esc(vpDatum()) : ''}${vp.start ? ' · Beginn ' + esc(vp.start) : ''} · ${Number(m.lesson) || 45} Minuten · ${esc(KL(state.sheet.klasse).course || KL(state.sheet.klasse).label || '')}</p>${vp.ziel ? `<p><b>Stundenziel:</b> ${esc(vp.ziel)}</p>` : ''}${tfStr(m.frage).trim() ? `<p><b>Stundenfrage:</b> ${esc(tfStrip(m.frage))}</p>` : ''}`;
+  printHTML('Verlaufsplan', head + vpTableHTML());
+}
+// HTML in einem unsichtbaren Rahmen drucken (A4 quer)
+function printHTML(title, html) {
+  const doc = `<!doctype html><html lang="de"><head><meta charset="utf-8"><title>${esc(title)}</title><style>@page{size:A4 landscape;margin:14mm}body{font:10.5pt/1.35 system-ui,-apple-system,'Segoe UI',sans-serif;color:#111;margin:0}h1{font-size:16pt;margin:0 0 2mm}.m{color:#555;margin:0 0 3mm}p{margin:0 0 2mm}.vp-wrap{overflow:visible}table{border-collapse:collapse;width:100%;margin-top:3mm}th{background:#2B45B8;color:#fff;text-align:left;padding:4px 6px;font-size:9.5pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}td{border:1px solid #c9ced8;padding:4px 6px;vertical-align:top}td small{display:block;color:#555}tr{break-inside:avoid}</style></head><body>${html}</body></html>`;
   const f = document.createElement('iframe'); f.setAttribute('aria-hidden', 'true'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden';
   document.body.appendChild(f); const w = f.contentWindow; w.document.open(); w.document.write(doc); w.document.close();
-  setTimeout(() => { try { w.focus(); w.print(); } catch { toast('Drucken ist hier nicht möglich – bitte „Als Word speichern“ nutzen.'); } setTimeout(() => f.remove(), 60000); }, 300);
+  setTimeout(() => { try { w.focus(); w.print(); } catch { toast('Drucken ist hier nicht möglich – bitte die Word-Datei nutzen.'); } setTimeout(() => f.remove(), 60000); }, 300);
+}
+// Word-Datei im Querformat aus fertigen Absätzen und Tabellen
+async function docxQuer(parts, title) {
+  const sect = `<w:sectPr><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="${TW(14)}" w:right="${TW(15)}" w:bottom="${TW(14)}" w:left="${TW(15)}" w:header="0" w:footer="${TW(8)}" w:gutter="0"/></w:sectPr>`;
+  const NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
+  const XH = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const documentXml = `${XH}<w:document ${NS}><w:body>${parts.join('')}${sect}</w:body></w:document>`;
+  const stylesXml = `${XH}<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="${SANS}" w:eastAsia="${SANS}" w:hAnsi="${SANS}" w:cs="${SANS}"/><w:color w:val="1C1F27"/><w:sz w:val="20"/><w:szCs w:val="20"/><w:lang w:val="de-DE"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="252" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Standard"><w:name w:val="Normal"/><w:qFormat/></w:style><w:style w:type="table" w:default="1" w:styleId="NormaleTabelle"><w:name w:val="Normal Table"/><w:tblPr><w:tblInd w:w="0" w:type="dxa"/><w:tblCellMar><w:top w:w="57" w:type="dxa"/><w:left w:w="85" w:type="dxa"/><w:bottom w:w="57" w:type="dxa"/><w:right w:w="85" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style></w:styles>`;
+  const settingsXml = `${XH}<w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:defaultTabStop w:val="708"/><w:characterSpacingControl w:val="doNotCompress"/><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat></w:settings>`;
+  const rels = `${XH}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rIdSettings" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/></Relationships>`;
+  const ct = `${XH}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>`;
+  const now = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
+  const core = `${XH}<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${xesc(title)}</dc:title><dc:creator>LehrWerk</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${now}</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">${now}</dcterms:modified></cp:coreProperties>`;
+  const rootRels = `${XH}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>`;
+  const zip = new window.JSZip();
+  zip.file('[Content_Types].xml', ct); zip.file('_rels/.rels', rootRels); zip.file('docProps/core.xml', core);
+  zip.file('word/document.xml', documentXml); zip.file('word/styles.xml', stylesXml); zip.file('word/settings.xml', settingsXml); zip.file('word/_rels/document.xml.rels', rels);
+  return zip.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
 }
 async function exportVP() {
   if (busy) return; busy = true;
@@ -8342,7 +8514,7 @@ async function exportVP() {
     const parts = [];
     parts.push(P(xr('Unterrichtsverlaufsplan', { b: 1, sz: 30, color: A }), { after: 80 }));
     const multiV = !!sh.abs; const abList = stABs().map(x => abLabel(x.meta, x.k) + ': ' + plainText(x.meta.title || ''));
-    const info = [['Thema der Stunde', multiV ? stTitle(sh) : [m.title, m.topic].filter(Boolean).map(x => plainText(x)).join(' – ')], ['Lerngruppe', [m.course, KL(sh.klasse).label].filter(Boolean).join(' · ')], ['Schule', m.school || ''], ['Datum', vp.datum || ''], ['Zeit', `${vp.start ? vp.start + ' Uhr, ' : ''}${R.len} Minuten`], ['Material', multiV ? abList.join('; ') : [m.nr ? 'AB ' + m.nr : '', plainText(m.title || '')].filter(Boolean).join(': ')]];
+    const info = [['Thema der Stunde', multiV ? stTitle(sh) : [m.title, m.topic].filter(Boolean).map(x => plainText(x)).join(' – ')], ['Lerngruppe', [m.course, KL(sh.klasse).label].filter(Boolean).join(' · ')], ['Schule', m.school || ''], ['Datum', vpDatum()], ['Zeit', `${vp.start ? vp.start + ' Uhr, ' : ''}${R.len} Minuten`], ['Material', multiV ? abList.join('; ') : [m.nr ? 'AB ' + m.nr : '', plainText(m.title || '')].filter(Boolean).join(': ')]];
     const iw = [TW(45), PW - TW(45)];
     parts.push(xtbl(iw, info.map(([k, x]) => xtr(cell(P(xr(k, { b: 1, sz: 19, color: GREY })), iw[0]) + cell(P(xr(x || ' ', { sz: 19 })), iw[1]), { cant: 1 })).join(''), NOB));
     parts.push(P('', { after: 60 }));
@@ -8368,21 +8540,7 @@ async function exportVP() {
     parts.push(xtbl(ws, head + body + sum, bd));
     const ml = []; stABs().forEach(X => { const tags = matTags(X.blocks); X.blocks.filter(b => b.type === 'material').forEach(b => ml.push({ ab: multiV ? abLabel(X.meta, X.k) + ', ' : '', tag: tags[b.id] || 'M', b })); });
     if (ml.length) { parts.push(P(xr('Materialien', { b: 1, sz: 21, color: A }), { before: 200, after: 30, keepNext: true })); ml.forEach(({ ab, tag, b }) => parts.push(P(xr(ab + tag + '  ', { b: 1, sz: 18 }) + xrInline(b.title || 'ohne Titel', { sz: 18 }) + (b.source ? xr('  (' + plainText(b.source) + ')', { sz: 16, color: GREY }) : ''), { after: 20 }))); }
-    const sect = `<w:sectPr><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="${TW(14)}" w:right="${TW(15)}" w:bottom="${TW(14)}" w:left="${TW(15)}" w:header="0" w:footer="${TW(8)}" w:gutter="0"/></w:sectPr>`;
-    const NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
-    const XH = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
-    const documentXml = `${XH}<w:document ${NS}><w:body>${parts.join('')}${sect}</w:body></w:document>`;
-    const stylesXml = `${XH}<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="${SANS}" w:eastAsia="${SANS}" w:hAnsi="${SANS}" w:cs="${SANS}"/><w:color w:val="1C1F27"/><w:sz w:val="20"/><w:szCs w:val="20"/><w:lang w:val="de-DE"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="252" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Standard"><w:name w:val="Normal"/><w:qFormat/></w:style><w:style w:type="table" w:default="1" w:styleId="NormaleTabelle"><w:name w:val="Normal Table"/><w:tblPr><w:tblInd w:w="0" w:type="dxa"/><w:tblCellMar><w:top w:w="57" w:type="dxa"/><w:left w:w="85" w:type="dxa"/><w:bottom w:w="57" w:type="dxa"/><w:right w:w="85" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style></w:styles>`;
-    const settingsXml = `${XH}<w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:defaultTabStop w:val="708"/><w:characterSpacingControl w:val="doNotCompress"/><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat></w:settings>`;
-    const rels = `${XH}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rIdSettings" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/></Relationships>`;
-    const ct = `${XH}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>`;
-    const now = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
-    const core = `${XH}<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${xesc('Verlaufsplan: ' + plainText(m.title || ''))}</dc:title><dc:creator>LehrWerk</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${now}</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">${now}</dcterms:modified></cp:coreProperties>`;
-    const rootRels = `${XH}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>`;
-    const zip = new window.JSZip();
-    zip.file('[Content_Types].xml', ct); zip.file('_rels/.rels', rootRels); zip.file('docProps/core.xml', core);
-    zip.file('word/document.xml', documentXml); zip.file('word/styles.xml', stylesXml); zip.file('word/settings.xml', settingsXml); zip.file('word/_rels/document.xml.rels', rels);
-    const blob = await zip.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+    const blob = await docxQuer(parts, 'Verlaufsplan: ' + plainText(m.title || ''));
     overlay(''); await deliver((sh.abs ? 'Stunde_' + slug(stTitle(sh)) : fileBase()) + '_Verlaufsplan.docx', blob);
   } catch (err) { console.error(err); overlay(''); toast('Der Verlaufsplan ließ sich nicht erstellen. Bitte erneut versuchen.'); }
   finally { overlay(''); busy = false; }
@@ -11986,7 +12144,7 @@ function buildBlock(b, ctx) {
         contPre: () => parseFloat(getComputedStyle(n).paddingTop) + parseFloat(getComputedStyle(body).marginTop) };
     }
     case 'quote': {
-      const n = put(`<div class="blk blk-quote"><span class="q-mark">„</span><div class="q-text">${parasHTML(b.text) || 'Zitat'}</div>${b.author ? `<div class="q-author">${inlineHTML(b.author)}</div>` : ''}</div>`);
+      const n = put(`<div class="blk blk-quote"><span class="q-mark">„</span><div class="q-text" data-ib="text" data-ibm="full">${parasHTML(b.text) || 'Zitat'}</div>${b.author ? `<div class="q-author" data-ib="author">${inlineHTML(b.author)}</div>` : ''}</div>`);
       const body = n.querySelector('.q-text'); const mark = n.querySelector('.q-mark'); const auth = n.querySelector('.q-author');
       const parts = body.children.length ? splitParas(body) : [];
       if (parts.length < 2) return { type: 'quote', el: n };
@@ -12036,8 +12194,8 @@ function buildBlock(b, ctx) {
       if (Array.isArray(b.lb)) return { type: 'image', el: put(lbHTML(b, ctx)) };
       const img = bubOn(b) ? bubStage(b) : b.src ? `<img src="${esc(b.src)}" alt="" style="width:${b.width || 80}%">` : '<div class="img-empty">Bild hinzufügen</div>';
       const tag = ctx.mt && ctx.mt[b.id];
-      if (tag) return { type: 'image', el: put(`<div class="blk blk-img lab"><div class="mat-head"><span class="mat-no">${designOf(meta) === 'akte' ? 'Anlage ' : ''}${tag}</span><span class="mat-title">${inlineHTML(b.caption) || '&nbsp;'}</span></div><div class="img-c">${img}</div>${b.source ? `<div class="img-src">${inlineHTML(b.source)}</div>` : ''}</div>`) };
-      return { type: 'image', el: put(`<div class="blk blk-img">${img}${b.caption ? `<div class="img-cap">${inlineHTML(b.caption)}</div>` : ''}${b.source ? `<div class="img-src">${inlineHTML(b.source)}</div>` : ''}</div>`) };
+      if (tag) return { type: 'image', el: put(`<div class="blk blk-img lab"><div class="mat-head"><span class="mat-no">${designOf(meta) === 'akte' ? 'Anlage ' : ''}${tag}</span><span class="mat-title" data-ib="caption">${inlineHTML(b.caption) || '&nbsp;'}</span></div><div class="img-c">${img}</div>${b.source ? `<div class="img-src" data-ib="source">${inlineHTML(b.source)}</div>` : ''}</div>`) };
+      return { type: 'image', el: put(`<div class="blk blk-img">${img}${b.caption ? `<div class="img-cap" data-ib="caption">${inlineHTML(b.caption)}</div>` : ''}${b.source ? `<div class="img-src" data-ib="source">${inlineHTML(b.source)}</div>` : ''}</div>`) };
     }
     case 'gsa': {
       const node = put(gsaHTML(b, ctx)); if (gsaK(b) === 'suchsel') return { type: 'gsa', el: node };
@@ -12082,15 +12240,11 @@ function buildBlock(b, ctx) {
     }
     case 'table': {
       const cols = b.cols.length;
-      const head = b.cols.some(c => c.trim()) ? `<thead><tr>${b.cols.map((c, i) => `<th${tbCk(b, i) ? ' class="ckc"' : ''}${tbBg(b, 'h', i) ? ` style="background:${tbBg(b, 'h', i)}"` : ''}>${ckCellHTML(c)}</th>`).join('')}</tr></thead>` : '';
+      const lv = !!(ctx.view && ctx.view.lehrer);
+      const head = b.cols.some(c => c.trim()) || TBS.head === b.id ? `<thead><tr>${b.cols.map((_, i) => tbTH(b, i)).join('')}</tr></thead>` : '';
       const colg = `<colgroup>${tbWidths(b).map(p => `<col style="width:${p.toFixed(2)}%">`).join('')}</colgroup>`;
-      const rows = b.rows.map((r, ri) => { const h = tbRowMM(b, ri), N = tbLines(h); return `<tr>${Array.from({ length: cols }, (_, i) => {
-        const c = r[i] || ''; const eh = ctx.view && ctx.view.lehrer ? tbEh(b, ri, i) : [];
-        const ehH = eh.length ? `<div class="tb-eh">${eh.length > 1 ? `<ul>${eh.map(x => `<li>${inlineHTML(x)}</li>`).join('')}</ul>` : inlineHTML(eh[0])}</div>` : '';
-        const ckc = tbCk(b, i), bgc = tbBg(b, ri, i) ? `;background:${tbBg(b, ri, i)}` : ''; if (ckc && !eh.length && !String(c).trim()) return `<td class="ckc" style="height:${h}mm${bgc}">${CK_SVG(false)}</td>`;
-        const ln = !ckc && !eh.length && b.cellLines && !String(c).trim() && N > 1 ? Array.from({ length: N - 1 }, (_, j) => `<i class="cl" style="top:${((j + 1) * h / N).toFixed(2)}mm"></i>`).join('') : '';
-        return `<td style="height:${h}mm${bgc}"${ln ? ' class="lc"' : ckc ? ' class="ckc"' : ''}>${ckCellHTML(c)}${ehH}${ln}</td>`; }).join('')}</tr>`; }).join('');
-      const n = put(`<div class="blk blk-table">${b.title ? `<div class="tb-title">${inlineHTML(b.title)}</div>` : ''}<table class="tb${b.firstBold ? ' fb' : ''}">${colg}${head}<tbody>${rows}</tbody></table></div>`);
+      const rows = b.rows.map((_, ri) => `<tr>${Array.from({ length: cols }, (_, i) => tbTD(b, ri, i, lv)).join('')}</tr>`).join('');
+      const n = put(`<div class="blk blk-table">${b.title ? `<div class="tb-title" data-ib="title">${inlineHTML(b.title)}</div>` : ''}<table class="tb${b.firstBold ? ' fb' : ''}">${colg}${head}<tbody>${rows}</tbody></table></div>`);
       const atoms = [...n.querySelectorAll('tbody tr')];
       return {
         type: 'table', el: n, atoms, keepFirst: 2, keepLast: 1,
@@ -12123,7 +12277,7 @@ function buildBlock(b, ctx) {
       const hdK = gapHdOn(b) && b.gapHd === 'kasten' && !(ctx.view && ctx.view.lehrer) ? matHeads(b).sort((a, c) => a.localeCompare(c, 'de', { sensitivity: 'base' })) : [];
       const bankH = (gaps.length && b.gapBank !== false ? `<div class="gap-bank"><b>Wortspeicher</b><span>${[...new Set(gaps.map(x => normTerm(x.w)))].sort((a, c) => a.localeCompare(c, 'de', { sensitivity: 'base' })).map(w => esc(w)).join('<i>·</i>')}</span></div>` : '')
         + (hdK.length ? `<div class="gap-bank hd-bank"><b>Zwischenüberschriften</b><span>${hdK.map(h => `<em>${inlineHTML(h)}</em>`).join('')}</span></div>` : '');
-      const tailFor = (list, src, bank) => (list.length || src || (bank && bankH)) ? `<div class="mat-tail">${bank ? bankH : ''}${list.length ? `<div class="notes${glColsOf(meta, list.length) > 1 ? ' c' + glColsOf(meta, list.length) : ''}">${list.map(x => `<div><sup>${x.no}</sup> ${esc(normTerm(x.g.term))}: <span data-ib="glossary.${b.glossary.indexOf(x.g)}.text">${inlineHTML(x.g.text)}</span></div>`).join('')}</div>` : ''}${src ? `<div class="src">${inlineHTML(b.source)}</div>` : ''}</div>` : '';
+      const tailFor = (list, src, bank) => (list.length || src || (bank && bankH)) ? `<div class="mat-tail">${bank ? bankH : ''}${list.length ? `<div class="notes${glColsOf(meta, list.length) > 1 ? ' c' + glColsOf(meta, list.length) : ''}">${list.map(x => `<div><sup>${x.no}</sup> ${esc(normTerm(x.g.term))}: <span data-ib="glossary.${b.glossary.indexOf(x.g)}.text">${inlineHTML(x.g.text)}</span></div>`).join('')}</div>` : ''}${src ? `<div class="src" data-ib="source">${inlineHTML(b.source)}</div>` : ''}</div>` : '';
       const tail = tailFor(notes, !!b.source, true);
       const poem = b.form === 'gedicht'; const paras = poem ? [] : hdGapParas(matParas(gm.text), b, !!(ctx.view && ctx.view.lehrer) || state.gapEdit === b.id); const verses = poem ? poemVerses(gm.text) : null;
       const noHyB = b.hy != null ? !b.hy : !!meta.noHy;
@@ -12320,7 +12474,7 @@ function paginate(items) {
   const fresh = () => { pages.push({ list: [], used: 0 }); };
   for (let k = 0; k < items.length; k++) {
     const it = items[k];
-    if (it.type === 'pagebreak') { if (cur().list.length) fresh(); continue; }
+    if (it.type === 'pagebreak') { if (cur().list.length) { fresh(); cur().brk = true; } continue; }
     if (!it.el) continue;
     let gap = cur().list.length ? GAP : 0;
     if (it.type === 'heading' && cur().list.length) {
@@ -12453,7 +12607,8 @@ let fontsOK = false;
 function layout() {
   const sh = state.sheet, meta = sh.meta; const v = sheetView();
   const buch = meta.paper === 'buch'; const a5 = meta.paper === 'a5x2' || buch; const q = meta.paper === 'a4q'; AVAIL = (GEO[a5 ? 'a5' : q ? 'a4q' : 'a4'].avail - (BOT_GAP[a5 ? 'a5' : 'a4'][meta.botGap] ?? BOT_GAP[a5 ? 'a5' : 'a4'][''])) * MMPX;
-  const mp = $('#measure'); setAccent(mp, meta); mp.classList.toggle('a5', a5); mp.classList.toggle('a4q', q); ZL_MAP = {};
+  GAP = blkGapMM(meta) * MMPX; const bgap = blkGapMM(meta) + 'mm';
+  const mp = $('#measure'); setAccent(mp, meta); mp.style.setProperty('--bgap', bgap); mp.classList.toggle('a5', a5); mp.classList.toggle('a4q', q); ZL_MAP = {};
   const body = mp.querySelector('.pg-body'); body.innerHTML = '';
   const ctx = { m: 0, t: tnStart(sh.blocks), meta, body, acc: pageAcc(meta).c, bg: pageBg(meta), view: v, mt: matTags(sh.blocks.filter(b => blockVisible(b, v))) };
   const items = [];
@@ -12473,10 +12628,11 @@ function layout() {
     items.forEach(it => { if (!it.el || !it.el.classList.contains('ch-ip') || it.h <= lim) return;
       let f = parseFloat(getComputedStyle(it.el).fontSize) || 13; const f0 = f; while (it.h > lim && f > f0 * 0.5) { f *= 0.93; it.el.style.fontSize = f.toFixed(2) + 'px'; measure(it); } }); }
   const pages = paginate(items);
+  LAY = { avail: AVAIL, pages: pages.map(p => ({ used: p.used, brk: !!p.brk })) };
   SPLIT_MATS = new Set(); pages.forEach(p => p.list.forEach(pl => { if (!pl.whole && pl.it.type === 'material' && !(pl.s === 0 && pl.e === pl.it.atoms.length)) SPLIT_MATS.add(pl.it.el.dataset.bid); }));
   const tag = [v.lehrer ? 'Lehrerfassung' : '', v.grp !== 'all' ? grpName(meta, v.grp) : '', v.lvl !== 'all' ? LV[v.lvl].sym : ''].filter(Boolean).join(' · ');
   const out = pages.map((p, i) => {
-    const pg = document.createElement('div'); pg.className = 'page'; setAccent(pg, meta); pg.classList.toggle('a5', a5);
+    const pg = document.createElement('div'); pg.className = 'page'; setAccent(pg, meta); if (meta.blkGap) pg.style.setProperty('--bgap', bgap); pg.classList.toggle('a5', a5);
     if (isGS()) { const jg = gsJg(); pg.classList.add('gs'); pg.style.setProperty('--gsfs', (jg <= 2 ? 15 : jg <= 4 ? 13 : 12) + 'pt'); }
     if (q) { pg.classList.add('a4q'); pg.dataset.w = 297; pg.dataset.h = 210; } else { pg.dataset.w = 210; pg.dataset.h = 297; }
     const pb = document.createElement('div'); pb.className = 'pg-body'; pg.appendChild(pb);
@@ -12527,6 +12683,84 @@ function hyWords(root) {
 }
 function scheduleRender(ms = 220) { clearTimeout(renderTimer); renderTimer = setTimeout(renderPreview, ms); }
 let MAPPE_LOCK = false, EXTRA_FONTS = [];
+/* ================= Auf die Seite einpassen =================
+   Steht auf einer Seite nur noch ein kleiner Rest, bietet die Leiste über der Vorschau „Auf 1 Seite einpassen“ an, aber nur,
+   wenn es wirklich klappt. Die Stufen gehen von unauffällig zu spürbar; genommen wird die kleinste, die reicht.
+   Verändert werden normale Einstellungen der Bausteine, daher sehen PDF, Druck und Word gleich aus. */
+const BLK_GAP = { e: 2.5, w: 3.5, n: 5, m: 8 };
+const blkGapMM = m => BLK_GAP[m && m.blkGap] || 5;
+let LAY = null; // Füllstand der Seiten aus dem letzten Satz: { avail, pages: [{ used, brk }] }
+const FIT = { t: 0, key: '', plan: null, busy: false };
+const FIT_FS = ['S', 'M10', 'M', 'M11', 'L', 'XL', 'XXL', 'G16', 'G18', 'G20', 'G24'];
+// Kleiner als 9,5 pt (Oberstufe) bzw. 10 pt (Mittelstufe) wird nichts; in der Grundschule bleibt die Schrift, wie sie ist
+function fitFont(B) {
+  if (isGS()) return false; const lo = isSek2() ? 0 : 1; let any = false;
+  B.forEach(b => { const mat = b.type === 'material'; if (!mat && b.type !== 'tasks') return; const i = FIT_FS.indexOf(mat ? matFmt(b).size : FMT_SIZE[b.fs] ? b.fs : 'M'); if (i <= lo) return; any = true; const v = FIT_FS[i - 1]; if (mat) b.fmt = { ...(b.fmt || {}), size: v }; else if (v === 'M') delete b.fs; else b.fs = v; });
+  return any;
+}
+// Schreibplatz: Tabellenzeilen und Schreibflächen um den Anteil q niedriger, nie unter eine Schreibzeile
+function fitSpace(B, q) {
+  let any = false; const lo = h => Math.max(8, Math.round(h * q));
+  B.forEach(b => {
+    if (b.type === 'table') { const h = tbBaseMM(b); if (h > 9 && lo(h) < h) { b.rowHeight = 'eigen'; b.rowMM = lo(h); any = true; } if (b.rowEach && Array.isArray(b.rowH)) b.rowH = b.rowH.map(x => { const v = Number(x); if (!(v > 9) || lo(v) >= v) return x; any = true; return lo(v); }); }
+    else if (b.type === 'lines' && !isGS()) { const n = Math.max(1, Math.min(40, +b.count || 1)), v = Math.max(3, Math.floor(n * q)); if (v < n) { b.count = v; any = true; } }
+  });
+  return any;
+}
+const fitImg = (B, q) => { let any = false; B.forEach(b => { if (b.type !== 'image' || Array.isArray(b.lb) || !b.src) return; const w = +b.width || 80, v = Math.max(30, Math.round(w * q)); if (v < w) { b.width = v; any = true; } }); return any; };
+const FIT_STEPS = [
+  (m, B) => { let any = false; /* Kopf und Rand gelten für alle Arbeitsblätter der Stunde */ if (!(state.sheet.abs && state.sheet.abs.length > 1)) ['headGap', 'botGap'].forEach(k => { if ((m[k] || 'n') !== 'w') { m[k] = 'w'; any = true; } }); if (blkGapMM(m) > 3.5) { m.blkGap = 'w'; any = true; } return any; },
+  m => { if (blkGapMM(m) <= 2.5) return false; m.blkGap = 'e'; return true; },
+  (m, B) => fitFont(B), (m, B) => fitImg(B, .88), (m, B) => fitSpace(B, .88), (m, B) => fitFont(B), (m, B) => fitImg(B, .85),
+  (m, B) => { let any = false; if (!isGS()) B.forEach(b => { if (b.type === 'material' && matFmt(b).lh !== 'eng') { b.fmt = { ...(b.fmt || {}), lh: matFmt(b).lh === 'weit' ? 'normal' : 'eng' }; any = true; } }); return any; },
+  (m, B) => fitSpace(B, .85), (m, B) => fitFont(B)
+];
+const fitMake = lv => { const sh = state.sheet, c = { ...sh, meta: clone(sh.meta), blocks: clone(sh.blocks), zrefs: clone(sh.zrefs || []) }; for (let i = 0; i < lv; i++) FIT_STEPS[i](c.meta, c.blocks); return c; };
+// Ein Blatt probeweise setzen, ohne die Vorschau anzufassen
+function fitProbe(sh) {
+  const K = { sheet: state.sheet, book: state.bookPages, ZL_MAP, SPLIT_MATS, AVAIL, GAP, LAY };
+  try { state.sheet = sh; layout(); return LAY; } catch (err) { console.error(err); return null; } finally { state.sheet = K.sheet; state.bookPages = K.book; ZL_MAP = K.ZL_MAP; SPLIT_MATS = K.SPLIT_MATS; AVAIL = K.AVAIL; GAP = K.GAP; LAY = K.LAY; }
+}
+// Seite, auf der nur ein Rest steht, der von der Seite davor herüberläuft; sonst -1
+const fitRest = L => (L && L.pages.length > 1 ? L.pages.findIndex((p, i) => i > 0 && !p.brk && (i === L.pages.length - 1 || L.pages[i + 1].brk) && p.used > 0 && p.used <= L.avail * .4) : -1);
+// Kleinste Stufe, mit der eine Seite wegfällt: { lv, pages } oder null
+function fitPlan() {
+  if (!LAY) return null; const n = LAY.pages.length, ok = lv => { const L = fitProbe(fitMake(lv)); return !!L && L.pages.length < n; };
+  let lo = 0, hi = FIT_STEPS.length; if (!ok(hi)) return null;
+  while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (ok(mid)) hi = mid; else lo = mid; }
+  return { lv: hi, pages: n - 1 };
+}
+// Was sich ändert, in einem Satz
+function fitText(a, b) {
+  const T = [], ptOf = (x) => FMT_SIZE[x.type === 'material' ? matFmt(x).size : FMT_SIZE[x.fs] ? x.fs : 'M'], P = new Set(), sum = (S, f) => S.blocks.reduce((n, x) => n + f(x), 0), de = v => String(v).replace('.', ',');
+  a.blocks.forEach((x, i) => { if (x.type !== 'material' && x.type !== 'tasks') return; const p = ptOf(x), q = ptOf(b.blocks[i]); if (p !== q) P.add(`${de(q)} statt ${de(p)} pt`); });
+  if (['headGap', 'botGap', 'blkGap'].some(k => (a.meta[k] || 'n') !== (b.meta[k] || 'n'))) T.push('Abstände enger');
+  if (P.size) T.push('Schrift ' + (P.size === 1 ? [...P][0] : 'etwas kleiner'));
+  if (a.blocks.some((x, i) => x.type === 'image' && x.width !== b.blocks[i].width)) T.push('Bilder etwas kleiner');
+  if (a.blocks.some((x, i) => x.type === 'table' && (tbBaseMM(x) !== tbBaseMM(b.blocks[i]) || String(x.rowH || '') !== String(b.blocks[i].rowH || '')))) T.push('Tabellenzeilen niedriger');
+  const d = sum(a, x => (x.type === 'lines' ? +x.count || 1 : 0)) - sum(b, x => (x.type === 'lines' ? +x.count || 1 : 0)); if (d) T.push(d === 1 ? 'eine Schreibzeile weniger' : `${d} Schreibzeilen weniger`);
+  if (a.blocks.some((x, i) => x.type === 'material' && matFmt(x).lh !== matFmt(b.blocks[i]).lh)) T.push('Zeilenabstand enger');
+  return T.join(' · ');
+}
+const pagesWord = n => `${n} ${n === 1 ? 'Seite' : 'Seiten'}`;
+function fitGo() {
+  if (state.out !== 'blatt') return; if (IB.el) ibClose(true); histCommit(); clearTimeout(renderTimer); IB.flush = false; renderPreview();
+  if (!LAY) return; if (LAY.pages.length < 2) { toast('Das Blatt steht schon auf einer Seite.'); return; }
+  const p = fitPlan(); if (!p) { toast(`Auch eng gesetzt bleiben es ${pagesWord(LAY.pages.length)}. Hier hilft nur kürzen.`); return; }
+  const a = { meta: clone(state.sheet.meta), blocks: clone(state.sheet.blocks) }, c = fitMake(p.lv); state.sheet.meta = c.meta; state.sheet.blocks = c.blocks; const what = fitText(a, c);
+  changed(true); clearTimeout(renderTimer); renderPreview(); toast(`Passt jetzt auf ${pagesWord(p.pages)}. ${what}`, 'Rückgängig', histUndo);
+}
+// Nach dem Setzen: freien Platz zeigen und in einer ruhigen Sekunde prüfen, ob sich ein Rest einpassen lässt
+function fitUI() {
+  const bt = $('#btn-fit'); if (!bt) return; clearTimeout(FIT.t); const L = state.out === 'blatt' ? LAY : null, r = L && state.fassung !== 'lehrer' ? fitRest(L) : -1;
+  if (r < 0) { bt.hidden = true; FIT.key = ''; return; }
+  const key = histSig(state.sheet) + state.grp + state.lvl; if (key === FIT.key) { bt.hidden = !FIT.plan; return; } bt.hidden = true;
+  const run = () => { if (IB.el || BD.on || BD.busy || TBS.drag || state.out !== 'blatt' || !LAY) { FIT.t = setTimeout(run, 1200); return; } FIT.key = key; FIT.plan = fitPlan(); if (FIT.plan) { bt.hidden = false; bt.textContent = `Auf ${pagesWord(FIT.plan.pages)} einpassen`; bt.title = `Auf der letzten Seite steht nur ein kleiner Rest. Wird: ${fitText(state.sheet, fitMake(FIT.plan.lv))}`; } };
+  FIT.t = setTimeout(run, 900);
+}
+// „6 cm frei“ hinter der Seitenzahl
+function fitFree() { if (state.out !== 'blatt' || !LAY || !LAY.pages.length) return ''; const p = LAY.pages[LAY.pages.length - 1], cm = Math.floor((LAY.avail - p.used) / MMPX / 10); return cm >= 2 ? ` · ${cm} cm frei` : ''; }
+
 /* ================= Suche in den Materialien (Vorschau): Treffer markieren, mit Material und Zeile ================= */
 const MSR = { open: false, q: '', hits: [], cur: -1 };
 const msrNorm = s => s.toLocaleLowerCase('de').replace(/ß/g, 'ss');
@@ -12601,7 +12835,7 @@ function renderPreview0() {
     const host = $('#pages'); host.style.removeProperty('zoom'); let n = 0;
     try { if (state.out === 'vp') renderVPPreview(host); else n = renderPresPreview(host); } catch (err) { console.error(err); host.innerHTML = '<div class="pv-empty">Die Vorschau ließ sich nicht anzeigen.</div>'; }
     $('#pagecount').textContent = state.out === 'vp' ? 'Verlaufsplan' : `${n} ${n === 1 ? 'Folie' : 'Folien'} · 16:9`;
-    $('#pv-hint').hidden = true; renderOut(); return;
+    $('#pv-hint').hidden = true; renderOut(); fitUI(); return;
   }
   let out;
   try { out = state.out === 'tipps' ? layoutTipps() : state.out === 'karten' ? layoutKarten() : state.out === 'tafel' ? layoutTafel() : state.out === 'a3' || state.out === 'a4' ? layoutA3() : state.out === 'exit' ? layoutExit() : layout(); if (state.out === 'blatt' && zlSync()) out = layout(); } catch (err) { console.error(err); return; }
@@ -12622,6 +12856,7 @@ function renderPreview0() {
   const nB = state.bookPages || 0;
   $('#pagecount').textContent = buch ? `${nB} ${nB === 1 ? 'Seite' : 'Seiten'} auf ${out.length} ${out.length === 1 ? 'Blatt' : 'Blättern'} · A5 als Buch auf A4 quer`
     : `${cnt} ${cnt === 1 ? one : many}${kH ? ` auf ${out.length} ${out.length === 1 ? 'Blatt' : 'Blättern'}` : ''} · ${unit}`;
+  $('#pagecount').textContent += fitFree(); fitUI(); if (state.out === 'blatt') dcSync();
   if (state.out === 'karten') { const ov = document.querySelector('#editor [data-kkover]'); if (ov) ov.innerHTML = state.kkOver ? `<small class="gl-warn">${state.kkOver} ${state.kkOver === 1 ? 'Karte ist' : 'Karten sind'} für die feste Größe zu voll und ${state.kkOver === 1 ? 'wird' : 'werden'} kleiner gesetzt.</small>` : ''; }
   $('#pv-hint').hidden = true;
   renderOut(); applyScale(); host.style.minHeight = ''; if (scP && Math.abs(scP.scrollTop - top0) > 1) scP.scrollTop = top0; markSel(); markZl(); lbArrows(host); chatLines(host); bubScan(host);
@@ -13224,6 +13459,7 @@ function pruefList() {
     if (b.type === 'image' && !b.src) add(b.id, 'Ein Bild-Baustein hat noch kein Bild.');
     if (b.type === 'qr' && !String(b.url || '').trim()) add(b.id, 'Ein QR-Code hat noch keinen Link.');
   });
+  try { L.push(...dcOffen()); } catch (err) { console.error(err); }
   return L;
 }
 function pruefHTML() {
@@ -13469,6 +13705,7 @@ function seiteCard() {
       ${colors}
       <div class="f"><span>Papier</span><div class="seg sm" role="group" aria-label="Papier">${[['a4', 'A4'], ['a4q', 'A4 quer'], ['buch', 'A5 als Buch'], ['a5x2', 'A5 doppelt']].filter(([v]) => !isBasis() || v === 'a4' || v === 'a4q' || v === paper).map(([v, t]) => `<button type="button" data-act="paper" data-v="${v}" aria-pressed="${paper === v}">${t}</button>`).join('')}</div><small>${paper === 'buch' ? 'Zwei A5-Seiten nebeneinander auf A4 quer, wie ein aufgeschlagenes Buch.' : paper === 'a5x2' ? 'Dieselbe A5-Seite zweimal auf A4 quer, zum Schneiden.' : 'Normales A4 hoch.'}</small></div>
       ${allFsRow()}
+      <div class="f x-pro${m.blkGap && m.blkGap !== 'n' ? ' used' : ''}"><span>Abstand zwischen den Bausteinen</span><div class="seg sm" role="group" aria-label="Abstand zwischen den Bausteinen">${[['e', 'eng'], ['w', 'weniger'], ['n', 'normal'], ['m', 'mehr']].map(([v, t]) => `<button type="button" data-act="meta-set" data-f="blkGap" data-v="${v}" aria-pressed="${(BLK_GAP[m.blkGap] ? m.blkGap : 'n') === v}">${t}</button>`).join('')}</div></div>
       <div class="row x-pro${['m', 'l'].includes(m.headGap) || ['m', 'l'].includes(m.botGap) ? ' used' : ''}">${[['headGap', 'Abstand nach dem Kopf'], ['botGap', 'Rand unten']].map(([f, l]) => `<div class="f"><span>${l}</span><div class="seg sm" role="group" aria-label="${l}">${[['w', 'weniger'], ['n', 'normal'], ['m', 'mehr'], ['l', 'viel']].map(([v, t]) => `<button type="button" data-act="meta-set" data-f="${f}" data-v="${v}" aria-pressed="${((m[f] || 'n') === 'n' ? 'n' : m[f]) === v}">${t}</button>`).join('')}</div></div>`).join('')}</div>
       <div class="f x-pro${['2', '3'].includes(m.glCols) ? ' used' : ''}"><span>Worterklärungen unter dem Material</span><div class="seg sm" role="group" aria-label="Worterklärungen unter dem Material">${[['1', 'untereinander'], ['2', '2 Spalten'], ['3', '3 Spalten']].map(([v, t]) => `<button type="button" data-act="meta-set" data-f="glCols" data-v="${v}" aria-pressed="${(['2', '3'].includes(m.glCols) ? m.glCols : '1') === v}">${t}</button>`).join('')}</div></div>
       <div class="f x-pro${m.glHi === 'aus' ? ' used' : ''}"><span>Wörter mit Worterklärung</span><div class="seg sm" role="group" aria-label="Wörter mit Worterklärung">${[['fett', 'halbfett in Blattfarbe'], ['aus', 'nur Nummer']].map(([v, t]) => `<button type="button" data-act="meta-set" data-f="glHi" data-v="${v}" aria-pressed="${(m.glHi === 'aus' ? 'aus' : 'fett') === v}">${t}</button>`).join('')}</div></div>
@@ -13507,7 +13744,7 @@ function renderEditor(focusSel) {
     else {
       const cards = blocks.map((b, i) => (inArea(b, A) ? (A === 'blatt' ? insRow(i) : '') + cardHTML(b, i, num) : A === 'blatt' && b.type !== 'pagebreak' ? phRowHTML(b, num) : '')).join('');
       const none = A !== 'blatt' && !blocks.some(b => inArea(b, A));
-      body = fold + (state.sheet.abs && state.sheet.abs.length > 1 ? abBarHTML() : `<div class="ab-bar st-solo">${stZeitHTML()}</div>`) + intro + (A === 'blatt' ? metaCard() : '') + cards + (A === 'blatt' && state.out === 'blatt' ? pruefHTML() : '') + (none ? `<div class="flow-empty">${A === 'tafel' ? 'Noch kein Tafelbild in diesem Arbeitsblatt.' : 'Noch keine A3-Vorlage und kein Exit-Ticket in diesem Arbeitsblatt.'}</div>` : '') + bkHTML();
+      body = fold + (state.sheet.abs && state.sheet.abs.length > 1 ? abBarHTML() : `<div class="ab-bar st-solo">${stZeitHTML()}</div>`) + (A === 'blatt' ? rpStartHTML() : '') + intro + (A === 'blatt' ? metaCard() : '') + cards + (A === 'blatt' && state.out === 'blatt' ? pruefHTML() + dcHTML() : '') + (none ? `<div class="flow-empty">${A === 'tafel' ? 'Noch kein Tafelbild in diesem Arbeitsblatt.' : 'Noch keine A3-Vorlage und kein Exit-Ticket in diesem Arbeitsblatt.'}</div>` : '') + bkHTML();
     }
     ed.innerHTML = areaBarHTML() + body;
     { const ab = ed.querySelector('.area-bar'); if (ab && getComputedStyle(ab).position === 'sticky') ed.style.setProperty('--sm', ab.offsetHeight + 10 + 'px'); }
@@ -13522,7 +13759,7 @@ function renderEditor(focusSel) {
 function refreshSummaries() {
   const num = numbering(state.sheet);
   state.sheet.blocks.forEach(b => { const s = document.querySelector(`#editor [data-bid="${b.id}"] [data-sum]`); if (s) s.textContent = summary(b, num); const s2 = document.querySelector(`#editor [data-bid="${b.id}"] [data-sum2]`); if (s2) s2.textContent = sumDetail(b); const oc = document.querySelector(`#editor .ol-c[data-ob="${b.id}"] span`); if (oc) oc.textContent = olShort(b, num); });
-  clearTimeout(refreshSummaries.t); refreshSummaries.t = setTimeout(() => { const pf = document.querySelector('#editor .pfx'); if (pf && state.area === 'blatt') { const n = el(pruefHTML()); if (n) pf.replaceWith(n); else pf.remove(); } const warn = new Set(pruefList().filter(x => x.k === 'w').map(x => x.bid)); document.querySelectorAll('#editor .ol-c').forEach(c => c.classList.toggle('ol-warn', warn.has(c.dataset.ob))); }, 600);
+  dcSync();
   const ms = document.querySelector('#editor [data-bid="meta"] .sum'); const m = state.sheet.meta;
   if (ms) ms.textContent = (m.nr ? 'AB ' + m.nr + ' · ' : '') + (m.title || 'Ohne Titel');
   const tb = document.querySelector('#editor .ab-tab[aria-selected="true"] span'); if (tb) tb.textContent = plainText(m.title || '') || 'ohne Titel';
@@ -13536,14 +13773,14 @@ const TBM_IC = { insL: '<path d="M10 5v14M3 12h4M5 10v4"/><rect x="13" y="5" wid
   insU: '<path d="M5 10h14M12 3v4M10 5h4"/><rect x="5" y="13" width="14" height="8" rx="1.5"/>', insD: '<path d="M5 14h14M12 21v-4M10 19h4"/><rect x="5" y="3" width="14" height="8" rx="1.5"/>',
   mvL: '<path d="M15 6l-6 6 6 6"/>', mvR: '<path d="M9 6l6 6-6 6"/>', mvU: '<path d="M6 15l6-6 6 6"/>', mvD: '<path d="M6 9l6 6 6-6"/>', del: '<path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/>' };
 const tbmI = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${TBM_IC[k]}</svg>`;
-let TBM = null;
+let TBM = null, ED_PASTE = null;
 function tbmOpen(bid) { const b = state.sheet.blocks.find(x => x.id === bid && x.type === 'table'); if (!b) return; TBM = { bid }; state.sel = bid; if (typeof markSel === 'function') markSel(); tbmRender(); setTimeout(() => { const f = document.querySelector('#tbm .tbm-grid .rtx'); if (f) f.focus({ preventScroll: true }); }, 30); }
 function tbmClose() { TBM = null; const x = document.getElementById('tbm'); if (x) x.remove(); document.body.classList.remove('tbm-on'); }
 function tbmRender() {
   if (!TBM) return; const b = state.sheet && state.sheet.blocks.find(x => x.id === TBM.bid && x.type === 'table'); if (!b) return tbmClose();
   let box = document.getElementById('tbm');
   if (!box) { box = document.createElement('div'); box.id = 'tbm'; box.className = 'tbm-back'; document.body.appendChild(box); document.body.classList.add('tbm-on');
-    box.addEventListener('input', onInput); box.addEventListener('change', onChange);
+    box.addEventListener('input', onInput); box.addEventListener('change', onChange); box.addEventListener('paste', e => { if (ED_PASTE) ED_PASTE(e); });
     box.addEventListener('click', e => { if (e.target === box || e.target.closest('[data-tbm-x]')) { tbmClose(); return; } onClick(e); });
     box.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.querySelector('#rt-bar:not([hidden]) .open')) { e.preventDefault(); tbmClose(); } });
     // Spaltenbreite im Popup ziehen
@@ -13622,6 +13859,93 @@ function allFsSet(v) {
   (state.sheet.blocks || []).forEach(b => { if (b.type === 'material') b.fmt = { ...(b.fmt || {}), size: v }; else if (b.type === 'tasks') { if (v === 'M') delete b.fs; else b.fs = v; } });
   changed(true);
 }
+/* ================= Didaktischer Blick =================
+   Schaut wie eine Kollegin über das Blatt: Passen Verweise und Materialien zusammen, wie verteilen sich die
+   Anforderungsbereiche, reicht die Zeit, folgt eine Sicherung? Nichts davon hält auf. Echte Fehler (Verweise ins Leere)
+   stehen unter „Noch offen“, alles andere im eigenen Kasten und lässt sich mit × für dieses Blatt abhaken. */
+const DC_LET = 'MQD';
+// Aufgaben mit Nummer wie auf dem Blatt
+function dcTasks(blocks) {
+  let n = tnStart(blocks); const TN = {}, T = [];
+  blocks.forEach(b => { if (b.type !== 'tasks') return; n = tnAt(b, n, TN);
+    (b.items || []).forEach((it, i) => { let no = ''; if (!itFo(it) && !itRkN(it)) no = wxIdx(b, it) > 0 ? n + wxLet(b, it) : ++n + wxLet(b, it); const x = plainText(it.text || '').trim(); if (x) T.push({ b, it, i, no, x, lab: itFo(it) ? 'Der Auftrag auf der Folie' : itRkN(it) ? 'Die Raketenaufgabe' : 'Aufgabe ' + no, r: opsRange(detectOps(it.text)), ops: detectOps(it.text) }); }); });
+  return T;
+}
+// Genannte Materialien im Text: „M1“, „M1 und 2“, „M1–M3“
+function dcRefs(x) {
+  const N = `(?:und|oder|bis|\\+|/|–|-)`, RE = new RegExp(`(?<![\\p{L}\\d])([${DC_LET}])\\s?(\\d{1,2})(?!\\d)((?:\\s?(?:${N}\\s?(?:[${DC_LET}]\\s?)?|,\\s?[${DC_LET}]\\s?)\\d{1,2}(?!\\d|\\s\\p{Lu}))*)`, 'gu'), S = new Set(); let m;
+  while ((m = RE.exec(x))) { let L = m[1], a = +m[2]; S.add(L + a); const P = /(,|und|oder|bis|\+|\/|–|-)\s?([MQD])?\s?(\d{1,2})/g; let p; while ((p = P.exec(m[3] || ''))) { if (p[2]) L = p[2]; const z = +p[3]; if (/^(bis|–|-)$/.test(p[1]) && z > a && z - a < 15) for (let i = a + 1; i < z; i++) S.add(L + i); S.add(L + z); a = z; } }
+  return S;
+}
+const DC_ALLE = /(^|[^\p{L}])(Materialien|Quellen|Texte|Texten|Auszüge|Auszügen|Beispiele|Beispielen|Beiträge|Beiträgen|Gedichte|Gedichten|Bilder|Bildern|Abbildungen|beide|beiden|beider|jeweils|jeweilige|jeweiligen|verschiedenen?|(?:Ihr|dein|euer|eur)(?:en|em|e|es|er)? (?:Text|Material|Quelle|Auszug|Gedicht))(?![\p{L}])/iu;
+const dcTag = t => String(t || '').replace(/\s+/g, '');
+// Welche Materialien der Aufgaben-Text meint: über die Nummer oder über Wörter aus Titel und Autor
+function dcMeans(x, b, tag) {
+  if (dcRefs(x).has(dcTag(tag)) || dcTag(x).includes(dcTag(tag)) && !/^[MQD]\d+$/.test(dcTag(tag))) return true;
+  const t = plainText(matTitle(b) || '').match(/\p{Lu}[\p{L}-]{4,}/gu) || [], low = x.toLowerCase(); return t.some(w => low.includes(w.toLowerCase().replace(/(en|e|s|n)$/, '')));
+}
+// Verweise, die ins Leere gehen, und Materialien ohne Aufgabe (für alle, auch in „Basis“)
+function dcOffen() {
+  const sh = state.sheet, L = [], T = dcTasks(sh.blocks), tags = matTags(sh.blocks); if (!T.length) return L;
+  const all = new Set(stABs().flatMap(a => Object.values(matTags(a.blocks)).map(dcTag))), let1 = new Set([...all].map(t => t[0])); let1.add('M');
+  T.forEach(t => {
+    const buch = /\b(Buch|Lehrbuch|Schulbuch|Heft|Arbeitsheft|S\.\s?\d|Seite\s\d)/.test(t.x), miss = buch ? [] : [...dcRefs(t.x)].filter(r => let1.has(r[0]) && !all.has(r));
+    if (miss.length) L.push({ bid: t.b.id, k: 'w', t: `${t.lab} nennt ${miss.slice(0, 3).join(', ')}, das gibt es ${all.size ? 'hier nicht' : 'noch nicht'}.` });
+    // Zeilenangaben, die über das Ende des Materials hinausgehen
+    if (buch) return; const RE = /(?:([MQD])\s?(\d{1,2})[^.;\n\d]{0,14})?(?<!\p{L})[ZV]\.\s?(\d{1,3})(?:\s?[–-]\s?(\d{1,3}))?/gu, M = sh.blocks.filter(b => b.type === 'material' && tags[b.id]); let m;
+    while ((m = RE.exec(t.x))) { const b = m[1] ? M.find(q => dcTag(tags[q.id]) === m[1] + m[2]) : M.length === 1 && dcRefs(t.x).size <= 1 && !sh.blocks.some(q => q.type === 'chat') ? M[0] : null, Z = b && ZL_MAP[b.id]; if (!Z || !Z.lineOf.length) continue; const top = Math.max(...Z.lineOf), hi = Math.max(+m[3], +(m[4] || 0));
+      if (hi > top) { L.push({ bid: t.b.id, k: 'w', t: `${t.lab} verweist auf ${m[0].match(/[ZV]\.\s?[\d–\-\s]+/)[0].trim()}, ${tags[b.id]} hat aber nur ${top} ${b.form === 'gedicht' ? 'Verse' : 'Zeilen'}.` }); break; } }
+  });
+  // Material ohne Aufgabe: nur, wenn die Aufgaben ihre Materialien überhaupt benennen
+  const X = sh.blocks.filter(b => tags[b.id] && ['material', 'image', 'chat'].includes(b.type) && (b.type !== 'material' || String(b.text || '').trim()));
+  if (X.length > 1 && T.some(t => dcRefs(t.x).size) && !T.some(t => DC_ALLE.test(t.x))) X.forEach(b => {
+    if (T.some(t => dcMeans(t.x, b, tags[b.id]))) return; const i = sh.blocks.indexOf(b), nx = sh.blocks.slice(i + 1).find(q => q.type === 'tasks'); if (nx && !T.some(t => t.b === nx && dcRefs(t.x).size)) return;
+    L.push({ bid: b.id, k: 'n', t: `${tags[b.id]} kommt in keiner Aufgabe vor.` });
+  });
+  return L;
+}
+// Aufgaben, die ein Urteil verlangen (Gestalten und Entwerfen dürfen auch am Anfang stehen)
+const DC_URT = new Set(['beurteilen', 'bewerten', 'Stellung nehmen', 'erörtern', 'diskutieren', 'abwägen', 'überprüfen']), dcUrt = t => t.ops.some(o => DC_URT.has(o.op));
+const dcOff = () => { const o = state.sheet.meta.dcOk; return Array.isArray(o) ? o : []; };
+function dcData() {
+  const sh = state.sheet, m = sh.meta, T = dcTasks(sh.blocks), S = T.filter(t => t.no), H = [], gs = isGS(), sek2 = isSek2(), kl = m.mode === 'klausur', add = (key, bid, t, act) => H.push({ key, bid, t, act }), A = S.filter(t => t.r);
+  let zeit = null; if (!kl) try { const R = vpRows(); if (R.total) zeit = { total: R.total, len: R.len }; } catch {}
+  if (zeit && zeit.total > zeit.len) add('zeit', S[0] ? S[0].b.id : 'meta', `Verplant sind ${zeit.total} von ${zeit.len} Minuten, also ${zeit.total - zeit.len} zu viel.`);
+  // Lesezeit: so viele Wörter je Minute beim gründlichen ersten Lesen
+  const tags = matTags(sh.blocks), M = sh.blocks.filter(b => b.type === 'material' && b.form !== 'gedicht' && String(b.text || '').trim()), wpm = sek2 ? 180 : gs ? 80 : 140, seen = new Set(), wc = b => (plainText(b.text).match(/\S+/g) || []).length;
+  sh.blocks.forEach(b => { if (b.type !== 'tasks') return; const min = itMin(b) || (b.items || []).reduce((n, it) => n + itMin(it), 0), Tb = T.filter(t => t.b === b); if (!Tb.length) return;
+    const neu = M.filter(q => !seen.has(q.id) && (M.length === 1 || Tb.some(t => dcMeans(t.x, q, tags[q.id])))); neu.forEach(q => seen.add(q.id)); if (!min || !neu.length) return; const W = neu.reduce((n, q) => n + wc(q), 0), lese = Math.round(W / wpm);
+    if (lese >= 3 && lese > min * .6) add('lesen:' + b.id, b.id, `${neu.map(q => tags[q.id]).join(' und ')}: ${W} Wörter, allein das Lesen dauert etwa ${lese} Minuten. Eingeplant sind für ${Tb.length > 1 ? 'die Aufgaben' : Tb[0].lab} ${min}.`); });
+  if (!kl && sh.blocks.some((b, i) => sichNeed(sh.blocks, i))) add('sich', '', 'Nach der Arbeitsphase fehlt noch eine Sicherung.', ['sich-fill', 'ergänzen']);
+  if (!gs) {
+    const lo = t => t.r[0], hi = t => t.r[1];
+    if (A.length > 2 && A.every(t => lo(t) <= 1 && hi(t) <= 2)) add('afb1', A[A.length - 1].b.id, `Die Aufgaben bleiben ${A.every(t => hi(t) <= 1) ? '' : 'weitgehend '}im AFB I. Eine Aufgabe zum Erläutern oder Deuten könnte darauf aufbauen.`);
+    else if (sek2 && !kl && A.length > 2 && A.every(t => hi(t) <= 2)) add('afb3', A[A.length - 1].b.id, 'Bisher kein AFB III. Soll am Ende ein Urteil oder eine Gestaltung stehen?');
+    if (A.length > 1 && S[0] === A[0] && dcUrt(A[0]) && itPh(A[0].it) !== 'ein' && itPh(A[0].b) !== 'ein') add('afbein', A[0].b.id, `${A[0].lab} verlangt gleich ein Urteil. Ein Schritt davor, etwa zusammenfassen, sichert das Verständnis.`);
+    A.slice(1).some((t, i) => { const p = A[i]; if (!dcUrt(p) || lo(t) > 1 || hi(t) > 2 || wahlB(t.b) || t.b.par || p.b.par) return false; add('afbab', t.b.id, `Nach dem Urteil in ${p.lab} geht es mit AFB I weiter. Passt die Reihenfolge?`); return true; });
+    const oh = S.filter(t => !t.ops.length); if (oh.length && A.length) add('op', oh[0].b.id, `Kein Operator erkannt: ${oh.length === 1 ? oh[0].lab : 'Aufgaben ' + oh.map(t => t.no).join(', ')}.`);
+    const viel = S.find(t => t.ops.length > 2); if (viel) add('viel:' + viel.b.id, viel.b.id, `${viel.lab} verlangt ${viel.ops.length} Schritte auf einmal (${viel.ops.map(o => o.op).join(', ')}). Zwei Aufgaben wären übersichtlicher.`);
+  }
+  const Z = S.filter(t => SOZ[t.it.soz]); if (!kl && Z.length > 2 && Z.every(t => t.it.soz === 'ea')) add('ea', Z[Z.length - 1].b.id, 'Alles in Einzelarbeit. Soll es vor der Sicherung einen Austausch zu zweit geben?');
+  if (fachLang() === 'de') M.forEach(b => { if ((b.glossary || []).length) return; const r = readStats(b); if (r && r.lix >= (sek2 ? 62 : 52)) add('lix:' + b.id, b.id, `${tags[b.id] || 'Das Material'} ist sehr anspruchsvoll (LIX ${r.lix}) und hat noch keine Worterklärungen.`); });
+  if (!gs && !kl && A.length > 2 && !S.some(t => tipsOf(t.it).length)) { const t = A.find(q => q.r[0] >= 2 && q.r[1] >= 3); if (t) add('tipps', t.b.id, `Zu ${t.lab} (${t.ops[0].op}) gibt es noch keine Tipps.`); }
+  const off = dcOff(); return { S, zeit, H: H.filter(h => !off.includes(h.key)), off: H.filter(h => off.includes(h.key)).length };
+}
+function dcHTML() {
+  if (isBasis() || !state.sheet.blocks.length) return ''; let d; try { d = dcData(); } catch (err) { console.error(err); return ''; } const { S, zeit, H, off } = d, gs = isGS(); if (!H.length && !off && (S.length < 2 || gs) && !zeit) return '';
+  const afb = !gs && S.length ? `<div class="dc-r"><span>Anforderung</span><div class="dc-afb">${S.map(t => `<button type="button" data-act="ol-go" data-ob="${t.b.id}" class="a${t.r ? t.r[1] : 0}" title="${esc(t.lab + ': ' + (t.ops.map(o => o.op).join(', ') || 'kein Operator erkannt'))}"><small>${t.no}</small><b>${t.r ? afbLabel(t.r) : '?'}</b></button>`).join('')}</div></div>` : '';
+  const p = zeit ? Math.min(100, zeit.total / zeit.len * 100) : 0, tm = zeit ? `<div class="dc-r"><span>Zeit</span><div class="dc-t${zeit.total > zeit.len ? ' zu' : ''}"><i style="width:${p.toFixed(0)}%"></i></div><em>${zeit.total} von ${zeit.len} Min.</em></div>` : '';
+  return `<div class="pfx dcx"><h4>Didaktischer Blick${H.length ? ` <em>${H.length}</em>` : ''}</h4>${afb}${tm}${H.length ? `<ul>${H.map(h => `<li class="n"><button type="button" data-act="ol-go" data-ob="${h.bid}"${h.bid ? '' : ' disabled'}><i></i><span>${esc(h.t)}</span></button>${h.act ? `<button type="button" class="dc-a" data-act="${h.act[0]}">${h.act[1]}</button>` : ''}<button type="button" class="dc-x" data-act="dc-ok" data-key="${esc(h.key)}" title="Passt so: auf diesem Blatt nicht mehr zeigen" aria-label="Hinweis ausblenden">×</button></li>`).join('')}</ul>` : ''}${off ? `<button type="button" class="link dc-all" data-act="dc-reset">${off === 1 ? 'Ein Hinweis' : off + ' Hinweise'} ausgeblendet · wieder zeigen</button>` : ''}</div>`;
+}
+// Offene Punkte und Hinweise kurz nach dem Tippen oder Setzen auffrischen, ohne die Karten anzufassen
+function dcSync() {
+  clearTimeout(dcSync.t); dcSync.t = setTimeout(() => {
+    const pf = document.querySelector('#editor .pfx:not(.dcx)'), swap = (o, h) => { const n = h && el(h); if (o && n) { if (o.outerHTML !== n.outerHTML) o.replaceWith(n); else return o; } else if (o) o.remove(); return n; };
+    if (pf && state.area === 'blatt' && !pf.contains(document.activeElement)) { const n = swap(pf, pruefHTML()), dc = document.querySelector('#editor .dcx'); if (!dc || !dc.contains(document.activeElement)) { const d = swap(dc, dcHTML()); if (!dc && d && n) n.after(d); } }
+    const warn = new Set(pruefList().filter(x => x.k === 'w').map(x => x.bid)); document.querySelectorAll('#editor .ol-c').forEach(c => c.classList.toggle('ol-warn', warn.has(c.dataset.ob)));
+  }, 600);
+}
+
 /* ---------- Änderungen ---------- */
 function target(bid) { return bid === 'meta' || bid === 'seite' || bid === 'stunde' ? state.sheet.meta : bid === 'karten' ? state.sheet : state.sheet.blocks.find(b => b.id === bid); }
 function setPath(obj, path, v) { const ks = path.split('.'); let o = obj; for (let i = 0; i < ks.length - 1; i++) { if (o[ks[i]] == null || typeof o[ks[i]] !== 'object') o[ks[i]] = {}; o = o[ks[i]]; } o[ks[ks.length - 1]] = v; }
@@ -13771,6 +14095,9 @@ function onClick(e) {
     case 'pr-trans': if (PR_VT[a.dataset.v] && ADM.is) { state.prefs.trans = a.dataset.v; savePrefs(); renderEditor(); } return;
     case 'tm-show': if (TM_SHOW[a.dataset.v]) { state.prefs.tmShow = a.dataset.v; savePrefs(); renderEditor(); } return;
     case 'tm-size': if (TM_SIZES[a.dataset.v]) { state.prefs.tmSize = a.dataset.v; savePrefs(); tmApply(); renderEditor(); } return;
+    case 'rp-open': rpOpen(a.dataset.fid); return;
+    case 'dc-ok': state.sheet.meta.dcOk = [...new Set([...dcOff(), a.dataset.key])]; changed(true); return;
+    case 'dc-reset': delete state.sheet.meta.dcOk; changed(true); return;
     case 'sich-fill': if (!sichFill()) toast('Nach jeder Erarbeitung, Vertiefung und jedem Transfer folgt schon eine Sicherung. (Gezählt werden Bausteine mit eingetragener Phase.)'); return;
     case 'zt-add': { const sch = a.dataset.sch; zeitenSet(sch, [...zeitenOf(sch), { id: 'z' + uid(), l: '', s: '', e: '' }]); renderEditor(); const r = [...document.querySelectorAll('#editor .zt-row input[data-zt$="|l"]')].filter(x => x.dataset.zt.startsWith(sch + '|')).pop(); if (r) r.focus(); return; }
     case 'zt-del': { const sch = a.dataset.sch; zeitenSet(sch, zeitenOf(sch).filter((_, i) => i !== +a.dataset.i)); renderEditor(); return; }
@@ -13985,7 +14312,7 @@ function onClick(e) {
     case 'dz-more': state.dzMore = !(state.dzMore || !!DESIGNS[designOf(state.sheet.meta)].more); renderEditor(); return;
     case 'blk-stil': b.stil = a.dataset.v; changed(true); return;
     case 'all-fs': allFsSet(a.dataset.v); return;
-    case 'meta-set': { const mm = state.sheet.meta; const f = a.dataset.f; if (f === 'headGap' || f === 'botGap') { mm[f] = a.dataset.v || 'n'; changed(true); } else if (f === 'glHi' || f === 'glCols') { mm[f] = a.dataset.v; changed(true); } return; }
+    case 'meta-set': { const mm = state.sheet.meta; const f = a.dataset.f; if (f === 'blkGap') { if (a.dataset.v === 'n') delete mm.blkGap; else mm.blkGap = a.dataset.v; changed(true); } else if (f === 'headGap' || f === 'botGap') { mm[f] = a.dataset.v || 'n'; changed(true); } else if (f === 'glHi' || f === 'glCols') { mm[f] = a.dataset.v; changed(true); } return; }
     case 'tb-mode': if (!state.tbPaint) state.tbPaint = {};
       if (a.dataset.v === 'farbe') { state.tbPaint[bid] = state.tbPaint[bid] || 'gelb'; state.tbEh.delete(bid); renderEditor(); return; }
       delete state.tbPaint[bid]; if (a.dataset.v) { state.tbEh.add(bid); if (state.fassung !== 'lehrer') { state.fassung = 'lehrer'; renderOut(); toast('Vorschau zeigt jetzt die Lehrerfassung'); } } else state.tbEh.delete(bid); renderEditor(); scheduleRender(); return;
@@ -14951,7 +15278,7 @@ function homeRenderNow() {
           <div class="hm-hero-a"><button type="button" class="btn hm-cta" data-hm="new" data-k="${esc(state.klasse)}">${hmI('plus')}Neue Stunde in ${esc(KL(state.klasse).label)}</button>${cur ? `<button type="button" class="btn hm-ghost" data-hm="x">${hmI('go')}Weiterarbeiten</button>` : ''}${canShare() ? `<button type="button" class="btn hm-ghost" data-hm="shared">${hmI('share')}Geteilte Stunden${state.shared ? ` <span class="hm-cnt">${sharedVis().filter(x => !x.mine).length}</span>` : ''}${nNew ? ` <span class="hm-new">${nNew} neu</span>` : ''}</button>` : ''}</div></div>
         ${isBasis() ? '' : giveH('hm-give-hero')}
       </section>
-      <section class="hm-sec" aria-labelledby="hm-kt"><div class="hm-sec-h"><h2 id="hm-kt">Fächer und Klassen</h2><button type="button" class="link" data-hm="klassen">Klassen bearbeiten</button></div>
+      ${rpHomeHTML()}<section class="hm-sec" aria-labelledby="hm-kt"><div class="hm-sec-h"><h2 id="hm-kt">Fächer und Klassen</h2><button type="button" class="link" data-hm="klassen">Klassen bearbeiten</button></div>
         ${fachs.map(f => `<div class="hm-fach"><h3>${esc((FAECHER[f] || FAECHER.deutsch).label)}</h3><div class="hm-kls">${KLASSEN.filter(k => (k.fach || 'deutsch') === f).map(klCard).join('')}</div></div>`).join('')}
       </section>
       <div class="hm-cols">
@@ -14988,6 +15315,7 @@ async function homeClick(e) {
   if (k === 'forum') { homeClose(); forumOpen(); return; }
   if (k === 'forum-t') { homeClose(); forumOpen('thread', a.dataset.id); return; }
   if (k === 'forum-new') { homeClose(); forumOpen().then(() => { FO.view = 'new'; FO.draft = {}; foRender(); }); return; }
+  if (k === 'rp') { rpOpen(a.dataset.fid); return; }
   if (k === 'klassen') { homeClose(); openKlassen(false); return; }
   if (k === 'login') { homeClose(); const b = $('#btn-login'); if (b) b.click(); return; }
   if (k === 'take') { hmS.busy = a.dataset.sid; homeRender(); await shareTake(a.dataset.sid); hmS.busy = ''; homeClose(); return; }
@@ -15079,7 +15407,7 @@ function pvShow(n) {
   const ord = pvOrder(); const k = ord.findIndex(([x]) => x.id === bid);
   if (PVT.bid !== bid) {
     const dzB = DZ_TYPES.has(b.type) ? `<button type="button" data-pv="dz" class="${state.dz && state.dz.k === 'block' && state.dz.bid === bid ? 'on' : ''}" title="Gestaltung: ${b.type === 'material' ? 'Schrift, Größe, Zeilenabstand, Einzug, Rand' : 'Stil'}">${pvI('dz')}</button>` : '';
-    const extra = dzB + (b.type === 'table' ? `<button type="button" data-pv="tbm" title="Tabelle groß bearbeiten (Doppelklick)"><svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button>` : '') + (PRES_OPT.has(b.type) ? `<button type="button" data-pv="pres-tg" class="${presOn(b) ? 'on' : ''}" aria-pressed="${presOn(b)}" title="${presOn(b) ? 'Steht auf einer Folie · klicken zum Entfernen' : 'Auf die Folie'}">${pvI('fol')}</button>` : '')
+    const extra = dzB + (b.type === 'table' ? `<button type="button" data-pv="tbm" title="Tabelle groß bearbeiten"><svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button>` : '') + (PRES_OPT.has(b.type) ? `<button type="button" data-pv="pres-tg" class="${presOn(b) ? 'on' : ''}" aria-pressed="${presOn(b)}" title="${presOn(b) ? 'Steht auf einer Folie · klicken zum Entfernen' : 'Auf die Folie'}">${pvI('fol')}</button>` : '')
       + (b.type === 'material' ? `<button type="button" data-pv="gm" title="Glossieren: Wörter und Phrasen nacheinander erklären" aria-label="Glossieren"><svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round"><path d="M4 19V6a2 2 0 0 1 2-2h12v13H6a2 2 0 0 0-2 2Zm0 0a2 2 0 0 0 2 2h12"/><path d="M9 8.5h5M9 12h3"/></svg></button>` : '')
       + (b.type === 'tasks' ? `<button type="button" data-pv="res-tg" class="${isRes(b) ? 'on' : ''}" aria-pressed="${isRes(b)}" title="${isRes(b) ? 'Ist Reserve · klicken, um sie wieder normal zu zählen' : 'Als Reserve: auf den Folien, nicht in der Phasenleiste und nicht in der Stundenzeit'}">${pvI('res')}</button>` : '');
     if (PVT.qx == null) { try { PVT.qx = localStorage.getItem('abw.pvqx') === '1'; } catch { PVT.qx = false; } }
@@ -15156,7 +15484,7 @@ function pvInit() {
    ruht der Neuaufbau der Vorschau (IB.pend); danach wird einmal neu gesetzt. Läuft gerade ein Mausklick,
    wartet der Neuaufbau, bis der Klick angekommen ist – sonst verschwände das angeklickte Ziel. */
 const IB = { el: null, n: null, bid: '', k: '', sheet: null, old: null, dirty: false, pend: false, fresh: null, down: false, flush: false, mat: false, grow: null, dbl: null, wi: -1 };
-const IB_PH = { 'title': 'Titel', 'topic': 'Thema', 'text': 'Text' };
+const IB_PH = { 'title': 'Titel', 'topic': 'Thema', 'text': 'Text', 'source': 'Quelle', 'author': 'Quelle', 'caption': 'Bildunterschrift' };
 const ibOK = () => state.out === 'blatt' && !MAPPE_LOCK && !DG_VIEW && !state.gapEdit && !hmS.open && !window.matchMedia('(max-width: 899px)').matches;
 const ibGet = (o, k) => k.split('.').reduce((x, y) => (x == null ? x : x[y]), o);
 // Dieselbe Stelle kann mehrfach auf dem Blatt stehen (A5 zweimal, Fortsetzung auf der nächsten Seite): ord wählt die angeklickte
@@ -15222,20 +15550,22 @@ function ibHi() {
 function ibOpen(bid, k, at) {
   if (IB.el) ibClose(true); if (IB.flush) ibFlush();
   const b = target(bid), n = b && ibFind(bid, k, at && at.ord); if (!n) return false;
-  const mat = n.dataset.ibm === 'mat', poem = mat && b.form === 'gedicht'; const v = String(ibGet(b, k) ?? ''), rich = mat || n.dataset.ibm === 'full', mode = mat ? 'inline' : 'full';
-  const e = document.createElement('div'); e.className = 'ib-ed' + (rich ? ' rtx rtx-' + mode : '') + (mat ? ' ib-mat' : '') + (v.trim() ? '' : ' is-empty');
+  const ibm = n.dataset.ibm, cell = tbKey(k) && b.type === 'table' ? tbKey(k) : null; if (cell && cell.kind === 'eh') tbEhGrid(b);
+  const mat = ibm === 'mat', poem = mat && b.form === 'gedicht'; const v = String(ibGet(b, k) ?? ''), rich = mat || ibm === 'full' || !!cell, mode = mat || ibm === 'eh' ? 'inline' : cell ? 'line' : 'full';
+  const e = document.createElement('div'); e.className = 'ib-ed' + (rich ? ' rtx rtx-' + mode : '') + (mat ? ' ib-mat' : '') + (cell ? ' ib-cell' : '') + (v.trim() ? '' : ' is-empty');
   e.setAttribute('role', 'textbox'); e.setAttribute('spellcheck', 'true'); e.dataset.k = k;
   const task = /^items\.\d+\.text$/.test(k);
-  e.dataset.ph = task ? 'Aufgabe schreiben · Enter = nächste Aufgabe' : IB_PH[k] || (/^glossary\./.test(k) ? 'Erklärung' : 'Text'); if (mat) e.dataset.ph = poem ? 'Gedicht schreiben oder einfügen' : 'Text schreiben oder einfügen';
-  e.setAttribute('aria-label', task ? 'Aufgabe auf dem Blatt bearbeiten' : e.dataset.ph + ' auf dem Blatt bearbeiten');
+  e.dataset.ph = task ? 'Aufgabe schreiben · Enter = nächste Aufgabe' : IB_PH[k] || (/^glossary\./.test(k) ? 'Erklärung' : 'Text'); if (cell) e.dataset.ph = cell.kind === 'cols' ? 'Kopf ' + (cell.c + 1) : cell.kind === 'eh' ? 'Erwartung' : ''; if (mat) e.dataset.ph = poem ? 'Gedicht schreiben oder einfügen' : 'Text schreiben oder einfügen';
+  e.setAttribute('aria-label', cell ? (cell.kind === 'cols' ? `Spaltenkopf ${cell.c + 1}` : `${cell.kind === 'eh' ? 'Erwartung ' : ''}Zeile ${cell.r + 1}, Spalte ${cell.c + 1}`) : task ? 'Aufgabe auf dem Blatt bearbeiten' : e.dataset.ph + ' auf dem Blatt bearbeiten');
   if (rich) { e.setAttribute('contenteditable', 'true'); e.setAttribute('aria-multiline', 'true'); e.dataset.rt = mode; if (mat && !poem) e.dataset.hd = '1'; e.innerHTML = richHTML(v, mode, mat && !poem); }
   else { e.setAttribute('contenteditable', 'plaintext-only'); if (e.contentEditable !== 'plaintext-only') e.setAttribute('contenteditable', 'true'); e.textContent = v; }
-  IB.old = [...n.childNodes]; const keep = IB.old.filter(x => x.nodeType === 1 && (x.classList.contains('notes') || mat && !x.matches('.ln,.mcol')));
+  if (cell) IB.rowH = n.closest('tr').offsetHeight;
+  IB.old = [...n.childNodes]; const keep = IB.old.filter(x => x.nodeType === 1 && (x.classList.contains('notes') || mat && !x.matches('.ln,.mcol') || cell && ibm === 'line' && x.classList.contains('tb-eh')));
   if (mat) { const L = IB.old.filter(x => x.nodeType === 1 && x.matches('.ln,.mcol')), i = L.length ? IB.old.indexOf(L[0]) : 0; n.replaceChildren(...IB.old.slice(0, i).filter(x => keep.includes(x)), e, ...IB.old.slice(i).filter(x => keep.includes(x))); }
-  else n.replaceChildren(e, ...keep);
+  else { if (cell && !keep.length && n.nodeName !== 'DIV') e.style.minHeight = n.clientHeight + 'px'; n.replaceChildren(e, ...keep); }
   n.classList.add('ib-on');
   Object.assign(IB, { el: e, n, bid, k, sheet: state.sheet, dirty: false, pend: false, fresh: null, mat, grow: mat ? ibGrow(n, bid) : null, keep: null });
-  if (mat) ibMark(e); ibHi(); pvHide(); if (IB.grow) IB.grow.fit(); e.focus({ preventScroll: true });
+  if (mat) ibMark(e); ibHi(); pvHide(); tbBar(); if (IB.grow) IB.grow.fit(); e.focus({ preventScroll: true });
   if (k === 'title' && bid === 'meta' && /^(Neues Arbeitsblatt|Ohne Titel|Arbeitsblatt \d+)$/.test(v.trim())) { const r = document.createRange(); r.selectNodeContents(e); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return true; }
   if (mat) {
     const q = at && at.wi >= 0 ? ibCaretWord(e, wRank(bid, at.wi), at.off || 0) : null, sc = $('#preview-scroll');
@@ -15243,6 +15573,7 @@ function ibOpen(bid, k, at) {
     ibMark(e); const y = ibCaretY(); if (y != null) { if (q && at.wy != null) sc.scrollTop += y - at.wy; else if (!at) sc.scrollTop += Math.max(0, y - sc.getBoundingClientRect().bottom + 60); }
     ibHint(); return true;
   }
+  if (at && at.x == null) { rtCaretEnd(e); if (at.start) getSelection().collapse(e, 0); n.scrollIntoView({ block: 'nearest' }); tbBarPos(); return true; }
   let r = null; if (at && document.caretRangeFromPoint) r = document.caretRangeFromPoint(at.x, at.y);
   if (r && e.contains(r.startContainer)) { const s = getSelection(); s.removeAllRanges(); s.addRange(r); } else rtCaretEnd(e);
   if (!at) e.scrollIntoView({ block: 'nearest' });
@@ -15252,7 +15583,7 @@ function ibOpen(bid, k, at) {
 function ibHint() { const e = IB.el; setTimeout(() => { if (IB.el !== e) return; try { const n = +(localStorage.getItem('abw.ibhint') || 0); if (n < 2) { localStorage.setItem('abw.ibhint', String(n + 1)); toast('Wort oder Phrase erklären: markieren, dann „Erklären“.'); } } catch {} }, 1200); }
 function ibInput() {
   const e = IB.el; if (!e) return; const b = target(IB.bid); if (!b || IB.sheet !== state.sheet) return;
-  const v = ibRead(e); e.classList.toggle('is-empty', !v.trim()); if (IB.k === 'text' && (b.type === 'material' || b.type === 'info')) glTrack(b, b.text, v); setPath(b, IB.k, v); IB.dirty = true; if (IB.mat) ibMark(e); ibHi();
+  const v = ibRead(e); e.classList.toggle('is-empty', !v.trim()); if (IB.k === 'text' && (b.type === 'material' || b.type === 'info')) glTrack(b, b.text, v); setPath(b, IB.k, v); IB.dirty = true; if (IB.mat) ibMark(e); ibHi(); if (IB.el.classList.contains('ib-cell')) tbBarPos();
   // Das Feld links schreibt mit
   const f = document.querySelector(`#editor [data-bid="${IB.bid}"] [data-k="${IB.k}"]`);
   if (f) { if (f.classList.contains('rtx')) { f.innerHTML = e.innerHTML; f.classList.toggle('is-empty', !v.trim()); } else if ('value' in f) f.value = v; }
@@ -15266,8 +15597,9 @@ function ibClose(quiet) {
     if (it && IB.fresh === it && !String(it.text || '').trim() && b.items.length > 1) { b.items.splice(+m[1], 1); need = true; changed(false); }
     else if (it && IB.dirty && taskShort(it)) changed(false);
   }
+  if (TBS.head && b && same) { TBS.head = null; need = true; } if (TBS.stale) { TBS.stale = false; need = true; }
   const { n, old, grow, mat, bid } = IB, kp = mat && same && e.isConnected ? { bid, rank: ibCaretRank(e) ?? 0, y: ibCaretY() } : null;
-  Object.assign(IB, { el: null, n: null, old: null, fresh: null, dirty: false, pend: false, mat: false, grow: null }); ibHi();
+  Object.assign(IB, { el: null, n: null, old: null, fresh: null, dirty: false, pend: false, mat: false, grow: null }); ibHi(); tbBar();
   if (hist.timer) histCommit();
   if (!need) { if (n && n.isConnected) { n.replaceChildren(...old); n.classList.remove('ib-on'); if (grow) grow.undo(); if (kp) ibKeep(kp); } return; }
   IB.keep = kp; if (grow) grow.fit();
@@ -15371,7 +15703,7 @@ function ibSel() {
 }
 function ibExplain(o) { if (!o || !o.term) return; const { bid, term, n, rect } = o; ibClose(true); if (IB.flush) ibFlush(); openGlossAt(bid, term, n, rect); }
 function ibKeys(e) {
-  if (!IB.el || !IB.el.contains(e.target)) return; if (taskKeys(e)) return;
+  if (!IB.el || !IB.el.contains(e.target)) return; if (taskKeys(e) || tbKeys(e)) return;
   if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); ibClose(); return; }
   const plain = !IB.el.classList.contains('rtx');
   if (e.key === 'Tab' || (e.key === 'Enter' && plain && !e.isComposing)) {
@@ -15696,6 +16028,167 @@ function bdInit() {
   document.addEventListener('pointerup', () => { if (!BD.busy) bdEnd(true); }); document.addEventListener('pointercancel', () => { if (!BD.busy) bdEnd(false); }); window.addEventListener('blur', () => { if (!BD.busy) bdEnd(false); });
   document.addEventListener('keydown', e => { if (BD.on && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); bdEnd(false); } }, true);
 }
+/* ================= Tabellen direkt auf dem Blatt =================
+   Klick in eine Zelle schreibt, Tab und Pfeiltasten springen weiter, Enter geht nach unten. Tab in der letzten Zelle
+   legt eine Zeile an. Spaltengrenzen und Zeilenränder lassen sich ziehen, eingefügte Tabellen und Listen füllen die Zellen.
+   In der Lehrerfassung schreibt eine leere Zelle in die Erwartung, denn der Schülertext bleibt dort ja leer.
+   TBS.head: Kopfzeile zeigen, obwohl sie noch leer ist (nur solange darin geschrieben wird). */
+const TBS = { head: null, drag: null, stale: false };
+// Zellen für das Blatt (039)
+const tbTH = (b, i) => `<th data-rc="-1.${i}" data-ib="cols.${i}" data-ibm="line"${tbCk(b, i) ? ' class="ckc"' : ''}${tbBg(b, 'h', i) ? ` style="background:${tbBg(b, 'h', i)}"` : ''}>${ckCellHTML(b.cols[i])}</th>`;
+function tbTD(b, ri, i, lv) {
+  const h = tbRowMM(b, ri), N = tbLines(h), c = b.rows[ri][i] || '', eh = lv ? tbEh(b, ri, i) : [], leer = !String(c).trim(), ckc = tbCk(b, i);
+  const rc = ` data-rc="${ri}.${i}"`, st = ` style="height:${h}mm${tbBg(b, ri, i) ? `;background:${tbBg(b, ri, i)}` : ''}"`;
+  if (ckc && !eh.length && leer) return `<td class="ckc"${rc}${st}>${CK_SVG(false)}</td>`;
+  const k = lv && leer ? 'eh' : 'rows', ehH = eh.length ? `<div class="tb-eh"${leer ? '' : ` data-ib="eh.${ri}.${i}" data-ibm="eh"`}>${eh.length > 1 ? `<ul>${eh.map(x => `<li>${inlineHTML(x)}</li>`).join('')}</ul>` : inlineHTML(eh[0])}</div>` : '';
+  const ln = !ckc && !eh.length && b.cellLines && leer && N > 1 ? Array.from({ length: N - 1 }, (_, j) => `<i class="cl" style="top:${((j + 1) * h / N).toFixed(2)}mm"></i>`).join('') : '';
+  return `<td${rc} data-ib="${k}.${ri}.${i}" data-ibm="${k === 'eh' ? 'eh' : 'line'}"${st}${ln ? ' class="lc"' : ckc ? ' class="ckc"' : ''}>${ckCellHTML(c)}${ehH}${ln}</td>`;
+}
+const tbIdx = n => Array.from({ length: n }, (_, i) => i);
+const tbTarget = bid => { const b = state.sheet && target(bid); return b && b.type === 'table' ? b : null; };
+const tbKey = k => { const m = /^(cols|rows|eh)\.(\d+)(?:\.(\d+))?$/.exec(k || ''); return m ? (m[1] === 'cols' ? { kind: 'cols', r: -1, c: +m[2] } : { kind: m[1], r: +m[2], c: +m[3] }) : null; };
+// Die Zelle, in der gerade geschrieben wird
+function tbCell() { const k = IB.el && tbKey(IB.k), b = k && tbTarget(IB.bid); return b ? { b, ...k } : null; }
+// Erwartungen als vollständiges Raster, damit jede Zelle beschrieben werden kann
+function tbEhGrid(b) { b.eh = b.rows.map((r, ri) => b.cols.map((_, ci) => String((b.eh && b.eh[ri] && b.eh[ri][ci]) || ''))); }
+// Bei „A5 zweimal“ steht dieselbe Tabelle doppelt auf dem Bogen: in derselben Hälfte bleiben
+const tbHalf = n => { const g = n.closest('.bogen:not(.buch)'); return g ? [...g.children].indexOf(n.closest('.page')) : 0; };
+const tbNodes = (bid, half) => [...document.querySelectorAll(`#pages .blk-table[data-bid="${bid}"] [data-ib]`)].filter(n => tbHalf(n) === half && !(n.nodeName === 'TH' && n.closest('.blk-table').dataset.cont));
+function tbGoNode(n, start) { const bid = n.closest('[data-bid]').dataset.bid, k = n.dataset.ib; return ibOpen(bid, k, { ord: ibAll(bid, k).indexOf(n), start }); }
+// Zelle in Zeile r, Spalte c öffnen (r = -1: Kopfzeile)
+function tbGoCell(bid, r, c, half, start) {
+  const td = [...document.querySelectorAll(`#pages .blk-table[data-bid="${bid}"] [data-rc="${r}.${c}"]`)].find(n => tbHalf(n) === half && !(r < 0 && n.closest('.blk-table').dataset.cont)); if (!td) return false;
+  const n = td.dataset.ib ? td : td.querySelector('[data-ib]'); return n ? tbGoNode(n, start) : false;
+}
+// Nach einem Umbau der Tabelle: neu setzen und dort weiterschreiben
+function tbRebuild(bid, r, c, half) {
+  Object.assign(IB, { el: null, n: null, old: null, fresh: null, dirty: false, pend: false, mat: false, grow: null }); changed(true); clearTimeout(renderTimer); renderPreview();
+  if (!tbGoCell(bid, r, c, half)) tbBar();
+}
+function tbAct(act) {
+  const t = tbCell(); if (!t) return; const { b, r, c } = t, half = tbHalf(IB.n), R = b.rows.length, C = b.cols.length, hd = b.cols.some(x => String(x).trim()) || TBS.head === b.id; if (hist.timer) histCommit();
+  if (act === 'gross') { ibClose(); tbmOpen(b.id); return; }
+  if (act === 'row+') { const L = tbIdx(R); L.splice(r + 1, 0, -1); tbReRows(b, L); return tbRebuild(b.id, r + 1, r < 0 ? c : 0, half); }
+  if (act === 'col+') { if (C >= 6) { toast('Mehr als sechs Spalten passen nicht lesbar aufs Blatt.'); return; } const L = tbIdx(C); L.splice(c + 1, 0, -1); tbReCols(b, L); return tbRebuild(b.id, r, c + 1, half); }
+  if (act === 'row-') { if (r < 0) return tbAct('head'); if (R < 2) return; tbReRows(b, tbIdx(R).filter(i => i !== r)); tbRebuild(b.id, Math.min(r, R - 2), c, half); toast('Zeile gelöscht', 'Rückgängig', histUndo); return; }
+  if (act === 'col-') { if (C < 2) return; tbReCols(b, tbIdx(C).filter(i => i !== c)); tbRebuild(b.id, r, Math.min(c, C - 2), half); toast('Spalte gelöscht', 'Rückgängig', histUndo); return; }
+  if (act === 'head') {
+    if (!hd) { TBS.head = b.id; return tbRebuild(b.id, -1, 0, half); }
+    const was = b.cols.some(x => String(x).trim()); TBS.head = null; b.cols = b.cols.map(() => ''); tbRebuild(b.id, Math.max(0, r), c, half); if (was) toast('Kopfzeile entfernt', 'Rückgängig', histUndo);
+  }
+}
+// Von Zelle zu Zelle: nur die verlassene Zelle auffrischen. Neu gesetzt wird erst, wenn sich die Zeilenhöhe ändert oder das Schreiben endet
+function tbLeave() {
+  const t = tbCell(); if (!t || !IB.dirty || TBS.head || IB.sheet !== state.sheet || (t.kind === 'cols' && !t.b.cols.some(x => String(x).trim()))) { ibClose(); return; }
+  const { b, r, c } = t, h = IB.rowH, bl = `#pages .blk-table[data-bid="${b.id}"] [data-rc="${r}.${c}"]`, lv = state.fassung === 'lehrer';
+  Object.assign(IB, { el: null, n: null, old: null, fresh: null, dirty: false, pend: false, mat: false, grow: null }); if (hist.timer) histCommit(); TBS.stale = true;
+  document.querySelectorAll(bl).forEach(td => { const x = document.createElement('template'); x.innerHTML = r < 0 ? tbTH(b, c) : tbTD(b, r, c, lv); td.replaceWith(x.content.firstChild); });
+  const n = document.querySelector(bl); if (!n || Math.abs(n.closest('tr').offsetHeight - h) > 1) { TBS.stale = false; clearTimeout(renderTimer); renderPreview(); }
+}
+// Leiste über der Tabelle, solange in einer Zelle geschrieben wird
+function tbBar() {
+  let x = $('#tb-bar'); const t = tbCell(); if (!t) { if (x) x.hidden = true; return; }
+  if (!x) { x = document.createElement('div'); x.id = 'tb-bar'; x.setAttribute('role', 'toolbar'); x.setAttribute('aria-label', 'Tabelle'); document.body.append(x);
+    x.addEventListener('mousedown', e => e.preventDefault()); x.addEventListener('click', e => { const a = e.target.closest('[data-tb]'); if (a && !a.disabled) tbAct(a.dataset.tb); }); }
+  const { b, r } = t, hd = b.cols.some(q => String(q).trim()) || TBS.head === b.id, bt = (k, l, tip, dis, on) => `<button type="button" data-tb="${k}" title="${tip}"${dis ? ' disabled' : ''}${on != null ? ` aria-pressed="${on}"` : ''}>${l}</button>`;
+  x.innerHTML = bt('row+', '+ Zeile', 'Zeile darunter einfügen (Tab in der letzten Zelle hängt eine an)') + bt('row-', '− Zeile', r < 0 ? 'Kopfzeile entfernen' : 'Diese Zeile löschen', r >= 0 && b.rows.length < 2) + '<i></i>' + bt('col+', '+ Spalte', 'Spalte rechts daneben einfügen', b.cols.length >= 6) + bt('col-', '− Spalte', 'Diese Spalte löschen', b.cols.length < 2) + '<i></i>' + bt('head', 'Kopfzeile', hd ? 'Kopfzeile entfernen' : 'Kopfzeile ergänzen', false, hd) + bt('gross', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg>', 'Groß bearbeiten: Farben, Reihenfolge, Erwartungen');
+  x.hidden = false; tbBarPos();
+}
+function tbBarPos() {
+  const x = $('#tb-bar'); if (!x || x.hidden || !IB.n || !IB.n.isConnected) return; const v = $('#preview-scroll').getBoundingClientRect(), r = IB.n.closest('.blk-table').getBoundingClientRect(), q = IB.n.getBoundingClientRect();
+  let top = Math.max(v.top + 6, r.top - x.offsetHeight - 8); if (top + x.offsetHeight > q.top - 4 && q.top - x.offsetHeight - 8 < v.top) top = q.bottom + 8;
+  x.style.left = Math.max(v.left + 6, Math.min(r.left, v.right - x.offsetWidth - 6)) + 'px'; x.style.top = top + 'px'; x.style.visibility = q.bottom < v.top || q.top > v.bottom ? 'hidden' : '';
+}
+
+/* ---------- Tasten ---------- */
+// Steht der Cursor in der ersten (dir -1) oder letzten (1) Zeile des Felds?
+function tbAtEdge(e, dir) {
+  const s = getSelection(); if (!s.rangeCount || !e.textContent.trim()) return true; const c = s.getRangeAt(0); let r = c.getClientRects()[0]; if (!r) return true;
+  const q = document.createRange(); q.selectNodeContents(e); const L = [...q.getClientRects()].filter(x => x.height); if (!L.length) return true; const lim = dir < 0 ? Math.min(...L.map(x => x.top)) : Math.max(...L.map(x => x.bottom));
+  return dir < 0 ? r.top - lim < r.height * .7 : lim - r.bottom < r.height * .7;
+}
+function tbCaretEnds(e) { const s = getSelection(); if (!s.rangeCount || !s.isCollapsed) return {}; const c = s.getRangeAt(0), q = document.createRange(); q.selectNodeContents(e); q.setEnd(c.startContainer, c.startOffset); const a = q.toString(); q.selectNodeContents(e); q.setStart(c.startContainer, c.startOffset); return { start: !a, end: !q.toString() }; }
+function tbKeys(e) {
+  const t = tbCell(); if (!t || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return false; const { b, kind, r, c } = t, bid = b.id, half = tbHalf(IB.n), k = e.key;
+  const step = d => { const L = tbNodes(bid, half), j = L.indexOf(IB.n) + d, key = L[j] && [L[j].dataset.ib, d < 0]; tbLeave(); if (!key) return false; const n = tbNodes(bid, half).find(x => x.dataset.ib === key[0]); return n ? tbGoNode(n, d > 0 && k !== 'Tab') : false; };
+  // Nach oben oder unten; Zellen mit Ankreuzfeld werden übersprungen
+  const vert = d => { tbLeave(); const h0 = document.querySelector(`#pages .blk-table[data-bid="${bid}"] thead`) ? -1 : 0; for (let i = r + d; i >= h0 && i < b.rows.length; i += d) if (tbGoCell(bid, i, c, half)) return true; return false; };
+  if (k === 'Tab') {
+    e.preventDefault(); const L = tbNodes(bid, half), j = L.indexOf(IB.n);
+    if (!e.shiftKey && j === L.length - 1) { if (hist.timer) histCommit(); tbReRows(b, [...tbIdx(b.rows.length), -1]); const R = b.rows.length - 1; tbRebuild(bid, R, tbIdx(b.cols.length).find(i => !tbCk(b, i)) ?? 0, half); return true; }
+    if (e.shiftKey && j <= 0) return false; step(e.shiftKey ? -1 : 1); return true;
+  }
+  if (e.shiftKey) return false;
+  if (k === 'Enter' && kind !== 'eh') { e.preventDefault(); vert(1); return true; }
+  if (k === 'ArrowDown' && tbAtEdge(IB.el, 1) && r < b.rows.length - 1) { e.preventDefault(); vert(1); return true; }
+  if (k === 'ArrowUp' && tbAtEdge(IB.el, -1) && (r > 0 || (r === 0 && IB.n.closest('table').querySelector('thead')))) { e.preventDefault(); vert(-1); return true; }
+  if (k === 'ArrowRight' || k === 'ArrowLeft') { const d = k === 'ArrowRight' ? 1 : -1, x = tbCaretEnds(IB.el), L = tbNodes(bid, half); if (d > 0 ? !x.end : !x.start) return false; if (!L[L.indexOf(IB.n) + d]) return false; e.preventDefault(); step(d); return true; }
+  return false;
+}
+
+/* ---------- Tabellen und Listen einfügen (Word, Excel, Webseiten) ---------- */
+function tbTSV(t) {
+  const R = [[]]; let v = '', q = false; t = t.replace(/\r\n?/g, '\n').replace(/\n+$/, '');
+  for (let i = 0; i < t.length; i++) { const c = t[i]; if (q) { if (c === '"') { if (t[i + 1] === '"') { v += '"'; i++; } else q = false; } else v += c; } else if (c === '"' && !v) q = true; else if (c === '\t') { R[R.length - 1].push(v); v = ''; } else if (c === '\n') { R[R.length - 1].push(v); v = ''; R.push([]); } else v += c; }
+  R[R.length - 1].push(v); return R.map(r => r.map(x => rtEsc(deQuoteStr(x.replace(/\s*\n\s*/g, ' ').trim()))));
+}
+function tbGrid(cd) {
+  const html = Date.now() < plainPasteUntil ? '' : cd.getData('text/html') || '', txt = cd.getData('text/plain') || '';
+  if (/<table[\s>]/i.test(html)) {
+    const T = new DOMParser().parseFromString(html, 'text/html').querySelector('table');
+    const G = T ? [...T.rows].map(r => [...r.cells].flatMap(c => [htmlToRaw(c.innerHTML, 'line').trim(), ...Array(Math.max(0, Math.min(6, c.colSpan || 1) - 1)).fill('')])) : [];
+    const hd = T && T.rows[0] && [...T.rows[0].cells].length > 1 && [...T.rows[0].cells].every(c => c.nodeName === 'TH' || (c.textContent.trim() && /^\*\*[\s\S]*\*\*$/.test(htmlToRaw(c.innerHTML, 'line').trim()))); if (G.length) return { G, hd };
+  }
+  if (/\t/.test(txt)) return { G: tbTSV(txt) };
+  // Mehrere kurze Zeilen: eine Liste, sie läuft die Spalte hinunter
+  const L = txt.replace(/\r\n?/g, '\n').split('\n').map(x => x.trim()).filter(Boolean); if (L.length > 1 && (/<li[\s>]/i.test(html) || L.every(x => x.length <= 90))) return { G: L.map(x => [rtEsc(deQuoteStr(x.replace(/^(?:[-–•*]|\d{1,2}[.)])\s+/, '')))]) };
+  return null;
+}
+function tbPaste(rt, cd) {
+  const k = tbKey(rt.dataset.k), card = rt.closest('[data-bid]'), b = k && k.kind !== 'eh' && card && tbTarget(card.dataset.bid); if (!b) return false;
+  const g = tbGrid(cd); if (!g) return false; let { G } = g; const W = Math.max(...G.map(r => r.length)); if (G.length * W < 2) return false;
+  if (hist.timer) histCommit(); const half = rt === IB.el ? tbHalf(IB.n) : 0, bare = !b.cols.some(x => String(x).trim()) && !b.rows.some(r => r.some(x => String(x).trim())); let r0 = k.r; const c0 = k.c;
+  // Kopfzeile der Vorlage übernehmen, wenn die Tabelle noch leer ist
+  if (g.hd && bare && r0 === 0 && c0 === 0 && G.length > 1) { r0 = -1; G = [G[0].map(x => x.replace(/^\*\*([\s\S]*)\*\*$/, '$1')), ...G.slice(1)]; }
+  const C = b.cols.length, need = Math.min(6, c0 + W); if (need > C) tbReCols(b, [...tbIdx(C), ...Array(need - C).fill(-1)]);
+  const R = b.rows.length, nr = r0 + G.length; if (nr > R) tbReRows(b, [...tbIdx(R), ...Array(nr - R).fill(-1)]);
+  G.forEach((row, i) => row.forEach((v, j) => { if (c0 + j >= b.cols.length) return; if (r0 + i < 0) b.cols[c0 + j] = v; else b.rows[r0 + i][c0 + j] = v; }));
+  const cut = c0 + W - b.cols.length, lr = nr - 1, lc = Math.min(b.cols.length, c0 + W) - 1, lk = lr < 0 ? `cols.${lc}` : `rows.${lr}.${lc}`;
+  if (rt === IB.el) tbRebuild(b.id, lr, lc, half); else { const pop = !!rt.closest('#tbm'); changed(true); const f = document.querySelector(`${pop ? '#tbm' : '#editor'} [data-bid="${b.id}"] [data-k="${lk}"]`); if (f) { f.focus({ preventScroll: true }); rtCaretEnd(f); } }
+  toast(`${G.length} × ${W} ${W === 1 ? 'Einträge' : 'Felder'} übernommen${cut > 0 ? ` · ${cut} ${cut === 1 ? 'Spalte passte' : 'Spalten passten'} nicht mehr aufs Blatt` : ''}`, 'Rückgängig', histUndo); return true;
+}
+
+/* ---------- Spaltenbreite und Zeilenhöhe am Rand ziehen ---------- */
+function tbEdge(e) {
+  if (!ibOK() || BD.on || BD.busy || GM.on || (e.pointerType && e.pointerType !== 'mouse')) return null; const td = e.target.closest && e.target.closest('#pages .blk-table td, #pages .blk-table th'); if (!td || !td.dataset.rc) return null;
+  const b = tbTarget(td.closest('[data-bid]').dataset.bid); if (!b) return null; const [r, c] = td.dataset.rc.split('.').map(Number), q = td.getBoundingClientRect(), T = 4;
+  if (q.right - e.clientX <= T && c < b.cols.length - 1) return { b, td, col: c }; if (e.clientX - q.left <= T && c > 0) return { b, td, col: c - 1 };
+  if (r >= 0 && q.bottom - e.clientY <= 3) return { b, td, row: r }; if (r > 0 && e.clientY - q.top <= 3) { const p = td.closest('tr').previousElementSibling; return p ? { b, td: p.cells[0], row: r - 1 } : null; }
+  return null;
+}
+const tbCursor = x => { document.body.classList.toggle('tb-ew', !!x && x.col != null); document.body.classList.toggle('tb-ns', !!x && x.row != null); };
+function tbInit() {
+  const pg = $('#pages'); if (!pg) return;
+  pg.addEventListener('pointermove', e => { if (!TBS.drag) tbCursor(e.buttons ? null : tbEdge(e)); }); pg.addEventListener('pointerleave', () => { if (!TBS.drag) tbCursor(null); });
+  // Vor dem Verschieben des Bausteins (052c) und ohne den Cursor aus der Zelle zu nehmen
+  document.addEventListener('pointerdown', e => { if (e.button !== 0 || TBS.drag) return; const x = tbEdge(e); if (!x) return; const T = x.td.closest('table'); TBS.drag = { ...x, x0: e.clientX, y0: e.clientY, T: T.getBoundingClientRect(), top: x.td.getBoundingClientRect().top, sc: T.getBoundingClientRect().width / T.offsetWidth, moved: false }; e.stopImmediatePropagation(); }, true);
+  document.addEventListener('mousedown', e => { if (TBS.drag) e.preventDefault(); }, true);
+  document.addEventListener('pointermove', e => {
+    const d = TBS.drag; if (!d) return; if (!(e.buttons & 1)) return end(); if (!d.moved) { if (Math.abs(d.col != null ? e.clientX - d.x0 : e.clientY - d.y0) < 3) return; d.moved = true; if (hist.timer) histCommit(); if (d.row != null) { if (!Array.isArray(d.b.rowH)) d.b.rowH = []; d.b.rowEach = true; } }
+    e.preventDefault(); const bl = `#pages .blk-table[data-bid="${d.b.id}"]`;
+    if (d.col != null) { cwSet(d.b, d.col, (e.clientX - d.T.left) / d.T.width * 100); const w = tbWidths(d.b); document.querySelectorAll(`${bl} colgroup`).forEach(g => [...g.children].forEach((c, i) => { c.style.width = w[i] + '%'; })); const card = $(`#editor .card[data-bid="${d.b.id}"]`); if (card) cwPaint(card, d.b); }
+    else { const h = Math.max(5, Math.min(250, Math.round((e.clientY - d.top) / d.sc / MMPX))); d.b.rowH[d.row] = h; document.querySelectorAll(`${bl} [data-rc^="${d.row}."]`).forEach(t => { t.style.height = h + 'mm'; }); }
+    tbBarPos();
+  }, true);
+  function end() {
+    const d = TBS.drag; if (!d) return; TBS.drag = null; tbCursor(null); if (!d.moved) return;
+    const eat = e => { e.stopPropagation(); e.preventDefault(); }; window.addEventListener('click', eat, { capture: true, once: true }); setTimeout(() => window.removeEventListener('click', eat, true), 80);
+    changed(true); if (!IB.el) { clearTimeout(renderTimer); renderPreview(); }
+  }
+  document.addEventListener('pointerup', end, true); document.addEventListener('pointercancel', end, true); window.addEventListener('blur', end);
+  $('#preview-scroll').addEventListener('scroll', tbBarPos, { passive: true }); window.addEventListener('resize', tbBarPos);
+}
+
 /* ================= Funktionstour beim ersten Mal ================= */
 const LS_TOUR = 'abw.tour';
 // Unterstützung: freiwilliger Kaffee über PayPal
@@ -15739,11 +16232,11 @@ const TOUR = [
   { sel: '#cr-kl', t: 'Deine Klassen und Fächer', d: 'Hier wechselst du die Klasse und legst neue an. Jede hat eigene Stunden, Farbe und Anrede (du oder Sie). Das Fach wechselst du mit der roten Randnotiz neben „LehrWerk“.' },
   { sel: () => { const b = document.getElementById('btn-rlp'); return b && b.getClientRects().length ? '#btn-rlp' : '#btn-mmore'; }, t: 'Der Rahmenlehrplan ist eingebaut', d: () => '„RLP“ öffnet den Berliner Rahmenlehrplan passend zur Klasse, ohne Hochladen und mit Suche. In Deutsch sind Klasse 1–10 und die Oberstufe dabei.' + (isPhone() ? ' Auf dem Handy liegt er hinter den drei Punkten.' : '') },
   { sel: '#editor .qbar', prep: () => { if ((state.area || 'blatt') !== 'blatt') setArea('blatt'); }, t: 'Bausteine einfügen', d: 'Material, Aufgaben, Infokasten und mehr: Ein Klick fügt den Baustein ein, „+ Baustein“ zeigt alle mit Suche. Darüber schaltest du zwischen Arbeitsblatt und Präsentation um.' },
-  { sel: '#preview-scroll', t: 'Direkt auf dem Blatt schreiben', d: () => isNarrow() ? 'Auf dem Handy schreibst du in den Karten und siehst das Ergebnis in der Vorschau. Am Rechner klickst du auf dem Blatt in einen Text und schreibst los.' : 'Klick auf dem Blatt in einen Text und schreib los, Esc beendet das Schreiben. In den Aufgaben legt Enter die nächste an. In den Karten links stehen dieselben Texte, dazu Einstellungen wie Zeit, Phase und Sozialform.' },
+  { sel: '#preview-scroll', t: 'Direkt auf dem Blatt schreiben', d: () => isNarrow() ? 'Auf dem Handy schreibst du in den Karten und siehst das Ergebnis in der Vorschau. Am Rechner klickst du auf dem Blatt in einen Text und schreibst los.' : 'Klick auf dem Blatt in einen Text oder eine Tabelle und schreib los, Esc beendet das Schreiben. In den Aufgaben legt Enter die nächste an. In den Karten links stehen dieselben Texte, dazu Einstellungen wie Zeit, Phase und Sozialform.' },
   { sel: '#preview-scroll', t: 'Bausteine verschieben', d: () => isNarrow() ? 'Auf dem Handy verschiebst du Bausteine über ⋯ an der Karte, am Rechner ziehst du sie mit der Maus.' : 'Zieh einen Baustein an die neue Stelle, die anderen machen Platz. In der kleinen Leiste daneben gestaltest, verdoppelst oder löschst du ihn.' },
   { sel: '#preview-scroll', t: 'Wörter und Phrasen erklären', d: () => isNarrow() ? 'Tipp in der Vorschau auf ein Wort im Material und schreib die Erklärung, die Fußnote entsteht von selbst. Für eine Phrase nimmst du im Fenster die Nachbarwörter dazu.' : 'Doppelklick auf ein Wort im Material, Erklärung eintippen, fertig ist die Fußnote. Für eine Phrase ziehst du nach dem zweiten Klick weiter. Ein Klick auf eine Zeilennummer ergibt eine Zeilenangabe.' },
   { sel: () => getComputedStyle(document.getElementById('mbar')).display !== 'none' ? '#mbar [data-mb="out"]' : '#btn-out', t: 'Ausgeben und Präsentieren', d: 'PDF, Word oder Drucken, als Schüler- oder Lehrerfassung. „Präsentieren“ zeigt die Folien, mit zwei Bildschirmen auch mit Referentenansicht.' },
-  { sel: '#btn-stunden', t: 'Meine Stunden', d: () => 'Alles wird von selbst gespeichert. Hier liegen deine Stunden, die Startseite und die geteilten Stunden aus dem Kollegium.' + (isBasis() ? '' : ' Über „Teilen“ gibst du eigene weiter.') },
+  { sel: '#btn-stunden', t: 'Meine Stunden', d: () => 'Alles wird von selbst gespeichert. Hier liegen deine Stunden, die Startseite und die geteilten Stunden aus dem Kollegium.' + (isBasis() ? '' : ' Über „Teilen“ gibst du eigene weiter, der Kalender am Ordner plant eine ganze Reihe mit Terminen.') },
   { sel: '#btn-mmore', t: 'Fertig!', d: () => 'Hinter den drei Punkten stehen „Hilfe und häufige Fragen“' + (isBasis() ? '' : ' und das Lehrerzimmer, das Forum fürs Kollegium') + '. In der Hilfe kannst du diese Tour jederzeit noch einmal starten. Viel Freude beim Bauen!' }
 ];
 const tour = { i: -1 };
@@ -16689,7 +17182,8 @@ function normPrefs(p) {
   const klassen = Array.isArray(p.klassen) && p.klassen.length ? p.klassen.map(normKlasse) : null;
   const rlpOwn = {}; Object.entries(obj(p.rlpOwn)).forEach(([f, l]) => { if (Array.isArray(l)) { const L = [...new Set(l.filter(x => typeof x === 'string').map(x => x.trim().slice(0, 300)).filter(Boolean))].slice(0, 400); if (L.length) rlpOwn[f] = L; } });
   const zeiten = {}; Object.entries(obj(p.zeiten)).forEach(([sch, l]) => { if (Array.isArray(l)) zeiten[String(sch).slice(0, 120)] = l.filter(x => x && typeof x === 'object').slice(0, 20).map(x => ({ id: String(x.id || 'z' + uid()).slice(0, 20), l: String(x.l || '').slice(0, 40), s: hmOk(x.s), e: hmOk(x.e) })); });
-  return { v: 1, folders, place: { ...obj(p.place) }, order: { ...obj(p.order) }, rlpOwn, zeiten, ...(Object.keys(obj(p.noTime)).length ? { noTime: Object.fromEntries(Object.entries(obj(p.noTime)).filter(([, v]) => v === true).slice(0, 50)) } : {}), ...(typeof p.uhr === 'boolean' ? { uhr: p.uhr } : {}), ...(p.umfang === 'basis' || p.umfang === 'experte' ? { umfang: p.umfang } : {}), ...(PR_VT[p.trans] ? { trans: p.trans } : {}), ...(['s', 'm', 'l', 'xl'].includes(p.tmSize) ? { tmSize: p.tmSize } : {}), ...(TM_SHOW[p.tmShow] ? { tmShow: p.tmShow } : {}), ...(kbNorm(p.kanban) ? { kanban: kbNorm(p.kanban) } : {}),
+  const reihen = rpNorm(p.reihen);
+  return { v: 1, folders, ...(Object.keys(reihen).length ? { reihen } : {}), ...(Object.keys(obj(p.reihenX)).length ? { reihenX: Object.fromEntries(Object.entries(obj(p.reihenX)).filter(([, t]) => +t > 0).slice(0, 60).map(([k, t]) => [k, +t])) } : {}), place: { ...obj(p.place) }, order: { ...obj(p.order) }, rlpOwn, zeiten, ...(Object.keys(obj(p.noTime)).length ? { noTime: Object.fromEntries(Object.entries(obj(p.noTime)).filter(([, v]) => v === true).slice(0, 50)) } : {}), ...(typeof p.uhr === 'boolean' ? { uhr: p.uhr } : {}), ...(p.umfang === 'basis' || p.umfang === 'experte' ? { umfang: p.umfang } : {}), ...(PR_VT[p.trans] ? { trans: p.trans } : {}), ...(['s', 'm', 'l', 'xl'].includes(p.tmSize) ? { tmSize: p.tmSize } : {}), ...(TM_SHOW[p.tmShow] ? { tmShow: p.tmShow } : {}), ...(kbNorm(p.kanban) ? { kanban: kbNorm(p.kanban) } : {}),
     ...(Object.keys(obj(p.presMode)).length ? { presMode: Object.fromEntries(Object.entries(obj(p.presMode)).filter(([k, v]) => k.length < 60 && (v === 'tafel' || v === 'folien')).slice(0, 80)) } : {}), ...(typeof p.autor === 'string' ? { autor: p.autor.slice(0, 80) } : {}), ...(typeof p.sichAuto === 'boolean' ? { sichAuto: p.sichAuto } : {}), ...(typeof p.sichLast === 'boolean' ? { sichLast: p.sichLast } : {}), ...(klassen ? { klassen } : {}), ...(() => { const U = {}; Object.entries(obj(p.bkUse)).slice(0, 200).forEach(([k, v]) => { if (k.length < 60 && Array.isArray(v) && +v[0] > 0) U[k] = [Math.min(1e6, Math.floor(+v[0])), +v[1] || 0]; }); return Object.keys(U).length ? { bkUse: U } : {}; })() };
 }
 const fClosed = new Set(lsGet(LS_FZU) || []);
@@ -16699,16 +17193,17 @@ function savePrefs() {
   clearTimeout(prefsTimer); const b = backend;
   prefsTimer = setTimeout(async () => {
     if (!b || !b.savePrefs || b !== backend || state.prefsFail || !state.klReady) return;
-    try { await b.savePrefs(clone(state.prefs)); } catch (err) { console.error(err); toast('Die Ordner konnten gerade nicht gespeichert werden. Die nächste Änderung versucht es erneut.'); }
+    try { await rpBefore(b); if (b !== backend) return; await b.savePrefs(clone(state.prefs)); } catch (err) { console.error(err); toast('Die Ordner konnten gerade nicht gespeichert werden. Die nächste Änderung versucht es erneut.'); }
   }, 250);
 }
-async function loadPrefs(b) { let p = null, fail = false; try { p = b && b.loadPrefs ? await b.loadPrefs() : null; } catch (err) { console.error(err); fail = true; } if (b === backend) { state.prefs = normPrefs(p); state.prefsFail = fail && b.kind !== 'local'; tmApply(); if (state.prefs.umfang && (state.prefs.umfang === 'basis') !== isBasis()) { setUmfang(state.prefs.umfang, true); lsSet(LS_UMFANG, state.prefs.umfang); basisClamp(); try { renderEditor(); } catch {} } if (state.prefsFail) toast('Deine Einstellungen ließen sich gerade nicht laden. Bis zum Neuladen speichert LehrWerk keine Änderungen an Klassen und Ordnern.'); } }
+async function loadPrefs(b) { let p = null, fail = false; try { p = b && b.loadPrefs ? await b.loadPrefs() : null; } catch (err) { console.error(err); fail = true; } if (b === backend) { state.prefs = normPrefs(p); rpLoaded(b); state.prefsFail = fail && b.kind !== 'local'; tmApply(); if (state.prefs.umfang && (state.prefs.umfang === 'basis') !== isBasis()) { setUmfang(state.prefs.umfang, true); lsSet(LS_UMFANG, state.prefs.umfang); basisClamp(); try { renderEditor(); } catch {} } if (state.prefsFail) toast('Deine Einstellungen ließen sich gerade nicht laden. Bis zum Neuladen speichert LehrWerk keine Änderungen an Klassen und Ordnern.'); } }
 function mergePrefs(p) {
   const lp = normPrefs(p); if (!lp.folders.length && !Object.keys(lp.place).length && !lp.klassen) return false;
   const ids = new Set(state.prefs.folders.map(f => f.id));
   lp.folders.forEach(f => { if (!ids.has(f.id)) state.prefs.folders.push(f); });
   Object.entries(lp.place).forEach(([sid, fid]) => { if (!state.prefs.place[sid]) state.prefs.place[sid] = fid; });
   Object.entries(lp.order).forEach(([k, v]) => { if (!state.prefs.order[k] && Array.isArray(v)) state.prefs.order[k] = v; });
+  Object.entries(lp.reihen || {}).forEach(([k, v]) => { if (!rpAll()[k]) rpAll()[k] = v; });
   Object.entries(lp.zeiten || {}).forEach(([k, v]) => { if (!state.prefs.zeiten) state.prefs.zeiten = {}; if (!state.prefs.zeiten[k]) state.prefs.zeiten[k] = v; });
   if (lp.klassen) { const have = state.prefs.klassen || []; const ids = new Set(have.map(k => k.id)); state.prefs.klassen = have.concat(lp.klassen.filter(k => !ids.has(k.id))); applyKlassen(); }
   savePrefs(); return true;
@@ -16736,6 +17231,7 @@ function freezeOrder(kl) {
   lsSet(LS_SORT, 'eigen');
 }
 const FOLDER_SVG = '<svg class="fi" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 5.5a1.5 1.5 0 0 1 1.5-1.5h3.6l1.6 1.8H16a1.5 1.5 0 0 1 1.5 1.5v7.7A1.5 1.5 0 0 1 16 16.5H4A1.5 1.5 0 0 1 2.5 15z"/></svg>';
+const RP_SVG = '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="14" height="13" rx="2"/><path d="M3 8h14M7 2.5v3M13 2.5v3M6.5 11.5h3M6.5 14h5"/></svg>';
 const CHEV_SVG = '<svg class="chev-s" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l4 4-4 4"/></svg>';
 const GRIP_SVG = '<svg class="grip" viewBox="0 0 10 16" fill="currentColor" aria-hidden="true"><circle cx="3" cy="4" r="1.2"/><circle cx="7" cy="4" r="1.2"/><circle cx="3" cy="8" r="1.2"/><circle cx="7" cy="8" r="1.2"/><circle cx="3" cy="12" r="1.2"/><circle cx="7" cy="12" r="1.2"/></svg>';
 // Ziel-Auswahl unter einem Eintrag: Kopie in diese oder eine andere Klasse; verschieben in einen Ordner oder eine andere Klasse
@@ -16783,8 +17279,8 @@ function libListHTML(k, q) {
     return `<section class="lib-fs${open ? ' open' : ''}" data-fid="${esc(f.id)}">
       <div class="lib-f" data-fid="${esc(f.id)}" draggable="${edit ? 'false' : 'true'}">${edit
         ? `<input class="inp lib-fren" type="text" value="${esc(f.name)}" maxlength="60" aria-label="Name des Ordners"><button class="btn primary" type="button" data-act="lib-fren-ok">OK</button>`
-        : `<button type="button" class="lib-fh" data-act="lib-ftoggle" aria-expanded="${open}" title="${open ? 'Zuklappen' : 'Aufklappen'}">${CHEV_SVG}${FOLDER_SVG}<span class="fn">${esc(f.name)}</span><span class="fc">${total}</span></button><button type="button" class="ib" data-act="lib-fmenu" title="Ordner bearbeiten" aria-expanded="${state.fMenu === f.id}">${I.more}</button>`}</div>
-      ${state.fMenu === f.id && !edit ? `<div class="lib-fmenu"><button class="link" type="button" data-act="lib-fmappe">Als Mappe ausgeben</button><button class="link x-pro" type="button" data-act="lib-frlp">Standards der Reihe</button><button class="link" type="button" data-act="lib-fren">Umbenennen</button><button class="link" type="button" data-act="lib-fup">Nach oben</button><button class="link" type="button" data-act="lib-fdown">Nach unten</button><button class="link danger" type="button" data-act="lib-fdel">Löschen</button></div>` : ''}
+        : `<button type="button" class="lib-fh" data-act="lib-ftoggle" aria-expanded="${open}" title="${open ? 'Zuklappen' : 'Aufklappen'}">${CHEV_SVG}${FOLDER_SVG}<span class="fn">${esc(f.name)}</span><span class="fc">${total}</span></button><button type="button" class="ib x-pro rp-ic" data-act="lib-fplan" title="Reihe planen: Termine, Ziele, Standards" aria-label="Reihe „${esc(f.name)}“ planen">${RP_SVG}</button><button type="button" class="ib" data-act="lib-fmenu" title="Ordner bearbeiten" aria-expanded="${state.fMenu === f.id}">${I.more}</button>`}</div>
+      ${state.fMenu === f.id && !edit ? `<div class="lib-fmenu"><button class="link x-pro" type="button" data-act="lib-fplan">Reihe planen</button><button class="link" type="button" data-act="lib-fmappe">Als Mappe ausgeben</button><button class="link x-pro" type="button" data-act="lib-frlp">Standards der Reihe</button><button class="link" type="button" data-act="lib-fren">Umbenennen</button><button class="link" type="button" data-act="lib-fup">Nach oben</button><button class="link" type="button" data-act="lib-fdown">Nach unten</button><button class="link danger" type="button" data-act="lib-fdel">Löschen</button></div>` : ''}
       ${state.fDel === f.id ? `<div class="lib-fmenu warnrow"><span>Ordner „${esc(f.name)}“ löschen?${total === 1 ? ' Das Blatt darin bleibt erhalten und liegt danach ohne Ordner.' : total ? ` Die ${total} Blätter darin bleiben erhalten und liegen danach ohne Ordner.` : ''}</span><button class="link danger" type="button" data-act="lib-fdel-yes">Löschen</button><button class="link" type="button" data-act="lib-fdel-no">Abbrechen</button></div>` : ''}
       ${open ? `<div class="lib-fb" data-fid="${esc(f.id)}">${its.length ? its.map(item).join('') : `<div class="lib-fe">Leer · Blätter hierher ziehen oder bei einem Blatt „Ordner“ wählen</div>`}</div>` : ''}
     </section>`;
@@ -16840,6 +17336,287 @@ function libTarget(e) {
   if (it && it.dataset.id !== d.id) { const r = it.getBoundingClientRect(); const before = e.clientY < r.top + r.height / 2; return { el: it, cls: before ? 'drop-before' : 'drop-after', fid: secEl.dataset.fid, ref: it.dataset.id, before }; }
   if (it) return null;
   return { el: secEl, cls: 'drop-into', fid: secEl.dataset.fid };
+}
+
+/* ================= Reihenplanung =================
+   Ein Ordner in „Meine Stunden“ ist eine Reihe. Der Plan dazu (state.prefs.reihen[Ordner]) kennt Leitfrage, Beginn, Ende und
+   Unterrichtstage und verteilt die Stunden selbst auf die Termine: Ferien, Feiertage und ausgefallene Termine werden
+   übersprungen, beim Umsortieren rücken alle Daten nach. Eine Zeile ist entweder nur geplant oder mit einer Stunde verknüpft (sid);
+   Titel, Ziel und Standards kommen dann aus der Stunde.
+   { frage, start, end, tage: { 1: 60, 4: 75 }, be, frei: ['2027-01-14'], L: [{ id, sid, t, z, s: [Standards], f: festes Datum, k: 'kl' }] } */
+const RP = { on: false, fid: '', kl: '', sh: {}, undo: null, pop: null, q: '', timer: 0, sig: {}, syncT: 0 };
+// Ferien und unterrichtsfreie Tage der allgemeinbildenden Schulen in Berlin (Ferienordnung der Senatsverwaltung, erster und letzter Tag)
+const RP_BE = [['Herbstferien', '2026-10-19', '2026-10-31'], ['Weihnachtsferien', '2026-12-23', '2027-01-02'], ['Winterferien', '2027-02-01', '2027-02-06'], ['Osterferien', '2027-03-22', '2027-04-02'], ['Unterrichtsfrei', '2027-05-07', '2027-05-07'], ['Pfingstferien', '2027-05-18', '2027-05-19'], ['Sommerferien', '2027-07-01', '2027-08-14'],
+  ['Herbstferien', '2027-10-11', '2027-10-23'], ['Weihnachtsferien', '2027-12-22', '2027-12-31'], ['Winterferien', '2028-01-31', '2028-02-05'], ['Osterferien', '2028-04-10', '2028-04-22'], ['Unterrichtsfrei', '2028-05-26', '2028-05-26'], ['Pfingstferien', '2028-06-01', '2028-06-02'], ['Sommerferien', '2028-07-01', '2028-08-12'],
+  ['Herbstferien', '2028-10-02', '2028-10-14'], ['Weihnachtsferien', '2028-12-22', '2029-01-02'], ['Winterferien', '2029-01-29', '2029-02-03'], ['Unterrichtsfrei', '2029-03-09', '2029-03-09'], ['Osterferien', '2029-03-26', '2029-04-06'], ['Unterrichtsfrei', '2029-04-30', '2029-04-30'], ['Unterrichtsfrei', '2029-05-11', '2029-05-11'], ['Pfingstferien', '2029-05-22', '2029-05-25'], ['Sommerferien', '2029-07-01', '2029-08-11']];
+const RP_WD = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+const rpD = s => new Date(s + 'T12:00:00'), rpS = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const rpIso = s => (/^\d{4}-\d{2}-\d{2}$/.test(String(s || '')) && !isNaN(rpD(s)) ? s : '');
+const rpAdd = (s, n) => { const d = rpD(s); d.setDate(d.getDate() + n); return rpS(d); };
+const rpToday = () => rpS(new Date());
+const rpFmt = (s, y) => { const d = rpD(s); return `${d.getDate()}.${d.getMonth() + 1}.${y ? d.getFullYear() : ''}`; };
+const rpKW = s => { const d = rpD(s); d.setDate(d.getDate() + 3 - (d.getDay() + 6) % 7); const j = new Date(d.getFullYear(), 0, 4, 12); return 1 + Math.round(((d - j) / 864e5 - 3 + (j.getDay() + 6) % 7) / 7); };
+const rpMo = s => rpAdd(s, -((rpD(s).getDay() + 6) % 7));
+const RP_FT = {};
+function rpFeiertage(y) {
+  if (RP_FT[y]) return RP_FT[y]; const a = y % 19, b = Math.floor(y / 100), c = y % 100, h = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30, l = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - h - c % 4) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), n = h + l - 7 * m + 114;
+  const o = `${y}-${String(Math.floor(n / 31)).padStart(2, '0')}-${String(n % 31 + 1).padStart(2, '0')}`;
+  return RP_FT[y] = { [y + '-01-01']: 'Neujahr', [y + '-03-08']: 'Frauentag', [rpAdd(o, -2)]: 'Karfreitag', [rpAdd(o, 1)]: 'Ostermontag', [y + '-05-01']: '1. Mai', [rpAdd(o, 39)]: 'Himmelfahrt', [rpAdd(o, 50)]: 'Pfingstmontag', [y + '-10-03']: 'Tag der Deutschen Einheit', [y + '-12-25']: 'Weihnachten', [y + '-12-26']: 'Weihnachten' };
+}
+// Warum an diesem Tag kein Unterricht ist: { t, a, b } oder null
+function rpFrei(s, R) {
+  if (R.frei.includes(s)) return { t: 'fällt aus', own: true, a: s, b: s }; if (!R.be) return null;
+  const f = RP_BE.find(x => s >= x[1] && s <= x[2]); if (f) return { t: f[0], a: f[1], b: f[2] }; const t = rpFeiertage(+s.slice(0, 4))[s]; return t ? { t, a: s, b: s } : null;
+}
+function rpNorm(p) {
+  const O = {}; Object.entries(p && typeof p === 'object' && !Array.isArray(p) ? p : {}).slice(0, 200).forEach(([fid, r]) => {
+    if (!r || typeof r !== 'object') return; const tage = {}; Object.entries(r.tage && typeof r.tage === 'object' ? r.tage : {}).forEach(([d, m]) => { if (+d >= 1 && +d <= 6) tage[+d] = Math.max(15, Math.min(240, Math.round(+m) || 45)); });
+    O[fid] = { u: +r.u || 0, n: String(r.n || '').slice(0, 60), kl: String(r.kl || '').slice(0, 40), frage: String(r.frage || '').slice(0, 300), start: rpIso(r.start), end: rpIso(r.end), tage, be: r.be !== false, frei: (Array.isArray(r.frei) ? r.frei : []).filter(rpIso).slice(0, 200),
+      L: (Array.isArray(r.L) ? r.L : []).filter(x => x && typeof x === 'object').slice(0, 150).map(x => ({ id: String(x.id || uid()).slice(0, 40), ...(typeof x.sid === 'string' && x.sid ? { sid: x.sid } : {}), t: String(x.t || '').slice(0, 200), z: String(x.z || '').slice(0, 600), s: (Array.isArray(x.s) ? x.s : []).filter(q => typeof q === 'string').slice(0, 30), ...(rpIso(x.f) ? { f: x.f } : {}), ...(x.k === 'kl' ? { k: 'kl' } : {}) })) };
+  }); return O;
+}
+/* Der Plan liegt in den Kontoeinstellungen. Ein anderes Gerät mit älterem Stand darf ihn nicht überschreiben: Jede Reihe trägt ihren
+   Zeitstempel (u), vor dem Speichern wird der Stand im Konto dazugeholt, die jüngere Fassung gilt. reihenX merkt sich gelöschte Reihen.
+   Zusätzlich bleibt eine Kopie in diesem Browser. */
+const rpLS = b => (b && b.kind !== 'local' ? 'abw.reihen:' + b.key : '');
+const rpSig = R => JSON.stringify({ ...R, u: 0 });
+function rpStamp() { Object.entries(state.prefs.reihen || {}).forEach(([fid, R]) => { const f = state.prefs.folders.find(q => q.id === fid); if (f) { R.n = f.name; R.kl = f.klasse; } const s = rpSig(R); if (RP.sig[fid] !== s) { if (fid in RP.sig || !R.u) R.u = Math.max(Date.now(), (R.u || 0) + 1); RP.sig[fid] = s; } }); }
+function rpKeep(b) { const k = rpLS(b); if (k && (state.prefs.reihen || lsGet(k))) { rpStamp(); lsSet(k, { reihen: state.prefs.reihen || {}, reihenX: state.prefs.reihenX || {} }); } }
+function rpDrop(fid) { const R = state.prefs.reihen && state.prefs.reihen[fid]; if (!R) return; delete state.prefs.reihen[fid]; delete RP.sig[fid]; (state.prefs.reihenX || (state.prefs.reihenX = {}))[fid] = Math.max(Date.now(), (R.u || 0) + 1); }
+function rpMerge(P, q) {
+  if (!q || typeof q !== 'object') return false; const X = { ...(P.reihenX || {}) }; Object.entries(q.reihenX || {}).forEach(([k, t]) => { X[k] = Math.max(X[k] || 0, +t || 0); }); const A = P.reihen || {}, B = rpNorm(q.reihen); let ch = false;
+  Object.entries(B).forEach(([fid, R]) => { if ((X[fid] || 0) >= (R.u || 0) && X[fid] || (A[fid] && (A[fid].u || 0) >= (R.u || 0))) return; A[fid] = R; RP.sig[fid] = rpSig(R); ch = true; if (!P.folders.some(f => f.id === fid) && R.n) { P.folders.push({ id: fid, klasse: KL(R.kl).id, name: R.n }); R.L.forEach(x => { if (x.sid && !P.place[x.sid]) P.place[x.sid] = fid; }); } });
+  Object.keys(A).forEach(fid => { if (X[fid] && X[fid] >= (A[fid].u || 0)) { delete A[fid]; ch = true; } });
+  if (Object.keys(A).length) P.reihen = A; else delete P.reihen; const K = Object.entries(X).sort((a, b) => b[1] - a[1]).slice(0, 60); if (K.length) P.reihenX = Object.fromEntries(K); return ch;
+}
+// Nach dem Laden der Einstellungen: Kopie aus diesem Browser dazunehmen
+function rpLoaded(b) { RP.sig = {}; Object.entries(state.prefs.reihen || {}).forEach(([fid, R]) => { RP.sig[fid] = rpSig(R); }); const k = rpLS(b); RP.syncT = Date.now(); if (k && rpMerge(state.prefs, lsGet(k))) setTimeout(() => savePrefs(), 1500); }
+// Vor dem Speichern: Stand im Konto dazunehmen
+async function rpBefore(b) { rpStamp(); if (rpLS(b) && b.loadPrefs && Date.now() - RP.syncT > 3000) { let q = null; try { q = await b.loadPrefs(); } catch {} RP.syncT = Date.now(); if (q && b === backend && rpMerge(state.prefs, q) && RP.on) rpRender(); } rpKeep(b); }
+const rpAll = () => state.prefs.reihen || (state.prefs.reihen = {});
+const rpNew = () => ({ frage: '', start: '', end: '', tage: {}, be: true, frei: [], L: [] });
+const rpCur = () => rpAll()[RP.fid];
+const rpRow = (o = {}) => ({ id: uid(), t: '', z: '', s: [], ...o });
+// Termine verteilen: { rows: [{ x, d, late, bad }], slots: Termine von Beginn bis Ende, need }
+function rpPlan(R) {
+  const has = !!(R.start && Object.keys(R.tage).length), fix = new Set(R.L.map(x => x.f).filter(Boolean)), rows = []; let p = R.start, prev = '';
+  const next = from => { for (let i = 0, d = from; i < 500; i++, d = rpAdd(d, 1)) if (R.tage[rpD(d).getDay()] && !fix.has(d) && !rpFrei(d, R)) return d; return ''; };
+  R.L.forEach(x => { let d = ''; if (x.f) { d = x.f; if (has && d >= p) p = rpAdd(d, 1); } else if (has && p) { d = next(p); p = d ? rpAdd(d, 1) : ''; } rows.push({ x, d, late: !!(d && R.end && d > R.end), bad: !!(x.f && prev && x.f < prev) }); if (d) prev = d; });
+  let slots = 0; if (has && R.end && R.end >= R.start) for (let i = 0, d = R.start; d <= R.end && i < 500; i++, d = rpAdd(d, 1)) if (fix.has(d) || (R.tage[rpD(d).getDay()] && !rpFrei(d, R))) slots++;
+  return { rows, has, slots, need: R.L.length };
+}
+// Zeilen und Ordnerinhalt abgleichen: neue Stunden des Ordners hinten anfügen, verschobene oder gelöschte lösen
+function rpSync() {
+  const R = rpCur(); if (!R) return; const own = state.lib.filter(d => d.klasse === RP.kl && folderOf(d.id, RP.kl) === RP.fid), ids = new Set(own.map(d => d.id)), cur = state.sheet && ids.has(state.sheet.id); let ch = false;
+  R.L.forEach(x => { if (x.sid && !ids.has(x.sid) && state.lib.length) { const m = RP.sh[x.sid]; if (m && !x.t) x.t = m.title; delete x.sid; ch = true; } });
+  const order = libSort() === 'neu' ? 'nr' : libSort(); sortLibList(own.filter(d => !R.L.some(x => x.sid === d.id)), RP.fid, RP.kl, order).forEach(d => { R.L.push(rpRow({ sid: d.id, t: d.title })); ch = true; });
+  own.forEach(d => { const x = R.L.find(q => q.sid === d.id); if (x && x.t !== d.title) { x.t = d.title; ch = true; } }); if (ch) savePrefs(); return cur;
+}
+// Ziel, Standards und Umfang aus den verknüpften Stunden lesen
+function rpInfo(sh) {
+  const B = [...(sh.blocks || []), ...(sh.abs || []).flatMap(a => (a && a.blocks) || [])], vp = sh.meta.vp || {}, L = Number(sh.meta.lesson) || 45; let n = 0; B.forEach(b => { if (b.type === 'tasks') n += (b.items || []).filter(it => String(it.text || '').trim()).length; });
+  return { title: stTitle(sh), ziel: plainText(vp.ziel || '').trim(), frage: plainText(sh.meta.frage || '').trim(), std: rlpSheetIds({ blocks: B }), abs: sh.abs ? sh.abs.length : 1, n, min: L, u: sh.updatedAt || 0, kl: sh.meta.mode === 'klausur' };
+}
+async function rpLoad() {
+  const R = rpCur(), fid = RP.fid; if (!R || !backend) return; const need = R.L.filter(x => { if (!x.sid) return false; if (state.sheet && state.sheet.id === x.sid) { RP.sh[x.sid] = rpInfo(state.sheet); return false; } const d = state.lib.find(q => q.id === x.sid), m = RP.sh[x.sid]; return d && (!m || m.u !== d.updatedAt); }).map(x => x.sid); let i = 0;
+  const work = async () => { while (i < need.length) { const id = need[i++]; try { const sh = await backend.load(id); if (sh) { const d = state.lib.find(q => q.id === id); RP.sh[id] = { ...rpInfo(normalizeSheet(sh)), u: d ? d.updatedAt : 0 }; } } catch {} } };
+  await Promise.all([0, 1, 2, 3].map(work)); if (RP.on && RP.fid === fid) rpRender();
+}
+function rpSnap() { RP.undo = JSON.stringify({ fid: RP.fid, R: rpCur(), place: state.prefs.place }); }
+function rpUndo() { if (!RP.undo) return; const o = JSON.parse(RP.undo); RP.undo = null; rpAll()[o.fid] = o.R; state.prefs.place = o.place; savePrefs(); renderTabs(); rpRender(); }
+
+/* ---------- Öffnen, Zeichnen ---------- */
+function rpOpen(fid) {
+  const f = state.prefs.folders.find(x => x.id === fid); if (!f) return; if (hmS.open) homeClose(); if (state.libOpen) { state.libOpen = false; state.fMenu = null; renderLib(); }
+  if (IB.el) ibClose(); closeGloss(); closeZl(); closeMenu(); RP.on = true; RP.fid = fid; RP.kl = f.klasse; RP.undo = null; const neu = !rpAll()[fid]; if (neu) { rpAll()[fid] = rpNew(); const alt = Object.entries(rpAll()).filter(([k, r]) => k !== fid && Object.keys(r.tage).length && (state.prefs.folders.find(q => q.id === k) || {}).klasse === f.klasse).pop(); if (alt) rpCur().tage = { ...alt[1].tage }; }
+  rpSync(); rpRender(); rpLoad(); if (neu) savePrefs();
+}
+function rpNeu() { const kl = KL(state.klasse).id, f = { id: 'f-' + uid(), klasse: kl, name: 'Neue Reihe' }; state.prefs.folders.push(f); savePrefs(); rpOpen(f.id); setTimeout(() => { const i = $('#rp .rp-name'); if (i) { i.focus(); i.select(); } }, 40); }
+function rpClose() { rpPopX(); RP.on = false; const r = $('#rp'); if (r) r.remove(); document.body.classList.remove('rp-on'); if (state.sheet) renderEditor(); }
+const rpStd = x => { const m = x.sid && RP.sh[x.sid], a = m ? m.std : []; return { ok: a, plan: x.s.filter(i => !a.includes(i)) }; };
+// nur: 'list' lässt die Einstellungen oben stehen, damit das Datum in Ruhe getippt werden kann
+function rpRender(nur) {
+  if (!RP.on) return; const R = rpCur(), f = state.prefs.folders.find(x => x.id === RP.fid); if (!R || !f) return rpClose();
+  let box = $('#rp'); if (!box) { box = document.createElement('div'); box.id = 'rp'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Reihe planen'); document.body.append(box); document.body.classList.add('rp-on'); rpBind(box); }
+  const sc = box.querySelector('.rp-sc'), top = sc ? sc.scrollTop : 0, ae = document.activeElement, keep = ae && box.contains(ae) && ae.dataset.f ? { r: (ae.closest('[data-rid]') || { dataset: {} }).dataset.rid || '', f: ae.dataset.f, a: ae.selectionStart, b: ae.selectionEnd } : null;
+  const P = rpPlan(R), kl = KL(RP.kl), td = rpToday(), acc = ACCENTS[kl.accent] || ACCENTS.tinte, w = Object.keys(R.tage).length;
+  const nS = P.need, diff = P.slots - nS, stat = !P.has ? (nS ? `${nS} ${nS === 1 ? 'Stunde' : 'Stunden'}` : '') : `${nS} ${nS === 1 ? 'Stunde' : 'Stunden'}${R.end ? ` · ${P.slots} ${P.slots === 1 ? 'Termin' : 'Termine'} bis ${rpFmt(R.end)}` : P.rows.length && P.rows[P.rows.length - 1].d ? ` · bis ${RP_WD[rpD(P.rows[P.rows.length - 1].d).getDay()]} ${rpFmt(P.rows[P.rows.length - 1].d)}` : ''}`;
+  const lage = P.has && R.end ? (diff > 0 ? `<b class="ok">${diff} ${diff === 1 ? 'Termin' : 'Termine'} noch frei</b>` : diff < 0 ? `<b class="zu">${-diff} ${diff === -1 ? 'Stunde' : 'Stunden'} zu viel</b>` : nS ? '<b class="ok">geht genau auf</b>' : '') : '';
+  const nx = RP_BE.filter(x => /ferien$/.test(x[0]) && x[1] > (R.start || td)).slice(0, 2);
+  let h = '', wk = '', prev = '';
+  // Was zwischen zwei Terminen ausfällt
+  const luecke = (a, b) => { let out = '', last = ''; for (let i = 0, d = a; d < b && i < 200; i++, d = rpAdd(d, 1)) { const q = rpFrei(d, R); if (!q || !R.tage[rpD(d).getDay()]) continue; const key = q.t + q.a; if (key === last) continue; last = key;
+    out += `<li class="rp-off">${q.own ? `<span>${RP_WD[rpD(d).getDay()]} ${rpFmt(d)} fällt aus</span><button type="button" class="link" data-rp="doch" data-d="${d}">findet doch statt</button>` : `<span>${esc(q.t)} · ${q.a === q.b ? RP_WD[rpD(q.a).getDay()] + ' ' + rpFmt(q.a) : rpFmt(q.a) + ' bis ' + rpFmt(q.b)}</span>`}</li>`; } return out; };
+  P.rows.forEach(({ x, d, late, bad }, i) => {
+    if (d) { if (!prev || d > prev) h += luecke(prev ? rpAdd(prev, 1) : R.start || d, d); const m = rpMo(d); if (m !== wk) { wk = m; h += `<li class="rp-wk"><b>KW ${rpKW(d)}</b><span>${rpFmt(m)} bis ${rpFmt(rpAdd(m, 4))}</span></li>`; } prev = d; }
+    const m = x.sid && RP.sh[x.sid], S = rpStd(x), min = m ? m.min : d ? R.tage[rpD(d).getDay()] : 0, kls = x.k === 'kl' || (m && m.kl);
+    const chip = (id, ok) => { const q = rlpInfo(id); return `<span class="rp-c${ok ? ' ok' : ''}" title="${esc(q.t)}${ok ? ' · in einer Aufgabe abgedeckt' : x.sid ? ' · geplant, noch in keiner Aufgabe' : ''}">${ok ? '✓ ' : ''}${esc(q.own ? rlpShort(q.t, 26) : q.code)}${ok ? '' : `<button type="button" data-rp="std-x" data-v="${esc(id)}" aria-label="Standard entfernen">×</button>`}</span>`; };
+    h += `<li class="rp-r${x.sid ? ' lk' : ''}${d && d < td ? ' alt' : ''}${d === td ? ' heute' : ''}${late || bad ? ' late' : ''}${kls ? ' kl' : ''}" data-rid="${x.id}">
+      <button type="button" class="rp-grip" aria-label="Ziehen zum Umsortieren" title="Ziehen zum Umsortieren">${GRIP_SVG}</button>
+      <button type="button" class="rp-d" data-rp="date" title="${bad ? 'Liegt vor der Stunde davor' : late ? 'Liegt nach dem Ende der Reihe' : x.f ? 'Festes Datum' : 'Datum ändern oder Termin ausfallen lassen'}">${d ? `<b>${RP_WD[rpD(d).getDay()]} ${rpFmt(d)}</b>` : `<b>${x.f ? rpFmt(x.f) : i + 1 + '.'}</b>`}<small>${x.f ? 'fest' : d === td ? 'heute' : min ? min + ' Min.' : 'ohne Datum'}</small></button>
+      <div class="rp-m"><div class="rp-t">${kls ? '<em>Klausur</em>' : ''}${x.sid ? `<button type="button" class="rp-tl" data-rp="open">${esc((m && m.title) || x.t || 'Ohne Titel')}</button>` : `<input type="text" data-f="t" value="${esc(x.t)}" maxlength="200" placeholder="Thema der Stunde" aria-label="Thema der ${i + 1}. Stunde">`}</div>
+        ${m && m.ziel ? `<p class="rp-zl" title="Stundenziel aus der Stunde">${esc(m.ziel)}</p>` : `<textarea data-f="z" rows="1" maxlength="600" placeholder="Ziel: Was können sie danach?" aria-label="Ziel der ${i + 1}. Stunde">${esc(x.z)}</textarea>`}
+        <div class="rp-s${S.ok.length || S.plan.length ? '' : ' leer'}">${S.ok.map(id => chip(id, true)).join('')}${S.plan.map(id => chip(id)).join('')}<button type="button" class="rp-sa" data-rp="std">+ Standard</button></div></div>
+      <div class="rp-a">${x.sid ? `<button type="button" class="btn sm" data-rp="open">Öffnen</button><small>${m ? [m.abs > 1 ? m.abs + ' Arbeitsblätter' : '', m.n ? m.n + (m.n === 1 ? ' Aufgabe' : ' Aufgaben') : 'noch ohne Aufgaben'].filter(Boolean).join(' · ') : 'lädt …'}</small>` : `<button type="button" class="btn sm" data-rp="make">Stunde anlegen</button>`}</div>
+      <button type="button" class="ib rp-mn" data-rp="menu" title="Weitere Aktionen" aria-label="Weitere Aktionen">${I.more}</button></li>`;
+  });
+  if (P.has && R.end && diff > 0 && nS) h += luecke(prev ? rpAdd(prev, 1) : R.start, R.end);
+  const all = new Set(R.L.flatMap(x => { const S = rpStd(x); return [...S.ok, ...S.plan]; })), okN = new Set(R.L.flatMap(x => rpStd(x).ok));
+  const bis = !R.end && R.be && R.start ? nx.map(q => `<button type="button" class="link" data-rp="bis" data-d="${rpAdd(q[1], -1)}">bis zu den ${esc(q[0])}</button>`).join('') : '', st = `<span>${stat}</span>${lage}${all.size ? `<span>${all.size} ${all.size === 1 ? 'Standard' : 'Standards'}${okN.size && okN.size < all.size ? `, ${okN.size} schon in Aufgaben` : ''}</span>` : ''}${!P.has && nS ? '<span class="rp-hint">Trag Beginn und Unterrichtstage ein, dann stehen hier die Termine.</span>' : ''}`;
+  if (nur === 'list' && box.querySelector('.rp-l')) { box.querySelector('.rp-l').innerHTML = h; box.querySelector('.rp-st').innerHTML = st; box.querySelector('.rp-bis').innerHTML = bis; box.querySelectorAll('textarea').forEach(rpGrow); return; }
+  box.innerHTML = `<div class="rp-h" style="--ka:${acc.c};--kt:${acc.t}"><button type="button" class="ib" data-rp="x" title="Schließen (Esc)" aria-label="Schließen">${I.x}</button><div class="rp-ht"><small>Reihe · ${esc(kl.label)}</small><input type="text" class="rp-name" data-f="name" value="${esc(f.name)}" maxlength="60" aria-label="Name der Reihe"></div><div class="rp-hb"><button type="button" class="btn" data-rp="stds">Standards der Reihe</button><button type="button" class="btn" data-rp="print">Drucken</button><button type="button" class="btn primary" data-rp="docx">Als Word</button></div></div>
+    <div class="rp-sc"><div class="rp-w"><section class="rp-k">
+        <label class="f"><span>Leitfrage der Reihe</span><input type="text" data-f="frage" value="${esc(R.frage)}" maxlength="300" placeholder="z. B. Kopf oder Herz: Worauf ist beim Handeln Verlass?"></label>
+        <div class="rp-kr"><label class="f"><span>Beginn</span><input type="date" data-f="start" value="${R.start}"></label><label class="f"><span>Ende <em class="opt">optional</em></span><input type="date" data-f="end" value="${R.end}"${R.start ? ` min="${R.start}"` : ''}></label>
+          <div class="f rp-wd"><span>Unterrichtstage</span><div>${[1, 2, 3, 4, 5].map(n => `<span class="rp-wt${R.tage[n] ? ' on' : ''}"><button type="button" data-rp="tag" data-n="${n}" aria-pressed="${!!R.tage[n]}">${RP_WD[n]}</button>${R.tage[n] ? `<input type="number" data-f="min${n}" min="15" max="240" step="5" value="${R.tage[n]}" aria-label="Minuten am ${RP_WD[n]}"><small>Min.</small>` : ''}</span>`).join('')}</div></div></div>
+        <div class="rp-kf"><label class="chk"><input type="checkbox" data-f="be"${R.be ? ' checked' : ''}>Berliner Ferien und Feiertage überspringen</label><span class="rp-bis">${bis}</span></div>
+      </section>
+      <div class="rp-st">${st}</div>
+      <ol class="rp-l">${h}</ol>
+      <div class="rp-n"><input type="text" data-f="neu" maxlength="200" placeholder="${nS ? 'Nächste Stunde: Thema eintragen, Enter' : 'Erste Stunde: Thema eintragen, Enter. Eine ganze Liste kannst du einfügen.'}" aria-label="Neue Stunde"></div>
+      ${nS ? '<p class="hint rp-tip">Ziehen sortiert um, die Termine rücken nach. Fällt eine Stunde aus, klick auf ihr Datum.</p>' : ''}</div></div>`;
+  box.querySelector('.rp-sc').scrollTop = top; box.querySelectorAll('textarea').forEach(rpGrow);
+  if (keep) { const r = keep.r ? box.querySelector(`[data-rid="${keep.r}"]`) : box, n = r && r.querySelector(`[data-f="${keep.f}"]`); if (n) { n.focus({ preventScroll: true }); try { if (keep.a != null) n.setSelectionRange(keep.a, keep.b); } catch {} } }
+}
+function rpGrow(t) { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }
+function rpFocus(rid, f, end) { const n = $(`#rp [data-rid="${rid}"] [data-f="${f}"]`); if (n) { n.focus(); if (end) n.setSelectionRange(n.value.length, n.value.length); } }
+const rpSave = () => { rpKeep(backend); clearTimeout(RP.timer); RP.timer = setTimeout(savePrefs, 500); };
+
+/* ---------- Bedienung ---------- */
+// Eingefügte Liste: je Zeile eine Stunde, „Thema – Ziel“ oder „Thema <Tab> Ziel“
+function rpLines(t) {
+  return String(t || '').replace(/\r/g, '').split('\n').map(x => x.replace(/^\s*(?:[-–•*]|(?:Stunde\s*)?\d{1,2}(?:\/\d{1,2})?\s*[.):])\s*/i, '').trim()).filter(Boolean).slice(0, 80).map(x => { const m = x.match(/^(.{3,}?)(?:\t+|\s+[–—]\s+|\s*\|\s*|:\s+(?=(?:Die|Ziel|SuS)\b))(.+)$/); return { t: deQuoteStr((m ? m[1] : x).trim()).slice(0, 200), z: m ? deQuoteStr(m[2].replace(/^Ziel:\s*/, '').trim()).slice(0, 600) : '' }; });
+}
+function rpBind(box) {
+  box.addEventListener('click', rpClick);
+  box.addEventListener('input', e => {
+    const t = e.target, k = t.dataset.f, R = rpCur(); if (!k || !R) return; const x = t.closest('[data-rid]') && R.L.find(q => q.id === t.closest('[data-rid]').dataset.rid);
+    if (k === 't' && x) x.t = t.value; else if (k === 'z' && x) { x.z = t.value; rpGrow(t); } else if (k === 'frage') R.frage = t.value; else if (k === 'name') { const f = state.prefs.folders.find(q => q.id === RP.fid); if (t.value.trim()) f.name = t.value.trim(); } else return; rpSave();
+  });
+  box.addEventListener('change', e => {
+    const t = e.target, k = t.dataset.f, R = rpCur(); if (!k || !R) return;
+    if (k === 'start' || k === 'end') { const v = rpIso(t.value); if (t.value && +t.value.slice(0, 4) < 2000) return; R[k] = v; savePrefs(); rpRender('list'); return; } else if (k === 'be') R.be = t.checked; else if (/^min\d$/.test(k)) R.tage[+k[3]] = Math.max(15, Math.min(240, Math.round(+t.value) || 45)); else return;
+    savePrefs(); rpRender();
+  });
+  box.addEventListener('keydown', rpKeys);
+  box.addEventListener('paste', e => { const t = e.target, k = t.dataset.f; if (k !== 't' && k !== 'neu') return; const N = rpLines(e.clipboardData && e.clipboardData.getData('text/plain')); if (N.length < 2) return; e.preventDefault(); const R = rpCur(); rpSnap(); const rid = (t.closest('[data-rid]') || { dataset: {} }).dataset.rid, i = R.L.findIndex(q => q.id === rid);
+    if (i >= 0 && !t.value.trim()) { Object.assign(R.L[i], N[0]); R.L.splice(i + 1, 0, ...N.slice(1).map(rpRow)); } else R.L.splice(i >= 0 ? i + 1 : R.L.length, 0, ...N.map(rpRow)); savePrefs(); rpRender(); toast(`${N.length} Stunden übernommen`, 'Rückgängig', rpUndo); });
+  box.addEventListener('focusout', e => { if (e.target.dataset.f === 'neu' && e.target.value.trim() && RP.on) rpAddRow(e.target.value, false); });
+  box.addEventListener('pointerdown', rpDrag);
+  document.addEventListener('pointerdown', e => { if (RP.pop && !e.target.closest('#rp-pop')) rpPopX(); }, true);
+}
+function rpAddRow(t, focus) { const R = rpCur(), v = t.trim(); if (!v || !R) return; const i = $('#rp [data-f="neu"]'); if (i) i.value = ''; R.L.push(rpRow({ t: v })); savePrefs(); rpRender(); if (focus) { const n = $('#rp [data-f="neu"]'); if (n) { n.focus(); n.scrollIntoView({ block: 'nearest' }); } } }
+function rpKeys(e) {
+  const t = e.target, k = t.dataset.f, R = rpCur(); if (!k || e.isComposing) return;
+  if ((k === 't' || k === 'neu') && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { const F = [...document.querySelectorAll('#rp [data-f="t"],#rp [data-f="neu"]')], n = F[F.indexOf(t) + (e.key === 'ArrowDown' ? 1 : -1)]; if (n) { e.preventDefault(); n.focus(); } return; }
+  if (e.key === 'Enter' && k === 'neu') { e.preventDefault(); rpAddRow(t.value, true); return; }
+  const li = t.closest('[data-rid]'), i = li ? R.L.findIndex(q => q.id === li.dataset.rid) : -1; if (k !== 't' || i < 0) return;
+  if (e.key === 'Enter') { e.preventDefault(); const n = rpRow(); R.L.splice(i + 1, 0, n); savePrefs(); rpRender(); rpFocus(n.id, 't'); }
+  else if (e.key === 'Backspace' && !t.value && !R.L[i].z && !R.L[i].s.length && !R.L[i].f) { e.preventDefault(); const p = R.L[i - 1]; R.L.splice(i, 1); savePrefs(); rpRender(); if (p) rpFocus(p.id, 't', true); }
+}
+function rpPopX() { if (RP.pop) RP.pop.remove(); RP.pop = null; document.querySelectorAll('#rp [aria-expanded="true"]').forEach(b => b.removeAttribute('aria-expanded')); }
+function rpPop(at, html, w = 240) {
+  rpPopX(); const p = document.createElement('div'); p.id = 'rp-pop'; p.innerHTML = html; p.style.width = Math.min(w, innerWidth - 16) + 'px'; $('#rp').append(p); RP.pop = p; at.setAttribute('aria-expanded', 'true'); p.dataset.rid = at.closest('[data-rid]').dataset.rid;
+  const r = at.getBoundingClientRect(); p.style.left = Math.max(8, Math.min(r.left, innerWidth - p.offsetWidth - 8)) + 'px'; p.style.top = (r.bottom + p.offsetHeight + 8 > innerHeight ? Math.max(8, r.top - p.offsetHeight - 6) : r.bottom + 6) + 'px'; const f = p.querySelector('input,button'); if (f) f.focus({ preventScroll: true });
+}
+function rpStdList(x) {
+  const fach = fachKey(RP.kl), cat = RLP_BY[fach], ph = rlpPhase(RP.kl), q = RP.q.trim().toLowerCase(), M = rlpMap(), has = new Set(x.s), hit = id => { const i = rlpInfo(id); return rlpHit(q, (i.code + ' ' + i.t + ' ' + (i.g ? i.g.name + ' ' + (RLP_KW[i.g.k] || '') : '')).toLowerCase()); };
+  const ids = [...(cat && ph !== 'own' ? cat[ph].groups.flatMap(g => g.items.map((_, j) => `${ph}:${g.k}${j + 1}`)) : []), ...rlpOwnList(fach).map(t => '~' + t)].filter(id => M[id] || id[0] === '~');
+  const sug = q ? [] : rlpSuggest({ text: x.t + ' ' + x.z }, ph === 'own' ? 'own' : ph); const L = (q ? ids.filter(hit) : [...new Set([...x.s, ...sug, ...ids])]).slice(0, 40);
+  return (L.map(id => { const i = rlpInfo(id); return `<button type="button" class="rp-si" data-rp="std-t" data-v="${esc(id)}" aria-pressed="${has.has(id)}"><code>${esc(i.own ? 'eigen' : i.code)}</code><span>${esc(i.t)}</span></button>`; }).join('') || '<p class="hint">Nichts gefunden.</p>') + (q.length > 3 ? `<button type="button" class="rp-si neu" data-rp="std-n"><code>neu</code><span>„${esc(RP.q.trim())}“ als eigenen Standard anlegen</span></button>` : '');
+}
+async function rpClick(e) {
+  const a = e.target.closest('[data-rp]'); if (!a) return; const k = a.dataset.rp, R = rpCur(); if (!R) return; const rid = (a.closest('[data-rid]') || { dataset: {} }).dataset.rid, i = R.L.findIndex(q => q.id === rid), x = R.L[i], redo = () => { savePrefs(); rpRender(); };
+  if (k === 'x') return rpClose();
+  if (k === 'tag') { const n = +a.dataset.n; if (R.tage[n]) delete R.tage[n]; else { const Z = zeitenOf(KL(RP.kl).school).filter(z => z.s && z.e); R.tage[n] = Object.values(R.tage)[0] || (Z.length ? hm(Z[0].e) - hm(Z[0].s) : 45); } return redo(); }
+  if (k === 'bis') { R.end = a.dataset.d; return redo(); }
+  if (k === 'doch') { R.frei = R.frei.filter(d => d !== a.dataset.d); return redo(); }
+  if (k === 'stds') return openRlpDlg('folder', RP.fid);
+  if (k === 'print') return rpPrint(); if (k === 'docx') return rpDocx(); if (!x) return;
+  if (k === 'open') { const id = x.sid; rpClose(); if (!state.sheet || state.sheet.id !== id) { if (!await openById(id)) return; } rpFill(x, R); if (isNarrow()) setView('preview'); return; }
+  if (k === 'make') return rpMake(x);
+  if (k === 'date') { const d = (rpPlan(R).rows[i] || {}).d; return rpPop(a, `<button type="button" data-rp="aus"${d && !x.f ? '' : ' disabled'}>Termin fällt aus, alles rückt nach</button><label class="f"><span>Festes Datum</span><input type="date" data-pf value="${x.f || d || ''}"></label>${x.f ? '<button type="button" data-rp="auto">Wieder automatisch einreihen</button>' : ''}`, 260); }
+  if (k === 'aus') { const d = (rpPlan(R).rows[i] || {}).d; if (!d) return; rpPopX(); rpSnap(); R.frei.push(d); redo(); toast(`${RP_WD[rpD(d).getDay()]} ${rpFmt(d)} fällt aus. Alles rückt um einen Termin.`, 'Rückgängig', rpUndo); return; }
+  if (k === 'auto') { delete x.f; rpPopX(); return redo(); }
+  if (k === 'menu') return rpPop(a, `<button type="button" data-rp="up"${i ? '' : ' disabled'}>Nach oben</button><button type="button" data-rp="down"${i < R.L.length - 1 ? '' : ' disabled'}>Nach unten</button><button type="button" data-rp="ins">Stunde darüber einfügen</button>${x.sid ? '' : `<button type="button" data-rp="kl">${x.k === 'kl' ? 'Keine Klausur' : 'Als Klausur markieren'}</button>`}<button type="button" class="danger" data-rp="del">${x.sid ? 'Aus der Reihe nehmen' : 'Löschen'}</button>`);
+  if (k === 'up' || k === 'down') { const j = i + (k === 'up' ? -1 : 1); [R.L[i], R.L[j]] = [R.L[j], R.L[i]]; rpPopX(); return redo(); }
+  if (k === 'ins') { const n = rpRow(); R.L.splice(i, 0, n); rpPopX(); redo(); rpFocus(n.id, 't'); return; }
+  if (k === 'kl') { if (x.k) delete x.k; else x.k = 'kl'; rpPopX(); return redo(); }
+  if (k === 'del') { rpPopX(); rpSnap(); R.L.splice(i, 1); if (x.sid) { setPlace(x.sid, ''); renderTabs(); } redo(); toast(x.sid ? `„${x.t || 'Stunde'}“ liegt jetzt ohne Ordner` : 'Stunde aus dem Plan gelöscht', 'Rückgängig', rpUndo); return; }
+  if (k === 'std') { RP.q = ''; rpPop(a, `<input class="inp" type="search" data-sq placeholder="Suchen, z. B. Drama, erörtern" aria-label="Standards durchsuchen"><div class="rp-sl">${rpStdList(x)}</div>`, 420); return; }
+  if (k === 'std-x') { x.s = x.s.filter(q => q !== a.dataset.v); return redo(); }
+  if (k === 'std-t' || k === 'std-n') { let id = a.dataset.v; if (k === 'std-n') { const t = rlpClean(RP.q), fach = fachKey(RP.kl); if (!t) return; if (!state.prefs.rlpOwn) state.prefs.rlpOwn = {}; state.prefs.rlpOwn[fach] = [...new Set([...rlpOwnList(fach), t])]; id = '~' + t; RP.q = ''; const s = RP.pop.querySelector('[data-sq]'); if (s) s.value = ''; } x.s = x.s.includes(id) ? x.s.filter(q => q !== id) : [...x.s, id].sort(rlpCmp);
+    const p = RP.pop, l = p.querySelector('.rp-sl'), st = l.scrollTop; RP.pop = null; redo(); $('#rp').append(p); RP.pop = p; l.innerHTML = rpStdList(x); l.scrollTop = st; return; }
+}
+document.addEventListener('input', e => { if (!RP.pop || !e.target.matches || !e.target.matches('#rp-pop [data-sq]')) return; RP.q = e.target.value; const R = rpCur(), x = R.L.find(q => q.id === RP.pop.dataset.rid); if (x) RP.pop.querySelector('.rp-sl').innerHTML = rpStdList(x); });
+document.addEventListener('change', e => { if (!RP.pop || !e.target.matches || !e.target.matches('#rp-pop [data-pf]')) return; const R = rpCur(), x = R.L.find(q => q.id === RP.pop.dataset.rid), v = rpIso(e.target.value); if (!x || !v || +v.slice(0, 4) < 2000) return; x.f = v; savePrefs(); rpRender('list'); });
+document.addEventListener('keydown', e => { if (!RP.on || e.key !== 'Escape' || state.dlg) return; e.preventDefault(); e.stopPropagation(); if (RP.pop) { const r = RP.pop.dataset.rid; rpPopX(); const g = $(`#rp [data-rid="${r}"] .rp-d`); if (g) g.focus(); } else { if (document.activeElement) document.activeElement.blur(); rpClose(); } }, true);
+// Ziehen am Griff, mit Maus und Finger: Die Zeile hängt am Zeiger, die anderen rücken zur Seite und zeigen die Lücke
+function rpDrag(e) {
+  const g = e.target.closest('.rp-grip'); if (!g || e.button) return; e.preventDefault(); const li = g.closest('.rp-r'), box = $('#rp .rp-sc'), rows = [...document.querySelectorAll('#rp .rp-r')], from = rows.indexOf(li), y0 = e.clientY, s0 = box.scrollTop; let to = from, y = y0, raf = 0, on = false;
+  const M = rows.map(r => { const q = r.getBoundingClientRect(); return { r, a: q.top + s0, h: q.height }; }), me = M[from], H = me.h + 7, O = M.filter(q => q !== me).map(q => ({ ...q, a: q.a > me.a ? q.a - H : q.a }));
+  const paint = () => {
+    raf = 0; const v = box.getBoundingClientRect(), d = y < v.top + 60 ? -(v.top + 60 - y) / 4 : y > v.bottom - 60 ? (y - v.bottom + 60) / 4 : 0; if (d) box.scrollTop += d; const dy = y - y0 + box.scrollTop - s0; li.style.translate = `0 ${dy}px`;
+    const top = me.a + dy; let best = 1e9; for (let k = 0; k <= O.length; k++) { const at = k < O.length ? O[k].a : O.length ? O[k - 1].a + O[k - 1].h + 7 : me.a, w = Math.abs(top - at); if (w < best) { best = w; to = k; } }
+    M.forEach((q, i) => { if (q !== me) q.r.style.translate = i > from && i <= to ? `0 ${-H}px` : i < from && i >= to ? `0 ${H}px` : '0 0'; }); if (d) raf = requestAnimationFrame(paint);
+  };
+  const move = ev => { y = ev.clientY; if (!on) { if (Math.abs(y - y0) < 4) return; on = true; li.classList.add('drag'); box.querySelector('.rp-l').classList.add('zieh'); } ev.preventDefault(); if (!raf) raf = requestAnimationFrame(paint); };
+  const end = ev => {
+    cancelAnimationFrame(raf); g.removeEventListener('pointermove', move); g.removeEventListener('pointerup', end); g.removeEventListener('pointercancel', end); if (!on) return; const A = new Map(rows.map(r => [r.dataset.rid, r.getBoundingClientRect().top]));
+    const R = rpCur(); if (ev.type !== 'pointercancel' && to !== from) { const [x] = R.L.splice(from, 1); R.L.splice(to, 0, x); savePrefs(); } rpRender();
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.querySelectorAll('#rp .rp-r').forEach(r => { const d = (A.get(r.dataset.rid) ?? r.getBoundingClientRect().top) - r.getBoundingClientRect().top; if (Math.abs(d) > 1) r.animate({ translate: [`0 ${d}px`, '0 0'] }, { duration: 240, easing: 'cubic-bezier(.25,1,.5,1)' }); });
+  };
+  try { g.setPointerCapture(e.pointerId); } catch {} g.addEventListener('pointermove', move); g.addEventListener('pointerup', end); g.addEventListener('pointercancel', end);
+}
+
+/* ---------- Verbindung zur Stunde ---------- */
+const rpDatum = id => { const h = rpWhere(id); return h && h.d ? rpFmt(h.d, true) : ''; };
+// In welcher Reihe und an welcher Stelle steht diese Stunde?
+function rpWhere(id) { for (const [fid, R] of Object.entries((state.prefs && state.prefs.reihen) || {})) { const i = R.L.findIndex(x => x.sid === id); if (i < 0) continue; const f = state.prefs.folders.find(q => q.id === fid); if (f && folderOf(id, f.klasse) === fid) return { fid, f, i, n: R.L.length, d: rpPlan(R).rows[i].d, R, x: R.L[i] }; } return null; }
+// Beim Öffnen aus dem Plan: Ziel, Datum und Länge in die Stunde übernehmen, wenn dort noch nichts steht
+function rpFill(x, R) {
+  const sh = state.sheet; if (!sh || sh.id !== x.sid) return; const vp = vpOf(), d = (rpPlan(R).rows[R.L.indexOf(x)] || {}).d; let ch = false; if (x.z.trim() && !String(vp.ziel || '').trim()) { vp.ziel = x.z.trim(); ch = true; } if (d && vp.datum !== rpFmt(d, true) && (!String(vp.datum || '').trim() || vp.rp === vp.datum)) { vp.datum = vp.rp = rpFmt(d, true); ch = true; } if (ch) changed(true);
+}
+async function rpMake(x) {
+  const R = rpCur(), kl = RP.kl, d = (rpPlan(R).rows[R.L.indexOf(x)] || {}).d, sh = x.k === 'kl' ? tplSheet((tplsFor(kl).find(t => isKlausurTpl(t.k)) || { k: 'leer' }).k, kl) : blankSheet(nextNr(kl), kl); if (savePending) await saveNow();
+  if (x.t.trim()) sh.meta.title = x.t.trim(); sh.meta.vp = { ...(sh.meta.vp || {}), ...(x.z.trim() ? { ziel: x.z.trim() } : {}), ...(d ? { datum: rpFmt(d, true), rp: rpFmt(d, true) } : {}) }; if (d && R.tage[rpD(d).getDay()]) sh.meta.lesson = String(R.tage[rpD(d).getDay()]);
+  x.sid = sh.id; setPlace(sh.id, RP.fid); savePrefs(); rpClose(); openSheet(sh, { edit: true }); saveNow(); toast('Stunde angelegt. Titel, Ziel und Datum kommen aus dem Plan.');
+}
+// Zeile unter der Zeit der Stunde: zurück zur Reihe
+function rpStartHTML() { if (isBasis() || !state.sheet) return ''; const h = rpWhere(state.sheet.id); if (!h) return ''; const S = rpStd(h.x).plan; return `<button type="button" class="sv-rp" data-act="rp-open" data-fid="${esc(h.fid)}"><i style="background:${(ACCENTS[KL(h.f.klasse).accent] || ACCENTS.tinte).c}"></i><span><b>${esc(h.f.name)}</b> · Stunde ${h.i + 1} von ${h.n}${h.d ? ` · ${RP_WD[rpD(h.d).getDay()]} ${rpFmt(h.d)}` : ''}${S.length ? `<small>Geplant, noch in keiner Aufgabe: ${esc(S.slice(0, 4).map(id => { const q = rlpInfo(id); return q.own ? rlpShort(q.t, 30) : q.code; }).join(', '))}${S.length > 4 ? ' …' : ''}</small>` : ''}</span><em>Reihe öffnen ›</em></button>`; }
+// Die nächsten Termine aus allen Reihen (Startseite)
+function rpNext(n = 4) {
+  if (!state.prefs || !state.prefs.reihen) return []; const td = rpToday(), lim = rpAdd(td, 21), L = [];
+  Object.entries(state.prefs.reihen).forEach(([fid, R]) => { const f = state.prefs.folders.find(q => q.id === fid); if (!f || !KLASSEN.some(k => k.id === f.klasse)) return; rpPlan(R).rows.forEach(({ x, d }) => { if (d >= td && d <= lim && d) { const l = x.sid && state.lib.find(q => q.id === x.sid); L.push({ d, fid, f, sid: l ? x.sid : '', t: (l && l.title) || x.t || 'noch ohne Thema' }); } }); });
+  return L.sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0).slice(0, n);
+}
+function rpHomeHTML() {
+  if (isBasis()) return ''; const L = rpNext(); if (!L.length) return ''; const td = rpToday(), mo = rpAdd(td, 1);
+  return `<section class="hm-sec hm-card hm-rp" aria-labelledby="hm-rp"><div class="hm-sec-h"><h2 id="hm-rp">Als Nächstes</h2></div><ol class="hm-rec">${L.map(x => { const k = KL(x.f.klasse), a = ACCENTS[k.accent] || ACCENTS.tinte; return `<li><button type="button" data-hm="${x.sid ? 'open' : 'rp'}" data-id="${esc(x.sid)}" data-fid="${esc(x.fid)}" style="--ka:${a.c}"><span class="hm-rec-t"><em>${x.d === td ? 'heute' : x.d === mo ? 'morgen' : RP_WD[rpD(x.d).getDay()] + ' ' + rpFmt(x.d)}</em><b>${esc(x.t)}</b></span><span class="hm-rec-m"><i></i>${esc(k.label)} · ${esc(x.f.name)}</span><time>${x.sid ? '' : 'nur geplant'}</time></button></li>`; }).join('')}</ol></section>`;
+}
+
+/* ---------- Drucken und Word ---------- */
+function rpOut() {
+  const R = rpCur(), f = state.prefs.folders.find(x => x.id === RP.fid), kl = KL(RP.kl), P = rpPlan(R), last = [...P.rows].reverse().find(r => r.d);
+  return { R, name: f.name, kl, sub: [kl.course || kl.label, kl.school, P.has && P.rows.length ? `${rpFmt(P.rows[0].d || R.start, true)} bis ${rpFmt((last && last.d) || R.end || R.start, true)}` : '', `${R.L.length} ${R.L.length === 1 ? 'Stunde' : 'Stunden'}`].filter(Boolean).join(' · '),
+    rows: P.rows.map(({ x, d }, i) => { const m = x.sid && RP.sh[x.sid], S = rpStd(x), ids = [...S.ok, ...S.plan].sort(rlpCmp); return { no: i + 1, d: d ? `${RP_WD[rpD(d).getDay()]}, ${rpFmt(d, true)}` : '', min: m ? m.min : d ? R.tage[rpD(d).getDay()] || '' : '', t: (x.k === 'kl' || (m && m.kl) ? 'Klausur: ' : '') + ((m && m.title) || x.t || ''), fr: (m && m.frage) || '', z: (m && m.ziel) || x.z, s: ids.map(id => { const q = rlpInfo(id); return q.own ? q.t : q.code; }), ids }; }) };
+}
+function rpPrint() {
+  const o = rpOut(), ids = [...new Set(o.rows.flatMap(r => r.ids))].sort(rlpCmp).map(rlpInfo).filter(q => !q.own && !q.unk);
+  printHTML('Reihenplan', `<h1>${esc(o.name)}</h1><p class="m">${esc(o.sub)}</p>${o.R.frage.trim() ? `<p><b>Leitfrage:</b> ${esc(o.R.frage)}</p>` : ''}<table><thead><tr><th style="width:6mm">Nr.</th><th style="width:28mm">Datum</th><th>Thema der Stunde</th><th>Ziel</th><th style="width:44mm">Standards</th></tr></thead><tbody>${o.rows.map(r => `<tr><td>${r.no}</td><td>${esc(r.d)}${r.min ? `<small>${r.min} Min.</small>` : ''}</td><td><b>${esc(r.t)}</b>${r.fr ? `<small>${esc(r.fr)}</small>` : ''}</td><td>${esc(r.z)}</td><td>${esc(r.s.join(', '))}</td></tr>`).join('')}</tbody></table>${ids.length ? `<p class="m" style="margin-top:4mm">${ids.map(q => `<b>${esc(q.code)}</b> ${esc(q.t)}`).join('<br>')}</p>` : ''}`);
+}
+async function rpDocx() {
+  if (busy) return; busy = true;
+  try {
+    overlay('Reihenplan wird erstellt …'); await loadScript(LIBS.zip); const o = rpOut(), A = (ACCENTS[o.kl.accent] || ACCENTS.tinte).c.slice(1).toUpperCase(), GREY = '5A606E', PW = TW(267), ws = [12, 32, 78, 92, 53].map(TW);
+    const bd = ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(x => LINE(x, 4, 'B7BCC6')).join(''), Pp = (r, q = {}) => xp(r, { line: 252, ...q }), cell = (xml, w, q = {}) => xtc(xml || xp(''), { w, ...q }), parts = [];
+    parts.push(Pp(xr(o.name, { b: 1, sz: 30, color: A }), { after: 40 }), Pp(xr(o.sub, { sz: 19, color: GREY }), { after: 80 })); if (o.R.frage.trim()) parts.push(Pp(xr('Leitfrage  ', { b: 1, sz: 20, color: A }) + xr(o.R.frage.trim(), { sz: 20 }), { after: 120 }));
+    const head = xtr(['Nr.', 'Datum', 'Thema der Stunde', 'Ziel', 'Standards'].map((h, i) => cell(Pp(xr(h, { b: 1, sz: 18, color: 'FFFFFF' })), ws[i], { shd: A })).join(''), { header: 1, cant: 1 });
+    const body = o.rows.map(r => xtr([Pp(xr(String(r.no), { sz: 18 })), Pp(xr(r.d || ' ', { b: 1, sz: 18 })) + (r.min ? Pp(xr(r.min + ' Min.', { sz: 16, color: GREY })) : ''), Pp(xr(r.t || ' ', { b: 1, sz: 18 })) + (r.fr ? Pp(xr(r.fr, { sz: 17, color: GREY })) : ''), Pp(xr(r.z || ' ', { sz: 18 })), Pp(xr(r.s.join(', ') || ' ', { sz: 17 }))].map((x, i) => cell(x, ws[i])).join(''), { cant: 1 })).join('');
+    parts.push(xtbl(ws, head + body, bd)); const ids = [...new Set(o.rows.flatMap(r => r.ids))].sort(rlpCmp).map(rlpInfo).filter(q => !q.own && !q.unk);
+    if (ids.length) { parts.push(Pp(xr('Standards aus dem Rahmenlehrplan', { b: 1, sz: 21, color: A }), { before: 200, after: 30, keepNext: true })); ids.forEach(q => parts.push(Pp(xr(q.code + '  ', { b: 1, sz: 17 }) + xr(q.t, { sz: 17 }), { after: 20 }))); }
+    const blob = await docxQuer(parts, 'Reihenplan: ' + o.name); overlay(''); await deliver('Reihenplan_' + slug(o.name) + '.docx', blob);
+  } catch (err) { console.error(err); overlay(''); toast('Der Reihenplan ließ sich nicht erstellen. Bitte erneut versuchen.'); } finally { overlay(''); busy = false; }
 }
 
 /* ================= Lehrerzimmer: Forum (Tabellen ab_forum_*, Rechte in der Datenbank) ================= */
@@ -17090,7 +17867,7 @@ function renderLib() {
     <div class="lib-tabs" role="tablist" aria-label="Stunden"><button type="button" role="tab" data-act="lib-tab" data-v="mine" aria-selected="${state.libTab !== 'shared'}">Meine Stunden</button><button type="button" role="tab" data-act="lib-tab" data-v="shared" aria-selected="${state.libTab === 'shared'}">Geteilte Stunden${state.shared && sharedVis().length ? ` <em>${sharedVis().length}</em>` : ''}</button></div>
     ${state.libTab === 'shared' ? `<div class="lib-list share-list">${sharedListHTML()}</div>` : `
     ${nLocal ? `<div class="notice"><span>${nLocal} ${nLocal === 1 ? 'Blatt liegt' : 'Blätter liegen'} noch nur in diesem Browser.</span><button class="link" type="button" data-act="lib-migrate">Online übernehmen</button></div>` : ''}
-    <div class="row"><button class="btn primary" type="button" data-act="lib-new">Neue Stunde</button>${k.id === 'gk' ? '<button class="btn" type="button" data-act="lib-example">Beispielblatt</button>' : ''}<button class="btn lib-fadd" type="button" data-act="lib-fnew">${FOLDER_SVG}Neuer Ordner</button></div>
+    <div class="row"><button class="btn primary" type="button" data-act="lib-new">Neue Stunde</button>${k.id === 'gk' ? '<button class="btn" type="button" data-act="lib-example">Beispielblatt</button>' : ''}<button class="btn lib-fadd" type="button" data-act="lib-fnew">${FOLDER_SVG}Neuer Ordner</button><button class="btn x-pro" type="button" data-act="lib-fnplan">${RP_SVG}Neue Reihe</button></div>
     <div class="row lib-tools"><input class="inp" id="lib-q" type="search" placeholder="Suchen in Titeln und Inhalten" value="${esc(state.libQuery)}" aria-label="Blätter durchsuchen" style="flex:1"><select class="inp lib-sort" id="lib-sort" aria-label="Sortierung" title="Sortierung">${LIB_SORT.map(([v, t]) => `<option value="${v}"${libSort() === v ? ' selected' : ''}>${t}</option>`).join('')}</select></div>
     ${state.fNew ? '<div class="lib-fnew">' + FOLDER_SVG + '<input class="inp" id="lib-fnew" type="text" maxlength="60" placeholder="Name des Ordners, z. B. Lyrik" aria-label="Name des neuen Ordners"><button class="btn primary" type="button" data-act="lib-fnew-ok">Anlegen</button><button class="btn" type="button" data-act="lib-fnew-no">Abbrechen</button></div>' : ''}
     <div class="lib-list">${libListHTML(k, q)}</div>`}
@@ -17113,6 +17890,8 @@ async function onLibClick(e) {
     case 'lib-fmenu': state.fMenu = state.fMenu === fid ? null : fid; state.fDel = null; renderLib(); break;
     case 'lib-fren': state.fEdit = fid; state.fMenu = null; renderLib(); break;
     case 'lib-frlp': state.fMenu = null; renderLib(); openRlpDlg('folder', fid); break;
+    case 'lib-fplan': rpOpen(fid); break;
+    case 'lib-fnplan': rpNeu(); break;
     case 'lib-fmappe': state.fMenu = null; renderLib(); openMappeDlg(fid); break;
     case 'lib-krlp': openRlpDlg('klasse'); break;
     case 'lib-fren-ok': { const i = a.parentNode.querySelector('.lib-fren'); const f = state.prefs.folders.find(x => x.id === fid); const v = i ? i.value.trim().slice(0, 60) : ''; if (f && v) { f.name = v; savePrefs(); } state.fEdit = null; renderLib(); break; }
@@ -17124,7 +17903,7 @@ async function onLibClick(e) {
       const f = state.prefs.folders.find(x => x.id === fid);
       state.prefs.folders = state.prefs.folders.filter(x => x.id !== fid);
       Object.keys(state.prefs.place).forEach(sid => { if (state.prefs.place[sid] === fid) delete state.prefs.place[sid]; });
-      delete state.prefs.order[fid]; fClosed.delete(fid); saveFClosed(); state.fDel = null; savePrefs(); renderLib();
+      delete state.prefs.order[fid]; rpDrop(fid); fClosed.delete(fid); saveFClosed(); state.fDel = null; savePrefs(); renderLib();
       if (f) toast(`Ordner „${f.name}“ gelöscht`);
       break;
     }
@@ -17236,20 +18015,24 @@ async function checkRemote() {
 /* ---------- Hilfe und Tipps ---------- */
 const HELP = [
   ['Überblick', [
-    ['Übersicht (Haus-Symbol)', 'erscheint beim Öffnen einer Stunde: Titel, Stundenfrage, Arbeitsblätter, Stundenablauf und große Knöpfe zum Bearbeiten, Präsentieren und Ausgeben. Abschalten unter Einstellungen → App.'],
     ['„+ Baustein hinzufügen“ oder Strg+K', 'zeigt alle Bausteine mit Suche: Material, Aufgaben, Unterrichtsschritte, Tafelbild, A4- und A3-Vorlagen, Exit-Ticket, Gespeichertes aus der Sammlung. Tippen filtert, Enter fügt den ersten Treffer ein; der Baustein landet in seinem Bereich.'],
     ['„Mehr“ an Aufgaben und Karten', 'Phase, Gruppe, Etikett, Standards, Niveaus, „Nur auf der Folie“, Zeit und Timer, Spalten und Schrift stehen hinter „Mehr“; was eingestellt ist, steht kurz daneben. „Alle Optionen“ über den Karten zeigt immer alles.'],
     ['Zahnrad oben', 'Einstellungen an einem Ort: Kurs und Anrede, Arbeitsblatt (Namensfeld, AFB …), Aussehen (Design, Farbe, Papier), Präsentation (Phasenleiste) und App (Basis oder Experte, Ansicht).'],
     ['Ausgeben', 'links wählen, was ausgegeben wird (auch „Ganze Stunde“ als Ordner), rechts Format und Fassung.']]],
   ['Direkt auf dem Blatt', [
-    ['Klick in einen Text', 'setzt den Cursor: Titel, Thema, Aufgabe, Infokasten, Text, Überschrift, Material und Fußnoten. Tab springt zum nächsten Text, Esc beendet das Schreiben. Die Karte links schreibt mit.'],
+    ['Klick in einen Text', 'setzt den Cursor: Titel, Thema, Aufgabe, Tabelle, Zitat, Infokasten, Text, Überschrift, Material, Quelle und Fußnoten. Tab springt zum nächsten Text, Esc beendet das Schreiben. Die Karte links schreibt mit.'],
     ['Baustein ziehen', 'mit der Maus packen, auch mitten im Text, und an die neue Stelle ziehen. Die anderen Bausteine machen Platz, das Mausrad scrollt weiter, Esc legt den Baustein zurück. Du kannst auch eine Karte von links aufs Blatt ziehen.'],
+    ['In eine Tabelle klicken', 'und losschreiben. Tab und Pfeiltasten springen weiter, Enter geht eine Zeile tiefer, Tab in der letzten Zelle hängt eine Zeile an. Über der Tabelle fügst du Zeilen, Spalten und eine Kopfzeile ein. In der Lehrerfassung schreibst du in leere Zellen die Erwartung.'],
+    ['Spaltengrenze oder Zeilenrand ziehen', 'macht Spalten breiter und Zeilen höher.'],
+    ['Tabelle oder Liste einfügen', 'aus Word, Excel oder dem Netz: in eine Zelle klicken und einfügen. Fehlende Zeilen und Spalten kommen dazu, eine Liste läuft die Spalte hinunter.'],
     ['Doppelklick auf ein Wort', 'erklärt es: im Material und im Infokasten. Erklärung eintippen, Enter, fertig ist die Fußnote.'],
     ['Phrase erklären', 'nach dem zweiten Klick gedrückt halten und weiterziehen. Oder in den Text klicken, die Wörter markieren und „Erklären“ wählen. Im Fenster holst du mit „+ Wort“ die Nachbarwörter dazu; ein Klick auf das erste oder letzte Wort lässt es wieder weg.'],
     ['Erklärtes Wort oder Fußnote anklicken', 'Das Wort öffnet die Erklärung zum Ändern oder Entfernen, die Fußnote änderst du direkt unten auf dem Blatt.'],
     ['Schalter „Glossieren“', 'das Buch in der kleinen Leiste am Material. Dann genügt ein einfacher Klick je Wort, Ziehen nimmt eine Phrase. Nach Enter öffnet sich der nächste orange markierte Vorschlag. „Fertig“ oder Esc beendet den Schalter.'],
     ['Zeilennummer anklicken', 'ergibt eine Zeilenangabe für die Aufgabe.']]],
   ['Häufige Fragen', [
+    ['Auf Seite 2 stehen nur noch ein paar Zeilen. Was tun?', 'Über der Vorschau erscheint dann „Auf 1 Seite einpassen“. LehrWerk nimmt zuerst engere Abstände, dann eine etwas kleinere Schrift (nie unter 9,5 pt, in der Mittelstufe 10 pt) und erst danach Schreibplatz. Der Knopf kommt nur, wenn es klappt; „Rückgängig“ stellt alles wieder her.'],
+    ['Was zeigt der „Didaktische Blick“?', 'Er steht unter den Karten: Anforderungsbereich je Aufgabe, verplante Zeit und Hinweise, etwa auf eine fehlende Sicherung oder zu wenig Lesezeit. Es sind Anregungen, keine Fehler. Mit × blendest du einen Hinweis für dieses Blatt aus. Verweise ins Leere, etwa auf ein M3, das es nicht gibt, stehen unter „Noch offen“.'],
     ['Wie erkläre ich mehrere Wörter zusammen?', 'Doppelt klicken und dabei weiterziehen. Hast du schon ein einzelnes Wort offen, nimm im Fenster das Nachbarwort dazu. Unten auf dem Blatt steht dann „Phrase: Erklärung“.'],
     ['Warum öffnet ein einfacher Klick keine Erklärung mehr?', 'Ein Klick setzt jetzt überall den Schreibcursor. Zum Erklären reicht ein Doppelklick, oder du schaltest „Glossieren“ ein.'],
     ['Ich stehe schon im Text. Wie erkläre ich ein Wort?', 'Wort oder Phrase markieren, zum Beispiel mit einem Doppelklick, dann „Erklären“ in der Leiste darüber.'],
@@ -17264,7 +18047,7 @@ const HELP = [
     ['Kopfzeile einer Karte anklicken', 'öffnet die Karte und schließt die anderen. Mehrere offen lassen: Haken bei „Eine Karte offen“ herausnehmen.'],
     ['Kopfzeile einer Karte ziehen', 'sortiert die Bausteine um. Genauso in der Gliederung über den Karten oder direkt auf dem Blatt.'],
     ['⋯ an einer Karte', 'Duplizieren, Löschen, Gruppe A/B, in die Sammlung speichern.'],
-    ['Tabelle: Spaltenbreite', 'Die Griffe auf dem Lineal über der Tabelle ziehen, oder einen Griff anklicken und die Pfeiltasten nutzen (mit Umschalt in 5er-Schritten). „gleich breit“ setzt zurück.'],
+    ['Tabelle: Spaltenbreite', 'Auf dem Blatt die Spaltengrenze ziehen. In der Karte die Griffe auf dem Lineal über der Tabelle ziehen, oder einen Griff anklicken und die Pfeiltasten nutzen (mit Umschalt in 5er-Schritten). „gleich breit“ setzt zurück.'],
     ['Tabelle: Ankreuzfelder', 'Unter „Ankreuzfelder“ Spalten wählen: leere Zellen bekommen ein Kästchen. Einzelne Kästchen mit [ ] in einer Zelle, angekreuzt mit [x]. Eine fertige Selbsteinschätzung liegt in der Sammlung.'],
     ['Baustein in der Vorschau anklicken', 'öffnet die passende Karte; in einem Text schreibst du gleich los.']]],
   ['Material und Gedicht', [
@@ -17305,6 +18088,7 @@ const HELP = [
     ['Ordner', 'Blätter auf einen Ordner ziehen; ohne Maus bei einem Blatt „Ordner“ wählen.'],
     ['Sortierung', 'zuletzt geändert, nach Nummer, nach Titel oder eigene Reihenfolge (zwischen zwei Blätter ziehen).'],
     ['Suche', 'findet auch Wörter aus Materialtiteln, Aufgaben und Infokästen.'],
+    ['Reihe planen', 'Der Kalender am Ordner (oder „Neue Reihe“) öffnet den Plan: Beginn und Unterrichtstage eintragen, dann bekommt jede Stunde ihren Termin, ohne Ferien und Feiertage. Themen untereinander eintippen oder als Liste einfügen, zum Umsortieren ziehen. Fällt eine Stunde aus, klick auf ihr Datum. „Stunde anlegen“ übernimmt Titel, Ziel und Datum. Ausgeben als Word oder zum Drucken.'],
     ['Mappe', '⋯ am Ordner → „Als Mappe ausgeben“: alle Blätter des Ordners in einem PDF, mit Deckblatt, Inhaltsverzeichnis und durchgehenden Seitenzahlen.'],
     ['Standards der Reihe', '⋯ am Ordner zeigt, welche Standards die Blätter darin abdecken und wo Lücken sind. „Standards der Klasse“ unten fasst alle Blätter einer Klasse zusammen.'],
     ['Sicherung', '„Alle Blätter sichern“ lädt alles als Datei herunter, „Sicherung oder Datei laden“ spielt sie wieder ein.']]],
@@ -17313,7 +18097,7 @@ const HELP = [
     ['Geteilte Stunden finden', 'unter „Stunden“ und auf der Startseite, mit Filter nach Klassenstufe und Kategorie, etwa „Vertretungsstunde“.'],
     ['Ränge und Wall of Fame', 'Wer teilt, steigt auf, vom „Abendspender“ bis zur „Absoluten Lehrlegende“ ab 50 geteilten Stunden. Mit dem höchsten Rang darfst du auch ein Bild an die Wall of Fame hängen.'],
     ['Lehrerzimmer', 'das Forum fürs Kollegium: Fragen stellen, Material suchen, Tipps teilen. Ein roter Zähler zeigt neue Beiträge.'],
-    ['Startseite', 'zeigt deine Klassen, zuletzt bearbeitete und neu geteilte Stunden und deinen Rang. Ein Klick auf „LehrWerk“ oben links bringt dich hin.']]],
+    ['Startseite', 'zeigt deine nächsten geplanten Stunden, deine Klassen, zuletzt bearbeitete und neu geteilte Stunden und deinen Rang. Ein Klick auf „LehrWerk“ oben links bringt dich hin.']]],
   ['Tastenkürzel', [
     ['Strg+Z · Strg+Y', 'Rückgängig · Wiederholen (außerhalb von Textfeldern für das ganze Blatt)'],
     ['Strg+Umschalt+S', 'Speichern unter'],
@@ -17395,7 +18179,7 @@ function helpHTML() {
 }
 const TIPS = [
   ['Bausteine einfügen und umsortieren', 'Mit „+“ zwischen zwei Karten fügst du einen Baustein genau dort ein. Zum Verschieben ziehst du die Karte links oder den Baustein direkt auf dem Blatt.'],
-  ['Direkt auf dem Blatt schreiben', 'Klick in der Vorschau in einen Text und schreib los. Esc beendet das Schreiben.'],
+  ['Direkt auf dem Blatt schreiben', 'Klick in der Vorschau in einen Text oder eine Tabelle und schreib los. Esc beendet das Schreiben.'],
   ['Wörter und Phrasen erklären', 'Doppelklick in der Vorschau auf ein Wort im Material; für eine Phrase weiterziehen. Die Erklärung erscheint als Fußnote.'],
   ['Zeilenangaben per Klick', 'Klick in der Vorschau auf eine Zeilennummer, für einen Bereich auf eine zweite. „Einfügen“ setzt die Angabe in die Aufgabe.'],
   ['Ausgeben', 'PDF, Word oder Drucken stecken jetzt in einem Fenster, mit Fassung, Papier und einer kurzen Prüfung vor dem Druck.'],
@@ -17457,6 +18241,7 @@ function outChecks() {
       if (b.type === 'match' && !mtLayout(b).sol.some(x => x.rk >= 0)) warn(b.sort ? 'Ein Sortieren-Baustein hat noch kein Wort mit Oberbegriff.' : 'Ein Zuordnen-Baustein hat noch keine vollständigen Paare.');
       if (b.type === 'qr' && !String(b.url || '').trim()) warn('Ein QR-Code hat noch keinen Link.');
     });
+    dcOffen().forEach(x => (x.k === 'w' ? warn : note)(x.t));
     (sh.zrefs || []).filter(r => r.lost).forEach(r => { const fb = sh.blocks.find(x => x.id === r.f); warn(`${fb ? fieldLabel(fb, r.k) : 'Aufgabe'}: Die Angabe ${r.lab} stimmt vielleicht nicht mehr, ${r.lost === 'gone' ? 'das Material wurde gelöscht' : 'die Textstelle im Material wurde geändert'}. Bitte prüfen oder neu einfügen.`); });
     const g = genderHits(['meta', ...sh.blocks.map(b => b.id)].flatMap(id => gTargets(id).map(([o, k]) => o[k])));
     if (g.length) note(`Genderzeichen: ${g.slice(0, 3).map(h => '„' + h.m.replace(/\\/g, '') + '“').join(', ')}${g.length > 3 ? ' …' : ''} (Schulvorgabe: ausschreiben)`);
@@ -18723,7 +19508,7 @@ async function exportDOCX() {
     const picXml = (rel, cx, cy, label) => { const id = ++drawId; return `<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${id}" name="${xesc(label)}" descr="${xesc(label)}"/><wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="${id}" name="soz${rel}.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdImg${rel}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`; };
     const sect = (ln, two) => `<w:sectPr><w:footerReference w:type="default" r:id="rIdFtr"/><w:footnotePr><w:numRestart w:val="eachSect"/></w:footnotePr>${first ? '' : '<w:type w:val="continuous"/>'}${QUER ? '<w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/>' : '<w:pgSz w:w="11906" w:h="16838"/>'}<w:pgMar w:top="${TW(14)}" w:right="${TW(18)}" w:bottom="${TW(25 + ({ w: -5, m: 8, l: 18 }[m.botGap] || 0))}" w:left="${TW(18)}" w:header="${TW(8)}" w:footer="${TW(8)}" w:gutter="0"/>${ln ? `<w:lnNumType w:countBy="${step}" w:distance="${TW(3)}" w:restart="newSection"/>` : ''}${two ? `<w:cols w:num="2" w:space="${TW(9)}"/>` : '<w:cols w:space="708"/>'}</w:sectPr>`;
     const closeSect = (ln, two) => { parts.push(xp('', { line: 20, rule: 'exact', mark: 2, sect: sect(ln, two) })); first = false; secOpen = false; };
-    const spacer = () => xp('', { line: TW(5), rule: 'exact', mark: 4 });
+    const spacer = () => xp('', { line: TW(blkGapMM(m)), rule: 'exact', mark: 4 });
 
     // Kopf
     const course = [m.course, m.school].filter(Boolean).join(' · ');
@@ -20035,7 +20820,7 @@ function boot() {
   // Die Bearbeitung einer Folie (unter der großen Folie) nutzt dieselben Handgriffe wie die Karten links
   { const E = $('#editor'), Pn = $('#pp-panel'); if (E && Pn) { const orig = E.addEventListener.bind(E); E.addEventListener = (t, f, o) => { orig(t, f, o); try { Pn.addEventListener(t, f, o); } catch {} }; } }
   // Verstecktes Kanban-Board: Doppelklick (oder Doppeltipp) aufs Logo
-  document.addEventListener('dblclick', e => { const tb = e.target.closest && e.target.closest('#pages .blk-table[data-bid]'); if (tb && state.out === 'blatt') { e.preventDefault(); try { getSelection().removeAllRanges(); } catch { } tbmOpen(tb.dataset.bid); return; } });
+  document.addEventListener('dblclick', e => { const tb = e.target.closest && e.target.closest('#pages .blk-table[data-bid]'); if (tb && state.out === 'blatt' && !(ibOK() && e.target.closest('[data-ib]'))) { e.preventDefault(); try { getSelection().removeAllRanges(); } catch { } tbmOpen(tb.dataset.bid); return; } });
   document.addEventListener('dblclick', e => { if (e.target.closest && e.target.closest('.brand .logo')) { e.preventDefault(); clearTimeout(logoT); try { getSelection().removeAllRanges(); } catch {} if (isBasis()) { toast('Das Board gibt es im Modus „Experte“ (Einstellungen ⚙ → App).'); return; } openKanban(); } });
   setUmfang(lsGet(LS_UMFANG) === 'basis' ? 'basis' : 'experte', true); state.a3p = lsGet('abw.a3p') === 'a4x2' ? 'a4x2' : 'a3';
   const ed = $('#editor');
@@ -20267,6 +21052,7 @@ function boot() {
       const card = rt.closest('[data-bid]'); const blk = card && target(card.dataset.bid); const mode = rt.dataset.rt;
       const isMat = !!(blk && blk.type === 'material' && rt.dataset.k === 'text'); const poem = isMat && blk.form === 'gedicht';
       if (isMat && !(cd.getData('text/plain') || '').trim()) { const img = [...(cd.files || [])].find(x => /^image\//.test(x.type)); if (img) { openOcr(blk.id, img); return; } }
+      if (tbPaste(rt, cd)) return;
       const html = Date.now() < plainPasteUntil ? '' : (cd.getData('text/html') || '');
       let raw = '', note = '';
       if (/<[a-z][^>]*>/i.test(html)) { try { raw = htmlToRaw(html, mode, { poem, hd: !!rt.dataset.hd }); } catch (err) { console.error(err); raw = ''; } if (raw.trim() && mode !== 'line') note = 'Mit Formatierung und Absätzen eingefügt · Strg+Umschalt+V fügt nur den Text ein'; }
@@ -20299,7 +21085,7 @@ function boot() {
     if (!ok) { t.setRangeText(r.t, t.selectionStart, t.selectionEnd, 'end'); t.dispatchEvent(new Event('input', { bubbles: true })); }
     toast([r.hy ? `${r.hy} Trennstriche` : '', r.ln ? `${r.ln} Zeilennummern` : ''].filter(Boolean).join(' und ') + ' aus der Vorlage entfernt');
   };
-  ed.addEventListener('paste', edPaste); ibInit(edPaste, trackField); bdInit();
+  ED_PASTE = edPaste; ed.addEventListener('paste', edPaste); ibInit(edPaste, trackField); tbInit(); bdInit();
   document.addEventListener('keydown', e => {
     if ((e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey && (e.key === 's' || e.key === 'S')) { e.preventDefault(); if (!state.dlg) openSaveAs(); return; }
     if (e.key !== 'Escape') return;
@@ -20340,6 +21126,7 @@ function boot() {
     if (act === 'print') doPrint();
   });
   $('#btn-wide').addEventListener('click', () => { state.wide = !state.wide; applyResponsive(); });
+  $('#btn-fit').addEventListener('click', fitGo);
   $('#btn-zoom').addEventListener('click', () => { state.zoom = state.zoom === 'fit' ? 'full' : 'fit'; applyScale(); });
   $('#gl-root').addEventListener('submit', onGlossSubmit);
   $('#gl-root').addEventListener('keydown', e => { if (e.target.id === 'gl-text' && e.key === 'Enter' && !e.isComposing) { e.preventDefault(); const fm = $('#gl-form'); if (fm) fm.requestSubmit(); } });

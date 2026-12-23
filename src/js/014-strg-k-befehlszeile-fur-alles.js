@@ -10,12 +10,14 @@ function cmdItems() {
   C('Befehle', 'Meine Stunden', clk('btn-lib'), '', 'bibliothek öffnen ordner');
   C('Befehle', 'Speichern unter …', clk('btn-saveas'), 'Strg ⇧ S', 'kopie');
   C('Befehle', state.fassung === 'lehrer' ? 'Schülerfassung zeigen' : 'Lehrerfassung zeigen', () => { state.fassung = state.fassung === 'lehrer' ? 'schueler' : 'lehrer'; renderEditor(); renderPreview(); }, '', 'lösung erwartung');
+  if (state.out === 'blatt' && LAY && LAY.pages.length > 1) C('Befehle', `Auf ${pagesWord(LAY.pages.length - 1)} einpassen`, () => fitGo(), '', 'platz seite kleiner verkleinern passen');
   C('Befehle', 'In den Materialien suchen', () => { if (state.out !== 'blatt') setOut && setOut('blatt'); msrToggle(true); }, 'Strg ⇧ F', 'finden wort');
   if (!isBasis() && state.out === 'blatt' && state.sheet.blocks.some(b => b.type === 'material')) C('Befehle', GM.on ? 'Glossieren beenden' : 'Glossieren: Wörter nacheinander erklären', () => gmSet(!GM.on), '', 'worterklärung glossar phrase');
   if (!isBasis()) C('Befehle', (typeof GLS !== 'undefined' && GLS.on ? 'Vorschläge zum Glossieren ausblenden' : 'Vorschläge zum Glossieren zeigen'), () => glSugSet(!GLS.on), '', 'worterklärung glossar');
   C('Befehle', 'Weiteres Arbeitsblatt in dieser Stunde', () => abAdd(), '', 'ab neu');
   C('Befehle', 'Rahmenlehrplan', clk('btn-rlp'), '', 'rlp standards');
   if (!isBasis()) { C('Befehle', 'Tafel öffnen', clk('btn-tafel'), '', 'whiteboard stift'); C('Befehle', 'Lehrerzimmer', clk('btn-forum'), '', 'forum kollegium'); }
+  if (!isBasis()) { libFolders(KL(state.klasse).id).forEach(f => C('Befehle', 'Reihe planen: ' + f.name, () => rpOpen(f.id), '', 'reihenplanung termine ferien ordner')); C('Befehle', 'Neue Reihe planen', () => rpNeu(), '', 'reihenplanung ordner termine'); }
   C('Befehle', 'Hilfe und häufige Fragen', clk('btn-help'), '', 'kniffe tour faq');
   C('Befehle', 'Tastenkürzel', () => keysOpen(), '?', 'shortcuts tasten');
   if (!isBasis()) C('Befehle', 'Startseite', clk('btn-home'), '', 'home');
@@ -106,7 +108,7 @@ function phRowHTML(b, num) {
 function stundeCard() {
   const P = state.sheet, m = P.meta, vp = vpOf(); const closed = state.closed.has('stunde');
   return `<div class="card st-card${closed ? ' closed' : ''}" data-bid="stunde">
-    <div class="card-h" data-act="toggle"><button type="button" class="chev" data-act="toggle" aria-expanded="${!closed}" title="${closed ? 'Aufklappen' : 'Zuklappen'}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button><span class="kind-i">${areaIc('stunde')}</span><span class="kind">Zeit</span><span class="sum">${esc(stTitle(P))}${vp.datum ? ' · ' + esc(vp.datum) : ''}</span></div>
+    <div class="card-h" data-act="toggle"><button type="button" class="chev" data-act="toggle" aria-expanded="${!closed}" title="${closed ? 'Aufklappen' : 'Zuklappen'}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button><span class="kind-i">${areaIc('stunde')}</span><span class="kind">Zeit</span><span class="sum">${esc(stTitle(P))}${vpDatum() ? ' · ' + esc(vpDatum()) : ''}</span></div>
     <div class="card-b">
       ${P.abs ? `<label class="f"><span>Titel der Stunde</span><input type="text" data-st="title" value="${esc(stTitle(P))}" placeholder="Titel der Stunde"></label>` : fText('title', 'Titel der Stunde (zugleich Titel des Arbeitsblatts)', m.title, 'Titel')}
       <div class="row">${(() => { const Z = zeitenOf(m.school); return `<label class="f"><span>Zeitfenster</span><select data-k="vp.slot"><option value="">${Z.length ? 'eigene Zeit' : 'eigene Zeit (Zeitfenster in den Einstellungen)'}</option>${Z.filter(z => z.s && z.e).map(z => `<option value="${esc(z.id)}"${vp.slot === z.id ? ' selected' : ''}>${esc([z.l, z.s + '–' + z.e].filter(Boolean).join(' · '))}</option>`).join('')}</select></label>`; })()}</div>
@@ -154,13 +156,16 @@ function blkPhs(b) {
   const L = (b.items || []).map(it => itPh(it)).filter(Boolean); if (!L.length) return null;
   const w = L.filter(p => p !== 'ha'); return w.length ? [w[0], w[w.length - 1]] : ['ha', 'ha'];
 }
+// Folgt auf die Arbeitsphase in Baustein i keine Sicherung?
+function sichNeed(blocks, i) {
+  const P = blkPhs(blocks[i]); if (!P || !SICH_AFTER.includes(P[1])) return false;
+  let j = i + 1, nx = null; for (; j < blocks.length; j++) { nx = blkPhs(blocks[j]); if (nx) break; }
+  return !(nx && (!nx[0] || nx[0] === P[1] || nx[0] === 'sich' || nx[0] === 'plat')) && !(!nx && j < blocks.length);
+}
 function sichFill(quiet) {
   const blocks = state.sheet.blocks; let n = 0;
   for (let i = 0; i < blocks.length; i++) {
-    const P = blkPhs(blocks[i]); if (!P || !SICH_AFTER.includes(P[1])) continue;
-    let j = i + 1, nx = null; for (; j < blocks.length; j++) { nx = blkPhs(blocks[j]); if (nx) break; }
-    if (nx && (!nx[0] || nx[0] === P[1] || nx[0] === 'sich' || nx[0] === 'plat')) continue;
-    if (!nx && j < blocks.length) continue;
+    if (!sichNeed(blocks, i)) continue;
     const b = blocks[i]; const its = b.type === 'tasks' ? (b.items || []).filter(it => itPh(it) !== 'ha') : [b];
     const ga = its.some(it => it.soz === 'ga') || (b.type === 'tasks' && state.sheet.meta.groupsOn && its.some(it => it.grp));
     const nb = paletteBlock('step', 'step'); blocks.splice(i + 1, 0, nb); stepTplQuiet(nb, ga ? 'praes' : 'vergl'); nb.autoSich = true; n++; i++;
@@ -248,5 +253,5 @@ function presPickChange(t) {
 // Vorschau rechts: Verlaufsplan und Folien
 function renderVPPreview(host) {
   const P = state.sheet, m = P.meta, vp = vpOf();
-  host.innerHTML = `<div class="vp-paper"><div class="vp-ph"><b>Verlaufsplan</b><span>${esc(stTitle(P))}${vp.datum ? ' · ' + esc(vp.datum) : ''}${vp.start ? ' · Beginn ' + esc(vp.start) : ''}</span></div>${tfStr(vp.ziel).trim() ? `<p class="vp-z"><b>Stundenziel:</b> ${inlineHTML(vp.ziel)}</p>` : ''}${tfStr(m.frage).trim() ? `<p class="vp-z"><b>Stundenfrage:</b> „${inlineHTML(m.frage)}“</p>` : ''}${vpTableHTML()}</div>`;
+  host.innerHTML = `<div class="vp-paper"><div class="vp-ph"><b>Verlaufsplan</b><span>${esc(stTitle(P))}${vpDatum() ? ' · ' + esc(vpDatum()) : ''}${vp.start ? ' · Beginn ' + esc(vp.start) : ''}</span></div>${tfStr(vp.ziel).trim() ? `<p class="vp-z"><b>Stundenziel:</b> ${inlineHTML(vp.ziel)}</p>` : ''}${tfStr(m.frage).trim() ? `<p class="vp-z"><b>Stundenfrage:</b> „${inlineHTML(m.frage)}“</p>` : ''}${vpTableHTML()}</div>`;
 }

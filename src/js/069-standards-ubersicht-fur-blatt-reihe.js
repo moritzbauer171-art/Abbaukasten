@@ -73,7 +73,7 @@ function helpHTML() {
 }
 const TIPS = [
   ['Bausteine einfügen und umsortieren', 'Mit „+“ zwischen zwei Karten fügst du einen Baustein genau dort ein. Zum Verschieben ziehst du die Karte links oder den Baustein direkt auf dem Blatt.'],
-  ['Direkt auf dem Blatt schreiben', 'Klick in der Vorschau in einen Text und schreib los. Esc beendet das Schreiben.'],
+  ['Direkt auf dem Blatt schreiben', 'Klick in der Vorschau in einen Text oder eine Tabelle und schreib los. Esc beendet das Schreiben.'],
   ['Wörter und Phrasen erklären', 'Doppelklick in der Vorschau auf ein Wort im Material; für eine Phrase weiterziehen. Die Erklärung erscheint als Fußnote.'],
   ['Zeilenangaben per Klick', 'Klick in der Vorschau auf eine Zeilennummer, für einen Bereich auf eine zweite. „Einfügen“ setzt die Angabe in die Aufgabe.'],
   ['Ausgeben', 'PDF, Word oder Drucken stecken jetzt in einem Fenster, mit Fassung, Papier und einer kurzen Prüfung vor dem Druck.'],
@@ -135,6 +135,7 @@ function outChecks() {
       if (b.type === 'match' && !mtLayout(b).sol.some(x => x.rk >= 0)) warn(b.sort ? 'Ein Sortieren-Baustein hat noch kein Wort mit Oberbegriff.' : 'Ein Zuordnen-Baustein hat noch keine vollständigen Paare.');
       if (b.type === 'qr' && !String(b.url || '').trim()) warn('Ein QR-Code hat noch keinen Link.');
     });
+    dcOffen().forEach(x => (x.k === 'w' ? warn : note)(x.t));
     (sh.zrefs || []).filter(r => r.lost).forEach(r => { const fb = sh.blocks.find(x => x.id === r.f); warn(`${fb ? fieldLabel(fb, r.k) : 'Aufgabe'}: Die Angabe ${r.lab} stimmt vielleicht nicht mehr, ${r.lost === 'gone' ? 'das Material wurde gelöscht' : 'die Textstelle im Material wurde geändert'}. Bitte prüfen oder neu einfügen.`); });
     const g = genderHits(['meta', ...sh.blocks.map(b => b.id)].flatMap(id => gTargets(id).map(([o, k]) => o[k])));
     if (g.length) note(`Genderzeichen: ${g.slice(0, 3).map(h => '„' + h.m.replace(/\\/g, '') + '“').join(', ')}${g.length > 3 ? ' …' : ''} (Schulvorgabe: ausschreiben)`);

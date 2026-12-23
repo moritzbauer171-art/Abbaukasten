@@ -246,7 +246,7 @@ function renderLib() {
     <div class="lib-tabs" role="tablist" aria-label="Stunden"><button type="button" role="tab" data-act="lib-tab" data-v="mine" aria-selected="${state.libTab !== 'shared'}">Meine Stunden</button><button type="button" role="tab" data-act="lib-tab" data-v="shared" aria-selected="${state.libTab === 'shared'}">Geteilte Stunden${state.shared && sharedVis().length ? ` <em>${sharedVis().length}</em>` : ''}</button></div>
     ${state.libTab === 'shared' ? `<div class="lib-list share-list">${sharedListHTML()}</div>` : `
     ${nLocal ? `<div class="notice"><span>${nLocal} ${nLocal === 1 ? 'Blatt liegt' : 'Blätter liegen'} noch nur in diesem Browser.</span><button class="link" type="button" data-act="lib-migrate">Online übernehmen</button></div>` : ''}
-    <div class="row"><button class="btn primary" type="button" data-act="lib-new">Neue Stunde</button>${k.id === 'gk' ? '<button class="btn" type="button" data-act="lib-example">Beispielblatt</button>' : ''}<button class="btn lib-fadd" type="button" data-act="lib-fnew">${FOLDER_SVG}Neuer Ordner</button></div>
+    <div class="row"><button class="btn primary" type="button" data-act="lib-new">Neue Stunde</button>${k.id === 'gk' ? '<button class="btn" type="button" data-act="lib-example">Beispielblatt</button>' : ''}<button class="btn lib-fadd" type="button" data-act="lib-fnew">${FOLDER_SVG}Neuer Ordner</button><button class="btn x-pro" type="button" data-act="lib-fnplan">${RP_SVG}Neue Reihe</button></div>
     <div class="row lib-tools"><input class="inp" id="lib-q" type="search" placeholder="Suchen in Titeln und Inhalten" value="${esc(state.libQuery)}" aria-label="Blätter durchsuchen" style="flex:1"><select class="inp lib-sort" id="lib-sort" aria-label="Sortierung" title="Sortierung">${LIB_SORT.map(([v, t]) => `<option value="${v}"${libSort() === v ? ' selected' : ''}>${t}</option>`).join('')}</select></div>
     ${state.fNew ? '<div class="lib-fnew">' + FOLDER_SVG + '<input class="inp" id="lib-fnew" type="text" maxlength="60" placeholder="Name des Ordners, z. B. Lyrik" aria-label="Name des neuen Ordners"><button class="btn primary" type="button" data-act="lib-fnew-ok">Anlegen</button><button class="btn" type="button" data-act="lib-fnew-no">Abbrechen</button></div>' : ''}
     <div class="lib-list">${libListHTML(k, q)}</div>`}
@@ -269,6 +269,8 @@ async function onLibClick(e) {
     case 'lib-fmenu': state.fMenu = state.fMenu === fid ? null : fid; state.fDel = null; renderLib(); break;
     case 'lib-fren': state.fEdit = fid; state.fMenu = null; renderLib(); break;
     case 'lib-frlp': state.fMenu = null; renderLib(); openRlpDlg('folder', fid); break;
+    case 'lib-fplan': rpOpen(fid); break;
+    case 'lib-fnplan': rpNeu(); break;
     case 'lib-fmappe': state.fMenu = null; renderLib(); openMappeDlg(fid); break;
     case 'lib-krlp': openRlpDlg('klasse'); break;
     case 'lib-fren-ok': { const i = a.parentNode.querySelector('.lib-fren'); const f = state.prefs.folders.find(x => x.id === fid); const v = i ? i.value.trim().slice(0, 60) : ''; if (f && v) { f.name = v; savePrefs(); } state.fEdit = null; renderLib(); break; }
@@ -280,7 +282,7 @@ async function onLibClick(e) {
       const f = state.prefs.folders.find(x => x.id === fid);
       state.prefs.folders = state.prefs.folders.filter(x => x.id !== fid);
       Object.keys(state.prefs.place).forEach(sid => { if (state.prefs.place[sid] === fid) delete state.prefs.place[sid]; });
-      delete state.prefs.order[fid]; fClosed.delete(fid); saveFClosed(); state.fDel = null; savePrefs(); renderLib();
+      delete state.prefs.order[fid]; rpDrop(fid); fClosed.delete(fid); saveFClosed(); state.fDel = null; savePrefs(); renderLib();
       if (f) toast(`Ordner „${f.name}“ gelöscht`);
       break;
     }
@@ -392,20 +394,24 @@ async function checkRemote() {
 /* ---------- Hilfe und Tipps ---------- */
 const HELP = [
   ['Überblick', [
-    ['Übersicht (Haus-Symbol)', 'erscheint beim Öffnen einer Stunde: Titel, Stundenfrage, Arbeitsblätter, Stundenablauf und große Knöpfe zum Bearbeiten, Präsentieren und Ausgeben. Abschalten unter Einstellungen → App.'],
     ['„+ Baustein hinzufügen“ oder Strg+K', 'zeigt alle Bausteine mit Suche: Material, Aufgaben, Unterrichtsschritte, Tafelbild, A4- und A3-Vorlagen, Exit-Ticket, Gespeichertes aus der Sammlung. Tippen filtert, Enter fügt den ersten Treffer ein; der Baustein landet in seinem Bereich.'],
     ['„Mehr“ an Aufgaben und Karten', 'Phase, Gruppe, Etikett, Standards, Niveaus, „Nur auf der Folie“, Zeit und Timer, Spalten und Schrift stehen hinter „Mehr“; was eingestellt ist, steht kurz daneben. „Alle Optionen“ über den Karten zeigt immer alles.'],
     ['Zahnrad oben', 'Einstellungen an einem Ort: Kurs und Anrede, Arbeitsblatt (Namensfeld, AFB …), Aussehen (Design, Farbe, Papier), Präsentation (Phasenleiste) und App (Basis oder Experte, Ansicht).'],
     ['Ausgeben', 'links wählen, was ausgegeben wird (auch „Ganze Stunde“ als Ordner), rechts Format und Fassung.']]],
   ['Direkt auf dem Blatt', [
-    ['Klick in einen Text', 'setzt den Cursor: Titel, Thema, Aufgabe, Infokasten, Text, Überschrift, Material und Fußnoten. Tab springt zum nächsten Text, Esc beendet das Schreiben. Die Karte links schreibt mit.'],
+    ['Klick in einen Text', 'setzt den Cursor: Titel, Thema, Aufgabe, Tabelle, Zitat, Infokasten, Text, Überschrift, Material, Quelle und Fußnoten. Tab springt zum nächsten Text, Esc beendet das Schreiben. Die Karte links schreibt mit.'],
     ['Baustein ziehen', 'mit der Maus packen, auch mitten im Text, und an die neue Stelle ziehen. Die anderen Bausteine machen Platz, das Mausrad scrollt weiter, Esc legt den Baustein zurück. Du kannst auch eine Karte von links aufs Blatt ziehen.'],
+    ['In eine Tabelle klicken', 'und losschreiben. Tab und Pfeiltasten springen weiter, Enter geht eine Zeile tiefer, Tab in der letzten Zelle hängt eine Zeile an. Über der Tabelle fügst du Zeilen, Spalten und eine Kopfzeile ein. In der Lehrerfassung schreibst du in leere Zellen die Erwartung.'],
+    ['Spaltengrenze oder Zeilenrand ziehen', 'macht Spalten breiter und Zeilen höher.'],
+    ['Tabelle oder Liste einfügen', 'aus Word, Excel oder dem Netz: in eine Zelle klicken und einfügen. Fehlende Zeilen und Spalten kommen dazu, eine Liste läuft die Spalte hinunter.'],
     ['Doppelklick auf ein Wort', 'erklärt es: im Material und im Infokasten. Erklärung eintippen, Enter, fertig ist die Fußnote.'],
     ['Phrase erklären', 'nach dem zweiten Klick gedrückt halten und weiterziehen. Oder in den Text klicken, die Wörter markieren und „Erklären“ wählen. Im Fenster holst du mit „+ Wort“ die Nachbarwörter dazu; ein Klick auf das erste oder letzte Wort lässt es wieder weg.'],
     ['Erklärtes Wort oder Fußnote anklicken', 'Das Wort öffnet die Erklärung zum Ändern oder Entfernen, die Fußnote änderst du direkt unten auf dem Blatt.'],
     ['Schalter „Glossieren“', 'das Buch in der kleinen Leiste am Material. Dann genügt ein einfacher Klick je Wort, Ziehen nimmt eine Phrase. Nach Enter öffnet sich der nächste orange markierte Vorschlag. „Fertig“ oder Esc beendet den Schalter.'],
     ['Zeilennummer anklicken', 'ergibt eine Zeilenangabe für die Aufgabe.']]],
   ['Häufige Fragen', [
+    ['Auf Seite 2 stehen nur noch ein paar Zeilen. Was tun?', 'Über der Vorschau erscheint dann „Auf 1 Seite einpassen“. LehrWerk nimmt zuerst engere Abstände, dann eine etwas kleinere Schrift (nie unter 9,5 pt, in der Mittelstufe 10 pt) und erst danach Schreibplatz. Der Knopf kommt nur, wenn es klappt; „Rückgängig“ stellt alles wieder her.'],
+    ['Was zeigt der „Didaktische Blick“?', 'Er steht unter den Karten: Anforderungsbereich je Aufgabe, verplante Zeit und Hinweise, etwa auf eine fehlende Sicherung oder zu wenig Lesezeit. Es sind Anregungen, keine Fehler. Mit × blendest du einen Hinweis für dieses Blatt aus. Verweise ins Leere, etwa auf ein M3, das es nicht gibt, stehen unter „Noch offen“.'],
     ['Wie erkläre ich mehrere Wörter zusammen?', 'Doppelt klicken und dabei weiterziehen. Hast du schon ein einzelnes Wort offen, nimm im Fenster das Nachbarwort dazu. Unten auf dem Blatt steht dann „Phrase: Erklärung“.'],
     ['Warum öffnet ein einfacher Klick keine Erklärung mehr?', 'Ein Klick setzt jetzt überall den Schreibcursor. Zum Erklären reicht ein Doppelklick, oder du schaltest „Glossieren“ ein.'],
     ['Ich stehe schon im Text. Wie erkläre ich ein Wort?', 'Wort oder Phrase markieren, zum Beispiel mit einem Doppelklick, dann „Erklären“ in der Leiste darüber.'],
@@ -420,7 +426,7 @@ const HELP = [
     ['Kopfzeile einer Karte anklicken', 'öffnet die Karte und schließt die anderen. Mehrere offen lassen: Haken bei „Eine Karte offen“ herausnehmen.'],
     ['Kopfzeile einer Karte ziehen', 'sortiert die Bausteine um. Genauso in der Gliederung über den Karten oder direkt auf dem Blatt.'],
     ['⋯ an einer Karte', 'Duplizieren, Löschen, Gruppe A/B, in die Sammlung speichern.'],
-    ['Tabelle: Spaltenbreite', 'Die Griffe auf dem Lineal über der Tabelle ziehen, oder einen Griff anklicken und die Pfeiltasten nutzen (mit Umschalt in 5er-Schritten). „gleich breit“ setzt zurück.'],
+    ['Tabelle: Spaltenbreite', 'Auf dem Blatt die Spaltengrenze ziehen. In der Karte die Griffe auf dem Lineal über der Tabelle ziehen, oder einen Griff anklicken und die Pfeiltasten nutzen (mit Umschalt in 5er-Schritten). „gleich breit“ setzt zurück.'],
     ['Tabelle: Ankreuzfelder', 'Unter „Ankreuzfelder“ Spalten wählen: leere Zellen bekommen ein Kästchen. Einzelne Kästchen mit [ ] in einer Zelle, angekreuzt mit [x]. Eine fertige Selbsteinschätzung liegt in der Sammlung.'],
     ['Baustein in der Vorschau anklicken', 'öffnet die passende Karte; in einem Text schreibst du gleich los.']]],
   ['Material und Gedicht', [
@@ -461,6 +467,7 @@ const HELP = [
     ['Ordner', 'Blätter auf einen Ordner ziehen; ohne Maus bei einem Blatt „Ordner“ wählen.'],
     ['Sortierung', 'zuletzt geändert, nach Nummer, nach Titel oder eigene Reihenfolge (zwischen zwei Blätter ziehen).'],
     ['Suche', 'findet auch Wörter aus Materialtiteln, Aufgaben und Infokästen.'],
+    ['Reihe planen', 'Der Kalender am Ordner (oder „Neue Reihe“) öffnet den Plan: Beginn und Unterrichtstage eintragen, dann bekommt jede Stunde ihren Termin, ohne Ferien und Feiertage. Themen untereinander eintippen oder als Liste einfügen, zum Umsortieren ziehen. Fällt eine Stunde aus, klick auf ihr Datum. „Stunde anlegen“ übernimmt Titel, Ziel und Datum. Ausgeben als Word oder zum Drucken.'],
     ['Mappe', '⋯ am Ordner → „Als Mappe ausgeben“: alle Blätter des Ordners in einem PDF, mit Deckblatt, Inhaltsverzeichnis und durchgehenden Seitenzahlen.'],
     ['Standards der Reihe', '⋯ am Ordner zeigt, welche Standards die Blätter darin abdecken und wo Lücken sind. „Standards der Klasse“ unten fasst alle Blätter einer Klasse zusammen.'],
     ['Sicherung', '„Alle Blätter sichern“ lädt alles als Datei herunter, „Sicherung oder Datei laden“ spielt sie wieder ein.']]],
@@ -469,7 +476,7 @@ const HELP = [
     ['Geteilte Stunden finden', 'unter „Stunden“ und auf der Startseite, mit Filter nach Klassenstufe und Kategorie, etwa „Vertretungsstunde“.'],
     ['Ränge und Wall of Fame', 'Wer teilt, steigt auf, vom „Abendspender“ bis zur „Absoluten Lehrlegende“ ab 50 geteilten Stunden. Mit dem höchsten Rang darfst du auch ein Bild an die Wall of Fame hängen.'],
     ['Lehrerzimmer', 'das Forum fürs Kollegium: Fragen stellen, Material suchen, Tipps teilen. Ein roter Zähler zeigt neue Beiträge.'],
-    ['Startseite', 'zeigt deine Klassen, zuletzt bearbeitete und neu geteilte Stunden und deinen Rang. Ein Klick auf „LehrWerk“ oben links bringt dich hin.']]],
+    ['Startseite', 'zeigt deine nächsten geplanten Stunden, deine Klassen, zuletzt bearbeitete und neu geteilte Stunden und deinen Rang. Ein Klick auf „LehrWerk“ oben links bringt dich hin.']]],
   ['Tastenkürzel', [
     ['Strg+Z · Strg+Y', 'Rückgängig · Wiederholen (außerhalb von Textfeldern für das ganze Blatt)'],
     ['Strg+Umschalt+S', 'Speichern unter'],

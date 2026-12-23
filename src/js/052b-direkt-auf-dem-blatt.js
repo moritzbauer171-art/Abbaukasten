@@ -4,7 +4,7 @@
    ruht der Neuaufbau der Vorschau (IB.pend); danach wird einmal neu gesetzt. Läuft gerade ein Mausklick,
    wartet der Neuaufbau, bis der Klick angekommen ist – sonst verschwände das angeklickte Ziel. */
 const IB = { el: null, n: null, bid: '', k: '', sheet: null, old: null, dirty: false, pend: false, fresh: null, down: false, flush: false, mat: false, grow: null, dbl: null, wi: -1 };
-const IB_PH = { 'title': 'Titel', 'topic': 'Thema', 'text': 'Text' };
+const IB_PH = { 'title': 'Titel', 'topic': 'Thema', 'text': 'Text', 'source': 'Quelle', 'author': 'Quelle', 'caption': 'Bildunterschrift' };
 const ibOK = () => state.out === 'blatt' && !MAPPE_LOCK && !DG_VIEW && !state.gapEdit && !hmS.open && !window.matchMedia('(max-width: 899px)').matches;
 const ibGet = (o, k) => k.split('.').reduce((x, y) => (x == null ? x : x[y]), o);
 // Dieselbe Stelle kann mehrfach auf dem Blatt stehen (A5 zweimal, Fortsetzung auf der nächsten Seite): ord wählt die angeklickte
@@ -70,20 +70,22 @@ function ibHi() {
 function ibOpen(bid, k, at) {
   if (IB.el) ibClose(true); if (IB.flush) ibFlush();
   const b = target(bid), n = b && ibFind(bid, k, at && at.ord); if (!n) return false;
-  const mat = n.dataset.ibm === 'mat', poem = mat && b.form === 'gedicht'; const v = String(ibGet(b, k) ?? ''), rich = mat || n.dataset.ibm === 'full', mode = mat ? 'inline' : 'full';
-  const e = document.createElement('div'); e.className = 'ib-ed' + (rich ? ' rtx rtx-' + mode : '') + (mat ? ' ib-mat' : '') + (v.trim() ? '' : ' is-empty');
+  const ibm = n.dataset.ibm, cell = tbKey(k) && b.type === 'table' ? tbKey(k) : null; if (cell && cell.kind === 'eh') tbEhGrid(b);
+  const mat = ibm === 'mat', poem = mat && b.form === 'gedicht'; const v = String(ibGet(b, k) ?? ''), rich = mat || ibm === 'full' || !!cell, mode = mat || ibm === 'eh' ? 'inline' : cell ? 'line' : 'full';
+  const e = document.createElement('div'); e.className = 'ib-ed' + (rich ? ' rtx rtx-' + mode : '') + (mat ? ' ib-mat' : '') + (cell ? ' ib-cell' : '') + (v.trim() ? '' : ' is-empty');
   e.setAttribute('role', 'textbox'); e.setAttribute('spellcheck', 'true'); e.dataset.k = k;
   const task = /^items\.\d+\.text$/.test(k);
-  e.dataset.ph = task ? 'Aufgabe schreiben · Enter = nächste Aufgabe' : IB_PH[k] || (/^glossary\./.test(k) ? 'Erklärung' : 'Text'); if (mat) e.dataset.ph = poem ? 'Gedicht schreiben oder einfügen' : 'Text schreiben oder einfügen';
-  e.setAttribute('aria-label', task ? 'Aufgabe auf dem Blatt bearbeiten' : e.dataset.ph + ' auf dem Blatt bearbeiten');
+  e.dataset.ph = task ? 'Aufgabe schreiben · Enter = nächste Aufgabe' : IB_PH[k] || (/^glossary\./.test(k) ? 'Erklärung' : 'Text'); if (cell) e.dataset.ph = cell.kind === 'cols' ? 'Kopf ' + (cell.c + 1) : cell.kind === 'eh' ? 'Erwartung' : ''; if (mat) e.dataset.ph = poem ? 'Gedicht schreiben oder einfügen' : 'Text schreiben oder einfügen';
+  e.setAttribute('aria-label', cell ? (cell.kind === 'cols' ? `Spaltenkopf ${cell.c + 1}` : `${cell.kind === 'eh' ? 'Erwartung ' : ''}Zeile ${cell.r + 1}, Spalte ${cell.c + 1}`) : task ? 'Aufgabe auf dem Blatt bearbeiten' : e.dataset.ph + ' auf dem Blatt bearbeiten');
   if (rich) { e.setAttribute('contenteditable', 'true'); e.setAttribute('aria-multiline', 'true'); e.dataset.rt = mode; if (mat && !poem) e.dataset.hd = '1'; e.innerHTML = richHTML(v, mode, mat && !poem); }
   else { e.setAttribute('contenteditable', 'plaintext-only'); if (e.contentEditable !== 'plaintext-only') e.setAttribute('contenteditable', 'true'); e.textContent = v; }
-  IB.old = [...n.childNodes]; const keep = IB.old.filter(x => x.nodeType === 1 && (x.classList.contains('notes') || mat && !x.matches('.ln,.mcol')));
+  if (cell) IB.rowH = n.closest('tr').offsetHeight;
+  IB.old = [...n.childNodes]; const keep = IB.old.filter(x => x.nodeType === 1 && (x.classList.contains('notes') || mat && !x.matches('.ln,.mcol') || cell && ibm === 'line' && x.classList.contains('tb-eh')));
   if (mat) { const L = IB.old.filter(x => x.nodeType === 1 && x.matches('.ln,.mcol')), i = L.length ? IB.old.indexOf(L[0]) : 0; n.replaceChildren(...IB.old.slice(0, i).filter(x => keep.includes(x)), e, ...IB.old.slice(i).filter(x => keep.includes(x))); }
-  else n.replaceChildren(e, ...keep);
+  else { if (cell && !keep.length && n.nodeName !== 'DIV') e.style.minHeight = n.clientHeight + 'px'; n.replaceChildren(e, ...keep); }
   n.classList.add('ib-on');
   Object.assign(IB, { el: e, n, bid, k, sheet: state.sheet, dirty: false, pend: false, fresh: null, mat, grow: mat ? ibGrow(n, bid) : null, keep: null });
-  if (mat) ibMark(e); ibHi(); pvHide(); if (IB.grow) IB.grow.fit(); e.focus({ preventScroll: true });
+  if (mat) ibMark(e); ibHi(); pvHide(); tbBar(); if (IB.grow) IB.grow.fit(); e.focus({ preventScroll: true });
   if (k === 'title' && bid === 'meta' && /^(Neues Arbeitsblatt|Ohne Titel|Arbeitsblatt \d+)$/.test(v.trim())) { const r = document.createRange(); r.selectNodeContents(e); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return true; }
   if (mat) {
     const q = at && at.wi >= 0 ? ibCaretWord(e, wRank(bid, at.wi), at.off || 0) : null, sc = $('#preview-scroll');
@@ -91,6 +93,7 @@ function ibOpen(bid, k, at) {
     ibMark(e); const y = ibCaretY(); if (y != null) { if (q && at.wy != null) sc.scrollTop += y - at.wy; else if (!at) sc.scrollTop += Math.max(0, y - sc.getBoundingClientRect().bottom + 60); }
     ibHint(); return true;
   }
+  if (at && at.x == null) { rtCaretEnd(e); if (at.start) getSelection().collapse(e, 0); n.scrollIntoView({ block: 'nearest' }); tbBarPos(); return true; }
   let r = null; if (at && document.caretRangeFromPoint) r = document.caretRangeFromPoint(at.x, at.y);
   if (r && e.contains(r.startContainer)) { const s = getSelection(); s.removeAllRanges(); s.addRange(r); } else rtCaretEnd(e);
   if (!at) e.scrollIntoView({ block: 'nearest' });
@@ -100,7 +103,7 @@ function ibOpen(bid, k, at) {
 function ibHint() { const e = IB.el; setTimeout(() => { if (IB.el !== e) return; try { const n = +(localStorage.getItem('abw.ibhint') || 0); if (n < 2) { localStorage.setItem('abw.ibhint', String(n + 1)); toast('Wort oder Phrase erklären: markieren, dann „Erklären“.'); } } catch {} }, 1200); }
 function ibInput() {
   const e = IB.el; if (!e) return; const b = target(IB.bid); if (!b || IB.sheet !== state.sheet) return;
-  const v = ibRead(e); e.classList.toggle('is-empty', !v.trim()); if (IB.k === 'text' && (b.type === 'material' || b.type === 'info')) glTrack(b, b.text, v); setPath(b, IB.k, v); IB.dirty = true; if (IB.mat) ibMark(e); ibHi();
+  const v = ibRead(e); e.classList.toggle('is-empty', !v.trim()); if (IB.k === 'text' && (b.type === 'material' || b.type === 'info')) glTrack(b, b.text, v); setPath(b, IB.k, v); IB.dirty = true; if (IB.mat) ibMark(e); ibHi(); if (IB.el.classList.contains('ib-cell')) tbBarPos();
   // Das Feld links schreibt mit
   const f = document.querySelector(`#editor [data-bid="${IB.bid}"] [data-k="${IB.k}"]`);
   if (f) { if (f.classList.contains('rtx')) { f.innerHTML = e.innerHTML; f.classList.toggle('is-empty', !v.trim()); } else if ('value' in f) f.value = v; }
@@ -114,8 +117,9 @@ function ibClose(quiet) {
     if (it && IB.fresh === it && !String(it.text || '').trim() && b.items.length > 1) { b.items.splice(+m[1], 1); need = true; changed(false); }
     else if (it && IB.dirty && taskShort(it)) changed(false);
   }
+  if (TBS.head && b && same) { TBS.head = null; need = true; } if (TBS.stale) { TBS.stale = false; need = true; }
   const { n, old, grow, mat, bid } = IB, kp = mat && same && e.isConnected ? { bid, rank: ibCaretRank(e) ?? 0, y: ibCaretY() } : null;
-  Object.assign(IB, { el: null, n: null, old: null, fresh: null, dirty: false, pend: false, mat: false, grow: null }); ibHi();
+  Object.assign(IB, { el: null, n: null, old: null, fresh: null, dirty: false, pend: false, mat: false, grow: null }); ibHi(); tbBar();
   if (hist.timer) histCommit();
   if (!need) { if (n && n.isConnected) { n.replaceChildren(...old); n.classList.remove('ib-on'); if (grow) grow.undo(); if (kp) ibKeep(kp); } return; }
   IB.keep = kp; if (grow) grow.fit();
@@ -219,7 +223,7 @@ function ibSel() {
 }
 function ibExplain(o) { if (!o || !o.term) return; const { bid, term, n, rect } = o; ibClose(true); if (IB.flush) ibFlush(); openGlossAt(bid, term, n, rect); }
 function ibKeys(e) {
-  if (!IB.el || !IB.el.contains(e.target)) return; if (taskKeys(e)) return;
+  if (!IB.el || !IB.el.contains(e.target)) return; if (taskKeys(e) || tbKeys(e)) return;
   if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); ibClose(); return; }
   const plain = !IB.el.classList.contains('rtx');
   if (e.key === 'Tab' || (e.key === 'Enter' && plain && !e.isComposing)) {

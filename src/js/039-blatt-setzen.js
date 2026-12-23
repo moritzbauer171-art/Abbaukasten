@@ -92,7 +92,7 @@ function buildBlock(b, ctx) {
         contPre: () => parseFloat(getComputedStyle(n).paddingTop) + parseFloat(getComputedStyle(body).marginTop) };
     }
     case 'quote': {
-      const n = put(`<div class="blk blk-quote"><span class="q-mark">„</span><div class="q-text">${parasHTML(b.text) || 'Zitat'}</div>${b.author ? `<div class="q-author">${inlineHTML(b.author)}</div>` : ''}</div>`);
+      const n = put(`<div class="blk blk-quote"><span class="q-mark">„</span><div class="q-text" data-ib="text" data-ibm="full">${parasHTML(b.text) || 'Zitat'}</div>${b.author ? `<div class="q-author" data-ib="author">${inlineHTML(b.author)}</div>` : ''}</div>`);
       const body = n.querySelector('.q-text'); const mark = n.querySelector('.q-mark'); const auth = n.querySelector('.q-author');
       const parts = body.children.length ? splitParas(body) : [];
       if (parts.length < 2) return { type: 'quote', el: n };
@@ -142,8 +142,8 @@ function buildBlock(b, ctx) {
       if (Array.isArray(b.lb)) return { type: 'image', el: put(lbHTML(b, ctx)) };
       const img = bubOn(b) ? bubStage(b) : b.src ? `<img src="${esc(b.src)}" alt="" style="width:${b.width || 80}%">` : '<div class="img-empty">Bild hinzufügen</div>';
       const tag = ctx.mt && ctx.mt[b.id];
-      if (tag) return { type: 'image', el: put(`<div class="blk blk-img lab"><div class="mat-head"><span class="mat-no">${designOf(meta) === 'akte' ? 'Anlage ' : ''}${tag}</span><span class="mat-title">${inlineHTML(b.caption) || '&nbsp;'}</span></div><div class="img-c">${img}</div>${b.source ? `<div class="img-src">${inlineHTML(b.source)}</div>` : ''}</div>`) };
-      return { type: 'image', el: put(`<div class="blk blk-img">${img}${b.caption ? `<div class="img-cap">${inlineHTML(b.caption)}</div>` : ''}${b.source ? `<div class="img-src">${inlineHTML(b.source)}</div>` : ''}</div>`) };
+      if (tag) return { type: 'image', el: put(`<div class="blk blk-img lab"><div class="mat-head"><span class="mat-no">${designOf(meta) === 'akte' ? 'Anlage ' : ''}${tag}</span><span class="mat-title" data-ib="caption">${inlineHTML(b.caption) || '&nbsp;'}</span></div><div class="img-c">${img}</div>${b.source ? `<div class="img-src" data-ib="source">${inlineHTML(b.source)}</div>` : ''}</div>`) };
+      return { type: 'image', el: put(`<div class="blk blk-img">${img}${b.caption ? `<div class="img-cap" data-ib="caption">${inlineHTML(b.caption)}</div>` : ''}${b.source ? `<div class="img-src" data-ib="source">${inlineHTML(b.source)}</div>` : ''}</div>`) };
     }
     case 'gsa': {
       const node = put(gsaHTML(b, ctx)); if (gsaK(b) === 'suchsel') return { type: 'gsa', el: node };
@@ -188,15 +188,11 @@ function buildBlock(b, ctx) {
     }
     case 'table': {
       const cols = b.cols.length;
-      const head = b.cols.some(c => c.trim()) ? `<thead><tr>${b.cols.map((c, i) => `<th${tbCk(b, i) ? ' class="ckc"' : ''}${tbBg(b, 'h', i) ? ` style="background:${tbBg(b, 'h', i)}"` : ''}>${ckCellHTML(c)}</th>`).join('')}</tr></thead>` : '';
+      const lv = !!(ctx.view && ctx.view.lehrer);
+      const head = b.cols.some(c => c.trim()) || TBS.head === b.id ? `<thead><tr>${b.cols.map((_, i) => tbTH(b, i)).join('')}</tr></thead>` : '';
       const colg = `<colgroup>${tbWidths(b).map(p => `<col style="width:${p.toFixed(2)}%">`).join('')}</colgroup>`;
-      const rows = b.rows.map((r, ri) => { const h = tbRowMM(b, ri), N = tbLines(h); return `<tr>${Array.from({ length: cols }, (_, i) => {
-        const c = r[i] || ''; const eh = ctx.view && ctx.view.lehrer ? tbEh(b, ri, i) : [];
-        const ehH = eh.length ? `<div class="tb-eh">${eh.length > 1 ? `<ul>${eh.map(x => `<li>${inlineHTML(x)}</li>`).join('')}</ul>` : inlineHTML(eh[0])}</div>` : '';
-        const ckc = tbCk(b, i), bgc = tbBg(b, ri, i) ? `;background:${tbBg(b, ri, i)}` : ''; if (ckc && !eh.length && !String(c).trim()) return `<td class="ckc" style="height:${h}mm${bgc}">${CK_SVG(false)}</td>`;
-        const ln = !ckc && !eh.length && b.cellLines && !String(c).trim() && N > 1 ? Array.from({ length: N - 1 }, (_, j) => `<i class="cl" style="top:${((j + 1) * h / N).toFixed(2)}mm"></i>`).join('') : '';
-        return `<td style="height:${h}mm${bgc}"${ln ? ' class="lc"' : ckc ? ' class="ckc"' : ''}>${ckCellHTML(c)}${ehH}${ln}</td>`; }).join('')}</tr>`; }).join('');
-      const n = put(`<div class="blk blk-table">${b.title ? `<div class="tb-title">${inlineHTML(b.title)}</div>` : ''}<table class="tb${b.firstBold ? ' fb' : ''}">${colg}${head}<tbody>${rows}</tbody></table></div>`);
+      const rows = b.rows.map((_, ri) => `<tr>${Array.from({ length: cols }, (_, i) => tbTD(b, ri, i, lv)).join('')}</tr>`).join('');
+      const n = put(`<div class="blk blk-table">${b.title ? `<div class="tb-title" data-ib="title">${inlineHTML(b.title)}</div>` : ''}<table class="tb${b.firstBold ? ' fb' : ''}">${colg}${head}<tbody>${rows}</tbody></table></div>`);
       const atoms = [...n.querySelectorAll('tbody tr')];
       return {
         type: 'table', el: n, atoms, keepFirst: 2, keepLast: 1,
@@ -229,7 +225,7 @@ function buildBlock(b, ctx) {
       const hdK = gapHdOn(b) && b.gapHd === 'kasten' && !(ctx.view && ctx.view.lehrer) ? matHeads(b).sort((a, c) => a.localeCompare(c, 'de', { sensitivity: 'base' })) : [];
       const bankH = (gaps.length && b.gapBank !== false ? `<div class="gap-bank"><b>Wortspeicher</b><span>${[...new Set(gaps.map(x => normTerm(x.w)))].sort((a, c) => a.localeCompare(c, 'de', { sensitivity: 'base' })).map(w => esc(w)).join('<i>·</i>')}</span></div>` : '')
         + (hdK.length ? `<div class="gap-bank hd-bank"><b>Zwischenüberschriften</b><span>${hdK.map(h => `<em>${inlineHTML(h)}</em>`).join('')}</span></div>` : '');
-      const tailFor = (list, src, bank) => (list.length || src || (bank && bankH)) ? `<div class="mat-tail">${bank ? bankH : ''}${list.length ? `<div class="notes${glColsOf(meta, list.length) > 1 ? ' c' + glColsOf(meta, list.length) : ''}">${list.map(x => `<div><sup>${x.no}</sup> ${esc(normTerm(x.g.term))}: <span data-ib="glossary.${b.glossary.indexOf(x.g)}.text">${inlineHTML(x.g.text)}</span></div>`).join('')}</div>` : ''}${src ? `<div class="src">${inlineHTML(b.source)}</div>` : ''}</div>` : '';
+      const tailFor = (list, src, bank) => (list.length || src || (bank && bankH)) ? `<div class="mat-tail">${bank ? bankH : ''}${list.length ? `<div class="notes${glColsOf(meta, list.length) > 1 ? ' c' + glColsOf(meta, list.length) : ''}">${list.map(x => `<div><sup>${x.no}</sup> ${esc(normTerm(x.g.term))}: <span data-ib="glossary.${b.glossary.indexOf(x.g)}.text">${inlineHTML(x.g.text)}</span></div>`).join('')}</div>` : ''}${src ? `<div class="src" data-ib="source">${inlineHTML(b.source)}</div>` : ''}</div>` : '';
       const tail = tailFor(notes, !!b.source, true);
       const poem = b.form === 'gedicht'; const paras = poem ? [] : hdGapParas(matParas(gm.text), b, !!(ctx.view && ctx.view.lehrer) || state.gapEdit === b.id); const verses = poem ? poemVerses(gm.text) : null;
       const noHyB = b.hy != null ? !b.hy : !!meta.noHy;
@@ -426,7 +422,7 @@ function paginate(items) {
   const fresh = () => { pages.push({ list: [], used: 0 }); };
   for (let k = 0; k < items.length; k++) {
     const it = items[k];
-    if (it.type === 'pagebreak') { if (cur().list.length) fresh(); continue; }
+    if (it.type === 'pagebreak') { if (cur().list.length) { fresh(); cur().brk = true; } continue; }
     if (!it.el) continue;
     let gap = cur().list.length ? GAP : 0;
     if (it.type === 'heading' && cur().list.length) {
@@ -559,7 +555,8 @@ let fontsOK = false;
 function layout() {
   const sh = state.sheet, meta = sh.meta; const v = sheetView();
   const buch = meta.paper === 'buch'; const a5 = meta.paper === 'a5x2' || buch; const q = meta.paper === 'a4q'; AVAIL = (GEO[a5 ? 'a5' : q ? 'a4q' : 'a4'].avail - (BOT_GAP[a5 ? 'a5' : 'a4'][meta.botGap] ?? BOT_GAP[a5 ? 'a5' : 'a4'][''])) * MMPX;
-  const mp = $('#measure'); setAccent(mp, meta); mp.classList.toggle('a5', a5); mp.classList.toggle('a4q', q); ZL_MAP = {};
+  GAP = blkGapMM(meta) * MMPX; const bgap = blkGapMM(meta) + 'mm';
+  const mp = $('#measure'); setAccent(mp, meta); mp.style.setProperty('--bgap', bgap); mp.classList.toggle('a5', a5); mp.classList.toggle('a4q', q); ZL_MAP = {};
   const body = mp.querySelector('.pg-body'); body.innerHTML = '';
   const ctx = { m: 0, t: tnStart(sh.blocks), meta, body, acc: pageAcc(meta).c, bg: pageBg(meta), view: v, mt: matTags(sh.blocks.filter(b => blockVisible(b, v))) };
   const items = [];
@@ -579,10 +576,11 @@ function layout() {
     items.forEach(it => { if (!it.el || !it.el.classList.contains('ch-ip') || it.h <= lim) return;
       let f = parseFloat(getComputedStyle(it.el).fontSize) || 13; const f0 = f; while (it.h > lim && f > f0 * 0.5) { f *= 0.93; it.el.style.fontSize = f.toFixed(2) + 'px'; measure(it); } }); }
   const pages = paginate(items);
+  LAY = { avail: AVAIL, pages: pages.map(p => ({ used: p.used, brk: !!p.brk })) };
   SPLIT_MATS = new Set(); pages.forEach(p => p.list.forEach(pl => { if (!pl.whole && pl.it.type === 'material' && !(pl.s === 0 && pl.e === pl.it.atoms.length)) SPLIT_MATS.add(pl.it.el.dataset.bid); }));
   const tag = [v.lehrer ? 'Lehrerfassung' : '', v.grp !== 'all' ? grpName(meta, v.grp) : '', v.lvl !== 'all' ? LV[v.lvl].sym : ''].filter(Boolean).join(' · ');
   const out = pages.map((p, i) => {
-    const pg = document.createElement('div'); pg.className = 'page'; setAccent(pg, meta); pg.classList.toggle('a5', a5);
+    const pg = document.createElement('div'); pg.className = 'page'; setAccent(pg, meta); if (meta.blkGap) pg.style.setProperty('--bgap', bgap); pg.classList.toggle('a5', a5);
     if (isGS()) { const jg = gsJg(); pg.classList.add('gs'); pg.style.setProperty('--gsfs', (jg <= 2 ? 15 : jg <= 4 ? 13 : 12) + 'pt'); }
     if (q) { pg.classList.add('a4q'); pg.dataset.w = 297; pg.dataset.h = 210; } else { pg.dataset.w = 210; pg.dataset.h = 297; }
     const pb = document.createElement('div'); pb.className = 'pg-body'; pg.appendChild(pb);

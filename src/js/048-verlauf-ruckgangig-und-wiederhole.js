@@ -144,6 +144,9 @@ function onClick(e) {
     case 'pr-trans': if (PR_VT[a.dataset.v] && ADM.is) { state.prefs.trans = a.dataset.v; savePrefs(); renderEditor(); } return;
     case 'tm-show': if (TM_SHOW[a.dataset.v]) { state.prefs.tmShow = a.dataset.v; savePrefs(); renderEditor(); } return;
     case 'tm-size': if (TM_SIZES[a.dataset.v]) { state.prefs.tmSize = a.dataset.v; savePrefs(); tmApply(); renderEditor(); } return;
+    case 'rp-open': rpOpen(a.dataset.fid); return;
+    case 'dc-ok': state.sheet.meta.dcOk = [...new Set([...dcOff(), a.dataset.key])]; changed(true); return;
+    case 'dc-reset': delete state.sheet.meta.dcOk; changed(true); return;
     case 'sich-fill': if (!sichFill()) toast('Nach jeder Erarbeitung, Vertiefung und jedem Transfer folgt schon eine Sicherung. (Gezählt werden Bausteine mit eingetragener Phase.)'); return;
     case 'zt-add': { const sch = a.dataset.sch; zeitenSet(sch, [...zeitenOf(sch), { id: 'z' + uid(), l: '', s: '', e: '' }]); renderEditor(); const r = [...document.querySelectorAll('#editor .zt-row input[data-zt$="|l"]')].filter(x => x.dataset.zt.startsWith(sch + '|')).pop(); if (r) r.focus(); return; }
     case 'zt-del': { const sch = a.dataset.sch; zeitenSet(sch, zeitenOf(sch).filter((_, i) => i !== +a.dataset.i)); renderEditor(); return; }
@@ -358,7 +361,7 @@ function onClick(e) {
     case 'dz-more': state.dzMore = !(state.dzMore || !!DESIGNS[designOf(state.sheet.meta)].more); renderEditor(); return;
     case 'blk-stil': b.stil = a.dataset.v; changed(true); return;
     case 'all-fs': allFsSet(a.dataset.v); return;
-    case 'meta-set': { const mm = state.sheet.meta; const f = a.dataset.f; if (f === 'headGap' || f === 'botGap') { mm[f] = a.dataset.v || 'n'; changed(true); } else if (f === 'glHi' || f === 'glCols') { mm[f] = a.dataset.v; changed(true); } return; }
+    case 'meta-set': { const mm = state.sheet.meta; const f = a.dataset.f; if (f === 'blkGap') { if (a.dataset.v === 'n') delete mm.blkGap; else mm.blkGap = a.dataset.v; changed(true); } else if (f === 'headGap' || f === 'botGap') { mm[f] = a.dataset.v || 'n'; changed(true); } else if (f === 'glHi' || f === 'glCols') { mm[f] = a.dataset.v; changed(true); } return; }
     case 'tb-mode': if (!state.tbPaint) state.tbPaint = {};
       if (a.dataset.v === 'farbe') { state.tbPaint[bid] = state.tbPaint[bid] || 'gelb'; state.tbEh.delete(bid); renderEditor(); return; }
       delete state.tbPaint[bid]; if (a.dataset.v) { state.tbEh.add(bid); if (state.fassung !== 'lehrer') { state.fassung = 'lehrer'; renderOut(); toast('Vorschau zeigt jetzt die Lehrerfassung'); } } else state.tbEh.delete(bid); renderEditor(); scheduleRender(); return;

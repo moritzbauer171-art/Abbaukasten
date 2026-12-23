@@ -72,7 +72,7 @@ function renderPreview0() {
     const host = $('#pages'); host.style.removeProperty('zoom'); let n = 0;
     try { if (state.out === 'vp') renderVPPreview(host); else n = renderPresPreview(host); } catch (err) { console.error(err); host.innerHTML = '<div class="pv-empty">Die Vorschau ließ sich nicht anzeigen.</div>'; }
     $('#pagecount').textContent = state.out === 'vp' ? 'Verlaufsplan' : `${n} ${n === 1 ? 'Folie' : 'Folien'} · 16:9`;
-    $('#pv-hint').hidden = true; renderOut(); return;
+    $('#pv-hint').hidden = true; renderOut(); fitUI(); return;
   }
   let out;
   try { out = state.out === 'tipps' ? layoutTipps() : state.out === 'karten' ? layoutKarten() : state.out === 'tafel' ? layoutTafel() : state.out === 'a3' || state.out === 'a4' ? layoutA3() : state.out === 'exit' ? layoutExit() : layout(); if (state.out === 'blatt' && zlSync()) out = layout(); } catch (err) { console.error(err); return; }
@@ -93,6 +93,7 @@ function renderPreview0() {
   const nB = state.bookPages || 0;
   $('#pagecount').textContent = buch ? `${nB} ${nB === 1 ? 'Seite' : 'Seiten'} auf ${out.length} ${out.length === 1 ? 'Blatt' : 'Blättern'} · A5 als Buch auf A4 quer`
     : `${cnt} ${cnt === 1 ? one : many}${kH ? ` auf ${out.length} ${out.length === 1 ? 'Blatt' : 'Blättern'}` : ''} · ${unit}`;
+  $('#pagecount').textContent += fitFree(); fitUI(); if (state.out === 'blatt') dcSync();
   if (state.out === 'karten') { const ov = document.querySelector('#editor [data-kkover]'); if (ov) ov.innerHTML = state.kkOver ? `<small class="gl-warn">${state.kkOver} ${state.kkOver === 1 ? 'Karte ist' : 'Karten sind'} für die feste Größe zu voll und ${state.kkOver === 1 ? 'wird' : 'werden'} kleiner gesetzt.</small>` : ''; }
   $('#pv-hint').hidden = true;
   renderOut(); applyScale(); host.style.minHeight = ''; if (scP && Math.abs(scP.scrollTop - top0) > 1) scP.scrollTop = top0; markSel(); markZl(); lbArrows(host); chatLines(host); bubScan(host);

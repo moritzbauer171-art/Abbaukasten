@@ -63,7 +63,7 @@ function startHTML() {
   const nTf = cnt(SB, ['tafel']), nK = (P.cards || []).length, nSt = cnt(SB, ['step']);
   const pl = (n, one, many) => `${n} ${n === 1 ? one : many}`;
   const tile = (act, attrs, ic, t, sub, cls = '') => `<button type="button" class="sv-t${cls}" data-act="${act}" ${attrs}><i>${ic}</i><b>${t}</b><small>${sub}</small></button>`;
-  const when = [vp.datum, vp.start ? vp.start + ' Uhr' : '', (Number(m.lesson) || 45) + ' Min.'].filter(Boolean).join(' · ');
+  const when = [vpDatum(), vp.start ? vp.start + ' Uhr' : '', (Number(m.lesson) || 45) + ' Min.'].filter(Boolean).join(' · ');
   const upd = P.updatedAt ? new Date(P.updatedAt) : null;
   return `<div class="sv">
     <div class="sv-h"><small>${esc(kl.label)}${m.course ? ' · ' + esc(m.course) : ''}</small><h2>${esc(plainText(stTitle(P)) || 'Ohne Titel')}</h2><span>${esc(when)}${upd ? ` · zuletzt geändert ${upd.toLocaleDateString('de-DE', { day: 'numeric', month: 'short' })}, ${upd.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}` : ''}</span>

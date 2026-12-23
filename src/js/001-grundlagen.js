@@ -6,7 +6,7 @@ const DG_VIEW = ((typeof location !== 'undefined' && location.hash.match(/^#d=([
 let ZL_MAP = {};                 // je Material: Wörter und ihre Zeilen- bzw. Versnummer aus dem letzten Satz
 let SPLIT_MATS = new Set();      // Materialien, die in der Vorschau über mehrere Seiten laufen (für die Fußnoten in Word)
 let AVAIL = 264 * MMPX;          // nutzbare Höhe je Seite (mm → px)
-const GAP = 5 * MMPX;              // Abstand zwischen Bausteinen
+let GAP = 5 * MMPX;                // Abstand zwischen Bausteinen (Einstellung blkGap, siehe 039b)
 const LIBS = {
   h2c: 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
   pdf: 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
@@ -81,7 +81,7 @@ const SUPABASE = { url: 'https://beggvunasgsckybbsbnc.supabase.co', key: 'sb_pub
 const INFO_KINDS = ['Info','Merke','Tipp','Hinweis','Methode','Definition'];
 // Zusätzlicher Abstand bei Überschriften (mm): mehr / viel
 // Abstand nach dem Kopf: mehr = Polster darunter, weniger = zieht den nächsten Baustein heran (in px, damit das Setzen es mitrechnet)
-const headSp = (node, meta) => { const v = H_SP.top[meta.headGap]; if (v > 0) node.style.paddingBottom = v + 'mm'; else if (v < 0) node.style.marginBottom = (v * MMPX) + 'px'; };
+const headSp = (node, meta) => { let v = H_SP.top[meta.headGap]; if (v < 0) v = -Math.min(-v, Math.max(0, blkGapMM(meta) - 2.5)); /* mindestens 2,5 mm bleiben */ if (v > 0) node.style.paddingBottom = v + 'mm'; else if (v < 0) node.style.marginBottom = (v * MMPX) + 'px'; };
 const H_SP = { top: { w: -2.5, m: 4, l: 9 }, bot: { m: 3, l: 7 } };
 // Piktogramme der Bausteine (24er-Raster, Strich in Textfarbe)
 const TYPE_ICON = {

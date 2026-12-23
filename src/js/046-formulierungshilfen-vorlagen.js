@@ -146,6 +146,7 @@ function pruefList() {
     if (b.type === 'image' && !b.src) add(b.id, 'Ein Bild-Baustein hat noch kein Bild.');
     if (b.type === 'qr' && !String(b.url || '').trim()) add(b.id, 'Ein QR-Code hat noch keinen Link.');
   });
+  try { L.push(...dcOffen()); } catch (err) { console.error(err); }
   return L;
 }
 function pruefHTML() {
@@ -391,6 +392,7 @@ function seiteCard() {
       ${colors}
       <div class="f"><span>Papier</span><div class="seg sm" role="group" aria-label="Papier">${[['a4', 'A4'], ['a4q', 'A4 quer'], ['buch', 'A5 als Buch'], ['a5x2', 'A5 doppelt']].filter(([v]) => !isBasis() || v === 'a4' || v === 'a4q' || v === paper).map(([v, t]) => `<button type="button" data-act="paper" data-v="${v}" aria-pressed="${paper === v}">${t}</button>`).join('')}</div><small>${paper === 'buch' ? 'Zwei A5-Seiten nebeneinander auf A4 quer, wie ein aufgeschlagenes Buch.' : paper === 'a5x2' ? 'Dieselbe A5-Seite zweimal auf A4 quer, zum Schneiden.' : 'Normales A4 hoch.'}</small></div>
       ${allFsRow()}
+      <div class="f x-pro${m.blkGap && m.blkGap !== 'n' ? ' used' : ''}"><span>Abstand zwischen den Bausteinen</span><div class="seg sm" role="group" aria-label="Abstand zwischen den Bausteinen">${[['e', 'eng'], ['w', 'weniger'], ['n', 'normal'], ['m', 'mehr']].map(([v, t]) => `<button type="button" data-act="meta-set" data-f="blkGap" data-v="${v}" aria-pressed="${(BLK_GAP[m.blkGap] ? m.blkGap : 'n') === v}">${t}</button>`).join('')}</div></div>
       <div class="row x-pro${['m', 'l'].includes(m.headGap) || ['m', 'l'].includes(m.botGap) ? ' used' : ''}">${[['headGap', 'Abstand nach dem Kopf'], ['botGap', 'Rand unten']].map(([f, l]) => `<div class="f"><span>${l}</span><div class="seg sm" role="group" aria-label="${l}">${[['w', 'weniger'], ['n', 'normal'], ['m', 'mehr'], ['l', 'viel']].map(([v, t]) => `<button type="button" data-act="meta-set" data-f="${f}" data-v="${v}" aria-pressed="${((m[f] || 'n') === 'n' ? 'n' : m[f]) === v}">${t}</button>`).join('')}</div></div>`).join('')}</div>
       <div class="f x-pro${['2', '3'].includes(m.glCols) ? ' used' : ''}"><span>Worterklärungen unter dem Material</span><div class="seg sm" role="group" aria-label="Worterklärungen unter dem Material">${[['1', 'untereinander'], ['2', '2 Spalten'], ['3', '3 Spalten']].map(([v, t]) => `<button type="button" data-act="meta-set" data-f="glCols" data-v="${v}" aria-pressed="${(['2', '3'].includes(m.glCols) ? m.glCols : '1') === v}">${t}</button>`).join('')}</div></div>
       <div class="f x-pro${m.glHi === 'aus' ? ' used' : ''}"><span>Wörter mit Worterklärung</span><div class="seg sm" role="group" aria-label="Wörter mit Worterklärung">${[['fett', 'halbfett in Blattfarbe'], ['aus', 'nur Nummer']].map(([v, t]) => `<button type="button" data-act="meta-set" data-f="glHi" data-v="${v}" aria-pressed="${(m.glHi === 'aus' ? 'aus' : 'fett') === v}">${t}</button>`).join('')}</div></div>
@@ -429,7 +431,7 @@ function renderEditor(focusSel) {
     else {
       const cards = blocks.map((b, i) => (inArea(b, A) ? (A === 'blatt' ? insRow(i) : '') + cardHTML(b, i, num) : A === 'blatt' && b.type !== 'pagebreak' ? phRowHTML(b, num) : '')).join('');
       const none = A !== 'blatt' && !blocks.some(b => inArea(b, A));
-      body = fold + (state.sheet.abs && state.sheet.abs.length > 1 ? abBarHTML() : `<div class="ab-bar st-solo">${stZeitHTML()}</div>`) + intro + (A === 'blatt' ? metaCard() : '') + cards + (A === 'blatt' && state.out === 'blatt' ? pruefHTML() : '') + (none ? `<div class="flow-empty">${A === 'tafel' ? 'Noch kein Tafelbild in diesem Arbeitsblatt.' : 'Noch keine A3-Vorlage und kein Exit-Ticket in diesem Arbeitsblatt.'}</div>` : '') + bkHTML();
+      body = fold + (state.sheet.abs && state.sheet.abs.length > 1 ? abBarHTML() : `<div class="ab-bar st-solo">${stZeitHTML()}</div>`) + (A === 'blatt' ? rpStartHTML() : '') + intro + (A === 'blatt' ? metaCard() : '') + cards + (A === 'blatt' && state.out === 'blatt' ? pruefHTML() + dcHTML() : '') + (none ? `<div class="flow-empty">${A === 'tafel' ? 'Noch kein Tafelbild in diesem Arbeitsblatt.' : 'Noch keine A3-Vorlage und kein Exit-Ticket in diesem Arbeitsblatt.'}</div>` : '') + bkHTML();
     }
     ed.innerHTML = areaBarHTML() + body;
     { const ab = ed.querySelector('.area-bar'); if (ab && getComputedStyle(ab).position === 'sticky') ed.style.setProperty('--sm', ab.offsetHeight + 10 + 'px'); }
@@ -444,7 +446,7 @@ function renderEditor(focusSel) {
 function refreshSummaries() {
   const num = numbering(state.sheet);
   state.sheet.blocks.forEach(b => { const s = document.querySelector(`#editor [data-bid="${b.id}"] [data-sum]`); if (s) s.textContent = summary(b, num); const s2 = document.querySelector(`#editor [data-bid="${b.id}"] [data-sum2]`); if (s2) s2.textContent = sumDetail(b); const oc = document.querySelector(`#editor .ol-c[data-ob="${b.id}"] span`); if (oc) oc.textContent = olShort(b, num); });
-  clearTimeout(refreshSummaries.t); refreshSummaries.t = setTimeout(() => { const pf = document.querySelector('#editor .pfx'); if (pf && state.area === 'blatt') { const n = el(pruefHTML()); if (n) pf.replaceWith(n); else pf.remove(); } const warn = new Set(pruefList().filter(x => x.k === 'w').map(x => x.bid)); document.querySelectorAll('#editor .ol-c').forEach(c => c.classList.toggle('ol-warn', warn.has(c.dataset.ob))); }, 600);
+  dcSync();
   const ms = document.querySelector('#editor [data-bid="meta"] .sum'); const m = state.sheet.meta;
   if (ms) ms.textContent = (m.nr ? 'AB ' + m.nr + ' · ' : '') + (m.title || 'Ohne Titel');
   const tb = document.querySelector('#editor .ab-tab[aria-selected="true"] span'); if (tb) tb.textContent = plainText(m.title || '') || 'ohne Titel';
@@ -458,14 +460,14 @@ const TBM_IC = { insL: '<path d="M10 5v14M3 12h4M5 10v4"/><rect x="13" y="5" wid
   insU: '<path d="M5 10h14M12 3v4M10 5h4"/><rect x="5" y="13" width="14" height="8" rx="1.5"/>', insD: '<path d="M5 14h14M12 21v-4M10 19h4"/><rect x="5" y="3" width="14" height="8" rx="1.5"/>',
   mvL: '<path d="M15 6l-6 6 6 6"/>', mvR: '<path d="M9 6l6 6-6 6"/>', mvU: '<path d="M6 15l6-6 6 6"/>', mvD: '<path d="M6 9l6 6 6-6"/>', del: '<path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/>' };
 const tbmI = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${TBM_IC[k]}</svg>`;
-let TBM = null;
+let TBM = null, ED_PASTE = null;
 function tbmOpen(bid) { const b = state.sheet.blocks.find(x => x.id === bid && x.type === 'table'); if (!b) return; TBM = { bid }; state.sel = bid; if (typeof markSel === 'function') markSel(); tbmRender(); setTimeout(() => { const f = document.querySelector('#tbm .tbm-grid .rtx'); if (f) f.focus({ preventScroll: true }); }, 30); }
 function tbmClose() { TBM = null; const x = document.getElementById('tbm'); if (x) x.remove(); document.body.classList.remove('tbm-on'); }
 function tbmRender() {
   if (!TBM) return; const b = state.sheet && state.sheet.blocks.find(x => x.id === TBM.bid && x.type === 'table'); if (!b) return tbmClose();
   let box = document.getElementById('tbm');
   if (!box) { box = document.createElement('div'); box.id = 'tbm'; box.className = 'tbm-back'; document.body.appendChild(box); document.body.classList.add('tbm-on');
-    box.addEventListener('input', onInput); box.addEventListener('change', onChange);
+    box.addEventListener('input', onInput); box.addEventListener('change', onChange); box.addEventListener('paste', e => { if (ED_PASTE) ED_PASTE(e); });
     box.addEventListener('click', e => { if (e.target === box || e.target.closest('[data-tbm-x]')) { tbmClose(); return; } onClick(e); });
     box.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.querySelector('#rt-bar:not([hidden]) .open')) { e.preventDefault(); tbmClose(); } });
     // Spaltenbreite im Popup ziehen
