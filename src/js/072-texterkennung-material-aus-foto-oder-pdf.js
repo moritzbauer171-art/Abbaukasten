@@ -6,6 +6,7 @@ const CAM_SVG = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stro
 const OCR_ST = { 'loading tesseract core': 'Texterkennung wird geladen …', 'initializing tesseract': 'Texterkennung startet …', 'loading language traineddata': 'Deutsches Sprachpaket wird geladen (beim ersten Mal einige MB) …', 'loading language traineddata (from cache)': 'Sprachpaket wird geladen …', 'initializing api': 'Texterkennung startet …', 'recognizing text': 'Text wird erkannt …' };
 let ocrW = null, ocrRun = 0;
 function ocrProg(msg, p) {
+  if (ocrHook) { ocrHook(msg, p); return; }
   const d = state.dlg; if (!d || d.mode !== 'ocr') return; d.msg = msg; if (p != null) d.p = p;
   const m = $('#ocr-msg'), b = $('#ocr-bar'); if (m) m.textContent = msg; if (b) b.style.width = Math.round((d.p || 0) * 100) + '%';
 }

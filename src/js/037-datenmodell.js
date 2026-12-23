@@ -377,6 +377,7 @@ function newDlgHTML() {
   const defTitle = d.tpl === 'leer' ? '' : d.tpl === 'copy' ? '' : (isK && kl.anrede === 'du' ? 'Klassenarbeit' : t.title || t.label);
   return `<h2 id="dlg-t">Neue Stunde</h2>
     <div class="nw-g">
+      <button type="button" class="nw-vw" data-act="nw-vw"><span class="vw-logo">${vwIc('zau')}</span><span><b>Vorhandenes Blatt verwandeln</b><small>Word, PDF oder Foto wählen, LehrWerk baut es in Bausteinen nach</small></span></button>
       <div class="f"><span>Klasse</span><div class="nw-kl">${KLASSEN.filter(k => k.fach === kl.fach).map(k => `<button type="button" class="nw-k" data-act="nw-kl" data-v="${k.id}" aria-pressed="${k.id === kl.id}"><i style="background:${ACCENTS[k.accent].c}"></i>${esc(k.label)}</button>`).join('')}</div>
         <small>${esc(FAECHER[kl.fach].label)}${kl.course && kl.course !== FAECHER[kl.fach].label ? ' · ' + esc(kl.course) : ''}${kl.school ? ' · ' + esc(kl.school) : ''} · Aufgaben in der ${kl.anrede === 'du' ? 'du' : 'Sie'}-Form</small></div>
       <div class="f"><span>Vorlage</span><div class="tpl-grid nw-tpl">${tpls.map(x => `<button type="button" class="tpl" data-act="nw-tpl" data-k="${x.k}" aria-pressed="${x.k === d.tpl}" title="${esc(x.d)}"><i class="add-ic">${x.ic === 'dup' ? I.dup : typeIcon(x.ic)}</i><span><b>${x.label}</b><span>${x.d}</span></span></button>`).join('')}</div></div>

@@ -271,7 +271,7 @@ function boot() {
     if (!ok) { t.setRangeText(r.t, t.selectionStart, t.selectionEnd, 'end'); t.dispatchEvent(new Event('input', { bubbles: true })); }
     toast([r.hy ? `${r.hy} Trennstriche` : '', r.ln ? `${r.ln} Zeilennummern` : ''].filter(Boolean).join(' und ') + ' aus der Vorlage entfernt');
   };
-  ED_PASTE = edPaste; ed.addEventListener('paste', edPaste); ibInit(edPaste, trackField); tbInit(); bdInit();
+  ED_PASTE = edPaste; ed.addEventListener('paste', edPaste); ibInit(edPaste, trackField); tbInit(); bdInit(); vwDragInit();
   document.addEventListener('keydown', e => {
     if ((e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey && (e.key === 's' || e.key === 'S')) { e.preventDefault(); if (!state.dlg) openSaveAs(); return; }
     if (e.key !== 'Escape') return;

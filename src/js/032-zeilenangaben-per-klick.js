@@ -60,7 +60,7 @@ function zlSync() {
       const wa = zlFind(Z, r.wa, r.ta, 1), wb = zlFind(Z, r.wb, r.tb, -1);
       if (wa < 0 || wb < 0 || wb < wa) { r.lost = 'text'; return; }
       delete r.lost; r.wa = wa; r.wb = wb; r.ta = zlSnip(Z.words, wa, 1); r.tb = zlSnip(Z.words, wb, -1);
-      const lab = zlFmt(r.mat, Z.lineOf[wa], Z.lineOf[wb], Z.tag);
+      let lab = zlFmt(r.mat, Z.lineOf[wa], Z.lineOf[wb], Z.tag); if (r.bare) lab = lab.slice(1, -1); // „mithilfe von Z. 11“ steht ohne Klammern
       if (lab !== r.lab) { raw = raw.slice(0, at) + lab + raw.slice(at + r.lab.length); const d = lab.length - r.lab.length; list.forEach(x => { if (x !== r && (x.pos || 0) > at) x.pos += d; }); r.lab = lab; mod = true; }
     });
     if (mod) { setPath(blk, r0.k, raw); any = true; if (fieldEl) { if (fieldEl.classList.contains('rtx')) { fieldEl.innerHTML = richHTML(raw, fieldEl.dataset.rt, fieldEl.dataset.hd); fieldEl.classList.toggle('is-empty', !raw.trim()); } else fieldEl.value = raw; } }

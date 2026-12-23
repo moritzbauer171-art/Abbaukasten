@@ -72,6 +72,7 @@ function helpHTML() {
     <p class="copy-l">LehrWerk · © 2026 Moritz Bauer</p>`;
 }
 const TIPS = [
+  ['Altes Blatt? Einfach draufziehen', 'Zieh eine Word-Datei, ein PDF oder ein Foto auf die Seite. LehrWerk baut das Blatt in Bausteinen nach, und die Datei bleibt auf deinem Gerät.'],
   ['Bausteine einfügen und umsortieren', 'Mit „+“ zwischen zwei Karten fügst du einen Baustein genau dort ein. Zum Verschieben ziehst du die Karte links oder den Baustein direkt auf dem Blatt.'],
   ['Direkt auf dem Blatt schreiben', 'Doppelklick in der Vorschau auf einen Text oder in eine Tabelle, und du schreibst genau dort. Esc beendet das Schreiben.'],
   ['Wörter und Phrasen erklären', 'Wort im Material doppelt anklicken oder eine Phrase markieren, dann „Erklären“. Die Erklärung erscheint als Fußnote.'],
@@ -361,6 +362,7 @@ async function onDlgClick(e) {
     if (act === 'nw-tpl') { d.tpl = a.dataset.k; renderDlg(); return; }
     if (act === 'nw-paper') { d.paper = a.dataset.v; renderDlg(); return; }
     if (act === 'nw-go') { newGo(); return; }
+    if (act === 'nw-vw') { const kl = d.kl; state.dlg = null; renderDlg(); (async () => { if (kl !== state.klasse) await switchKlasse(kl); vwOpen(); })(); return; }
   }
   if (act === 'tips-again') { closeDlg(); setTimeout(tourStart, 120); return; }
   if (state.dlg.mode === 'dg') {

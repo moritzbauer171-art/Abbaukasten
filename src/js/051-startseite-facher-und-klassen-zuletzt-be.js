@@ -98,7 +98,7 @@ function homeRenderNow() {
         <div class="hm-hero-in"><p class="hm-date">${esc(now.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' }))}</p>
           <h1 id="hm-t">${greet}${autor ? `, ${esc(autor)}` : ''}</h1>
           <p class="hm-lead">${lib.length ? `${lib.length} ${lib.length === 1 ? 'Stunde' : 'Stunden'} in ${KLASSEN.length} ${KLASSEN.length === 1 ? 'Klasse' : 'Klassen'}${nNew ? ` · <b>${nNew} neu geteilt</b>` : ''}` : `Leg deine erste Stunde an${nNew ? ` · <b>${nNew} neu geteilt</b>` : '.'}`}</p>
-          <div class="hm-hero-a"><button type="button" class="btn hm-cta" data-hm="new" data-k="${esc(state.klasse)}">${hmI('plus')}Neue Stunde in ${esc(KL(state.klasse).label)}</button>${cur ? `<button type="button" class="btn hm-ghost" data-hm="x">${hmI('go')}Weiterarbeiten</button>` : ''}${canShare() ? `<button type="button" class="btn hm-ghost" data-hm="shared">${hmI('share')}Geteilte Stunden${state.shared ? ` <span class="hm-cnt">${sharedVis().filter(x => !x.mine).length}</span>` : ''}${nNew ? ` <span class="hm-new">${nNew} neu</span>` : ''}</button>` : ''}</div></div>
+          <div class="hm-hero-a"><button type="button" class="btn hm-cta" data-hm="new" data-k="${esc(state.klasse)}">${hmI('plus')}Neue Stunde in ${esc(KL(state.klasse).label)}</button><button type="button" class="btn hm-ghost" data-hm="vw" title="Word, PDF oder Foto wählen, LehrWerk baut das Blatt in Bausteinen nach">${vwIc('zau')}Blatt verwandeln</button>${cur ? `<button type="button" class="btn hm-ghost" data-hm="x">${hmI('go')}Weiterarbeiten</button>` : ''}${canShare() ? `<button type="button" class="btn hm-ghost" data-hm="shared">${hmI('share')}Geteilte Stunden${state.shared ? ` <span class="hm-cnt">${sharedVis().filter(x => !x.mine).length}</span>` : ''}${nNew ? ` <span class="hm-new">${nNew} neu</span>` : ''}</button>` : ''}</div></div>
         ${isBasis() ? '' : giveH('hm-give-hero')}
       </section>
       ${rpHomeHTML()}<section class="hm-sec" aria-labelledby="hm-kt"><div class="hm-sec-h"><h2 id="hm-kt">Fächer und Klassen</h2><button type="button" class="link" data-hm="klassen">Klassen bearbeiten</button></div>
@@ -125,6 +125,7 @@ async function homeClick(e) {
   const toKl = async kl => { if (kl && kl !== state.klasse) { if (savePending) saveNow(); state.klasse = kl; lsSet(LS.klasse, kl); state.libQuery = ''; renderTabs(); } };
   if (k === 'auto') { if (e.type === 'change') homeModeSet(a.value); return; }
   if (k === 'x') return homeClose();
+  if (k === 'vw') return vwOpen();
   if (k === 'kl') { const kl = a.dataset.k; homeClose(); if (kl === state.klasse) return; await switchKlasse(kl); return; }
   if (k === 'open') { const d = (state.lib || []).find(x => x.id === a.dataset.id); if (!d) return; homeClose(); await toKl(d.klasse); if (!state.sheet || state.sheet.id !== d.id) await openById(d.id); if (isNarrow()) setView('preview'); return; }
   if (k === 'new') { const kl = a.dataset.k; homeClose(); if (kl !== state.klasse) await switchKlasse(kl); openNew(); return; }

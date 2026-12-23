@@ -12,6 +12,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 FIX = pathlib.Path(__file__).resolve().parent / 'fixtures'
 OUT = pathlib.Path(os.environ.get('LW_TEST_OUT', ROOT / 'tests' / '_out')); OUT.mkdir(parents=True, exist_ok=True)
 LIBS = pathlib.Path(os.environ['LW_LIBS']) if os.environ.get('LW_LIBS') else None
+NODE = pathlib.Path(os.environ['LW_NODE']) if os.environ.get('LW_NODE') else None
 
 # Haken für die Tests: Zustand und Neuzeichnen von außen erreichbar
 HOOKS = [('const state = {', 'const state = window.__S = {'),
@@ -22,6 +23,7 @@ HOOKS = [('const state = {', 'const state = window.__S = {'),
          ('function presSlides(quiet) {', 'window.__PS = q => presSlides(q); function presSlides(quiet) {'),
          ('function renderPreview() {', 'window.__RP = () => renderPreview(); function renderPreview() {'),
          ('async function openFass() {', 'window.__FA = () => openFass(); async function openFass() {'),
+         ('const VW = {', 'window.__VW = { pdf: f => vwPdf(f), docx: f => vwDocx(f), foto: (f, p) => vwFoto(f, p), html: (h, t) => vwHtml(h, t), erk: d => vwErkennen(d), bau: (d, T, k) => vwBau(d, T, k), kl: d => vwKlasse(d), S: () => VW };\nconst VW = {'),
          ('function saveNow() {', 'window.__SV = () => saveNow(); function saveNow() {'),
          ('function fitUI() {', 'window.__FIT = () => ({ L: LAY, r: fitRest(LAY), p: fitPlan(), A: AVAIL }); function fitUI() {'),
          ('function openVP() {', 'window.__VP = () => openVP(); function openVP() {'),
@@ -47,6 +49,10 @@ def _route(r):
     u = r.request.url
     if u.startswith('file:'): return r.continue_()
     if 'supabase-js' in u: return r.fulfill(status=200, body=FAKE, content_type='application/javascript')
+    if NODE:   # node_modules mit pdfjs-dist, tesseract.js und dem deutschen Sprachpaket, für Umgebungen ohne Netz
+        m = re.search(r'jsdelivr\.net/npm/((?:@[^/]+/)?[^/@]+)@[^/]+/(.+)$', u); m2 = re.search(r'@tesseract\.js-data/deu/(.+)$', u); f = NODE / m.group(1) / m.group(2) if m else None
+        if m2: f = NODE / '@tesseract.js-data' / 'deu' / m2.group(1)
+        if f and f.exists(): return r.fulfill(status=200, body=f.read_bytes(), headers={'access-control-allow-origin': '*', 'content-type': 'application/wasm' if f.suffix == '.wasm' else 'application/octet-stream' if f.suffix == '.gz' else 'application/javascript'})
     if LIBS:
         for f in ['html2canvas.min.js', 'jspdf.umd.min.js', 'jszip.min.js', 'pptxgen.bundle.js']:
             if f.split('.')[0] in u and (LIBS / f).exists(): return r.fulfill(status=200, body=(LIBS / f).read_text(), content_type='application/javascript')

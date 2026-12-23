@@ -15,7 +15,7 @@ function mmoreHTML(kind) {
     login: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="5.5" r="2.8"/><path d="M2.8 14c.8-2.8 2.8-4 5.2-4s4.4 1.2 5.2 4"/></svg>' };
   const vis = id => { const e = document.getElementById(id); return e && !e.hidden; };
   const H = t => `<div class="mm-h">${t}</div>`, SEP = '<div class="mm-sep"></div>';
-  if (kind === 'stunden') return it('btn-new', ICON.plus, 'Neue Stunde') + it('btn-lib', ICON.folder, 'Meine Stunden') + it('btn-saveas', ICON.save, 'Speichern unter …', 'Strg ⇧ S') + `<button type="button" role="menuitem" data-cra="fass"><span class="mm-i"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 8a5.2 5.2 0 1 0 1.6-3.8"/><path d="M2.5 2.8v2.6h2.6"/><path d="M8 5.2V8l2 1.3"/></svg></span>Frühere Fassungen …</button>` + (isBasis() ? '' : SEP + it('btn-home', ICON.home, 'Startseite'));
+  if (kind === 'stunden') return it('btn-new', ICON.plus, 'Neue Stunde') + `<button type="button" role="menuitem" data-cra="vw"><span class="mm-i">${vwIc('zau')}</span>Vorhandenes Blatt verwandeln …</button>` + it('btn-lib', ICON.folder, 'Meine Stunden') + it('btn-saveas', ICON.save, 'Speichern unter …', 'Strg ⇧ S') + `<button type="button" role="menuitem" data-cra="fass"><span class="mm-i"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 8a5.2 5.2 0 1 0 1.6-3.8"/><path d="M2.5 2.8v2.6h2.6"/><path d="M8 5.2V8l2 1.3"/></svg></span>Frühere Fassungen …</button>` + (isBasis() ? '' : SEP + it('btn-home', ICON.home, 'Startseite'));
   if (kind === 'kl') { const fk = fachKey(state.klasse);
     return H('Klasse') + KLASSEN.filter(k => k.fach === fk).map(k => `<button type="button" role="menuitem" data-crk="${esc(k.id)}" class="${state.klasse === k.id ? 'on' : ''}"><span class="mm-dot" style="background:${(ACCENTS[k.accent] || ACCENTS.tinte).c}"></span>${esc(k.label)}<small>${(state.lib || []).filter(d => d.klasse === k.id).length || ''}</small></button>`).join('') + SEP + `<button type="button" role="menuitem" data-cra="klassen"><span class="mm-i">${ICON.plus}</span>Klassen anlegen und bearbeiten</button>`; }
   if (kind === 'st') { const cur = state.sheet; const L = (state.lib || []).filter(d => d.klasse === state.klasse).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)).slice(0, 8);
@@ -51,6 +51,7 @@ function crumbsRender() {
 }
 // Zurück-Geste auf dem Handy: erst Fenster schließen, dann von der Vorschau zurück zum Bearbeiten
 function backClose() {
+  if (VW.on) { if (vwQ('#vw-pop')) vwPopZu(); else vwClose(); return true; }
   if (FO.open) { if (FO.view !== 'list') { foKeep(); FO.view = 'list'; FO.edit = ''; foRender(); } else forumClose(); return true; }
   if (ADM.open) { admClose(); return true; }
   if (document.getElementById('don-ov')) { document.getElementById('don-ov').remove(); return true; }
@@ -86,6 +87,7 @@ function mobileInit() {
     if (b.dataset.cra === 'klassen') { openKlassen(false); return; }
     if (b.dataset.cra === 'keys') { keysOpen(); return; }
     if (b.dataset.cra === 'fass') { openFass(); return; }
+    if (b.dataset.cra === 'vw') { vwOpen(); return; }
     if (b.dataset.cra) abAct(b.dataset.cra, b); });
   document.addEventListener('click', e => { const p = $('#mmore-pop'); if (p && !p.hidden && !e.target.closest('#mmore-pop, #btn-mmore, [data-mmk]')) mmoreToggle(false); });
   // Zurück-Geste: eigener Eintrag im Verlauf, solange keine Freigabe- oder Mappen-Adresse offen ist
