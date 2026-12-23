@@ -8,7 +8,10 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix: { haelfte: [0, 1] }   # zwei Hälften nebeneinander, sonst reicht die Zeit nicht
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -20,8 +23,8 @@ jobs:
       - name: Zusammenbauen
         run: python tools/build.py --check && python tools/build.py
       - name: Tests
-        run: python -m pytest -q
+        run: python -m pytest -q $(ls tests/test_*.py | awk 'NR%2==${{ matrix.haelfte }}')
       - name: Bilder bei Fehlern
         if: failure()
         uses: actions/upload-artifact@v4
-        with: { name: test-ausgabe, path: tests/_out }
+        with: { name: 'test-ausgabe-${{ matrix.haelfte }}', path: tests/_out }
