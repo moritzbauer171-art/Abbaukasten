@@ -4504,7 +4504,7 @@ body.home-on{overflow:hidden}
 (() => {
 'use strict';
 
-const LW_BUILD = '5ffce69a9a';
+const LW_BUILD = '7685222143';
 /* ================= Grundlagen ================= */
 const MMPX = 96 / 25.4;
 // Digitale Fassung per Link (…/#d=ID): Die Seite zeigt nur das Blatt für Schülerinnen und Schüler
@@ -15989,7 +15989,9 @@ const RANKS = [
   { n: 3, name: 'Gönnjamin', c: '#8E9BAD', d: 'Drei geteilte Stunden. Du gönnst, und das Kollegium dankt.' },
   { n: 5, name: 'Lehrerzimmerheld', c: '#E0A526', d: 'Fünf Stunden für andere. Im Lehrerzimmer wird dein Name geflüstert.' },
   { n: 10, name: 'Held des Lehrens', c: '#1E9E8F', d: 'Zehn Stunden! Ganze Fachschaften planen mit deinem Material.' },
-  { n: 20, name: 'Absolute Lehrlegende', c: '#7A4FD0', d: 'Zwanzig Stunden. Mehr geht nicht: Du bist eine absolute Lehrlegende.' }
+  { n: 20, name: 'Lehrlegende', c: '#3E7BD6', d: 'Zwanzig Stunden. Von dir erzählt man sich im Kopierraum.' },
+  // Der höchste Rang und die Wall of Fame gehören zusammen (gleiche Zahl wie FAME_N)
+  { n: 50, name: 'Absolute Lehrlegende', c: '#7A4FD0', d: 'Fünfzig Stunden. Mehr geht nicht: Du bist eine absolute Lehrlegende und gehörst an die Wall of Fame.' }
 ];
 const rankOf = n => { let i = -1; RANKS.forEach((r, k) => { if (n >= r.n) i = k; }); const nx = RANKS[i + 1] || null; return { i, r: RANKS[i] || null, next: nx, need: nx ? nx.n - n : 0, prev: i >= 0 ? RANKS[i].n : 0 }; };
 const myShareN = () => (state.shared || []).filter(x => x.mine).length;
@@ -16043,7 +16045,7 @@ function fameRender() {
   const me = store.user && store.user.id, n = myShareN(), mine = (FAME.list || []).find(x => x.user_id === me);
   const cnt = uid => (state.shared || []).filter(y => y.uid === uid).length;
   const frames = (FAME.list || []).map(x => { const R = rankOf(cnt(x.user_id)); return `<figure class="fame-f${x.user_id === me ? ' me' : ''}"><div class="fame-pic"><img src="${esc(x.bild)}" alt="${esc(x.name || 'Bild')}"></div><figcaption><b>${R.r ? rankBadge(R.i, 'rk-mini') : ''}${esc(x.name || 'Ohne Namen')}</b><small>${cnt(x.user_id)} Stunden geteilt</small></figcaption>${ADM.is || x.user_id === me ? `<button type="button" class="link fame-del" data-fame="del" data-uid="${esc(x.user_id)}">${x.user_id === me ? 'Mein Bild abhängen' : 'Abhängen'}</button>` : ''}</figure>`; }).join('');
-  const myBox = n >= FAME_N ? `<div class="fame-me">${ov.dataset.cheer ? `<p class="fame-cheer">${n} geteilte Stunden! Dein Platz an der Wall of Fame wartet.</p>` : ''}
+  const myBox = n >= FAME_N ? `<div class="fame-me">${ov.dataset.cheer ? `<p class="fame-cheer">${n} geteilte Stunden! Du bist jetzt „${esc(RANKS[RANKS.length - 1].name)}“, und dein Platz an der Wall of Fame wartet.</p>` : ''}
       <label class="f"><span>Name unter dem Bild</span><input class="inp" id="fame-name" maxlength="80" value="${esc((mine && mine.name) || state.prefs.autor || '')}"></label>
       <label class="btn primary fame-up">${mine ? 'Neues Bild aufhängen' : 'Bild aufhängen'}<input type="file" accept="image/*" data-fame="file" hidden></label>
       <small class="hint">Das Bild wird quadratisch zugeschnitten und ist für alle angemeldeten Konten sichtbar. Ein Foto, ein Avatar oder dein Lieblingsmeme.</small></div>`
@@ -17309,7 +17311,7 @@ const HELP = [
   ['Teilen und Lehrerzimmer', [
     ['Stunde teilen', 'Über „Teilen“ gibst du eine Stunde ans Kollegium weiter: erst die Stunde wählen, dann Klassenstufe und Kategorien.'],
     ['Geteilte Stunden finden', 'unter „Stunden“ und auf der Startseite, mit Filter nach Klassenstufe und Kategorie, etwa „Vertretungsstunde“.'],
-    ['Ränge und Wall of Fame', 'Wer teilt, steigt auf, vom „Abendspender“ bis zur „Absoluten Lehrlegende“. Ab 50 geteilten Stunden darfst du ein Bild an die Wall of Fame hängen.'],
+    ['Ränge und Wall of Fame', 'Wer teilt, steigt auf, vom „Abendspender“ bis zur „Absoluten Lehrlegende“ ab 50 geteilten Stunden. Mit dem höchsten Rang darfst du auch ein Bild an die Wall of Fame hängen.'],
     ['Lehrerzimmer', 'das Forum fürs Kollegium: Fragen stellen, Material suchen, Tipps teilen. Ein roter Zähler zeigt neue Beiträge.'],
     ['Startseite', 'zeigt deine Klassen, zuletzt bearbeitete und neu geteilte Stunden und deinen Rang. Ein Klick auf „LehrWerk“ oben links bringt dich hin.']]],
   ['Tastenkürzel', [

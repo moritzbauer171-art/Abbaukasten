@@ -26,7 +26,7 @@ function fameRender() {
   const me = store.user && store.user.id, n = myShareN(), mine = (FAME.list || []).find(x => x.user_id === me);
   const cnt = uid => (state.shared || []).filter(y => y.uid === uid).length;
   const frames = (FAME.list || []).map(x => { const R = rankOf(cnt(x.user_id)); return `<figure class="fame-f${x.user_id === me ? ' me' : ''}"><div class="fame-pic"><img src="${esc(x.bild)}" alt="${esc(x.name || 'Bild')}"></div><figcaption><b>${R.r ? rankBadge(R.i, 'rk-mini') : ''}${esc(x.name || 'Ohne Namen')}</b><small>${cnt(x.user_id)} Stunden geteilt</small></figcaption>${ADM.is || x.user_id === me ? `<button type="button" class="link fame-del" data-fame="del" data-uid="${esc(x.user_id)}">${x.user_id === me ? 'Mein Bild abhängen' : 'Abhängen'}</button>` : ''}</figure>`; }).join('');
-  const myBox = n >= FAME_N ? `<div class="fame-me">${ov.dataset.cheer ? `<p class="fame-cheer">${n} geteilte Stunden! Dein Platz an der Wall of Fame wartet.</p>` : ''}
+  const myBox = n >= FAME_N ? `<div class="fame-me">${ov.dataset.cheer ? `<p class="fame-cheer">${n} geteilte Stunden! Du bist jetzt „${esc(RANKS[RANKS.length - 1].name)}“, und dein Platz an der Wall of Fame wartet.</p>` : ''}
       <label class="f"><span>Name unter dem Bild</span><input class="inp" id="fame-name" maxlength="80" value="${esc((mine && mine.name) || state.prefs.autor || '')}"></label>
       <label class="btn primary fame-up">${mine ? 'Neues Bild aufhängen' : 'Bild aufhängen'}<input type="file" accept="image/*" data-fame="file" hidden></label>
       <small class="hint">Das Bild wird quadratisch zugeschnitten und ist für alle angemeldeten Konten sichtbar. Ein Foto, ein Avatar oder dein Lieblingsmeme.</small></div>`

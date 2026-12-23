@@ -4,7 +4,9 @@ const RANKS = [
   { n: 3, name: 'Gönnjamin', c: '#8E9BAD', d: 'Drei geteilte Stunden. Du gönnst, und das Kollegium dankt.' },
   { n: 5, name: 'Lehrerzimmerheld', c: '#E0A526', d: 'Fünf Stunden für andere. Im Lehrerzimmer wird dein Name geflüstert.' },
   { n: 10, name: 'Held des Lehrens', c: '#1E9E8F', d: 'Zehn Stunden! Ganze Fachschaften planen mit deinem Material.' },
-  { n: 20, name: 'Absolute Lehrlegende', c: '#7A4FD0', d: 'Zwanzig Stunden. Mehr geht nicht: Du bist eine absolute Lehrlegende.' }
+  { n: 20, name: 'Lehrlegende', c: '#3E7BD6', d: 'Zwanzig Stunden. Von dir erzählt man sich im Kopierraum.' },
+  // Der höchste Rang und die Wall of Fame gehören zusammen (gleiche Zahl wie FAME_N)
+  { n: 50, name: 'Absolute Lehrlegende', c: '#7A4FD0', d: 'Fünfzig Stunden. Mehr geht nicht: Du bist eine absolute Lehrlegende und gehörst an die Wall of Fame.' }
 ];
 const rankOf = n => { let i = -1; RANKS.forEach((r, k) => { if (n >= r.n) i = k; }); const nx = RANKS[i + 1] || null; return { i, r: RANKS[i] || null, next: nx, need: nx ? nx.n - n : 0, prev: i >= 0 ? RANKS[i].n : 0 }; };
 const myShareN = () => (state.shared || []).filter(x => x.mine).length;

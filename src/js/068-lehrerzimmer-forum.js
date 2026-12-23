@@ -467,7 +467,7 @@ const HELP = [
   ['Teilen und Lehrerzimmer', [
     ['Stunde teilen', 'Über „Teilen“ gibst du eine Stunde ans Kollegium weiter: erst die Stunde wählen, dann Klassenstufe und Kategorien.'],
     ['Geteilte Stunden finden', 'unter „Stunden“ und auf der Startseite, mit Filter nach Klassenstufe und Kategorie, etwa „Vertretungsstunde“.'],
-    ['Ränge und Wall of Fame', 'Wer teilt, steigt auf, vom „Abendspender“ bis zur „Absoluten Lehrlegende“. Ab 50 geteilten Stunden darfst du ein Bild an die Wall of Fame hängen.'],
+    ['Ränge und Wall of Fame', 'Wer teilt, steigt auf, vom „Abendspender“ bis zur „Absoluten Lehrlegende“ ab 50 geteilten Stunden. Mit dem höchsten Rang darfst du auch ein Bild an die Wall of Fame hängen.'],
     ['Lehrerzimmer', 'das Forum fürs Kollegium: Fragen stellen, Material suchen, Tipps teilen. Ein roter Zähler zeigt neue Beiträge.'],
     ['Startseite', 'zeigt deine Klassen, zuletzt bearbeitete und neu geteilte Stunden und deinen Rang. Ein Klick auf „LehrWerk“ oben links bringt dich hin.']]],
   ['Tastenkürzel', [
