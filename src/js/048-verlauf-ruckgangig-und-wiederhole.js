@@ -443,7 +443,6 @@ function onClick(e) {
     case 'kk-size': state.sheet.cards[+a.dataset.i].size = a.dataset.v; changed(true); return;
     case 'kk-set': { const m = state.sheet.meta; const f = a.dataset.f; m.kk = { ...kkOf(m), [f]: ['per', 'words', 'warn'].includes(f) ? +a.dataset.v : a.dataset.v }; changed(true); return; }
     case 'gl-add': glossFromTextarea(card, b, a); return;
-    case 'gm-on': if (window.matchMedia('(max-width: 899px)').matches) setView('preview'); gmSet(true); return;
     case 'gl-edit': { const i = +a.dataset.i; const g = b.glossary && b.glossary[i]; if (g) openGloss({ bid, term: normTerm(g.term), n: g.n || 0, count: occurrences(b.text, g.term).length, idx: i, rect: rectOf(a) }); return; }
     case 'gl-remove': removeGloss(b, +a.dataset.i); return;
   }

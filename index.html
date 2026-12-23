@@ -634,8 +634,7 @@ body.basis .x-pro:not(.used){display:none!important}
 mark.msr-hit{background:#FFE58A;color:inherit;border-radius:1px;box-shadow:0 0 0 1px #F2C94C}
 mark.msr-hit.cur{background:#FF9F43;box-shadow:0 0 0 2px #E8740C}
 @media print{mark.msr-hit{background:none;box-shadow:none}#msr{display:none}}
-@media screen{#pages .mat-body .w.glsug{background:rgba(245,166,35,.16);text-decoration-line:underline;text-decoration-style:wavy;text-decoration-color:#E8900C;text-decoration-thickness:.25mm;text-underline-offset:.9mm;border-radius:.6mm}
-#pages .mat-body .w.glsug:hover{background:rgba(245,166,35,.32)}}
+@media screen{#pages .mat-body .w.glsug{background:rgba(245,166,35,.16);text-decoration-line:underline;text-decoration-style:wavy;text-decoration-color:#E8900C;text-decoration-thickness:.25mm;text-underline-offset:.9mm;border-radius:.6mm}}
 
 .kl-umf{margin-top:12px}
 .kl-umfo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -1847,7 +1846,7 @@ body.tbm-on #pv-tools,body.tbm-on #pv-ins{display:none!important}
 
 /* Direkt auf dem Blatt schreiben */
 @media screen{
-@media (hover:hover){#pages .page [data-ib]:not(.ib-on):not(.mat-body):hover{cursor:text;background:rgba(43,74,168,.07);box-shadow:0 0 0 3px rgba(43,74,168,.07);border-radius:2px}}
+@media (hover:hover){#pages .page [data-ib]:not(.ib-on):not(.mat-body):hover{background:rgba(43,74,168,.07);box-shadow:0 0 0 3px rgba(43,74,168,.07);border-radius:2px}}
 #pages .page .ib-ed{display:block;border:0;background:transparent;padding:0;margin:0;min-height:1.3em;max-height:none;overflow:visible;font:inherit;line-height:inherit;color:inherit;letter-spacing:inherit;text-align:inherit;border-radius:2px;outline:0;box-shadow:0 0 0 3px rgba(43,74,168,.10),0 0 0 4.5px rgba(43,74,168,.55);cursor:text;white-space:pre-wrap;position:relative;min-width:20mm;text-indent:0}
 #pages .page .ib-ed.is-empty::before{content:attr(data-ph);position:absolute;left:0;top:0;color:#9AA0AE;font-weight:400;font-style:normal;pointer-events:none;white-space:nowrap}
 #pages .page span.ib-on{display:block}
@@ -1891,13 +1890,13 @@ body.bd-snap .bd-it{transition:none!important}
 /* Materialtext auf dem Blatt schreiben: gleiche Zeilen, die Nummern pausieren */
 @media screen{
 #pages .page .blk{cursor:grab}
-#pages .page [data-ib]{cursor:text}
+#pages .page{touch-action:manipulation}
+/* Wer schon schreibt, kommt im selben Baustein mit einem Klick weiter */
+#pages .page .ib-on,#pages .page .blk:has(.ib-on) [data-ib]{cursor:text}
 #pages .page .ln-no[data-n]:not([data-n=""]){cursor:pointer}
-#pages .page .mat-body .w.glw,#pages .page .mat-body .w.glsug,body.gm-on #pages .mat-body .w,#pages .gap-edit .mat-body .w{cursor:pointer}
-#pages .mat-body .w.glw:hover,body.gm-on #pages .mat-body .w:hover,#pages .gap-edit .mat-body .w:hover{background:var(--acc-tint)}
+#pages .gap-edit .mat-body .w{cursor:pointer}
+#pages .gap-edit .mat-body .w:hover{background:var(--acc-tint)}
 #pages .mat-body .w.glpick{background:rgba(245,196,60,.55)}
-body.gm-on #pages .page .mat-body{cursor:default}
-#pages .page .mat-body.ib-on{cursor:text}
 #pages .page .mat-body.mc-cols.ib-on{display:block}
 #pages .page .mat-body .ib-ed.ib-mat{text-align:justify;white-space:normal;overflow-wrap:break-word}
 #pages .page .blk-mat:not(.al-left):not(.gedicht):not(.nohy) .ib-mat>*{-webkit-hyphens:auto;hyphens:auto;hyphenate-limit-chars:6 3 3;-webkit-hyphenate-limit-before:3;-webkit-hyphenate-limit-after:3}
@@ -1915,12 +1914,9 @@ body.gm-on #pages .page .mat-body{cursor:default}
 #pages .page .ib-mat.is-empty::before{left:10mm}
 }
 ::highlight(lw-gl){text-decoration:underline dotted #1D4FA0;text-underline-offset:.8mm;color:#1D4FA0}
+::highlight(lw-sug){text-decoration:underline wavy #E8900C;text-underline-offset:.8mm}
 ::highlight(lw-gap){background-color:rgba(245,196,60,.4)}
 .rt-bar:not([data-gl="1"]) [data-glb],.rt-bar:not([data-lk="1"]) [data-lkb]{display:none}
-#gm-bar{position:fixed;left:50%;bottom:22px;translate:-50% 0;z-index:55;display:flex;align-items:center;gap:12px;padding:9px 10px 9px 16px;border-radius:12px;background:var(--panel);border:1px solid var(--line-strong);box-shadow:var(--shadow);font-size:13.5px;max-width:calc(100vw - 24px)}
-#gm-bar[hidden]{display:none}
-#gm-bar span{color:var(--muted)}
-@media (max-width:899px){#gm-bar span{display:none}}
 .gl-ph{display:flex;flex-wrap:wrap;align-items:center;gap:5px 7px}
 .gl-ph b{font-weight:inherit}
 .gl-tw{all:unset;cursor:pointer;border-radius:4px}.gl-tw:hover{text-decoration:line-through;background:var(--tinte-soft)}.gl-tw:focus-visible{outline:2px solid var(--tinte)}
@@ -4647,7 +4643,7 @@ body.rp-on{overflow:hidden}
 (() => {
 'use strict';
 
-const LW_BUILD = '8ef2d01c33';
+const LW_BUILD = '4f3f50746e';
 /* ================= Grundlagen ================= */
 const MMPX = 96 / 25.4;
 // Digitale Fassung per Link (…/#d=ID): Die Seite zeigt nur das Blatt für Schülerinnen und Schüler
@@ -5438,7 +5434,7 @@ function glossRows(b) {
   const rows = gm.list.map(x => { const i = G.indexOf(x.g); return `<div class="gl-row"><span class="gl-no">${x.no}</span><button type="button" class="gl-w" data-act="gl-edit" data-i="${i}" title="Bearbeiten">${esc(normTerm(x.g.term))}</button><input type="text" data-k="glossary.${i}.text" value="${esc(x.g.text)}" placeholder="Erklärung" aria-label="Erklärung zu ${esc(normTerm(x.g.term))}"><button class="ib" type="button" data-act="gl-remove" data-i="${i}" title="Worterklärung entfernen">${I.x}</button></div>`; }).join('')
     + gm.missing.map(g => { const i = G.indexOf(g); return `<div class="gl-row miss"><span class="gl-no">!</span><span class="gl-w">${esc(normTerm(g.term) || 'ohne Wort')}</span><span class="gl-miss">steht nicht mehr im Text</span><button class="ib" type="button" data-act="gl-remove" data-i="${i}" title="Entfernen">${I.x}</button></div>`; }).join('');
   return `<div class="f gl-box" data-gl="${b.id}"><span>Worterklärungen</span>${rows ? `<div class="gl-list">${rows}</div>` : ''}
-    <div class="gl-add"><button class="btn" type="button" data-act="gl-add">+ Worterklärung</button>${b.type === 'material' ? '<button class="btn" type="button" data-act="gm-on">Auf dem Blatt glossieren</button>' : ''}<small>Auf dem Blatt: Doppelklick auf ein Wort. Phrase: Wörter markieren, dann „Erklären“.</small></div></div>`;
+    <div class="gl-add"><button class="btn" type="button" data-act="gl-add">+ Worterklärung</button><small>Oder im Text ein Wort oder eine Phrase markieren, dann „Erklären“. Das geht hier und auf dem Blatt.</small></div></div>`;
 }
 function openGloss(o) { o.sc = { p: $('#preview-scroll').scrollTop, e: $('#editor').scrollTop }; o.t0 = Date.now(); gl.open = o; renderGloss(); glPick(); }
 function closeGloss() { if (!gl.open) return; gl.open = null; renderGloss(); glPick(); }
@@ -5469,7 +5465,7 @@ function glossFromTextarea(card, b, anchor) {
   if (ta && ta.tagName === 'TEXTAREA' && ta.selectionEnd > ta.selectionStart) { const r = termFromRaw(ta.value, ta.selectionStart, ta.selectionEnd); if (r) return openGlossFor(b, r.term, r.n, rect); }
   openGloss({ bid: b.id, free: true, term: '', n: 0, count: 0, idx: -1, rect });
 }
-// Aus einem Klick (ein Wort) oder einer Markierung (mehrere Wörter) in der Vorschau
+// Lücken setzen: ein Klick auf ein Wort in der Vorschau
 function gapToggle(bid, w) { const t = matTermAt(bid, +w.dataset.i, +w.dataset.i); if (t) gapToggleTerm(bid, t.term, t.n); }
 function gapToggleTerm(bid, term, n) {
   const b = target(bid); if (!b || b.type !== 'material') return;
@@ -5478,23 +5474,10 @@ function gapToggleTerm(bid, term, n) {
   if (j >= 0) gs.splice(j, 1); else gs.push({ term, n }); if (!gs.length) delete b.gaps;
   changed(true);
 }
-function glossFromSpans(bid, picked, rect) {
-  const b = target(bid); if (!b || b.type !== 'material' || !String(b.text || '').trim()) return;
-  const I = picked.map(w => +w.dataset.i).filter(i => i >= 0); if (!I.length) return; GM.last = { bid, i: Math.max(...I) };
-  if (picked.length === 1) {
-    // Ein schon erklärtes Wort, auch mitten in einer Phrase: die vorhandene Erklärung öffnen
-    const { offs, words } = matWords(bid), a = offs[I[0]], z = a + words[I[0]].length, { plain } = matWords(bid);
-    const x = (b.glossary || []).find(g => { const o = occurrences(plain, g.term)[g.n || 0]; return o && o.start < z && o.end > a; });
-    if (x) return openGloss({ bid, term: normTerm(x.term), n: x.n || 0, count: occurrences(b.text, x.term).length, idx: b.glossary.indexOf(x), rect });
-  }
-  const t = matTermAt(bid, Math.min(...I), Math.max(...I)); if (t) openGlossFor(b, t.term, t.n, rect);
-}
 
-/* ================= Glossieren auf dem Blatt =================
-   Eine Regel für alle Bausteine: Ziehen verschiebt, ein Klick setzt den Schreibcursor, ein Doppelklick erklärt ein Wort.
-   Phrasen: doppelt klicken und weiterziehen, im Text markieren, oder im Fenster das Nachbarwort dazunehmen.
-   Der Schalter „Glossieren“ (GM) macht vorübergehend jeden einfachen Klick zur Erklärung. */
-const GM = { on: false, skip: new Set(), sug: false, last: null };
+/* ================= Glossieren =================
+   Ein Weg für alles: im Schreibfeld ein Wort oder eine Phrase markieren, dann „Erklären“ (Leiste auf dem Blatt oder in der Karte).
+   Auf dem Blatt markiert der Doppelklick, der das Schreiben öffnet, das Wort gleich mit. Danach geht es im Text weiter. */
 // Wörter eines Materials in Textreihenfolge. Jedes gesetzte Wort trägt seine Nummer (data-i): So stimmt die Stelle auch,
 // wenn ein Wort getrennt ist, das Blatt doppelt gedruckt wird (A5 zweimal) oder die Seiten als Buch umsortiert sind.
 function matWords(bid) {
@@ -5524,6 +5507,13 @@ function openGlossAt(bid, term, n, rect) {
   if (L.length) { const v = $('#preview-scroll').getBoundingClientRect(), r = rectOf(L[0]); if (r.top < v.top + 10 || r.bottom > v.bottom - 60) L[0].scrollIntoView({ block: 'center' }); rect = glRect(L); }
   openGlossFor(b, term, n, rect || { left: innerWidth / 2, right: innerWidth / 2, top: 200, bottom: 220, width: 0, height: 20 });
 }
+// Liegt das markierte Wort in einer schon erklärten Phrase, ist deren Erklärung gemeint
+function glCover(b, term, n) {
+  const o = b && !/\s/.test(term) && occurrences(b.text, term)[n || 0]; if (!o) return null;
+  return (b.glossary || []).find(g => { const q = occurrences(b.text, g.term)[g.n || 0]; return q && q.start < o.end && q.end > o.start; }) || null;
+}
+// Fenster schließen. Kam es aus dem Schreibfeld auf dem Blatt, geht es dort weiter
+function glEnd() { const o = gl.open; closeGloss(); if (o && o.back) ibBack(o); }
 /* ---------- Phrase erweitern und kürzen ---------- */
 const GL_W = "[\\p{L}\\p{N}]+(?:[-'’][\\p{L}\\p{N}]+)*", glClean = s => normTerm(String(s).replace(/\+\+|==|__|\\/g, ''));
 function glNb(b, o) {
@@ -5568,25 +5558,6 @@ function glTrack(b, old, neu) {
     if (i >= 0) { g.term = term; g.n = i; } else { const O = occurrences(neu, t.term0); g.term = t.term0; g.n = Math.max(0, Math.min(O.length - 1, O.filter(x => x.start < s).length)); }
     GLT.set(g, { t: neu, s, e, term0: t.term0 });
   });
-}
-/* ---------- Schalter „Glossieren“ ---------- */
-function gmSet(on) {
-  on = !!on && state.out === 'blatt' && !state.gapEdit; if (on === GM.on) return; if (IB.el) { ibClose(true); if (IB.flush) ibFlush(); }
-  GM.on = on; document.body.classList.toggle('gm-on', on); let bar = $('#gm-bar');
-  if (on) {
-    GM.skip.clear(); GM.last = null; GM.sug = GLS.on; GLS.on = true; pvHide(); if (state.dz) dzClose();
-    if (!bar) { bar = el('<div id="gm-bar" role="status"><b>Glossieren</b><span>Wort anklicken. Für eine Phrase über die Wörter ziehen.</span><button type="button" class="btn" data-gm="next">Nächster Vorschlag</button><button type="button" class="btn primary" data-gm="x">Fertig</button></div>'); document.body.append(bar); bar.addEventListener('click', e => { const a = e.target.closest('[data-gm]'); if (a) a.dataset.gm === 'x' ? gmSet(false) : gmNext(); }); }
-    bar.hidden = false;
-  } else { GLS.on = GM.sug; if (bar) bar.hidden = true; closeGloss(); }
-  glSugMark();
-}
-const gmKey = w => String(w || '').replace(/\u00AD/g, '').toLowerCase();
-// Zum nächsten orange markierten Vorschlag hinter der letzten Stelle, danach wieder von vorn
-function gmNext() {
-  const L = [...document.querySelectorAll('#pages .mat-body .w.glsug')].filter(w => !GM.skip.has(gmKey(w.dataset.t))); if (!L.length) { toast('Keine weiteren Vorschläge.'); return; }
-  const ord = state.sheet.blocks.map(b => b.id), pos = (b, i) => ord.indexOf(b) * 1e5 + i, P = L.map(w => [w, pos(w.closest('.blk-mat').dataset.bid, +w.dataset.i)]).sort((a, c) => a[1] - c[1]);
-  const from = GM.last ? pos(GM.last.bid, GM.last.i) : -1, [w, k] = P.find(x => x[1] > from) || P[0], bid = w.closest('.blk-mat').dataset.bid, t = matTermAt(bid, +w.dataset.i, +w.dataset.i);
-  GM.last = { bid, i: k % 1e5 }; if (t) { state.sel = bid; markSel(); openGlossAt(bid, t.term, t.n); if (gl.open) gl.open.sug = gmKey(w.dataset.t); }
 }
 // ================= Nachschlagen für Worterklärungen =================
 // Wiktionary: Bedeutungen und Synonyme (frei, im Browser abrufbar). OpenThesaurus: Synonyme. DWDS: Häufigkeit (0–6).
@@ -5724,7 +5695,7 @@ function renderGloss() {
         <label class="f"><span>Erklärung</span><textarea class="inp gl-ta" id="gl-text" rows="1" autocomplete="off" placeholder="z. B. bekannt geworden">${esc(g ? g.text : '')}</textarea></label>
         <div class="gl-wb" id="gl-wb" aria-live="polite"></div>
         <div class="err" id="gl-err" role="alert"></div>
-        <div class="gpop-a"><button class="btn primary" type="submit">${g ? 'Speichern' : 'Hinzufügen'}</button>${g ? '<button class="link danger" type="button" data-act="gl-del">Entfernen</button>' : '<small>Enter = übernehmen</small>'}${GM.on && !g ? '<button class="link" type="button" data-act="gl-skip">Überspringen</button>' : ''}</div>
+        <div class="gpop-a"><button class="btn primary" type="submit">${g ? 'Speichern' : 'Hinzufügen'}</button>${g ? '<button class="link danger" type="button" data-act="gl-del">Entfernen</button>' : '<small>Enter = übernehmen</small>'}</div>
       </form></div>`;
   glFit(); glWbRun(o.term);
   const f = o.free ? $('#gl-term') : $('#gl-text');
@@ -5769,11 +5740,9 @@ function onGlossSubmit(e) {
     n = $('#gl-n') ? +$('#gl-n').value : 0;
     idx = b.glossary.findIndex(g => normTerm(g.term) === term && (g.n || 0) === n);
   }
-  if (!text) { if (idx >= 0) { closeGloss(); removeGloss(b, idx); return; } return fail('Bitte eine Erklärung eintragen.'); }
+  if (!text) { if (idx >= 0) { closeGloss(); removeGloss(b, idx); if (o.back) ibBack(o); return; } return fail('Bitte eine Erklärung eintragen.'); }
   if (idx >= 0) Object.assign(b.glossary[idx], { term, n, text }); else b.glossary.push({ term, n, text });
-  closeGloss(); changed(true);
-  // Beim Glossieren gleich weiter zum nächsten Vorschlag
-  if (GM.on) { clearTimeout(renderTimer); renderPreview(); glSugMark(); if (document.querySelector('#pages .w.glsug')) gmNext(); }
+  closeGloss(); changed(true); if (o.back) ibBack({ ...o, term, n });
 }
 
 /* ---------- Formatierung der Materialien ---------- */
@@ -6935,7 +6904,6 @@ function cmdItems() {
   C('Befehle', state.fassung === 'lehrer' ? 'Schülerfassung zeigen' : 'Lehrerfassung zeigen', () => { state.fassung = state.fassung === 'lehrer' ? 'schueler' : 'lehrer'; renderEditor(); renderPreview(); }, '', 'lösung erwartung');
   if (state.out === 'blatt' && LAY && LAY.pages.length > 1) C('Befehle', `Auf ${pagesWord(LAY.pages.length - 1)} einpassen`, () => fitGo(), '', 'platz seite kleiner verkleinern passen');
   C('Befehle', 'In den Materialien suchen', () => { if (state.out !== 'blatt') setOut && setOut('blatt'); msrToggle(true); }, 'Strg ⇧ F', 'finden wort');
-  if (!isBasis() && state.out === 'blatt' && state.sheet.blocks.some(b => b.type === 'material')) C('Befehle', GM.on ? 'Glossieren beenden' : 'Glossieren: Wörter nacheinander erklären', () => gmSet(!GM.on), '', 'worterklärung glossar phrase');
   if (!isBasis()) C('Befehle', (typeof GLS !== 'undefined' && GLS.on ? 'Vorschläge zum Glossieren ausblenden' : 'Vorschläge zum Glossieren zeigen'), () => glSugSet(!GLS.on), '', 'worterklärung glossar');
   C('Befehle', 'Weiteres Arbeitsblatt in dieser Stunde', () => abAdd(), '', 'ab neu');
   C('Befehle', 'Rahmenlehrplan', clk('btn-rlp'), '', 'rlp standards');
@@ -12815,17 +12783,17 @@ document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.sh
 function msrStep(d) { if (!MSR.hits.length) return; MSR.cur = (MSR.cur + d + MSR.hits.length) % MSR.hits.length; msrFocus(true); }
 // Vorschläge zum Glossieren in der Vorschau markieren (nur am Bildschirm, nicht im Druck)
 const GLS = { on: (() => { try { return localStorage.getItem('abw.glsug') === '1'; } catch { return false; } })() };
-function glSugSet(on) { GLS.on = !!on; try { localStorage.setItem('abw.glsug', on ? '1' : '0'); } catch {} glSugMark(); if (on) toast('Orange unterstrichen: Vorschläge für Worterklärungen. Ein Klick darauf legt eine an.'); }
+function glSugSet(on) { GLS.on = !!on; try { localStorage.setItem('abw.glsug', on ? '1' : '0'); } catch {} glSugMark(); if (on) toast('Orange unterstrichen: Vorschläge für Worterklärungen. Doppelklick auf das Wort, dann „Erklären“.'); }
 function glSugMark() {
   document.querySelectorAll('#pages .w.glsug').forEach(w => { w.classList.remove('glsug'); w.removeAttribute('title'); });
   if (!GLS.on || state.out !== 'blatt' || state.gapEdit) return;
   const nk = t => String(t || '').replace(/\u00AD/g, '').replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '').replace(/[’']s?$/, '').toLowerCase();
   state.sheet.blocks.filter(b => b.type === 'material' && b.form !== 'gedicht').forEach(b => {
     const r = readStats(b); if (!r || !r.sugg.length) return; const S = new Set(r.sugg.map(o => o.w.toLowerCase()));
-    document.querySelectorAll(`#pages [data-bid="${b.id}"] .mat-body .w`).forEach(w => { if (!w.classList.contains('glw') && S.has(nk(w.dataset.t))) { w.classList.add('glsug'); w.title = 'Vorschlag: Worterklärung anlegen (klicken)'; } });
+    document.querySelectorAll(`#pages [data-bid="${b.id}"] .mat-body .w`).forEach(w => { if (!w.classList.contains('glw') && S.has(nk(w.dataset.t))) { w.classList.add('glsug'); w.title = 'Vorschlag für eine Worterklärung: Doppelklick, dann „Erklären“'; } });
   });
 }
-function renderPreview() { if (GM.on && state.out !== 'blatt') gmSet(false); const r = renderPreview0(); if (GLS.on) requestAnimationFrame(glSugMark); if (MSR.open && state.out === 'blatt') requestAnimationFrame(() => msrRun(true)); else if (MSR.open) msrToggle(false); return r; }
+function renderPreview() { const r = renderPreview0(); if (GLS.on) requestAnimationFrame(glSugMark); if (MSR.open && state.out === 'blatt') requestAnimationFrame(() => msrRun(true)); else if (MSR.open) msrToggle(false); return r; }
 function renderPreview0() {
   if (MAPPE_LOCK || DG_VIEW) return;
   if (hmS.open && hmS.hold) { hmS.pend = true; return; }
@@ -13193,7 +13161,7 @@ const mwWords = v => { const n = (plainText(tfStr(v)).match(/\S+/g) || []).lengt
 const fmtSel = (b, key) => { const f = matFmt(b); const d = MAT_FMT[key]; return `<select class="mw-sel mw-sel-${key}" data-fmtsel="${key}" aria-label="${d.label}" title="${d.label} (gilt für den ganzen Text)">${d.opts.map(([v, t]) => `<option value="${v}"${f[key] === v ? ' selected' : ''}${key === 'font' ? ` style="font-family:${fmtFF(v).replace(/"/g, "'")}"` : ''}>${t}</option>`).join('')}</select>`; };
 function fWord(k, label, v, o = {}) {
   const big = state.mwBig === o.bid; const ob = o.bid && state.sheet.blocks.find(x => x.id === o.bid); const fm = ob ? matFmt(ob) : null;
-  const T = [['b', 'Fett (Strg+B)'], ['i', 'Kursiv (Strg+I)'], ['u', 'Unterstrichen (Strg+U)'], ['m', 'Textmarker (Strg+Umschalt+H)'], '|', ...(o.hd ? [['h', 'Zwischenüberschrift (oder „## “ am Zeilenanfang)'], '|'] : []), ['x', 'Formatierung entfernen'], '|', ...(o.gl ? [['gl', 'Markiertes Wort oder markierte Wortgruppe erklären (z. B. Übersetzung einer Wendung)', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V6a2 2 0 0 1 2-2h12v13H6a2 2 0 0 0-2 2Zm0 0a2 2 0 0 0 2 2h12"/><path d="M9 8.5h5M9 12h3"/></svg><span class="mw-tl">Worterklärung</span>'], '|'] : []),
+  const T = [['b', 'Fett (Strg+B)'], ['i', 'Kursiv (Strg+I)'], ['u', 'Unterstrichen (Strg+U)'], ['m', 'Textmarker (Strg+Umschalt+H)'], '|', ...(o.hd ? [['h', 'Zwischenüberschrift (oder „## “ am Zeilenanfang)'], '|'] : []), ['x', 'Formatierung entfernen'], '|', ...(o.gl ? [['gl', 'Markiertes Wort oder markierte Wortgruppe erklären (z. B. Übersetzung einer Wendung)', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V6a2 2 0 0 1 2-2h12v13H6a2 2 0 0 0-2 2Zm0 0a2 2 0 0 0 2 2h12"/><path d="M9 8.5h5M9 12h3"/></svg><span class="mw-tl">Erklären</span>'], '|'] : []),
     ['undo', 'Rückgängig (Strg+Z)', '↶'], ['redo', 'Wiederholen (Strg+Y)', '↷']];
   const BIG = ['<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4v4M6 14H2v-4M14 2 9.5 6.5M2 14l4.5-4.5"/></svg>', '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 6.5h-4v-4M2.5 9.5h4v4M9.5 6.5 14 2M6.5 9.5 2 14"/></svg>'];
   return `<div class="f rt-f mw-f"><span>${label}</span><div class="mw-word${big ? ' mw-max' : ''}" data-mw="${esc(o.bid || '')}"${fm ? ` style="--mwff:${fmtFF(fm.font).replace(/"/g, "'")};--mwfs:${(FMT_SIZE[fm.size] / 10.5 * 15).toFixed(1)}px"` : ''}>
@@ -14394,7 +14362,6 @@ function onClick(e) {
     case 'kk-size': state.sheet.cards[+a.dataset.i].size = a.dataset.v; changed(true); return;
     case 'kk-set': { const m = state.sheet.meta; const f = a.dataset.f; m.kk = { ...kkOf(m), [f]: ['per', 'words', 'warn'].includes(f) ? +a.dataset.v : a.dataset.v }; changed(true); return; }
     case 'gl-add': glossFromTextarea(card, b, a); return;
-    case 'gm-on': if (window.matchMedia('(max-width: 899px)').matches) setView('preview'); gmSet(true); return;
     case 'gl-edit': { const i = +a.dataset.i; const g = b.glossary && b.glossary[i]; if (g) openGloss({ bid, term: normTerm(g.term), n: g.n || 0, count: occurrences(b.text, g.term).length, idx: i, rect: rectOf(a) }); return; }
     case 'gl-remove': removeGloss(b, +a.dataset.i); return;
   }
@@ -15408,7 +15375,6 @@ function pvShow(n) {
   if (PVT.bid !== bid) {
     const dzB = DZ_TYPES.has(b.type) ? `<button type="button" data-pv="dz" class="${state.dz && state.dz.k === 'block' && state.dz.bid === bid ? 'on' : ''}" title="Gestaltung: ${b.type === 'material' ? 'Schrift, Größe, Zeilenabstand, Einzug, Rand' : 'Stil'}">${pvI('dz')}</button>` : '';
     const extra = dzB + (b.type === 'table' ? `<button type="button" data-pv="tbm" title="Tabelle groß bearbeiten"><svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button>` : '') + (PRES_OPT.has(b.type) ? `<button type="button" data-pv="pres-tg" class="${presOn(b) ? 'on' : ''}" aria-pressed="${presOn(b)}" title="${presOn(b) ? 'Steht auf einer Folie · klicken zum Entfernen' : 'Auf die Folie'}">${pvI('fol')}</button>` : '')
-      + (b.type === 'material' ? `<button type="button" data-pv="gm" title="Glossieren: Wörter und Phrasen nacheinander erklären" aria-label="Glossieren"><svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round"><path d="M4 19V6a2 2 0 0 1 2-2h12v13H6a2 2 0 0 0-2 2Zm0 0a2 2 0 0 0 2 2h12"/><path d="M9 8.5h5M9 12h3"/></svg></button>` : '')
       + (b.type === 'tasks' ? `<button type="button" data-pv="res-tg" class="${isRes(b) ? 'on' : ''}" aria-pressed="${isRes(b)}" title="${isRes(b) ? 'Ist Reserve · klicken, um sie wieder normal zu zählen' : 'Als Reserve: auf den Folien, nicht in der Phasenleiste und nicht in der Stundenzeit'}">${pvI('res')}</button>` : '');
     if (PVT.qx == null) { try { PVT.qx = localStorage.getItem('abw.pvqx') === '1'; } catch { PVT.qx = false; } }
     const qOn = b.type === 'material' && !b.post && PVT.qx && innerWidth >= 1100 && innerHeight >= 700;
@@ -15441,7 +15407,6 @@ function pvInsert(at, pk, type) {
 function pvAct(act) {
   const bid = PVT.bid; const blocks = state.sheet.blocks; const idx = blocks.findIndex(x => x.id === bid); const b = blocks[idx]; if (!b) return;
   if (act === 'tbm') { pvHide(); tbmOpen(bid); return; }
-  if (act === 'gm') { GM.last = null; gmSet(true); return; }
   if (act === 'dz') { const n = PVT.el; if (state.dz && state.dz.k === 'block' && state.dz.bid === bid) dzClose(); else { state.sel = bid; markSel(); dzOpen('block', bid, n && n.isConnected ? n.getBoundingClientRect() : null); const tr = $('#pv-tools').getBoundingClientRect(); state.dz.x = Math.round(tr.right - Math.min(360, innerWidth - 24)); state.dz.y = Math.round(tr.bottom + 6); dzRender(); } const t = $('#pv-tools [data-pv="dz"]'); if (t) t.classList.toggle('on', !!state.dz); return; }
   if (act === 'edit') { state.sel = bid; if (state.allOpen) state.closed.delete(bid); else openOnly(bid); saveClosed(); if (window.matchMedia('(max-width: 899px)').matches) setView('edit'); renderEditor(); const c = $(`#editor [data-bid="${bid}"]`); if (c) { c.scrollIntoView({ block: 'start', behavior: 'smooth' }); c.classList.add('flash'); setTimeout(() => c.classList.remove('flash'), 1200); } return; }
   if (act === 'up' || act === 'down') {
@@ -15480,10 +15445,11 @@ function pvInit() {
 
 
 /* ================= Direkt auf dem Blatt schreiben =================
-   Klick auf einen Text in der Vorschau macht ihn an Ort und Stelle bearbeitbar. Solange geschrieben wird,
+   Ein Klick wählt den Baustein aus, ein Doppelklick auf einen Text macht ihn an Ort und Stelle bearbeitbar. Wer schon
+   schreibt, kommt im selben Baustein mit einem Klick weiter (nächste Zelle, nächste Aufgabe). Solange geschrieben wird,
    ruht der Neuaufbau der Vorschau (IB.pend); danach wird einmal neu gesetzt. Läuft gerade ein Mausklick,
    wartet der Neuaufbau, bis der Klick angekommen ist – sonst verschwände das angeklickte Ziel. */
-const IB = { el: null, n: null, bid: '', k: '', sheet: null, old: null, dirty: false, pend: false, fresh: null, down: false, flush: false, mat: false, grow: null, dbl: null, wi: -1 };
+const IB = { el: null, n: null, bid: '', k: '', sheet: null, old: null, dirty: false, pend: false, fresh: null, down: false, flush: false, mat: false, grow: null, tap: null, from: '' };
 const IB_PH = { 'title': 'Titel', 'topic': 'Thema', 'text': 'Text', 'source': 'Quelle', 'author': 'Quelle', 'caption': 'Bildunterschrift' };
 const ibOK = () => state.out === 'blatt' && !MAPPE_LOCK && !DG_VIEW && !state.gapEdit && !hmS.open && !window.matchMedia('(max-width: 899px)').matches;
 const ibGet = (o, k) => k.split('.').reduce((x, y) => (x == null ? x : x[y]), o);
@@ -15541,11 +15507,13 @@ function ibMark(e) {
 }
 // Erklärte Wörter und Lücken im Schreibfeld kennzeichnen, ohne den Text anzufassen
 function ibHi() {
-  if (!window.CSS || !CSS.highlights || typeof Highlight === 'undefined') return; CSS.highlights.delete('lw-gl'); CSS.highlights.delete('lw-gap'); if (!IB.el || !IB.el.classList.contains('rtx')) return;
-  const b = target(IB.bid); if (!b || IB.k !== 'text' || !((b.glossary || []).length || (b.gaps || []).length)) return; let t = '', prev = null; const P = [];
+  if (!window.CSS || !CSS.highlights || typeof Highlight === 'undefined') return; ['lw-gl', 'lw-gap', 'lw-sug'].forEach(k => CSS.highlights.delete(k)); if (!IB.el || !IB.el.classList.contains('rtx')) return;
+  const b = target(IB.bid); const sg = b && GLS.on && b.type === 'material' && b.form !== 'gedicht' && IB.k === 'text' ? (readStats(b) || { sugg: [] }).sugg.map(o => o.w) : [];
+  if (!b || IB.k !== 'text' || !((b.glossary || []).length || (b.gaps || []).length || sg.length)) return; let t = '', prev = null; const P = [];
   ibTexts(IB.el).forEach(([n, d]) => { if (prev && prev !== d) t += '\n'; prev = d; P.push([t.length, n]); t += n.nodeValue.replace(/\u00a0/g, ' '); });
-  const pos = i => { let k = P.length - 1; while (k > 0 && P[k][0] > i) k--; return [P[k][1], Math.min(P[k][1].length, i - P[k][0])]; }, mk = L => { const R = []; (L || []).forEach(g => { const o = P.length && occurrences(t, g.term)[g.n || 0]; if (!o) return; const r = document.createRange(); r.setStart(...pos(o.start)); r.setEnd(...pos(o.end)); R.push(r); }); return new Highlight(...R); };
+  const pos = i => { let k = P.length - 1; while (k > 0 && P[k][0] > i) k--; return [P[k][1], Math.min(P[k][1].length, i - P[k][0])]; }, rg = o => { const r = document.createRange(); r.setStart(...pos(o.start)); r.setEnd(...pos(o.end)); return r; }, mk = L => new Highlight(...(L || []).map(g => P.length && occurrences(t, g.term)[g.n || 0]).filter(Boolean).map(rg));
   CSS.highlights.set('lw-gl', mk(b.glossary)); CSS.highlights.set('lw-gap', mk(b.gaps));
+  if (sg.length && P.length) CSS.highlights.set('lw-sug', new Highlight(...sg.flatMap(w => [...t.matchAll(new RegExp(`(?<![\\p{L}\\p{N}])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'giu'))].map(m => rg({ start: m.index, end: m.index + m[0].length })))));
 }
 function ibOpen(bid, k, at) {
   if (IB.el) ibClose(true); if (IB.flush) ibFlush();
@@ -15568,19 +15536,33 @@ function ibOpen(bid, k, at) {
   if (mat) ibMark(e); ibHi(); pvHide(); tbBar(); if (IB.grow) IB.grow.fit(); e.focus({ preventScroll: true });
   if (k === 'title' && bid === 'meta' && /^(Neues Arbeitsblatt|Ohne Titel|Arbeitsblatt \d+)$/.test(v.trim())) { const r = document.createRange(); r.selectNodeContents(e); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return true; }
   if (mat) {
-    const q = at && at.wi >= 0 ? ibCaretWord(e, wRank(bid, at.wi), at.off || 0) : null, sc = $('#preview-scroll');
+    const q = at && at.term ? ibTermEnd(e, at.term, at.n) : at && at.wi >= 0 ? ibCaretWord(e, wRank(bid, at.wi), at.off || 0) : null, sc = $('#preview-scroll');
     if (q) { const s = getSelection(); s.removeAllRanges(); s.addRange(q); } else { const c = at && document.caretRangeFromPoint && document.caretRangeFromPoint(at.x, at.y); if (c && e.contains(c.startContainer)) { const s = getSelection(); s.removeAllRanges(); s.addRange(c); } else rtCaretEnd(e); }
     ibMark(e); const y = ibCaretY(); if (y != null) { if (q && at.wy != null) sc.scrollTop += y - at.wy; else if (!at) sc.scrollTop += Math.max(0, y - sc.getBoundingClientRect().bottom + 60); }
-    ibHint(); return true;
+    if (at && at.word) ibWord(); return true;
   }
   if (at && at.x == null) { rtCaretEnd(e); if (at.start) getSelection().collapse(e, 0); n.scrollIntoView({ block: 'nearest' }); tbBarPos(); return true; }
-  let r = null; if (at && document.caretRangeFromPoint) r = document.caretRangeFromPoint(at.x, at.y);
+  let r = at && at.term ? ibTermEnd(e, at.term, at.n) : null; if (!r && at && document.caretRangeFromPoint) r = document.caretRangeFromPoint(at.x, at.y);
   if (r && e.contains(r.startContainer)) { const s = getSelection(); s.removeAllRanges(); s.addRange(r); } else rtCaretEnd(e);
-  if (!at) e.scrollIntoView({ block: 'nearest' });
+  if (at && at.word) ibWord(); if (!at) e.scrollIntoView({ block: 'nearest' });
   return true;
 }
-// Die ersten beiden Male sagen, wie man erklärt
-function ibHint() { const e = IB.el; setTimeout(() => { if (IB.el !== e) return; try { const n = +(localStorage.getItem('abw.ibhint') || 0); if (n < 2) { localStorage.setItem('abw.ibhint', String(n + 1)); toast('Wort oder Phrase erklären: markieren, dann „Erklären“.'); } } catch {} }, 1200); }
+// Hinter ein erklärtes Wort (n-tes Vorkommen), um dort weiterzuschreiben
+function ibTermEnd(e, term, n) {
+  let t = '', prev = null; const P = []; ibTexts(e).forEach(([x, d]) => { if (prev && prev !== d) t += '\n'; prev = d; P.push([t.length, x]); t += x.nodeValue.replace(/\u00a0/g, ' '); });
+  const o = P.length && occurrences(t, term)[n || 0]; if (!o) return null; let k = P.length - 1; while (k > 0 && P[k][0] >= o.end) k--;
+  const q = document.createRange(); q.setStart(P[k][1], Math.min(P[k][1].length, o.end - P[k][0])); q.collapse(true); return q;
+}
+// Im Material und im Infokasten markiert der Doppelklick das Wort wie in jedem Textprogramm: „Erklären“ steht dann gleich bereit
+function ibWord() {
+  const s = getSelection(), n = s.rangeCount && s.getRangeAt(0).startContainer; if (!n || n.nodeType !== 3) return; const t = n.nodeValue; let a = s.getRangeAt(0).startOffset;
+  if (!isWordChar(t[a]) && !isWordChar(t[a - 1])) { while (a < t.length && !isWordChar(t[a]) && !/\s/.test(t[a])) a++; if (!isWordChar(t[a])) return; }
+  const ok = i => isWordChar(t[i]) || (/[-'’]/.test(t[i] || '') && isWordChar(t[i - 1]) && isWordChar(t[i + 1])); let b = a; while (a > 0 && ok(a - 1)) a--; while (b < t.length && ok(b)) b++;
+  if (b > a) { const r = document.createRange(); r.setStart(n, a); r.setEnd(n, b); s.removeAllRanges(); s.addRange(r); rtBar(); }
+}
+// Die ersten Male nach einem einfachen Klick auf einen Text sagen, wie man schreibt. Wer es einmal getan hat, weiß es
+const ibHintN = n => { try { if (n != null) localStorage.setItem('abw.dblhint', String(n)); return +(localStorage.getItem('abw.dblhint') || 0); } catch { return 9; } };
+function ibHint(touch) { const p = IB.tap; if (ibHintN() < 3) setTimeout(() => { if (IB.tap !== p || IB.el || BD.on || state.out !== 'blatt') return; ibHintN(ibHintN() + 1); toast(touch ? 'Zum Schreiben doppelt auf den Text tippen.' : 'Zum Schreiben doppelt auf den Text klicken.'); }, 700); }
 function ibInput() {
   const e = IB.el; if (!e) return; const b = target(IB.bid); if (!b || IB.sheet !== state.sheet) return;
   const v = ibRead(e); e.classList.toggle('is-empty', !v.trim()); if (IB.k === 'text' && (b.type === 'material' || b.type === 'info')) glTrack(b, b.text, v); setPath(b, IB.k, v); IB.dirty = true; if (IB.mat) ibMark(e); ibHi(); if (IB.el.classList.contains('ib-cell')) tbBarPos();
@@ -15671,37 +15653,53 @@ function taskKeys(e) {
   e.preventDefault(); t.it.text = v.replace(/\s*(\n\s*[-–•*]?\s*)*$/, ''); taskShort(t.it); if (hist.timer) histCommit();
   const nw = { text: '', tag: '' }; if (t.it.grp) nw.grp = t.it.grp; t.b.items.splice(t.i + 1, 0, nw); taskGo(t, t.i + 1, nw); return true;
 }
+/* ---------- Klick und Doppelklick auf dem Blatt ---------- */
+const IB_DBL = 450;
+// Der beschreibbare Text unter dem Zeiger. Zeilennummern bleiben für die Zeilenangabe
+function ibHit(e) {
+  const n = e.target.closest && e.target.closest('[data-ib]'), c = n && !e.target.closest('.ln-no') && ibOK() && n.closest('[data-bid]'); if (!c || !target(c.dataset.bid)) return null;
+  const bid = c.dataset.bid, k = n.dataset.ib, o = { bid, k, ord: ibAll(bid, k).indexOf(n), top: n.getBoundingClientRect().top, x: e.clientX, y: e.clientY, wi: -1 }, w = e.target.closest('.mat-body .w');
+  if (w && w.dataset.i) {
+    const q = document.caretRangeFromPoint && document.caretRangeFromPoint(o.x, o.y), r = rectOf(w); o.wi = +w.dataset.i; o.wy = r.top + r.height / 2; o.off = 0;
+    if (q && w.contains(q.startContainer)) { const t = document.createRange(); t.selectNodeContents(w); t.setEnd(q.startContainer, q.startOffset); const f = t.cloneContents(); f.querySelectorAll('sup,.hy').forEach(x => x.remove()); o.off = f.textContent.replace(/\u00ad/g, '').length + (w.classList.contains('w2') ? Math.max(0, w.dataset.t.length - w.textContent.replace(/\u00ad/g, '').length) : 0); }
+  }
+  return o;
+}
+// Wurde vorher woanders geschrieben, wird die Seite jetzt neu gesetzt: Die angeklickte Stelle bleibt unter dem Zeiger
+function ibSettle(o) {
+  if (!IB.flush) return false; IB.flush = false; IB.keep = null; clearTimeout(renderTimer); renderPreview(); const sc = $('#preview-scroll'), m = ibFind(o.bid, o.k, o.ord); if (m) sc.scrollTop += m.getBoundingClientRect().top - o.top;
+  const w = o.wi >= 0 && document.querySelector(`#pages [data-bid="${o.bid}"] .mat-body .w[data-i="${o.wi}"]`); if (w) { const r = rectOf(w); o.wy = r.top + r.height / 2; } return true;
+}
+// true: erledigt. false: ein gewöhnlicher Klick, der den Baustein auswählt
 function ibClick(e) {
   if (IB.el && IB.el.contains(e.target)) return true;
-  let n = e.target.closest('[data-ib]'); if (!n || !ibOK()) return false;
-  const w = e.target.closest('.mat-body .w');
-  if (n.dataset.ibm === 'mat') {
-    // Zeilennummer = Zeilenangabe; erklärtes Wort, Vorschlag und Schalter „Glossieren“ öffnen die Erklärung; auf dem Tablet glossiert ein Tipp
-    if (e.target.closest('.ln-no') || GM.on || e.pointerType === 'touch' || e.pointerType === 'pen') return false;
-    if (w && w.matches('.glw,.glsug')) return false;
-  }
-  const s = getSelection(); if (s && !s.isCollapsed && !IB.el) return true; // Text zum Kopieren markiert
-  const c = n.closest('[data-bid]'); if (!c || !target(c.dataset.bid)) return false;
-  const bid = c.dataset.bid, k = n.dataset.ib, ord = ibAll(bid, k).indexOf(n), fl = IB.flush, kp = IB.keep, top = n.getBoundingClientRect().top, at = { x: e.clientX, y: e.clientY, ord, wi: -1 }; IB.flush = false; IB.keep = null;
-  if (w && w.dataset.i) {
-    const q = document.caretRangeFromPoint && document.caretRangeFromPoint(e.clientX, e.clientY), r = rectOf(w); at.wi = +w.dataset.i; at.wy = r.top + r.height / 2; at.off = 0;
-    if (q && w.contains(q.startContainer)) { const t = document.createRange(); t.selectNodeContents(w); t.setEnd(q.startContainer, q.startOffset); const f = t.cloneContents(); f.querySelectorAll('sup,.hy').forEach(x => x.remove()); at.off = f.textContent.replace(/\u00ad/g, '').length + (w.classList.contains('w2') ? Math.max(0, w.dataset.t.length - w.textContent.replace(/\u00ad/g, '').length) : 0); }
-  }
-  if (state.dz) dzClose(); state.sel = bid; if (state.allOpen) state.closed.delete(bid); else openOnly(bid); saveClosed();
-  clearTimeout(renderTimer); renderEditor();
-  // Wurde vorher ein anderer Baustein geändert, ist die Seite neu gesetzt: die angeklickte Stelle bleibt unter dem Zeiger
-  if (fl) { renderPreview(); const m = ibFind(bid, k, ord); if (m) $('#preview-scroll').scrollTop += m.getBoundingClientRect().top - top; if (at.wi >= 0) { const x = document.querySelector(`#pages [data-bid="${bid}"] .mat-body .w[data-i="${at.wi}"]`); if (x) { const r = rectOf(x); at.wy = r.top + r.height / 2; } } }
-  markSel();
-  if (!state.wide) { const card = $(`#editor .card[data-bid="${bid}"]`); if (card) card.scrollIntoView({ block: 'start' }); }
-  if (ibOpen(bid, k, at)) IB.dbl = { t: Date.now(), x: e.clientX, y: e.clientY, wi: at.wi, hit: false };
-  return true;
+  const p = IB.tap, from = IB.from, touch = e.pointerType === 'touch' || e.pointerType === 'pen'; IB.tap = null; let o = ibHit(e);
+  const dbl = !!p && ibOK() && !!target(p.o.bid) && Math.hypot(e.clientX - p.o.x, e.clientY - p.o.y) < (touch ? 24 : 10) && (e.detail > 1 || e.timeStamp - p.t < IB_DBL);
+  if (dbl) { if (!o || o.bid !== p.o.bid) o = p.o; ibHintN(9); ibGo(o, true); return true; }
+  if (!o) return false; if (o.bid === from) { ibGo(o, false); return true; }
+  const s = getSelection(); if (s && !s.isCollapsed) return true; // Text zum Kopieren markiert
+  ibSettle(o); IB.tap = { t: e.timeStamp, o }; ibHint(touch); return false;
+}
+function ibGo(o, dbl) {
+  const { bid, k } = o, b = target(bid), neu = state.sel !== bid || !dbl; clearTimeout(IB.dz); if (state.dz) dzClose();
+  state.sel = bid; if (state.allOpen) state.closed.delete(bid); else openOnly(bid); saveClosed(); clearTimeout(renderTimer);
+  if (ibSettle(o) || neu) { renderEditor(); if (!state.wide) { const card = $(`#editor .card[data-bid="${bid}"]`); if (card) card.scrollIntoView({ block: 'start' }); } }
+  markSel(); return ibOpen(bid, k, { ...o, word: dbl && k === 'text' && (b.type === 'material' || b.type === 'info') });
 }
 // Markiertes im Schreibfeld als Stelle im Text: { bid, term, n }
 function ibSel() {
   const f = rtFieldSel(), s = getSelection(); if (!f || !IB.el || f !== IB.el || s.isCollapsed) return null; const b = target(IB.bid); if (!b || !Array.isArray(b.glossary) && b.type !== 'material' && b.type !== 'info') return null;
   const r = rtSerialize(f, { caret: s.getRangeAt(0), plain: true }), t = r.end > r.start ? termFromRaw(r.raw, r.start, r.end) : null; return t ? { bid: IB.bid, ...t, rect: rectOf(s.getRangeAt(0)) } : null;
 }
-function ibExplain(o) { if (!o || !o.term) return; const { bid, term, n, rect } = o; ibClose(true); if (IB.flush) ibFlush(); openGlossAt(bid, term, n, rect); }
+function ibExplain(o) {
+  if (!o || !o.term) return; const { bid, rect } = o, x = glCover(target(bid), o.term, o.n), term = x ? normTerm(x.term) : o.term, n = x ? x.n || 0 : o.n;
+  ibClose(true); if (IB.flush) ibFlush(); openGlossAt(bid, term, n, rect); if (gl.open) gl.open.back = true; else ibBack({ bid, term, n });
+}
+// Nach dem Erklären geht es hinter dem Wort weiter, die Fußnote steht schon da
+function ibBack({ bid, term, n }) {
+  if (!ibOK() || !target(bid)) return; clearTimeout(renderTimer); renderPreview();
+  const w = matTermSpans(bid, term, n).pop(), N = ibAll(bid, 'text'), r = w && rectOf(w); ibOpen(bid, 'text', { ord: Math.max(0, w ? N.indexOf(w.closest('[data-ib]')) : 0), term, n, x: 0, y: 0, wy: r ? r.top + r.height / 2 : null });
+}
 function ibKeys(e) {
   if (!IB.el || !IB.el.contains(e.target)) return; if (taskKeys(e) || tbKeys(e)) return;
   if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); ibClose(); return; }
@@ -15718,15 +15716,11 @@ function ibInit(paste, track) {
   ed.addEventListener('keydown', e => { taskKeys(e); });
   pg.addEventListener('paste', e => { if (IB.el && IB.el.contains(e.target)) paste(e); });
   ['focusin', 'keyup', 'mouseup', 'input', 'focusout'].forEach(ev => pg.addEventListener(ev, track));
-  // Doppelklick: Der erste Klick setzt den Cursor, der zweite erklärt das Wort; mit Weiterziehen die ganze Phrase
-  document.addEventListener('pointerdown', e => { const d = IB.dbl; if (d && !(IB.el && IB.el.contains(e.target) && Date.now() - d.t < 500 && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 8)) IB.dbl = null; else if (d) d.hit = true; }, true);
-  document.addEventListener('mouseup', () => { const d = IB.dbl; if (!d || !d.hit) return; IB.dbl = null; if (!IB.el || IB.k !== 'text') return; const b = target(IB.bid); if (!b || (b.type !== 'material' && b.type !== 'info')) return;
-    const x = ibSel(), many = x && / /.test(x.term), t = !many && IB.mat && d.wi >= 0 ? matTermAt(IB.bid, d.wi, d.wi) : null; ibExplain(t ? { bid: IB.bid, ...t } : x); });
   document.addEventListener('selectionchange', () => { if (IB.mat && IB.el) ibMark(IB.el); });
   pg.addEventListener('focusout', e => { if (IB.el && e.target === IB.el && document.hasFocus()) ibClose(); });
   // Kürzel in der Karte links: beim Verlassen des Feldes
   ed.addEventListener('focusout', e => { const t = taskField(e.target); if (!t || !document.hasFocus() || !taskShort(t.it)) return; changed(false); if (IB.down) IB.flush = true; else ibFlush(); });
-  document.addEventListener('pointerdown', () => { IB.down = true; }, true);
+  document.addEventListener('pointerdown', () => { IB.down = true; IB.from = IB.el ? IB.bid : gl.open && gl.open.back ? gl.open.bid : ''; }, true);
   const up = () => { IB.down = false; if (IB.flush) setTimeout(() => { if (IB.flush) ibFlush(); }, 60); };
   document.addEventListener('pointerup', up, true); document.addEventListener('pointercancel', up, true);
   // Ausgeben, Drucken, Präsentieren: die Vorschau vor dem Klick auf den neuesten Stand bringen
@@ -15755,8 +15749,8 @@ function bdSource(e) {
   const c = t.closest('#editor .card-h[draggable="true"]'); if (c) { const k = c.closest('.card'); return t.closest('input,textarea,select,.rtx') ? null : { id: k.dataset.bid, kind: 'cards', el: k }; }
   const o = t.closest('#editor .ol-c[draggable="true"]'); if (o) return { id: o.dataset.ob, kind: 'chips', el: o };
   if (t.closest('#pv-tools .pvt-l')) return PVT.bid ? { id: PVT.bid, kind: 'page', el: PVT.el } : null;
-  // Auf dem Blatt: überall am Baustein, auch mitten im Text. Nur im Schreibfeld und beim Glossieren wird stattdessen markiert
-  if (!bdPageOK() || t.closest('.ib-ed,button,a,input,.ch-lnn') || (GM.on && t.closest('.mat-body'))) return null;
+  // Auf dem Blatt: überall am Baustein, auch mitten im Text. Nur im Schreibfeld wird stattdessen markiert
+  if (!bdPageOK() || t.closest('.ib-ed,button,a,input,.ch-lnn')) return null;
   const n = pvBlockEl(t); return n ? { id: n.dataset.bid, kind: 'page', el: n } : null;
 }
 const bdPageOK = () => state.out === 'blatt' && !MAPPE_LOCK && !DG_VIEW && !state.gapEdit;
@@ -16029,7 +16023,7 @@ function bdInit() {
   document.addEventListener('keydown', e => { if (BD.on && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); bdEnd(false); } }, true);
 }
 /* ================= Tabellen direkt auf dem Blatt =================
-   Klick in eine Zelle schreibt, Tab und Pfeiltasten springen weiter, Enter geht nach unten. Tab in der letzten Zelle
+   Doppelklick in eine Zelle schreibt, danach genügt ein Klick in die nächste. Tab und Pfeiltasten springen weiter, Enter geht nach unten. Tab in der letzten Zelle
    legt eine Zeile an. Spaltengrenzen und Zeilenränder lassen sich ziehen, eingefügte Tabellen und Listen füllen die Zellen.
    In der Lehrerfassung schreibt eine leere Zelle in die Erwartung, denn der Schülertext bleibt dort ja leer.
    TBS.head: Kopfzeile zeigen, obwohl sie noch leer ist (nur solange darin geschrieben wird). */
@@ -16160,7 +16154,7 @@ function tbPaste(rt, cd) {
 
 /* ---------- Spaltenbreite und Zeilenhöhe am Rand ziehen ---------- */
 function tbEdge(e) {
-  if (!ibOK() || BD.on || BD.busy || GM.on || (e.pointerType && e.pointerType !== 'mouse')) return null; const td = e.target.closest && e.target.closest('#pages .blk-table td, #pages .blk-table th'); if (!td || !td.dataset.rc) return null;
+  if (!ibOK() || BD.on || BD.busy || (e.pointerType && e.pointerType !== 'mouse')) return null; const td = e.target.closest && e.target.closest('#pages .blk-table td, #pages .blk-table th'); if (!td || !td.dataset.rc) return null;
   const b = tbTarget(td.closest('[data-bid]').dataset.bid); if (!b) return null; const [r, c] = td.dataset.rc.split('.').map(Number), q = td.getBoundingClientRect(), T = 4;
   if (q.right - e.clientX <= T && c < b.cols.length - 1) return { b, td, col: c }; if (e.clientX - q.left <= T && c > 0) return { b, td, col: c - 1 };
   if (r >= 0 && q.bottom - e.clientY <= 3) return { b, td, row: r }; if (r > 0 && e.clientY - q.top <= 3) { const p = td.closest('tr').previousElementSibling; return p ? { b, td: p.cells[0], row: r - 1 } : null; }
@@ -16232,9 +16226,9 @@ const TOUR = [
   { sel: '#cr-kl', t: 'Deine Klassen und Fächer', d: 'Hier wechselst du die Klasse und legst neue an. Jede hat eigene Stunden, Farbe und Anrede (du oder Sie). Das Fach wechselst du mit der roten Randnotiz neben „LehrWerk“.' },
   { sel: () => { const b = document.getElementById('btn-rlp'); return b && b.getClientRects().length ? '#btn-rlp' : '#btn-mmore'; }, t: 'Der Rahmenlehrplan ist eingebaut', d: () => '„RLP“ öffnet den Berliner Rahmenlehrplan passend zur Klasse, ohne Hochladen und mit Suche. In Deutsch sind Klasse 1–10 und die Oberstufe dabei.' + (isPhone() ? ' Auf dem Handy liegt er hinter den drei Punkten.' : '') },
   { sel: '#editor .qbar', prep: () => { if ((state.area || 'blatt') !== 'blatt') setArea('blatt'); }, t: 'Bausteine einfügen', d: 'Material, Aufgaben, Infokasten und mehr: Ein Klick fügt den Baustein ein, „+ Baustein“ zeigt alle mit Suche. Darüber schaltest du zwischen Arbeitsblatt und Präsentation um.' },
-  { sel: '#preview-scroll', t: 'Direkt auf dem Blatt schreiben', d: () => isNarrow() ? 'Auf dem Handy schreibst du in den Karten und siehst das Ergebnis in der Vorschau. Am Rechner klickst du auf dem Blatt in einen Text und schreibst los.' : 'Klick auf dem Blatt in einen Text oder eine Tabelle und schreib los, Esc beendet das Schreiben. In den Aufgaben legt Enter die nächste an. In den Karten links stehen dieselben Texte, dazu Einstellungen wie Zeit, Phase und Sozialform.' },
+  { sel: '#preview-scroll', t: 'Direkt auf dem Blatt schreiben', d: () => isNarrow() ? 'Auf dem Handy schreibst du in den Karten und siehst das Ergebnis in der Vorschau. Am Rechner und Tablet geht es auch direkt auf dem Blatt: Doppelklick auf einen Text.' : 'Ein Klick wählt einen Baustein aus, ein Doppelklick auf einen Text oder eine Tabelle schreibt. Esc beendet das Schreiben. In den Karten links stehen dieselben Texte, dazu Einstellungen wie Zeit, Phase und Sozialform.' },
   { sel: '#preview-scroll', t: 'Bausteine verschieben', d: () => isNarrow() ? 'Auf dem Handy verschiebst du Bausteine über ⋯ an der Karte, am Rechner ziehst du sie mit der Maus.' : 'Zieh einen Baustein an die neue Stelle, die anderen machen Platz. In der kleinen Leiste daneben gestaltest, verdoppelst oder löschst du ihn.' },
-  { sel: '#preview-scroll', t: 'Wörter und Phrasen erklären', d: () => isNarrow() ? 'Tipp in der Vorschau auf ein Wort im Material und schreib die Erklärung, die Fußnote entsteht von selbst. Für eine Phrase nimmst du im Fenster die Nachbarwörter dazu.' : 'Doppelklick auf ein Wort im Material, Erklärung eintippen, fertig ist die Fußnote. Für eine Phrase ziehst du nach dem zweiten Klick weiter. Ein Klick auf eine Zeilennummer ergibt eine Zeilenangabe.' },
+  { sel: '#preview-scroll', t: 'Wörter und Phrasen erklären', d: () => isNarrow() ? 'Markier in der Materialkarte ein Wort oder eine Phrase und tipp auf „Erklären“. Die Fußnote entsteht von selbst.' : 'Doppelklick auf ein Wort im Material, dann „Erklären“ in der Leiste darüber. Für eine Phrase markierst du die Wörter vorher. Die Fußnote entsteht von selbst. Ein Klick auf eine Zeilennummer ergibt eine Zeilenangabe.' },
   { sel: () => getComputedStyle(document.getElementById('mbar')).display !== 'none' ? '#mbar [data-mb="out"]' : '#btn-out', t: 'Ausgeben und Präsentieren', d: 'PDF, Word oder Drucken, als Schüler- oder Lehrerfassung. „Präsentieren“ zeigt die Folien, mit zwei Bildschirmen auch mit Referentenansicht.' },
   { sel: '#btn-stunden', t: 'Meine Stunden', d: () => 'Alles wird von selbst gespeichert. Hier liegen deine Stunden, die Startseite und die geteilten Stunden aus dem Kollegium.' + (isBasis() ? '' : ' Über „Teilen“ gibst du eigene weiter, der Kalender am Ordner plant eine ganze Reihe mit Terminen.') },
   { sel: '#btn-mmore', t: 'Fertig!', d: () => 'Hinter den drei Punkten stehen „Hilfe und häufige Fragen“' + (isBasis() ? '' : ' und das Lehrerzimmer, das Forum fürs Kollegium') + '. In der Hilfe kannst du diese Tour jederzeit noch einmal starten. Viel Freude beim Bauen!' }
@@ -18020,27 +18014,27 @@ const HELP = [
     ['Zahnrad oben', 'Einstellungen an einem Ort: Kurs und Anrede, Arbeitsblatt (Namensfeld, AFB …), Aussehen (Design, Farbe, Papier), Präsentation (Phasenleiste) und App (Basis oder Experte, Ansicht).'],
     ['Ausgeben', 'links wählen, was ausgegeben wird (auch „Ganze Stunde“ als Ordner), rechts Format und Fassung.']]],
   ['Direkt auf dem Blatt', [
-    ['Klick in einen Text', 'setzt den Cursor: Titel, Thema, Aufgabe, Tabelle, Zitat, Infokasten, Text, Überschrift, Material, Quelle und Fußnoten. Tab springt zum nächsten Text, Esc beendet das Schreiben. Die Karte links schreibt mit.'],
+    ['Ein Klick', 'wählt den Baustein aus und öffnet links seine Karte.'],
+    ['Doppelklick auf einen Text', 'schreibt genau dort: Titel, Thema, Aufgabe, Tabelle, Zitat, Infokasten, Überschrift, Material, Quelle und Fußnoten. Im selben Baustein kommst du danach mit einem Klick weiter, Tab springt zum nächsten Text, Esc beendet das Schreiben. Die Karte links schreibt mit.'],
     ['Baustein ziehen', 'mit der Maus packen, auch mitten im Text, und an die neue Stelle ziehen. Die anderen Bausteine machen Platz, das Mausrad scrollt weiter, Esc legt den Baustein zurück. Du kannst auch eine Karte von links aufs Blatt ziehen.'],
-    ['In eine Tabelle klicken', 'und losschreiben. Tab und Pfeiltasten springen weiter, Enter geht eine Zeile tiefer, Tab in der letzten Zelle hängt eine Zeile an. Über der Tabelle fügst du Zeilen, Spalten und eine Kopfzeile ein. In der Lehrerfassung schreibst du in leere Zellen die Erwartung.'],
+    ['Doppelklick in eine Tabelle', 'öffnet die Zelle, die nächste danach ein Klick. Tab und Pfeiltasten springen weiter, Enter geht eine Zeile tiefer, Tab in der letzten Zelle hängt eine Zeile an. Über der Tabelle fügst du Zeilen, Spalten und eine Kopfzeile ein. In der Lehrerfassung schreibst du in leere Zellen die Erwartung.'],
     ['Spaltengrenze oder Zeilenrand ziehen', 'macht Spalten breiter und Zeilen höher.'],
-    ['Tabelle oder Liste einfügen', 'aus Word, Excel oder dem Netz: in eine Zelle klicken und einfügen. Fehlende Zeilen und Spalten kommen dazu, eine Liste läuft die Spalte hinunter.'],
-    ['Doppelklick auf ein Wort', 'erklärt es: im Material und im Infokasten. Erklärung eintippen, Enter, fertig ist die Fußnote.'],
-    ['Phrase erklären', 'nach dem zweiten Klick gedrückt halten und weiterziehen. Oder in den Text klicken, die Wörter markieren und „Erklären“ wählen. Im Fenster holst du mit „+ Wort“ die Nachbarwörter dazu; ein Klick auf das erste oder letzte Wort lässt es wieder weg.'],
-    ['Erklärtes Wort oder Fußnote anklicken', 'Das Wort öffnet die Erklärung zum Ändern oder Entfernen, die Fußnote änderst du direkt unten auf dem Blatt.'],
-    ['Schalter „Glossieren“', 'das Buch in der kleinen Leiste am Material. Dann genügt ein einfacher Klick je Wort, Ziehen nimmt eine Phrase. Nach Enter öffnet sich der nächste orange markierte Vorschlag. „Fertig“ oder Esc beendet den Schalter.'],
+    ['Tabelle oder Liste einfügen', 'aus Word, Excel oder dem Netz: Zelle mit Doppelklick öffnen und einfügen. Fehlende Zeilen und Spalten kommen dazu, eine Liste läuft die Spalte hinunter.'],
+    ['Wort oder Phrase erklären', 'Doppelklick auf das Wort im Material oder Infokasten: Es ist dann markiert, und darüber steht „Erklären“. Für eine Phrase markierst du die Wörter mit der Maus. Erklärung eintippen, Enter, fertig ist die Fußnote, und du bist wieder im Text beim nächsten Wort.'],
+    ['Erklärung ändern', 'Doppelklick auf die Fußnote. Oder das Wort noch einmal markieren und „Erklären“ wählen, dort lässt sie sich auch entfernen. Mit „+ Wort“ holst du im Fenster Nachbarwörter dazu; ein Klick auf das erste oder letzte Wort lässt es wieder weg.'],
+    ['Vorschläge zum Glossieren', 'unterstreichen seltene Wörter orange, auch beim Schreiben. Einschalten über „Aa“ in der kleinen Leiste am Material oder mit Strg+K.'],
     ['Zeilennummer anklicken', 'ergibt eine Zeilenangabe für die Aufgabe.']]],
   ['Häufige Fragen', [
     ['Auf Seite 2 stehen nur noch ein paar Zeilen. Was tun?', 'Über der Vorschau erscheint dann „Auf 1 Seite einpassen“. LehrWerk nimmt zuerst engere Abstände, dann eine etwas kleinere Schrift (nie unter 9,5 pt, in der Mittelstufe 10 pt) und erst danach Schreibplatz. Der Knopf kommt nur, wenn es klappt; „Rückgängig“ stellt alles wieder her.'],
     ['Was zeigt der „Didaktische Blick“?', 'Er steht unter den Karten: Anforderungsbereich je Aufgabe, verplante Zeit und Hinweise, etwa auf eine fehlende Sicherung oder zu wenig Lesezeit. Es sind Anregungen, keine Fehler. Mit × blendest du einen Hinweis für dieses Blatt aus. Verweise ins Leere, etwa auf ein M3, das es nicht gibt, stehen unter „Noch offen“.'],
-    ['Wie erkläre ich mehrere Wörter zusammen?', 'Doppelt klicken und dabei weiterziehen. Hast du schon ein einzelnes Wort offen, nimm im Fenster das Nachbarwort dazu. Unten auf dem Blatt steht dann „Phrase: Erklärung“.'],
-    ['Warum öffnet ein einfacher Klick keine Erklärung mehr?', 'Ein Klick setzt jetzt überall den Schreibcursor. Zum Erklären reicht ein Doppelklick, oder du schaltest „Glossieren“ ein.'],
-    ['Ich stehe schon im Text. Wie erkläre ich ein Wort?', 'Wort oder Phrase markieren, zum Beispiel mit einem Doppelklick, dann „Erklären“ in der Leiste darüber.'],
+    ['Warum schreibt ein einfacher Klick nicht mehr?', 'So landest du nicht aus Versehen im Text, wenn du einen Baustein nur auswählen oder ziehen willst. Überall gilt: Klick wählt aus, Doppelklick schreibt, Ziehen verschiebt.'],
+    ['Wie erkläre ich mehrere Wörter zusammen?', 'Text mit Doppelklick öffnen, die Wörter markieren, „Erklären“. Unten auf dem Blatt steht dann „Phrase: Erklärung“.'],
+    ['Wo ist der Schalter „Glossieren“?', 'Den gibt es nicht mehr. Nach jeder Erklärung bist du wieder im Text: nächstes Wort doppelt anklicken, „Erklären“, weiter.'],
     ['Wohin sind die Zeilennummern beim Schreiben?', 'Sie pausieren, solange du im Material schreibst, und sind danach neu gezählt wieder da. Zeilenangaben in den Aufgaben wandern mit.'],
     ['Ich ändere den Text. Was wird aus den Erklärungen?', 'Sie bleiben am Wort, auch wenn davor Text dazukommt oder du einen Tippfehler im Wort korrigierst. Löschst du das Wort, bleibt die Erklärung in der Materialkarte stehen, bis du sie entfernst.'],
     ['Wie verschiebe ich ein langes Material?', 'Irgendwo anfassen und ziehen. Beim Ziehen klappt es zusammen und faltet sich beim Loslassen wieder auf. Am oberen und unteren Rand scrollt die Vorschau von selbst.'],
     ['Ich habe etwas falsch verschoben.', 'Strg+Z oder der Pfeil oben holt die alte Reihenfolge zurück.'],
-    ['Wie geht das auf Tablet und Handy?', 'Dort öffnet ein einfaches Tippen auf ein Wort im Material die Erklärung. Auf dem Handy schreibst du in den Karten; Bausteine verschiebst du über ⋯ an der Karte.']]],
+    ['Wie geht das auf Tablet und Handy?', 'Auf dem Tablet schreibst du mit einem Doppeltipp auf den Text. Auf dem Handy schreibst und erklärst du in den Karten: Wort markieren, dann „Erklären“. Bausteine verschiebst du über ⋯ an der Karte.']]],
   ['Bausteine', [
     ['„+ Neue Stunde“ oben', 'fragt Klasse, Vorlage, Nummer, Titel, Thema, Papier und Ordner ab und öffnet danach gleich den ersten Text.'],
     ['„+“ zwischen zwei Karten', 'fügt einen Baustein genau dort ein.'],
@@ -18049,9 +18043,9 @@ const HELP = [
     ['⋯ an einer Karte', 'Duplizieren, Löschen, Gruppe A/B, in die Sammlung speichern.'],
     ['Tabelle: Spaltenbreite', 'Auf dem Blatt die Spaltengrenze ziehen. In der Karte die Griffe auf dem Lineal über der Tabelle ziehen, oder einen Griff anklicken und die Pfeiltasten nutzen (mit Umschalt in 5er-Schritten). „gleich breit“ setzt zurück.'],
     ['Tabelle: Ankreuzfelder', 'Unter „Ankreuzfelder“ Spalten wählen: leere Zellen bekommen ein Kästchen. Einzelne Kästchen mit [ ] in einer Zelle, angekreuzt mit [x]. Eine fertige Selbsteinschätzung liegt in der Sammlung.'],
-    ['Baustein in der Vorschau anklicken', 'öffnet die passende Karte; in einem Text schreibst du gleich los.']]],
+    ['Baustein in der Vorschau anklicken', 'öffnet die passende Karte. Ein Doppelklick auf einen Text schreibt direkt auf dem Blatt.']]],
   ['Material und Gedicht', [
-    ['Wörter und Phrasen erklären', 'Doppelklick auf dem Blatt, siehe oben „Direkt auf dem Blatt“. Im Schreibfenster der Karte: markieren und „Worterklärung“.'],
+    ['Wörter und Phrasen erklären', 'Wort oder Phrase markieren, dann „Erklären“, auf dem Blatt oder in der Karte. Mehr dazu oben unter „Direkt auf dem Blatt“.'],
     ['Zeilennummer in der Vorschau anklicken', 'ergibt eine Zeilenangabe; eine zweite Nummer macht daraus einen Bereich (Z. 3–5). „Einfügen“ setzt sie in die zuletzt bearbeitete Aufgabe.'],
     ['Text aus einem PDF einfügen', 'Zeilenumbrüche, Trennstriche und Zeilennummern werden entfernt. Strg+Umschalt+V behält die Zeilen.'],
     ['Enter / Leerzeile', 'neue Zeile / neuer Absatz.'],
@@ -18179,8 +18173,8 @@ function helpHTML() {
 }
 const TIPS = [
   ['Bausteine einfügen und umsortieren', 'Mit „+“ zwischen zwei Karten fügst du einen Baustein genau dort ein. Zum Verschieben ziehst du die Karte links oder den Baustein direkt auf dem Blatt.'],
-  ['Direkt auf dem Blatt schreiben', 'Klick in der Vorschau in einen Text oder eine Tabelle und schreib los. Esc beendet das Schreiben.'],
-  ['Wörter und Phrasen erklären', 'Doppelklick in der Vorschau auf ein Wort im Material; für eine Phrase weiterziehen. Die Erklärung erscheint als Fußnote.'],
+  ['Direkt auf dem Blatt schreiben', 'Doppelklick in der Vorschau auf einen Text oder in eine Tabelle, und du schreibst genau dort. Esc beendet das Schreiben.'],
+  ['Wörter und Phrasen erklären', 'Wort im Material doppelt anklicken oder eine Phrase markieren, dann „Erklären“. Die Erklärung erscheint als Fußnote.'],
   ['Zeilenangaben per Klick', 'Klick in der Vorschau auf eine Zeilennummer, für einen Bereich auf eine zweite. „Einfügen“ setzt die Angabe in die Aufgabe.'],
   ['Ausgeben', 'PDF, Word oder Drucken stecken jetzt in einem Fenster, mit Fassung, Papier und einer kurzen Prüfung vor dem Druck.'],
   ['Baustein suchen', '„+ Baustein hinzufügen“ unter den Karten oder Strg+K: tipp ein, was du brauchst, etwa „Tabelle“ oder „Karten“.'],
@@ -21092,8 +21086,7 @@ function boot() {
     if (!$('#fach-pop').hidden) { toggleFachPop(false); $('#btn-fach').focus(); return; }
     if (menu.open) { closeMenu(); return; }
     if (zl.open) { closeZl(); return; }
-    if (gl.open) { closeGloss(); return; }
-    if (GM.on) { gmSet(false); return; }
+    if (gl.open) { glEnd(); return; }
     if (state.dlg) { if (state.dlg.mode === 'conflict' || (state.dlg.mode === 'klassen' && state.dlg.setup)) return; if (state.dlg.mode === 'login' && loginForced()) return; closeDlg(); return; }
     if (state.libOpen) { if (state.fMenu || state.fDel || state.moveOpen) { state.fMenu = state.fDel = state.moveOpen = null; renderLib(); return; } state.libOpen = false; state.confirmDel = null; state.fNew = false; state.fEdit = null; renderLib(); }
   });
@@ -21133,10 +21126,9 @@ function boot() {
   $('#gl-root').addEventListener('input', e => { if (e.target.id === 'gl-text') glFit(); if (e.target.id === 'gl-term') { updOcc(); clearTimeout(glWbT); const v = e.target.value; glWbT = setTimeout(() => glWbRun(v), 600); } });
   $('#gl-root').addEventListener('click', e => {
     const a = e.target.closest('[data-act]'); if (!a || !gl.open) return;
-    if (a.dataset.act === 'gl-close') closeGloss();
+    if (a.dataset.act === 'gl-close') glEnd();
     if (a.dataset.act === 'gl-ext') glExt(a.dataset.d);
-    if (a.dataset.act === 'gl-skip') { const o = gl.open; GM.skip.add(o.sug || gmKey(o.term)); closeGloss(); gmNext(); }
-    if (a.dataset.act === 'gl-del') { const o = gl.open; const b = target(o.bid); closeGloss(); if (b && o.idx >= 0) removeGloss(b, o.idx); }
+    if (a.dataset.act === 'gl-del') { const o = gl.open; const b = target(o.bid); closeGloss(); if (b && o.idx >= 0) removeGloss(b, o.idx); if (o.back) ibBack(o); }
     if (a.dataset.act === 'gl-sg') { const f = $('#gl-text'); if (!f) return; const v = a.dataset.v || ''; f.value = a.dataset.m === 'add' && f.value.trim() ? f.value.replace(/[\s,;]+$/, '') + ', ' + v : v; glFit(); f.focus(); try { f.setSelectionRange(f.value.length, f.value.length); } catch {} }
   });
   document.addEventListener('pointerdown', e => {
@@ -21156,21 +21148,7 @@ function boot() {
     document.querySelectorAll('#editor .card.sel').forEach(c => c.classList.remove('sel'));
     const c = document.querySelector(`#editor .card[data-bid="${bid}"]`); if (c) c.classList.add('sel');
   };
-  let skipClick = false;
-  // Mehrere Wörter markieren → Worterklärung für die Wortgruppe
-  $('#pages').addEventListener('mouseup', () => {
-    const sel = window.getSelection(); if (!sel || sel.isCollapsed || !sel.rangeCount) return;
-    const r = sel.getRangeAt(0); const sc = r.startContainer;
-    const se = sc.nodeType === 1 ? sc : sc.parentElement; if (se.closest('.ib-ed')) return; const blk = se.closest('.blk-mat'); if (!blk) return;
-    const bid = blk.dataset.bid; if (state.gapEdit === bid) return;
-    const picked = [...document.querySelectorAll(`#pages [data-bid="${bid}"] .mat-body .w`)].filter(w => r.intersectsNode(w));
-    if (!picked.length) return;
-    const rect = rectOf(r); sel.removeAllRanges();
-    skipClick = true; setTimeout(() => { skipClick = false; }, 350);
-    selectQuiet(bid); glossFromSpans(bid, picked, rect);
-  });
   $('#pages').addEventListener('click', e => {
-    if (skipClick) { skipClick = false; return; }
     if (ibClick(e)) return;
     const lnno = e.target.closest('.ln-no');
     if (lnno && lnno.dataset.n) {
@@ -21190,12 +21168,14 @@ function boot() {
     }
     const w = e.target.closest('.mat-body .w'); const wb = w && w.closest('.blk-mat');
     if (wb && state.gapEdit === wb.dataset.bid) { selectQuiet(wb.dataset.bid); gapToggle(wb.dataset.bid, w); return; }
-    if (wb) { selectQuiet(wb.dataset.bid); glossFromSpans(wb.dataset.bid, [w], rectOf(w)); return; }
-    const n = e.target.closest('[data-bid]'); if (!n) return;
-    const bid = n.dataset.bid; state.sel = bid; if (state.allOpen) state.closed.delete(bid); else openOnly(bid); saveClosed();
+    let n = e.target.closest('[data-bid]'); if (!n) return;
+    const bid = n.dataset.bid, tap = IB.tap; if (!n.isConnected) n = document.querySelector(`#pages [data-bid="${bid}"]`) || n; state.sel = bid; if (state.allOpen) state.closed.delete(bid); else openOnly(bid); saveClosed();
     const bb = state.sheet.blocks.find(x => x.id === bid); const dzOn = !!(bb && DZ_TYPES.has(bb.type) && state.out === 'blatt' && !pvOn());
-    if (dzOn) dzOpen('block', bid, n.getBoundingClientRect()); else if (state.dz && state.dz.k === 'block' && state.dz.bid !== bid) { dzClose(); const t = $('#pv-tools [data-pv="dz"]'); if (t) t.classList.remove('on'); }
+    // Auf Text wartet das Gestaltungsfenster kurz, ob ein zweiter Tipp folgt
+    if (dzOn) { clearTimeout(IB.dz); const go = () => dzOpen('block', bid, n.getBoundingClientRect()); if (tap) IB.dz = setTimeout(() => { if (IB.tap === tap && !IB.el) go(); }, IB_DBL + 30); else go(); } else if (state.dz && state.dz.k === 'block' && state.dz.bid !== bid) { dzClose(); const t = $('#pv-tools [data-pv="dz"]'); if (t) t.classList.remove('on'); }
     if (dzOn && window.matchMedia('(max-width: 899px)').matches) { renderEditor(); markSel(); return; }
+    // Volle Vorschau: Ein Klick auf Text lässt sie stehen, damit der zweite dieselbe Stelle trifft
+    if (state.wide && tap) { renderEditor(); markSel(); return; }
     if (state.wide) { state.wide = false; applyResponsive(); }
     if (window.matchMedia('(max-width: 899px)').matches) setView('edit');
     renderEditor(); markSel();

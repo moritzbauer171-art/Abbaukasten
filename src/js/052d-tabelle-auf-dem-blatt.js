@@ -1,5 +1,5 @@
 /* ================= Tabellen direkt auf dem Blatt =================
-   Klick in eine Zelle schreibt, Tab und Pfeiltasten springen weiter, Enter geht nach unten. Tab in der letzten Zelle
+   Doppelklick in eine Zelle schreibt, danach genügt ein Klick in die nächste. Tab und Pfeiltasten springen weiter, Enter geht nach unten. Tab in der letzten Zelle
    legt eine Zeile an. Spaltengrenzen und Zeilenränder lassen sich ziehen, eingefügte Tabellen und Listen füllen die Zellen.
    In der Lehrerfassung schreibt eine leere Zelle in die Erwartung, denn der Schülertext bleibt dort ja leer.
    TBS.head: Kopfzeile zeigen, obwohl sie noch leer ist (nur solange darin geschrieben wird). */
@@ -130,7 +130,7 @@ function tbPaste(rt, cd) {
 
 /* ---------- Spaltenbreite und Zeilenhöhe am Rand ziehen ---------- */
 function tbEdge(e) {
-  if (!ibOK() || BD.on || BD.busy || GM.on || (e.pointerType && e.pointerType !== 'mouse')) return null; const td = e.target.closest && e.target.closest('#pages .blk-table td, #pages .blk-table th'); if (!td || !td.dataset.rc) return null;
+  if (!ibOK() || BD.on || BD.busy || (e.pointerType && e.pointerType !== 'mouse')) return null; const td = e.target.closest && e.target.closest('#pages .blk-table td, #pages .blk-table th'); if (!td || !td.dataset.rc) return null;
   const b = tbTarget(td.closest('[data-bid]').dataset.bid); if (!b) return null; const [r, c] = td.dataset.rc.split('.').map(Number), q = td.getBoundingClientRect(), T = 4;
   if (q.right - e.clientX <= T && c < b.cols.length - 1) return { b, td, col: c }; if (e.clientX - q.left <= T && c > 0) return { b, td, col: c - 1 };
   if (r >= 0 && q.bottom - e.clientY <= 3) return { b, td, row: r }; if (r > 0 && e.clientY - q.top <= 3) { const p = td.closest('tr').previousElementSibling; return p ? { b, td: p.cells[0], row: r - 1 } : null; }

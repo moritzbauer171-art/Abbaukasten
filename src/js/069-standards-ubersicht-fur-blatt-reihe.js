@@ -73,8 +73,8 @@ function helpHTML() {
 }
 const TIPS = [
   ['Bausteine einfügen und umsortieren', 'Mit „+“ zwischen zwei Karten fügst du einen Baustein genau dort ein. Zum Verschieben ziehst du die Karte links oder den Baustein direkt auf dem Blatt.'],
-  ['Direkt auf dem Blatt schreiben', 'Klick in der Vorschau in einen Text oder eine Tabelle und schreib los. Esc beendet das Schreiben.'],
-  ['Wörter und Phrasen erklären', 'Doppelklick in der Vorschau auf ein Wort im Material; für eine Phrase weiterziehen. Die Erklärung erscheint als Fußnote.'],
+  ['Direkt auf dem Blatt schreiben', 'Doppelklick in der Vorschau auf einen Text oder in eine Tabelle, und du schreibst genau dort. Esc beendet das Schreiben.'],
+  ['Wörter und Phrasen erklären', 'Wort im Material doppelt anklicken oder eine Phrase markieren, dann „Erklären“. Die Erklärung erscheint als Fußnote.'],
   ['Zeilenangaben per Klick', 'Klick in der Vorschau auf eine Zeilennummer, für einen Bereich auf eine zweite. „Einfügen“ setzt die Angabe in die Aufgabe.'],
   ['Ausgeben', 'PDF, Word oder Drucken stecken jetzt in einem Fenster, mit Fassung, Papier und einer kurzen Prüfung vor dem Druck.'],
   ['Baustein suchen', '„+ Baustein hinzufügen“ unter den Karten oder Strg+K: tipp ein, was du brauchst, etwa „Tabelle“ oder „Karten“.'],

@@ -5,13 +5,13 @@ PASTE = """([sel, text, html]) => { const el = document.querySelector(sel); cons
 def start(lw):
     pg = lw.open(viewport={'width': 1440, 'height': 900}); lw.new_lesson(pg); pg.wait_for_timeout(500); return pg
 def click(pg, k, bt=''):
-    pg.locator(f'#pages {bt} [data-ib="{k}"]').first.click(); pg.wait_for_timeout(250)
+    pg.locator(f'#pages {bt} [data-ib="{k}"]').first.dblclick(); pg.wait_for_timeout(300); assert pg.locator('#pages .ib-ed').count() == 1
 
 def test_titel_und_aufgaben(lw):
     pg = start(lw)
     click(pg, 'title', '.blk-head'); pg.keyboard.type('Nähe und Distanz')
     assert pg.input_value('#editor [data-bid="meta"] [data-k="title"]') == 'Nähe und Distanz'
-    # Klick auf eine andere Stelle, während noch geschrieben wird
+    # Doppelklick auf eine andere Stelle, während noch geschrieben wird
     click(pg, 'items.0.text'); assert pg.evaluate("document.activeElement.dataset.k") == 'items.0.text'
     assert pg.locator('#pages h1').inner_text() == 'Nähe und Distanz'
     pg.keyboard.type('Analysieren Sie den Chat. EA 10'); pg.keyboard.press('Enter'); pg.wait_for_timeout(300)
@@ -77,3 +77,14 @@ def test_infokasten_mit_fussnoten_und_rueckgaengig(lw):
     a = pg.inner_html('#pages .blk-info'); click(pg, 'text', '.blk-info'); pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
     assert pg.inner_html('#pages .blk-info') == a
     assert not lw.errs, lw.errs
+
+def test_klick_waehlt_nur_aus(lw):
+    """Ein Klick auf eine Aufgabe wählt aus und öffnet die Karte; erst der Doppelklick schreibt. Danach genügt in derselben Liste ein Klick."""
+    pg = start(lw); lw.setup(pg, [{'id': 'k1', 'type': 'tasks', 'items': [{'text': 'Analysieren Sie M1.', 'tag': ''}, {'text': 'Beurteilen Sie die Wirkung.', 'tag': ''}]}, {'id': 'h1', 'type': 'heading', 'text': 'Vertiefung'}])
+    A = pg.locator('#pages [data-ib="items.0.text"]'); Z = pg.locator('#pages [data-ib="items.1.text"]'); K = "() => document.activeElement.classList.contains('ib-ed') && document.activeElement.dataset.k"
+    A.click(); pg.wait_for_timeout(700); assert pg.locator('#pages .ib-ed').count() == 0 and pg.evaluate("__S.sel") == 'k1' and pg.locator('#editor .card[data-bid="k1"] [data-k="items.0.text"]').is_visible()
+    pg.keyboard.type('weg'); assert pg.evaluate(ITEMS)[0][0] == 'Analysieren Sie M1.'
+    b = A.bounding_box(); pg.mouse.dblclick(b['x'] + b['width'] / 2, b['y'] + 6); pg.wait_for_timeout(300); assert pg.evaluate(K) == 'items.0.text' and pg.evaluate("getSelection().isCollapsed")
+    pg.keyboard.press('End'); pg.keyboard.type(' Genau.'); Z.click(); pg.wait_for_timeout(300); assert pg.evaluate(K) == 'items.1.text'
+    pg.locator('#pages [data-bid="h1"] [data-ib]').click(); pg.wait_for_timeout(700); assert pg.locator('#pages .ib-ed').count() == 0 and pg.evaluate("__S.sel") == 'h1'
+    assert [x[0] for x in pg.evaluate(ITEMS)] == ['Analysieren Sie M1. Genau.', 'Beurteilen Sie die Wirkung.']; assert not lw.errs, lw.errs

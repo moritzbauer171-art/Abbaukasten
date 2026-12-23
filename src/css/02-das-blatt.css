@@ -515,7 +515,7 @@ body.tbm-on #pv-tools,body.tbm-on #pv-ins{display:none!important}
 
 /* Direkt auf dem Blatt schreiben */
 @media screen{
-@media (hover:hover){#pages .page [data-ib]:not(.ib-on):not(.mat-body):hover{cursor:text;background:rgba(43,74,168,.07);box-shadow:0 0 0 3px rgba(43,74,168,.07);border-radius:2px}}
+@media (hover:hover){#pages .page [data-ib]:not(.ib-on):not(.mat-body):hover{background:rgba(43,74,168,.07);box-shadow:0 0 0 3px rgba(43,74,168,.07);border-radius:2px}}
 #pages .page .ib-ed{display:block;border:0;background:transparent;padding:0;margin:0;min-height:1.3em;max-height:none;overflow:visible;font:inherit;line-height:inherit;color:inherit;letter-spacing:inherit;text-align:inherit;border-radius:2px;outline:0;box-shadow:0 0 0 3px rgba(43,74,168,.10),0 0 0 4.5px rgba(43,74,168,.55);cursor:text;white-space:pre-wrap;position:relative;min-width:20mm;text-indent:0}
 #pages .page .ib-ed.is-empty::before{content:attr(data-ph);position:absolute;left:0;top:0;color:#9AA0AE;font-weight:400;font-style:normal;pointer-events:none;white-space:nowrap}
 #pages .page span.ib-on{display:block}
@@ -559,13 +559,13 @@ body.bd-snap .bd-it{transition:none!important}
 /* Materialtext auf dem Blatt schreiben: gleiche Zeilen, die Nummern pausieren */
 @media screen{
 #pages .page .blk{cursor:grab}
-#pages .page [data-ib]{cursor:text}
+#pages .page{touch-action:manipulation}
+/* Wer schon schreibt, kommt im selben Baustein mit einem Klick weiter */
+#pages .page .ib-on,#pages .page .blk:has(.ib-on) [data-ib]{cursor:text}
 #pages .page .ln-no[data-n]:not([data-n=""]){cursor:pointer}
-#pages .page .mat-body .w.glw,#pages .page .mat-body .w.glsug,body.gm-on #pages .mat-body .w,#pages .gap-edit .mat-body .w{cursor:pointer}
-#pages .mat-body .w.glw:hover,body.gm-on #pages .mat-body .w:hover,#pages .gap-edit .mat-body .w:hover{background:var(--acc-tint)}
+#pages .gap-edit .mat-body .w{cursor:pointer}
+#pages .gap-edit .mat-body .w:hover{background:var(--acc-tint)}
 #pages .mat-body .w.glpick{background:rgba(245,196,60,.55)}
-body.gm-on #pages .page .mat-body{cursor:default}
-#pages .page .mat-body.ib-on{cursor:text}
 #pages .page .mat-body.mc-cols.ib-on{display:block}
 #pages .page .mat-body .ib-ed.ib-mat{text-align:justify;white-space:normal;overflow-wrap:break-word}
 #pages .page .blk-mat:not(.al-left):not(.gedicht):not(.nohy) .ib-mat>*{-webkit-hyphens:auto;hyphens:auto;hyphenate-limit-chars:6 3 3;-webkit-hyphenate-limit-before:3;-webkit-hyphenate-limit-after:3}
@@ -583,12 +583,9 @@ body.gm-on #pages .page .mat-body{cursor:default}
 #pages .page .ib-mat.is-empty::before{left:10mm}
 }
 ::highlight(lw-gl){text-decoration:underline dotted #1D4FA0;text-underline-offset:.8mm;color:#1D4FA0}
+::highlight(lw-sug){text-decoration:underline wavy #E8900C;text-underline-offset:.8mm}
 ::highlight(lw-gap){background-color:rgba(245,196,60,.4)}
 .rt-bar:not([data-gl="1"]) [data-glb],.rt-bar:not([data-lk="1"]) [data-lkb]{display:none}
-#gm-bar{position:fixed;left:50%;bottom:22px;translate:-50% 0;z-index:55;display:flex;align-items:center;gap:12px;padding:9px 10px 9px 16px;border-radius:12px;background:var(--panel);border:1px solid var(--line-strong);box-shadow:var(--shadow);font-size:13.5px;max-width:calc(100vw - 24px)}
-#gm-bar[hidden]{display:none}
-#gm-bar span{color:var(--muted)}
-@media (max-width:899px){#gm-bar span{display:none}}
 .gl-ph{display:flex;flex-wrap:wrap;align-items:center;gap:5px 7px}
 .gl-ph b{font-weight:inherit}
 .gl-tw{all:unset;cursor:pointer;border-radius:4px}.gl-tw:hover{text-decoration:line-through;background:var(--tinte-soft)}.gl-tw:focus-visible{outline:2px solid var(--tinte)}

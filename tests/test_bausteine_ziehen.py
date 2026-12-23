@@ -67,7 +67,7 @@ def test_karte_mit_mausrad_und_esc(lw):
 
 def test_klick_und_markieren_bleiben(lw):
     pg = start(lw); ids = pg.evaluate(IDS)
-    pg.locator('#pages [data-bid="i1"] [data-ib="text"]').click(); pg.wait_for_timeout(300); assert pg.locator('#pages .ib-ed').count() == 1
+    pg.locator('#pages [data-bid="i1"] [data-ib="text"]').dblclick(); pg.wait_for_timeout(300); assert pg.locator('#pages .ib-ed').count() == 1
     x, y, b = mid(pg, '#pages .ib-ed'); pg.mouse.move(b['x'] + 5, y); pg.mouse.down(); pg.mouse.move(b['x'] + 120, y, steps=4); pg.mouse.up()
     assert len(pg.evaluate("getSelection().toString()")) > 3 and pg.evaluate(IDS) == ids
     # Material über den Griff in der Leiste

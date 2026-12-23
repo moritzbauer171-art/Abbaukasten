@@ -278,8 +278,7 @@ function boot() {
     if (!$('#fach-pop').hidden) { toggleFachPop(false); $('#btn-fach').focus(); return; }
     if (menu.open) { closeMenu(); return; }
     if (zl.open) { closeZl(); return; }
-    if (gl.open) { closeGloss(); return; }
-    if (GM.on) { gmSet(false); return; }
+    if (gl.open) { glEnd(); return; }
     if (state.dlg) { if (state.dlg.mode === 'conflict' || (state.dlg.mode === 'klassen' && state.dlg.setup)) return; if (state.dlg.mode === 'login' && loginForced()) return; closeDlg(); return; }
     if (state.libOpen) { if (state.fMenu || state.fDel || state.moveOpen) { state.fMenu = state.fDel = state.moveOpen = null; renderLib(); return; } state.libOpen = false; state.confirmDel = null; state.fNew = false; state.fEdit = null; renderLib(); }
   });
@@ -319,10 +318,9 @@ function boot() {
   $('#gl-root').addEventListener('input', e => { if (e.target.id === 'gl-text') glFit(); if (e.target.id === 'gl-term') { updOcc(); clearTimeout(glWbT); const v = e.target.value; glWbT = setTimeout(() => glWbRun(v), 600); } });
   $('#gl-root').addEventListener('click', e => {
     const a = e.target.closest('[data-act]'); if (!a || !gl.open) return;
-    if (a.dataset.act === 'gl-close') closeGloss();
+    if (a.dataset.act === 'gl-close') glEnd();
     if (a.dataset.act === 'gl-ext') glExt(a.dataset.d);
-    if (a.dataset.act === 'gl-skip') { const o = gl.open; GM.skip.add(o.sug || gmKey(o.term)); closeGloss(); gmNext(); }
-    if (a.dataset.act === 'gl-del') { const o = gl.open; const b = target(o.bid); closeGloss(); if (b && o.idx >= 0) removeGloss(b, o.idx); }
+    if (a.dataset.act === 'gl-del') { const o = gl.open; const b = target(o.bid); closeGloss(); if (b && o.idx >= 0) removeGloss(b, o.idx); if (o.back) ibBack(o); }
     if (a.dataset.act === 'gl-sg') { const f = $('#gl-text'); if (!f) return; const v = a.dataset.v || ''; f.value = a.dataset.m === 'add' && f.value.trim() ? f.value.replace(/[\s,;]+$/, '') + ', ' + v : v; glFit(); f.focus(); try { f.setSelectionRange(f.value.length, f.value.length); } catch {} }
   });
   document.addEventListener('pointerdown', e => {
@@ -342,21 +340,7 @@ function boot() {
     document.querySelectorAll('#editor .card.sel').forEach(c => c.classList.remove('sel'));
     const c = document.querySelector(`#editor .card[data-bid="${bid}"]`); if (c) c.classList.add('sel');
   };
-  let skipClick = false;
-  // Mehrere Wörter markieren → Worterklärung für die Wortgruppe
-  $('#pages').addEventListener('mouseup', () => {
-    const sel = window.getSelection(); if (!sel || sel.isCollapsed || !sel.rangeCount) return;
-    const r = sel.getRangeAt(0); const sc = r.startContainer;
-    const se = sc.nodeType === 1 ? sc : sc.parentElement; if (se.closest('.ib-ed')) return; const blk = se.closest('.blk-mat'); if (!blk) return;
-    const bid = blk.dataset.bid; if (state.gapEdit === bid) return;
-    const picked = [...document.querySelectorAll(`#pages [data-bid="${bid}"] .mat-body .w`)].filter(w => r.intersectsNode(w));
-    if (!picked.length) return;
-    const rect = rectOf(r); sel.removeAllRanges();
-    skipClick = true; setTimeout(() => { skipClick = false; }, 350);
-    selectQuiet(bid); glossFromSpans(bid, picked, rect);
-  });
   $('#pages').addEventListener('click', e => {
-    if (skipClick) { skipClick = false; return; }
     if (ibClick(e)) return;
     const lnno = e.target.closest('.ln-no');
     if (lnno && lnno.dataset.n) {
@@ -376,12 +360,14 @@ function boot() {
     }
     const w = e.target.closest('.mat-body .w'); const wb = w && w.closest('.blk-mat');
     if (wb && state.gapEdit === wb.dataset.bid) { selectQuiet(wb.dataset.bid); gapToggle(wb.dataset.bid, w); return; }
-    if (wb) { selectQuiet(wb.dataset.bid); glossFromSpans(wb.dataset.bid, [w], rectOf(w)); return; }
-    const n = e.target.closest('[data-bid]'); if (!n) return;
-    const bid = n.dataset.bid; state.sel = bid; if (state.allOpen) state.closed.delete(bid); else openOnly(bid); saveClosed();
+    let n = e.target.closest('[data-bid]'); if (!n) return;
+    const bid = n.dataset.bid, tap = IB.tap; if (!n.isConnected) n = document.querySelector(`#pages [data-bid="${bid}"]`) || n; state.sel = bid; if (state.allOpen) state.closed.delete(bid); else openOnly(bid); saveClosed();
     const bb = state.sheet.blocks.find(x => x.id === bid); const dzOn = !!(bb && DZ_TYPES.has(bb.type) && state.out === 'blatt' && !pvOn());
-    if (dzOn) dzOpen('block', bid, n.getBoundingClientRect()); else if (state.dz && state.dz.k === 'block' && state.dz.bid !== bid) { dzClose(); const t = $('#pv-tools [data-pv="dz"]'); if (t) t.classList.remove('on'); }
+    // Auf Text wartet das Gestaltungsfenster kurz, ob ein zweiter Tipp folgt
+    if (dzOn) { clearTimeout(IB.dz); const go = () => dzOpen('block', bid, n.getBoundingClientRect()); if (tap) IB.dz = setTimeout(() => { if (IB.tap === tap && !IB.el) go(); }, IB_DBL + 30); else go(); } else if (state.dz && state.dz.k === 'block' && state.dz.bid !== bid) { dzClose(); const t = $('#pv-tools [data-pv="dz"]'); if (t) t.classList.remove('on'); }
     if (dzOn && window.matchMedia('(max-width: 899px)').matches) { renderEditor(); markSel(); return; }
+    // Volle Vorschau: Ein Klick auf Text lässt sie stehen, damit der zweite dieselbe Stelle trifft
+    if (state.wide && tap) { renderEditor(); markSel(); return; }
     if (state.wide) { state.wide = false; applyResponsive(); }
     if (window.matchMedia('(max-width: 899px)').matches) setView('edit');
     renderEditor(); markSel();

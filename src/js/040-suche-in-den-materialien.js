@@ -52,17 +52,17 @@ document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.sh
 function msrStep(d) { if (!MSR.hits.length) return; MSR.cur = (MSR.cur + d + MSR.hits.length) % MSR.hits.length; msrFocus(true); }
 // Vorschläge zum Glossieren in der Vorschau markieren (nur am Bildschirm, nicht im Druck)
 const GLS = { on: (() => { try { return localStorage.getItem('abw.glsug') === '1'; } catch { return false; } })() };
-function glSugSet(on) { GLS.on = !!on; try { localStorage.setItem('abw.glsug', on ? '1' : '0'); } catch {} glSugMark(); if (on) toast('Orange unterstrichen: Vorschläge für Worterklärungen. Ein Klick darauf legt eine an.'); }
+function glSugSet(on) { GLS.on = !!on; try { localStorage.setItem('abw.glsug', on ? '1' : '0'); } catch {} glSugMark(); if (on) toast('Orange unterstrichen: Vorschläge für Worterklärungen. Doppelklick auf das Wort, dann „Erklären“.'); }
 function glSugMark() {
   document.querySelectorAll('#pages .w.glsug').forEach(w => { w.classList.remove('glsug'); w.removeAttribute('title'); });
   if (!GLS.on || state.out !== 'blatt' || state.gapEdit) return;
   const nk = t => String(t || '').replace(/\u00AD/g, '').replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '').replace(/[’']s?$/, '').toLowerCase();
   state.sheet.blocks.filter(b => b.type === 'material' && b.form !== 'gedicht').forEach(b => {
     const r = readStats(b); if (!r || !r.sugg.length) return; const S = new Set(r.sugg.map(o => o.w.toLowerCase()));
-    document.querySelectorAll(`#pages [data-bid="${b.id}"] .mat-body .w`).forEach(w => { if (!w.classList.contains('glw') && S.has(nk(w.dataset.t))) { w.classList.add('glsug'); w.title = 'Vorschlag: Worterklärung anlegen (klicken)'; } });
+    document.querySelectorAll(`#pages [data-bid="${b.id}"] .mat-body .w`).forEach(w => { if (!w.classList.contains('glw') && S.has(nk(w.dataset.t))) { w.classList.add('glsug'); w.title = 'Vorschlag für eine Worterklärung: Doppelklick, dann „Erklären“'; } });
   });
 }
-function renderPreview() { if (GM.on && state.out !== 'blatt') gmSet(false); const r = renderPreview0(); if (GLS.on) requestAnimationFrame(glSugMark); if (MSR.open && state.out === 'blatt') requestAnimationFrame(() => msrRun(true)); else if (MSR.open) msrToggle(false); return r; }
+function renderPreview() { const r = renderPreview0(); if (GLS.on) requestAnimationFrame(glSugMark); if (MSR.open && state.out === 'blatt') requestAnimationFrame(() => msrRun(true)); else if (MSR.open) msrToggle(false); return r; }
 function renderPreview0() {
   if (MAPPE_LOCK || DG_VIEW) return;
   if (hmS.open && hmS.hold) { hmS.pend = true; return; }

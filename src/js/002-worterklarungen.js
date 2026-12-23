@@ -97,7 +97,7 @@ function glossRows(b) {
   const rows = gm.list.map(x => { const i = G.indexOf(x.g); return `<div class="gl-row"><span class="gl-no">${x.no}</span><button type="button" class="gl-w" data-act="gl-edit" data-i="${i}" title="Bearbeiten">${esc(normTerm(x.g.term))}</button><input type="text" data-k="glossary.${i}.text" value="${esc(x.g.text)}" placeholder="Erklärung" aria-label="Erklärung zu ${esc(normTerm(x.g.term))}"><button class="ib" type="button" data-act="gl-remove" data-i="${i}" title="Worterklärung entfernen">${I.x}</button></div>`; }).join('')
     + gm.missing.map(g => { const i = G.indexOf(g); return `<div class="gl-row miss"><span class="gl-no">!</span><span class="gl-w">${esc(normTerm(g.term) || 'ohne Wort')}</span><span class="gl-miss">steht nicht mehr im Text</span><button class="ib" type="button" data-act="gl-remove" data-i="${i}" title="Entfernen">${I.x}</button></div>`; }).join('');
   return `<div class="f gl-box" data-gl="${b.id}"><span>Worterklärungen</span>${rows ? `<div class="gl-list">${rows}</div>` : ''}
-    <div class="gl-add"><button class="btn" type="button" data-act="gl-add">+ Worterklärung</button>${b.type === 'material' ? '<button class="btn" type="button" data-act="gm-on">Auf dem Blatt glossieren</button>' : ''}<small>Auf dem Blatt: Doppelklick auf ein Wort. Phrase: Wörter markieren, dann „Erklären“.</small></div></div>`;
+    <div class="gl-add"><button class="btn" type="button" data-act="gl-add">+ Worterklärung</button><small>Oder im Text ein Wort oder eine Phrase markieren, dann „Erklären“. Das geht hier und auf dem Blatt.</small></div></div>`;
 }
 function openGloss(o) { o.sc = { p: $('#preview-scroll').scrollTop, e: $('#editor').scrollTop }; o.t0 = Date.now(); gl.open = o; renderGloss(); glPick(); }
 function closeGloss() { if (!gl.open) return; gl.open = null; renderGloss(); glPick(); }
@@ -128,7 +128,7 @@ function glossFromTextarea(card, b, anchor) {
   if (ta && ta.tagName === 'TEXTAREA' && ta.selectionEnd > ta.selectionStart) { const r = termFromRaw(ta.value, ta.selectionStart, ta.selectionEnd); if (r) return openGlossFor(b, r.term, r.n, rect); }
   openGloss({ bid: b.id, free: true, term: '', n: 0, count: 0, idx: -1, rect });
 }
-// Aus einem Klick (ein Wort) oder einer Markierung (mehrere Wörter) in der Vorschau
+// Lücken setzen: ein Klick auf ein Wort in der Vorschau
 function gapToggle(bid, w) { const t = matTermAt(bid, +w.dataset.i, +w.dataset.i); if (t) gapToggleTerm(bid, t.term, t.n); }
 function gapToggleTerm(bid, term, n) {
   const b = target(bid); if (!b || b.type !== 'material') return;
@@ -136,15 +136,4 @@ function gapToggleTerm(bid, term, n) {
   const gs = Array.isArray(b.gaps) ? b.gaps : (b.gaps = []); const j = gs.findIndex(g => normTerm(g.term) === term && (g.n || 0) === n);
   if (j >= 0) gs.splice(j, 1); else gs.push({ term, n }); if (!gs.length) delete b.gaps;
   changed(true);
-}
-function glossFromSpans(bid, picked, rect) {
-  const b = target(bid); if (!b || b.type !== 'material' || !String(b.text || '').trim()) return;
-  const I = picked.map(w => +w.dataset.i).filter(i => i >= 0); if (!I.length) return; GM.last = { bid, i: Math.max(...I) };
-  if (picked.length === 1) {
-    // Ein schon erklärtes Wort, auch mitten in einer Phrase: die vorhandene Erklärung öffnen
-    const { offs, words } = matWords(bid), a = offs[I[0]], z = a + words[I[0]].length, { plain } = matWords(bid);
-    const x = (b.glossary || []).find(g => { const o = occurrences(plain, g.term)[g.n || 0]; return o && o.start < z && o.end > a; });
-    if (x) return openGloss({ bid, term: normTerm(x.term), n: x.n || 0, count: occurrences(b.text, x.term).length, idx: b.glossary.indexOf(x), rect });
-  }
-  const t = matTermAt(bid, Math.min(...I), Math.max(...I)); if (t) openGlossFor(b, t.term, t.n, rect);
 }

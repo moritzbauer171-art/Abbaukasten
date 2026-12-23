@@ -46,6 +46,6 @@ def test_basis_nur_fehler_und_ausgabe_warnt(lw):
 
 def test_tippen_frischt_auf(lw):
     pg = start(lw, [M('m1'), M('m2'), A('k1', 'Analysieren Sie M1.')]); assert any('M2 kommt' in x for x in pg.evaluate(O))
-    pg.locator('#pages [data-ib="items.0.text"]').click(); pg.keyboard.press('End'); pg.keyboard.type(' Vergleichen Sie mit M2.'); pg.wait_for_timeout(1200)
+    pg.locator('#pages [data-ib="items.0.text"]').dblclick(); pg.keyboard.press('End'); pg.keyboard.type(' Vergleichen Sie mit M2.'); pg.wait_for_timeout(1200)
     assert not any('M2 kommt' in x for x in pg.evaluate(O))
     assert not lw.errs, lw.errs

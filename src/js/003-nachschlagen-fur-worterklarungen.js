@@ -134,7 +134,7 @@ function renderGloss() {
         <label class="f"><span>Erklärung</span><textarea class="inp gl-ta" id="gl-text" rows="1" autocomplete="off" placeholder="z. B. bekannt geworden">${esc(g ? g.text : '')}</textarea></label>
         <div class="gl-wb" id="gl-wb" aria-live="polite"></div>
         <div class="err" id="gl-err" role="alert"></div>
-        <div class="gpop-a"><button class="btn primary" type="submit">${g ? 'Speichern' : 'Hinzufügen'}</button>${g ? '<button class="link danger" type="button" data-act="gl-del">Entfernen</button>' : '<small>Enter = übernehmen</small>'}${GM.on && !g ? '<button class="link" type="button" data-act="gl-skip">Überspringen</button>' : ''}</div>
+        <div class="gpop-a"><button class="btn primary" type="submit">${g ? 'Speichern' : 'Hinzufügen'}</button>${g ? '<button class="link danger" type="button" data-act="gl-del">Entfernen</button>' : '<small>Enter = übernehmen</small>'}</div>
       </form></div>`;
   glFit(); glWbRun(o.term);
   const f = o.free ? $('#gl-term') : $('#gl-text');
@@ -179,11 +179,9 @@ function onGlossSubmit(e) {
     n = $('#gl-n') ? +$('#gl-n').value : 0;
     idx = b.glossary.findIndex(g => normTerm(g.term) === term && (g.n || 0) === n);
   }
-  if (!text) { if (idx >= 0) { closeGloss(); removeGloss(b, idx); return; } return fail('Bitte eine Erklärung eintragen.'); }
+  if (!text) { if (idx >= 0) { closeGloss(); removeGloss(b, idx); if (o.back) ibBack(o); return; } return fail('Bitte eine Erklärung eintragen.'); }
   if (idx >= 0) Object.assign(b.glossary[idx], { term, n, text }); else b.glossary.push({ term, n, text });
-  closeGloss(); changed(true);
-  // Beim Glossieren gleich weiter zum nächsten Vorschlag
-  if (GM.on) { clearTimeout(renderTimer); renderPreview(); glSugMark(); if (document.querySelector('#pages .w.glsug')) gmNext(); }
+  closeGloss(); changed(true); if (o.back) ibBack({ ...o, term, n });
 }
 
 /* ---------- Formatierung der Materialien ---------- */

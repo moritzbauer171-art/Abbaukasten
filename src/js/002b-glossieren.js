@@ -1,9 +1,7 @@
 
-/* ================= Glossieren auf dem Blatt =================
-   Eine Regel für alle Bausteine: Ziehen verschiebt, ein Klick setzt den Schreibcursor, ein Doppelklick erklärt ein Wort.
-   Phrasen: doppelt klicken und weiterziehen, im Text markieren, oder im Fenster das Nachbarwort dazunehmen.
-   Der Schalter „Glossieren“ (GM) macht vorübergehend jeden einfachen Klick zur Erklärung. */
-const GM = { on: false, skip: new Set(), sug: false, last: null };
+/* ================= Glossieren =================
+   Ein Weg für alles: im Schreibfeld ein Wort oder eine Phrase markieren, dann „Erklären“ (Leiste auf dem Blatt oder in der Karte).
+   Auf dem Blatt markiert der Doppelklick, der das Schreiben öffnet, das Wort gleich mit. Danach geht es im Text weiter. */
 // Wörter eines Materials in Textreihenfolge. Jedes gesetzte Wort trägt seine Nummer (data-i): So stimmt die Stelle auch,
 // wenn ein Wort getrennt ist, das Blatt doppelt gedruckt wird (A5 zweimal) oder die Seiten als Buch umsortiert sind.
 function matWords(bid) {
@@ -33,6 +31,13 @@ function openGlossAt(bid, term, n, rect) {
   if (L.length) { const v = $('#preview-scroll').getBoundingClientRect(), r = rectOf(L[0]); if (r.top < v.top + 10 || r.bottom > v.bottom - 60) L[0].scrollIntoView({ block: 'center' }); rect = glRect(L); }
   openGlossFor(b, term, n, rect || { left: innerWidth / 2, right: innerWidth / 2, top: 200, bottom: 220, width: 0, height: 20 });
 }
+// Liegt das markierte Wort in einer schon erklärten Phrase, ist deren Erklärung gemeint
+function glCover(b, term, n) {
+  const o = b && !/\s/.test(term) && occurrences(b.text, term)[n || 0]; if (!o) return null;
+  return (b.glossary || []).find(g => { const q = occurrences(b.text, g.term)[g.n || 0]; return q && q.start < o.end && q.end > o.start; }) || null;
+}
+// Fenster schließen. Kam es aus dem Schreibfeld auf dem Blatt, geht es dort weiter
+function glEnd() { const o = gl.open; closeGloss(); if (o && o.back) ibBack(o); }
 /* ---------- Phrase erweitern und kürzen ---------- */
 const GL_W = "[\\p{L}\\p{N}]+(?:[-'’][\\p{L}\\p{N}]+)*", glClean = s => normTerm(String(s).replace(/\+\+|==|__|\\/g, ''));
 function glNb(b, o) {
@@ -77,23 +82,4 @@ function glTrack(b, old, neu) {
     if (i >= 0) { g.term = term; g.n = i; } else { const O = occurrences(neu, t.term0); g.term = t.term0; g.n = Math.max(0, Math.min(O.length - 1, O.filter(x => x.start < s).length)); }
     GLT.set(g, { t: neu, s, e, term0: t.term0 });
   });
-}
-/* ---------- Schalter „Glossieren“ ---------- */
-function gmSet(on) {
-  on = !!on && state.out === 'blatt' && !state.gapEdit; if (on === GM.on) return; if (IB.el) { ibClose(true); if (IB.flush) ibFlush(); }
-  GM.on = on; document.body.classList.toggle('gm-on', on); let bar = $('#gm-bar');
-  if (on) {
-    GM.skip.clear(); GM.last = null; GM.sug = GLS.on; GLS.on = true; pvHide(); if (state.dz) dzClose();
-    if (!bar) { bar = el('<div id="gm-bar" role="status"><b>Glossieren</b><span>Wort anklicken. Für eine Phrase über die Wörter ziehen.</span><button type="button" class="btn" data-gm="next">Nächster Vorschlag</button><button type="button" class="btn primary" data-gm="x">Fertig</button></div>'); document.body.append(bar); bar.addEventListener('click', e => { const a = e.target.closest('[data-gm]'); if (a) a.dataset.gm === 'x' ? gmSet(false) : gmNext(); }); }
-    bar.hidden = false;
-  } else { GLS.on = GM.sug; if (bar) bar.hidden = true; closeGloss(); }
-  glSugMark();
-}
-const gmKey = w => String(w || '').replace(/\u00AD/g, '').toLowerCase();
-// Zum nächsten orange markierten Vorschlag hinter der letzten Stelle, danach wieder von vorn
-function gmNext() {
-  const L = [...document.querySelectorAll('#pages .mat-body .w.glsug')].filter(w => !GM.skip.has(gmKey(w.dataset.t))); if (!L.length) { toast('Keine weiteren Vorschläge.'); return; }
-  const ord = state.sheet.blocks.map(b => b.id), pos = (b, i) => ord.indexOf(b) * 1e5 + i, P = L.map(w => [w, pos(w.closest('.blk-mat').dataset.bid, +w.dataset.i)]).sort((a, c) => a[1] - c[1]);
-  const from = GM.last ? pos(GM.last.bid, GM.last.i) : -1, [w, k] = P.find(x => x[1] > from) || P[0], bid = w.closest('.blk-mat').dataset.bid, t = matTermAt(bid, +w.dataset.i, +w.dataset.i);
-  GM.last = { bid, i: k % 1e5 }; if (t) { state.sel = bid; markSel(); openGlossAt(bid, t.term, t.n); if (gl.open) gl.open.sug = gmKey(w.dataset.t); }
 }
