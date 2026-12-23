@@ -10,10 +10,11 @@ def test_tour(lw, vp):
         if not n.count(): break
         n.click(); pg.wait_for_timeout(120)
     for t in ['Direkt auf dem Blatt schreiben', 'Bausteine verschieben', 'Wörter und Phrasen erklären']: assert t in T and '=>' not in T[t]
+    assert len(T) == 10 and max(len(x) for x in T.values()) < 260, {k: len(x) for k, x in T.items()}
     assert ('Doppelklick' in T['Wörter und Phrasen erklären']) == (vp['width'] > 900)
     lw.errs.clear()
 
 def test_hilfe(lw):
     pg = lw.open(viewport={'width': 1440, 'height': 900}); pg.click('#btn-mmore'); pg.wait_for_timeout(200); pg.click('#mmore-pop [data-mm="btn-help"]'); pg.wait_for_timeout(300); h = pg.locator('#dlg-root .help').inner_text().lower()
-    for t in ['direkt auf dem blatt', 'häufige fragen', 'phrase erklären', 'glossieren', 'enter am ende einer aufgabe']: assert t in h, t
+    for t in ['direkt auf dem blatt', 'häufige fragen', 'phrase erklären', 'glossieren', 'enter am ende einer aufgabe', 'wall of fame', 'lehrerzimmer']: assert t in h, t
     pg.screenshot(path='tests/_out/hilfe.png'); assert not lw.errs, lw.errs

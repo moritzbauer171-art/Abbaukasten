@@ -6,6 +6,7 @@ Arbeitsblätter für den Deutschunterricht aus Bausteinen setzen, als A4 ansehen
 
 ## Was die Seite kann
 
+- **Funktionstour** in zehn kurzen Schritten; Ränge, Wall of Fame und Lehrerzimmer stehen ausführlich unter „Hilfe und häufige Fragen“ (hinter den drei Punkten). Handy und Basis bekommen eigene Texte.
 - **Schreiben, Glossieren, Verschieben auf dem Blatt** folgen einer Regel: Ziehen verschiebt den Baustein (auch mitten im Material), ein Klick setzt den Schreibcursor, ein Doppelklick erklärt ein Wort. Für eine Phrase nach dem zweiten Klick weiterziehen, im Text markieren und „Erklären“ wählen oder im Fenster die Nachbarwörter dazunehmen. Ein Klick auf ein erklärtes Wort öffnet die Erklärung, Fußnoten lassen sich direkt auf dem Blatt ändern. Der Schalter „Glossieren“ (Buch in der Leiste am Material, Strg+K) erklärt mit einfachem Klick und springt nach Enter zum nächsten Vorschlag. Erklärungen und Lücken wandern mit, wenn sich der Text ändert. Tablet: einfaches Tippen auf ein Wort erklärt es.
 - **A5 zweimal und A5-Buch:** Worterklärungen landen auch dort an der angeklickten Stelle.
 - **Direkt auf dem Blatt schreiben:** Klick auf Titel, Thema, Aufgabe, Infokasten, Text, Überschrift oder Materialtitel in der Vorschau und lostippen (ab 900 px Breite); die Karte links schreibt mit. Tab springt weiter, Esc beendet. Auch Materialtexte: Die Zeilen bleiben dabei stehen, die Zeilennummern pausieren.

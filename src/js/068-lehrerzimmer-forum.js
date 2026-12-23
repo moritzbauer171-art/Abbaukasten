@@ -464,6 +464,12 @@ const HELP = [
     ['Mappe', '⋯ am Ordner → „Als Mappe ausgeben“: alle Blätter des Ordners in einem PDF, mit Deckblatt, Inhaltsverzeichnis und durchgehenden Seitenzahlen.'],
     ['Standards der Reihe', '⋯ am Ordner zeigt, welche Standards die Blätter darin abdecken und wo Lücken sind. „Standards der Klasse“ unten fasst alle Blätter einer Klasse zusammen.'],
     ['Sicherung', '„Alle Blätter sichern“ lädt alles als Datei herunter, „Sicherung oder Datei laden“ spielt sie wieder ein.']]],
+  ['Teilen und Lehrerzimmer', [
+    ['Stunde teilen', 'Über „Teilen“ gibst du eine Stunde ans Kollegium weiter: erst die Stunde wählen, dann Klassenstufe und Kategorien.'],
+    ['Geteilte Stunden finden', 'unter „Stunden“ und auf der Startseite, mit Filter nach Klassenstufe und Kategorie, etwa „Vertretungsstunde“.'],
+    ['Ränge und Wall of Fame', 'Wer teilt, steigt auf, vom „Abendspender“ bis zur „Absoluten Lehrlegende“. Ab 50 geteilten Stunden darfst du ein Bild an die Wall of Fame hängen.'],
+    ['Lehrerzimmer', 'das Forum fürs Kollegium: Fragen stellen, Material suchen, Tipps teilen. Ein roter Zähler zeigt neue Beiträge.'],
+    ['Startseite', 'zeigt deine Klassen, zuletzt bearbeitete und neu geteilte Stunden und deinen Rang. Ein Klick auf „LehrWerk“ oben links bringt dich hin.']]],
   ['Tastenkürzel', [
     ['Strg+Z · Strg+Y', 'Rückgängig · Wiederholen (außerhalb von Textfeldern für das ganze Blatt)'],
     ['Strg+Umschalt+S', 'Speichern unter'],
