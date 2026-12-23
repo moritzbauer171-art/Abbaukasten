@@ -12,10 +12,12 @@ function histCommit() {
 }
 function histNote(structural) { if (structural) histCommit(); else { clearTimeout(hist.timer); hist.timer = setTimeout(histCommit, 700); } }
 function histApply() {
-  const sh = JSON.parse(hist.last); sh.updatedAt = Date.now(); state.sheet = sh;
+  const sh = JSON.parse(hist.last); sh.updatedAt = Date.now();
+  // Hat sich nur die Reihenfolge geändert, gleiten die Bausteine zurück
+  const o = (state.sheet.blocks || []).map(b => b.id), w = (sh.blocks || []).map(b => b.id), fl = o.length === w.length && o.join() !== w.join() && [...o].sort().join() === [...w].sort().join() ? flipSnap() : null; state.sheet = sh;
   if (state.sel && state.sel !== 'meta' && state.sel !== 'seite' && !sh.blocks.some(b => b.id === state.sel)) state.sel = null;
   state.touched = true; closeGloss(); closeZl(); closeMenu();
-  renderEditor(); renderTabs(); scheduleRender(30); scheduleSave(); histUI();
+  renderEditor(); renderTabs(); if (fl) { clearTimeout(renderTimer); renderPreview(); flipPlay(fl); } else scheduleRender(30); scheduleSave(); histUI();
 }
 function histUndo() { if (hist.timer) histCommit(); if (!hist.past.length) { toast('Es gibt nichts mehr rückgängig zu machen.'); return; } hist.future.push(hist.last); hist.last = hist.past.pop(); histApply(); }
 function histRedo() { if (hist.timer) histCommit(); if (!hist.future.length) return; hist.past.push(hist.last); hist.last = hist.future.pop(); histApply(); }
@@ -188,7 +190,7 @@ function onClick(e) {
       if (opening && state.area === 'extras' && b) { const f = b.type === 'a3' ? a3Fmt(b) : 'exit'; if (state.out !== f) { state.out = f; state.areaOut.extras = f; renderOut(); clearTimeout(renderTimer); renderPreview(); document.querySelectorAll('#editor .xs').forEach(x => { const on = x.classList.contains('xs-' + f); x.classList.toggle('on', on); const e = x.querySelector('.xs-eye'); if (e) e.textContent = on ? 'in der Vorschau' : 'Vorschau ›'; }); } }
       return;
     }
-    case 'up': case 'down': { const j = act === 'up' ? idx - 1 : idx + 1; if (j < 0 || j >= blocks.length) return; [blocks[idx], blocks[j]] = [blocks[j], blocks[idx]]; state.sel = bid; changed(true); return; }
+    case 'up': case 'down': { const j = act === 'up' ? idx - 1 : idx + 1; if (j < 0 || j >= blocks.length) return; flipDo(bid, () => { [blocks[idx], blocks[j]] = [blocks[j], blocks[idx]]; state.sel = bid; changed(true); }); return; }
     case 'dup': { const c = clone(b); c.id = 'b' + uid(); zlCloneFor(b.id, c.id); blocks.splice(idx + 1, 0, c); state.sel = c.id; openOnly(c.id); changed(true); return; }
     case 'del': { snapshot(); blocks.splice(idx, 1); state.sel = null; changed(true); toast(`${typeLabel(b)} gelöscht`, 'Rückgängig', histUndo); return; }
     case 'ins-open': state.insAt = +a.dataset.at; renderEditor(); { const p = $('#editor .ins-pal'); if (p) p.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } return;

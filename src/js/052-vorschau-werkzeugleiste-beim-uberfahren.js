@@ -56,7 +56,7 @@ function pvShow(n) {
     if (b.type === 'material' && !b.post) { t.insertAdjacentHTML('beforeend', `<button type="button" data-pv="qx" class="pvq-x${qOn ? ' on' : ''}" aria-expanded="${qOn}" title="${qOn ? 'Schnelleinstellungen zuklappen' : 'Schnelleinstellungen: Spalten, Satz, Rand, Zeilennummern, Zwischenüberschriften'}">Aa</button>`); if (qOn) t.insertAdjacentHTML('beforeend', pvQuick(b)); }
   }
   PVT.bid = bid; PVT.el = n; t.hidden = false; ins.hidden = false;
-  const r = n.getBoundingClientRect(), pr = (n.closest('.page, .pout') || n).getBoundingClientRect(), vr = $('#preview-scroll').getBoundingClientRect();
+  const r = flipRest(n), pr = (n.closest('.page, .pout') || n).getBoundingClientRect(), vr = $('#preview-scroll').getBoundingClientRect();
   const tw = t.offsetWidth, th = t.offsetHeight;
   let left = pr.right + 8; if (left + tw > vr.right - 4) left = Math.max(vr.left + 4, r.right - tw);
   let top = Math.max(vr.top + 4, Math.min(r.top, vr.bottom - th - 4)); if (left < pr.right) top = Math.max(vr.top + 4, r.top - th - 4);
@@ -84,8 +84,8 @@ function pvAct(act) {
   if (act === 'edit') { state.sel = bid; if (state.allOpen) state.closed.delete(bid); else openOnly(bid); saveClosed(); if (window.matchMedia('(max-width: 899px)').matches) setView('edit'); renderEditor(); const c = $(`#editor [data-bid="${bid}"]`); if (c) { c.scrollIntoView({ block: 'start', behavior: 'smooth' }); c.classList.add('flash'); setTimeout(() => c.classList.remove('flash'), 1200); } return; }
   if (act === 'up' || act === 'down') {
     const ord = pvOrder(); const k = ord.findIndex(([x]) => x.id === bid); const o = ord[act === 'up' ? k - 1 : k + 1]; if (!o) return;
-    blocks.splice(idx, 1); const j = blocks.indexOf(o[0]); blocks.splice(act === 'up' ? j : j + 1, 0, b);
-    state.sel = bid; PVT.follow = bid; PVT.bid = null; changed(true); return;
+    flipDo(bid, () => { blocks.splice(idx, 1); const j = blocks.indexOf(o[0]); blocks.splice(act === 'up' ? j : j + 1, 0, b);
+      state.sel = bid; PVT.follow = bid; PVT.bid = null; changed(true); }); return;
   }
   // die übrigen Handgriffe wie an der Karte
   const fake = document.createElement('button'); fake.dataset.act = act === 'pres-tg' || act === 'res-tg' ? act : act; const holder = document.createElement('div'); holder.dataset.bid = bid; holder.append(fake);
@@ -97,7 +97,7 @@ function pvInit() {
   const keep = () => clearTimeout(PVT.hide), later = () => { clearTimeout(PVT.hide); PVT.hide = setTimeout(() => { if (!PVT.ins) pvHide(); }, 380); };
   // Ausblenden nur, wenn die Maus wirklich woanders hin bewegt wird (nicht, wenn die Leiste dem Baustein nachrückt)
   document.addEventListener('mousemove', e => {
-    if (BD.on) return;
+    if (BD.on || BD.busy) return;
     const t = e.target; if (t.closest && t.closest('#pv-tools, #pv-insp, .pvi')) { keep(); return; }
     const n = t.closest && t.closest('#pages') ? pvBlockEl(t) : null;
     if (n) { if (!pvOn()) return pvHide(); keep(); if (n !== PVT.el) pvShow(n); } else if (PVT.bid || PVT.el) later();

@@ -586,7 +586,11 @@ function layout() {
     if (isGS()) { const jg = gsJg(); pg.classList.add('gs'); pg.style.setProperty('--gsfs', (jg <= 2 ? 15 : jg <= 4 ? 13 : 12) + 'pt'); }
     if (q) { pg.classList.add('a4q'); pg.dataset.w = 297; pg.dataset.h = 210; } else { pg.dataset.w = 210; pg.dataset.h = 297; }
     const pb = document.createElement('div'); pb.className = 'pg-body'; pg.appendChild(pb);
-    p.list.forEach(pl => pb.appendChild(pl.whole ? pl.it.el.cloneNode(true) : pl.it.assemble(pl.s, pl.e)));
+    p.list.forEach(pl => {
+      const n = pl.whole ? pl.it.el.cloneNode(true) : pl.it.assemble(pl.s, pl.e); pb.appendChild(n);
+      // Teilstücke merken sich, ob sie von der vorigen Seite kommen oder auf der nächsten weitergehen (für das Ziehen)
+      if (!pl.whole && pl.it.atoms) { if (pl.s > 0) n.dataset.cont = '1'; if (pl.e < pl.it.atoms.length) n.dataset.more = '1'; }
+    });
     const left = [meta.school, meta.course].filter(Boolean).map(esc).join(' · ');
     const right = [tag, meta.mode !== 'klausur' && meta.nr ? 'AB ' + esc(meta.nr) : '', pages.length > 1 ? `<span class="pg-no">${designOf(meta) === 'akte' ? 'Blatt' : 'Seite'} ${i + 1} von ${pages.length}</span>` : ''].filter(Boolean).join(' · ');
     pg.appendChild(el(`<div class="pg-foot"><span>${left}</span><span>${right}</span></div>`));
