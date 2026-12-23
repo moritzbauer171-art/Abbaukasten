@@ -7,7 +7,7 @@ function cmdItems() {
   C('Befehle', 'Präsentieren', () => openPres(0), 'F5', 'beamer folien start');
   C('Befehle', 'Ausgeben: PDF, Word, Drucken', () => openOut(), 'Strg P', 'drucken export');
   C('Befehle', 'Neue Stunde', clk('btn-new'), '', 'anlegen');
-  C('Befehle', 'Vorhandenes Blatt verwandeln (Word, PDF, Foto)', () => vwOpen(), '', 'importieren hochladen einlesen docx scannen umwandeln öffnen datei');
+  C('Befehle', 'Vorhandenes Blatt verwandeln (Beta): Word, PDF, Foto', () => vwOpen(), '', 'importieren hochladen einlesen docx scannen umwandeln öffnen datei');
   C('Befehle', 'Meine Stunden', clk('btn-lib'), '', 'bibliothek öffnen ordner');
   C('Befehle', 'Speichern unter …', clk('btn-saveas'), 'Strg ⇧ S', 'kopie');
   C('Befehle', state.fassung === 'lehrer' ? 'Schülerfassung zeigen' : 'Lehrerfassung zeigen', () => { state.fassung = state.fassung === 'lehrer' ? 'schueler' : 'lehrer'; renderEditor(); renderPreview(); }, '', 'lösung erwartung');

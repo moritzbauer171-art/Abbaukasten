@@ -4553,6 +4553,7 @@ body.vw-on #toast-root .toast{z-index:260;top:64px!important;bottom:auto!importa
 .vw-ic{width:18px;height:18px;flex:none}
 .vw-h{display:flex;align-items:center;gap:10px;min-height:54px;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--panel);flex:none}
 .vw-h b{font-size:16px;white-space:nowrap}
+.vw-beta{display:inline-block;margin-left:6px;padding:2px 7px;border-radius:99px;background:color-mix(in srgb,var(--tinte) 13%,transparent);color:var(--tinte);font:700 10.5px/1.35 var(--f-ui);letter-spacing:.03em;vertical-align:1px;white-space:nowrap;flex:none}.vw-h .vw-beta{margin-left:-3px}.hm-ghost .vw-beta{margin-left:0;background:rgba(255,255,255,.2);color:#fff}.vw-sub .vw-beta{margin:0 3px 0 0}
 .vw-logo{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--tinte);color:var(--tinte-ink);flex:none}
 .vw-fn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:13.5px}
 .vw-priv{display:inline-flex;align-items:center;gap:5px;color:var(--muted);font-size:12.5px;white-space:nowrap}
@@ -4710,6 +4711,9 @@ body.vw-on #toast-root .toast{z-index:260;top:64px!important;bottom:auto!importa
 }
 @media (prefers-reduced-motion:reduce){.vw *,.vw,.vw-dz{animation:none!important;transition:none!important}}
 @media print{.vw,.vw-dz{display:none!important}}
+/* Schmale Handys: Platz für Beta und alle Knöpfe in der Kopfzeile */
+@media (max-width:480px){.vw[data-st="fertig"] .vw-h>.vw-logo{display:none}.vw[data-st="fertig"] .vw-h{gap:6px}.vw-hr{gap:2px}.vw-hr .btn{padding:0 7px}.vw-h .vw-beta{margin-left:0}}
+@media (max-width:380px){.vw[data-st="fertig"] .vw-h b{font-size:14px}.vw-hr .btn{padding:0 5px}}
 </style>
 </head>
 <body>
@@ -4812,7 +4816,7 @@ body.vw-on #toast-root .toast{z-index:260;top:64px!important;bottom:auto!importa
 (() => {
 'use strict';
 
-const LW_BUILD = '48b3655448';
+const LW_BUILD = 'd0a351386c';
 /* ================= Grundlagen ================= */
 const MMPX = 96 / 25.4;
 // Digitale Fassung per Link (…/#d=ID): Die Seite zeigt nur das Blatt für Schülerinnen und Schüler
@@ -7068,7 +7072,7 @@ function cmdItems() {
   C('Befehle', 'Präsentieren', () => openPres(0), 'F5', 'beamer folien start');
   C('Befehle', 'Ausgeben: PDF, Word, Drucken', () => openOut(), 'Strg P', 'drucken export');
   C('Befehle', 'Neue Stunde', clk('btn-new'), '', 'anlegen');
-  C('Befehle', 'Vorhandenes Blatt verwandeln (Word, PDF, Foto)', () => vwOpen(), '', 'importieren hochladen einlesen docx scannen umwandeln öffnen datei');
+  C('Befehle', 'Vorhandenes Blatt verwandeln (Beta): Word, PDF, Foto', () => vwOpen(), '', 'importieren hochladen einlesen docx scannen umwandeln öffnen datei');
   C('Befehle', 'Meine Stunden', clk('btn-lib'), '', 'bibliothek öffnen ordner');
   C('Befehle', 'Speichern unter …', clk('btn-saveas'), 'Strg ⇧ S', 'kopie');
   C('Befehle', state.fassung === 'lehrer' ? 'Schülerfassung zeigen' : 'Lehrerfassung zeigen', () => { state.fassung = state.fassung === 'lehrer' ? 'schueler' : 'lehrer'; renderEditor(); renderPreview(); }, '', 'lösung erwartung');
@@ -12059,7 +12063,7 @@ function newDlgHTML() {
   const defTitle = d.tpl === 'leer' ? '' : d.tpl === 'copy' ? '' : (isK && kl.anrede === 'du' ? 'Klassenarbeit' : t.title || t.label);
   return `<h2 id="dlg-t">Neue Stunde</h2>
     <div class="nw-g">
-      <button type="button" class="nw-vw" data-act="nw-vw"><span class="vw-logo">${vwIc('zau')}</span><span><b>Vorhandenes Blatt verwandeln</b><small>Word, PDF oder Foto wählen, LehrWerk baut es in Bausteinen nach</small></span></button>
+      <button type="button" class="nw-vw" data-act="nw-vw"><span class="vw-logo">${vwIc('zau')}</span><span><b>Vorhandenes Blatt verwandeln ${VW_BETA}</b><small>Word, PDF oder Foto wählen, LehrWerk baut es in Bausteinen nach</small></span></button>
       <div class="f"><span>Klasse</span><div class="nw-kl">${KLASSEN.filter(k => k.fach === kl.fach).map(k => `<button type="button" class="nw-k" data-act="nw-kl" data-v="${k.id}" aria-pressed="${k.id === kl.id}"><i style="background:${ACCENTS[k.accent].c}"></i>${esc(k.label)}</button>`).join('')}</div>
         <small>${esc(FAECHER[kl.fach].label)}${kl.course && kl.course !== FAECHER[kl.fach].label ? ' · ' + esc(kl.course) : ''}${kl.school ? ' · ' + esc(kl.school) : ''} · Aufgaben in der ${kl.anrede === 'du' ? 'du' : 'Sie'}-Form</small></div>
       <div class="f"><span>Vorlage</span><div class="tpl-grid nw-tpl">${tpls.map(x => `<button type="button" class="tpl" data-act="nw-tpl" data-k="${x.k}" aria-pressed="${x.k === d.tpl}" title="${esc(x.d)}"><i class="add-ic">${x.ic === 'dup' ? I.dup : typeIcon(x.ic)}</i><span><b>${x.label}</b><span>${x.d}</span></span></button>`).join('')}</div></div>
@@ -15425,7 +15429,7 @@ function homeRenderNow() {
         <div class="hm-hero-in"><p class="hm-date">${esc(now.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' }))}</p>
           <h1 id="hm-t">${greet}${autor ? `, ${esc(autor)}` : ''}</h1>
           <p class="hm-lead">${lib.length ? `${lib.length} ${lib.length === 1 ? 'Stunde' : 'Stunden'} in ${KLASSEN.length} ${KLASSEN.length === 1 ? 'Klasse' : 'Klassen'}${nNew ? ` · <b>${nNew} neu geteilt</b>` : ''}` : `Leg deine erste Stunde an${nNew ? ` · <b>${nNew} neu geteilt</b>` : '.'}`}</p>
-          <div class="hm-hero-a"><button type="button" class="btn hm-cta" data-hm="new" data-k="${esc(state.klasse)}">${hmI('plus')}Neue Stunde in ${esc(KL(state.klasse).label)}</button><button type="button" class="btn hm-ghost" data-hm="vw" title="Word, PDF oder Foto wählen, LehrWerk baut das Blatt in Bausteinen nach">${vwIc('zau')}Blatt verwandeln</button>${cur ? `<button type="button" class="btn hm-ghost" data-hm="x">${hmI('go')}Weiterarbeiten</button>` : ''}${canShare() ? `<button type="button" class="btn hm-ghost" data-hm="shared">${hmI('share')}Geteilte Stunden${state.shared ? ` <span class="hm-cnt">${sharedVis().filter(x => !x.mine).length}</span>` : ''}${nNew ? ` <span class="hm-new">${nNew} neu</span>` : ''}</button>` : ''}</div></div>
+          <div class="hm-hero-a"><button type="button" class="btn hm-cta" data-hm="new" data-k="${esc(state.klasse)}">${hmI('plus')}Neue Stunde in ${esc(KL(state.klasse).label)}</button><button type="button" class="btn hm-ghost" data-hm="vw" title="Word, PDF oder Foto wählen, LehrWerk baut das Blatt in Bausteinen nach">${vwIc('zau')}Blatt verwandeln${VW_BETA}</button>${cur ? `<button type="button" class="btn hm-ghost" data-hm="x">${hmI('go')}Weiterarbeiten</button>` : ''}${canShare() ? `<button type="button" class="btn hm-ghost" data-hm="shared">${hmI('share')}Geteilte Stunden${state.shared ? ` <span class="hm-cnt">${sharedVis().filter(x => !x.mine).length}</span>` : ''}${nNew ? ` <span class="hm-new">${nNew} neu</span>` : ''}</button>` : ''}</div></div>
         ${isBasis() ? '' : giveH('hm-give-hero')}
       </section>
       ${rpHomeHTML()}<section class="hm-sec" aria-labelledby="hm-kt"><div class="hm-sec-h"><h2 id="hm-kt">Fächer und Klassen</h2><button type="button" class="link" data-hm="klassen">Klassen bearbeiten</button></div>
@@ -16406,7 +16410,7 @@ setTimeout(() => cupWiggleMaybe(), 25000);
 document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('.hd-coffee, .donate .donate-b'); if (!a) return; e.preventDefault(); e.stopPropagation(); donateOpen(); }, true);
 const donateHTML = (lead = 'Gefällt dir das LehrWerk?') => `<div class="donate"><span>${lead} Mit einem Kaffee unterstützt du die Weiterentwicklung.</span><a class="btn donate-b" href="${DONATE_URL}" target="_blank" rel="noopener noreferrer">${CUP_SVG}Einen Kaffee spendieren</a></div>`;
 const TOUR = [
-  { t: 'Willkommen beim LehrWerk', d: () => 'Links baust du die Stunde aus Bausteinen, rechts entsteht das fertige Arbeitsblatt. Ein altes Blatt baut es dir nach: ' + (isPhone() ? 'Tipp oben auf den Ordner, dann „Vorhandenes Blatt verwandeln“.' : 'Zieh die Word-Datei, das PDF oder ein Foto einfach auf die Seite.') },
+  { t: 'Willkommen beim LehrWerk', d: () => 'Links baust du die Stunde aus Bausteinen, rechts entsteht das fertige Arbeitsblatt. Ein altes Blatt baut es dir nach (noch Beta): ' + (isPhone() ? 'Tipp oben auf den Ordner, dann „Vorhandenes Blatt verwandeln“.' : 'Zieh die Word-Datei, das PDF oder ein Foto einfach auf die Seite.') },
   { sel: '#cr-kl', t: 'Deine Klassen und Fächer', d: 'Hier wechselst du die Klasse und legst neue an. Jede hat eigene Stunden, Farbe und Anrede (du oder Sie). Das Fach wechselst du mit der roten Randnotiz neben „LehrWerk“.' },
   { sel: () => { const b = document.getElementById('btn-rlp'); return b && b.getClientRects().length ? '#btn-rlp' : '#btn-mmore'; }, t: 'Der Rahmenlehrplan ist eingebaut', d: () => '„RLP“ öffnet den Berliner Rahmenlehrplan passend zur Klasse, ohne Hochladen und mit Suche. In Deutsch sind Klasse 1–10 und die Oberstufe dabei.' + (isPhone() ? ' Auf dem Handy liegt er hinter den drei Punkten.' : '') },
   { sel: '#editor .qbar', prep: () => { if ((state.area || 'blatt') !== 'blatt') setArea('blatt'); }, t: 'Bausteine einfügen', d: 'Material, Aufgaben, Infokasten und mehr: Ein Klick fügt den Baustein ein, „+ Baustein“ zeigt alle mit Suche. Darüber schaltest du zwischen Arbeitsblatt und Präsentation um.' },
@@ -16471,7 +16475,7 @@ function mmoreHTML(kind) {
     login: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="5.5" r="2.8"/><path d="M2.8 14c.8-2.8 2.8-4 5.2-4s4.4 1.2 5.2 4"/></svg>' };
   const vis = id => { const e = document.getElementById(id); return e && !e.hidden; };
   const H = t => `<div class="mm-h">${t}</div>`, SEP = '<div class="mm-sep"></div>';
-  if (kind === 'stunden') return it('btn-new', ICON.plus, 'Neue Stunde') + `<button type="button" role="menuitem" data-cra="vw"><span class="mm-i">${vwIc('zau')}</span>Vorhandenes Blatt verwandeln …</button>` + it('btn-lib', ICON.folder, 'Meine Stunden') + it('btn-saveas', ICON.save, 'Speichern unter …', 'Strg ⇧ S') + `<button type="button" role="menuitem" data-cra="fass"><span class="mm-i"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 8a5.2 5.2 0 1 0 1.6-3.8"/><path d="M2.5 2.8v2.6h2.6"/><path d="M8 5.2V8l2 1.3"/></svg></span>Frühere Fassungen …</button>` + (isBasis() ? '' : SEP + it('btn-home', ICON.home, 'Startseite'));
+  if (kind === 'stunden') return it('btn-new', ICON.plus, 'Neue Stunde') + `<button type="button" role="menuitem" data-cra="vw"><span class="mm-i">${vwIc('zau')}</span>Vorhandenes Blatt verwandeln …${VW_BETA}</button>` + it('btn-lib', ICON.folder, 'Meine Stunden') + it('btn-saveas', ICON.save, 'Speichern unter …', 'Strg ⇧ S') + `<button type="button" role="menuitem" data-cra="fass"><span class="mm-i"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 8a5.2 5.2 0 1 0 1.6-3.8"/><path d="M2.5 2.8v2.6h2.6"/><path d="M8 5.2V8l2 1.3"/></svg></span>Frühere Fassungen …</button>` + (isBasis() ? '' : SEP + it('btn-home', ICON.home, 'Startseite'));
   if (kind === 'kl') { const fk = fachKey(state.klasse);
     return H('Klasse') + KLASSEN.filter(k => k.fach === fk).map(k => `<button type="button" role="menuitem" data-crk="${esc(k.id)}" class="${state.klasse === k.id ? 'on' : ''}"><span class="mm-dot" style="background:${(ACCENTS[k.accent] || ACCENTS.tinte).c}"></span>${esc(k.label)}<small>${(state.lib || []).filter(d => d.klasse === k.id).length || ''}</small></button>`).join('') + SEP + `<button type="button" role="menuitem" data-cra="klassen"><span class="mm-i">${ICON.plus}</span>Klassen anlegen und bearbeiten</button>`; }
   if (kind === 'st') { const cur = state.sheet; const L = (state.lib || []).filter(d => d.klasse === state.klasse).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)).slice(0, 8);
@@ -18246,6 +18250,7 @@ const HELP = [
     ['Ausgeben → Digital', 'Das Blatt zum Ausfüllen am Tablet oder Laptop: Lücken, Zuordnen, Ankreuzfelder, Tabellen und Schreibflächen werden ausfüllbar, „Prüfen“ zeigt, was stimmt. Dazu Tipps und ein Antwortfeld je Aufgabe.'],
     ['Online mit QR-Code', 'Mit Anmeldung: „Online stellen“ erzeugt Link und QR-Code (auch groß für den Beamer oder direkt aufs Blatt). Nach Änderungen „Online aktualisieren“, der Link bleibt gleich. „Offline nehmen“ beendet den Zugriff.']]],
   ['Vorhandenes Blatt verwandeln', [
+    ['Was heißt Beta?', 'Die Funktion ist noch in Erprobung. Word-Dateien und PDFs gelingen meist sehr gut, bei Fotos bleiben öfter Fehler. Sieh das neue Blatt deshalb vor dem Übernehmen kurz durch.'],
     ['Datei auf die Seite ziehen', 'Word (.docx), PDF oder Foto. Das alte Blatt wird vor deinen Augen zerlegt und im eigenen Design neu gesetzt: Titel, Materialien mit Zeilennummern, Gedichte, Fußnoten, Aufgaben mit Sozialform und Zeit, Kästen, Tabellen, Bilder, Schreiblinien. Weitere Wege: „Stunden“ → „Vorhandenes Blatt verwandeln“ (auf dem Handy das Ordner-Symbol, dort auch direkt mit der Kamera), Startseite, „Neue Stunde“ und Strg+K. Text aus Word oder Google Docs fügst du im Fenster mit Strg+V ein.'],
     ['Prüfen und ändern', 'Links liegt das alte Blatt mit farbigen Reitern, rechts das neue. Klick auf einen Teil: andere Art wählen, teilen, mit dem Teil darüber verbinden, weglassen oder als Titel nehmen. Strg+Z nimmt das zurück. Klasse und Design wechselst du gleich mit.'],
     ['Selbstkontrolle', 'LehrWerk vergleicht das alte Blatt mit dem neuen. Es meldet sich, wenn etwas auf dem Papier nicht gelesen wurde, Text im neuen Blatt fehlt, eine Aufgabennummer übersprungen ist, ein Satz abbricht oder eine Aufgabe ein Material nennt, das es nicht gibt. Tippe unten auf „Selbstkontrolle“: Du siehst den Ausschnitt vom alten Blatt und kannst den Text gleich nachtragen. Ein kurzer eigener Blick bleibt trotzdem sinnvoll.'],
@@ -19068,6 +19073,7 @@ function ocrHTML() {
    Wie das Original aussah, zeigt die Seite selbst: beim PDF und Foto das Bild, bei Word ein nachgebautes Papier.
    Was die Elemente bedeuten (Material, Aufgabe …), entscheidet erst 072c. */
 const VW = { on: false, run: 0, doc: null, T: [], sh: null };
+const VW_BETA = '<span class="vw-beta" title="Diese Funktion ist noch in Erprobung">Beta</span>'; // solange die Funktion erprobt wird
 const vwId = () => 'e' + (++vwId.n); vwId.n = 0;
 const VW_GAP = /_{3,}|\.{6,}|…{3,}/;
 const VW_BUL = /^\s*([•●▪■◦○‣∙·➢➤►▶✓✔❖♦*–—-]|[\uF000-\uF0FF])\s+/;
@@ -20199,9 +20205,9 @@ function vwWahl(err) {
   VW.st = 'wahl'; const r = $('#vw'), touch = vwEng() || window.matchMedia('(pointer: coarse)').matches; r.dataset.st = 'wahl';
   r.innerHTML = `${vwKopfHTML('')}<div class="vw-wahl"><label class="vw-drop" id="vw-drop"><input type="file" id="vw-file" accept="${VW_ACC}" multiple hidden><span class="vw-stapel" aria-hidden="true"><i>${vwIc('word')}</i><i>${vwIc('pdf')}</i><i>${vwIc('foto')}</i></span><b>${touch ? 'Datei oder Foto wählen' : 'Blatt hierher ziehen oder Datei wählen'}</b><span>Word (.docx), PDF oder Foto. Mehrere Fotos werden mehrere Seiten.</span></label>
     ${err ? `<div class="vw-err" role="alert">${esc(err)}</div>` : ''}<div class="vw-alt">${touch ? `<label class="btn"><input type="file" id="vw-cam" accept="image/*" capture="environment" hidden>${vwIc('foto')}Blatt fotografieren</label>` : ''}<button type="button" class="btn" data-vw="bsp">${vwIc('zau')}An einem Beispiel ansehen</button></div>
-    <p class="vw-sub">${touch ? '' : 'Text geht auch: in Word oder Google Docs alles markieren, kopieren und hier mit Strg+V einfügen. '}Gelesen wird auf deinem Gerät, die Datei wird nirgends hochgeladen.</p></div>`; r.focus({ preventScroll: true });
+    <p class="vw-sub">${touch ? '' : 'Text geht auch: in Word oder Google Docs alles markieren, kopieren und hier mit Strg+V einfügen. '}Gelesen wird auf deinem Gerät, die Datei wird nirgends hochgeladen.</p><p class="vw-sub">${VW_BETA} Diese Funktion ist noch in Erprobung. Sieh das neue Blatt vor dem Übernehmen kurz durch. Stimmt etwas nicht, tippe oben auf das Fähnchen.</p></div>`; r.focus({ preventScroll: true });
 }
-const vwKopfHTML = n => `<header class="vw-h"><span class="vw-logo">${vwIc('zau')}</span><b>Blatt verwandeln</b>${n ? `<span class="vw-fn" title="${esc(n)}">${esc(n)}</span>` : ''}<span class="vw-priv" title="Gelesen wird in deinem Browser. Die Datei wird nirgends hochgeladen.">${vwIc('schloss')}<span>bleibt auf deinem Gerät</span></span><span class="vw-hr" id="vw-hr"></span><button type="button" class="ib vw-x" data-vw="x" title="Schließen (Esc)" aria-label="Schließen">${I.x}</button></header>`;
+const vwKopfHTML = n => `<header class="vw-h"><span class="vw-logo">${vwIc('zau')}</span><b>Blatt verwandeln</b>${VW_BETA}${n ? `<span class="vw-fn" title="${esc(n)}">${esc(n)}</span>` : ''}<span class="vw-priv" title="Gelesen wird in deinem Browser. Die Datei wird nirgends hochgeladen.">${vwIc('schloss')}<span>bleibt auf deinem Gerät</span></span><span class="vw-hr" id="vw-hr"></span><button type="button" class="ib vw-x" data-vw="x" title="Schließen (Esc)" aria-label="Schließen">${I.x}</button></header>`;
 function vwDatei(L) { // Dateien prüfen: { art, files } oder Fehler
   const F = [...L].filter(Boolean), nm = f => (f.name || '').toLowerCase(), bild = F.filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|bmp|heic|heif)$/.test(nm(f))); const f = F[0]; if (!f) throw new Error('ART'); if (bild.length === F.length) return { art: 'foto', files: bild.sort((a, b) => nm(a).localeCompare(nm(b), 'de', { numeric: true })) };
   if (/\.docx$/.test(nm(f)) || /wordprocessingml/.test(f.type)) return { art: 'docx', files: [f] }; if (/\.pdf$/.test(nm(f)) || f.type === 'application/pdf') return { art: 'pdf', files: [f] }; if (/\.(doc|rtf)$/.test(nm(f))) throw new Error('ALT'); if (/\.(odt|pages)$/.test(nm(f))) throw new Error('ODT'); throw new Error('ART');

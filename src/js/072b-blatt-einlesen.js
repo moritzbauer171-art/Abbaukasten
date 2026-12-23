@@ -7,6 +7,7 @@
    Wie das Original aussah, zeigt die Seite selbst: beim PDF und Foto das Bild, bei Word ein nachgebautes Papier.
    Was die Elemente bedeuten (Material, Aufgabe …), entscheidet erst 072c. */
 const VW = { on: false, run: 0, doc: null, T: [], sh: null };
+const VW_BETA = '<span class="vw-beta" title="Diese Funktion ist noch in Erprobung">Beta</span>'; // solange die Funktion erprobt wird
 const vwId = () => 'e' + (++vwId.n); vwId.n = 0;
 const VW_GAP = /_{3,}|\.{6,}|…{3,}/;
 const VW_BUL = /^\s*([•●▪■◦○‣∙·➢➤►▶✓✔❖♦*–—-]|[\uF000-\uF0FF])\s+/;
