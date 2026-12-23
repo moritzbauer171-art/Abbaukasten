@@ -4648,6 +4648,7 @@ body.vw-on #toast-root .toast{z-index:260;top:64px!important;bottom:auto!importa
 .vw-c i{width:8px;height:8px;border-radius:50%;background:var(--c)}
 .vw-c.hin{border-color:color-mix(in srgb,var(--warn) 45%,transparent);background:var(--warn-soft);color:var(--warn);cursor:pointer;font-family:inherit}
 .vw-c.hin:hover{border-color:var(--warn)}
+.vw-c.ein{border-color:var(--tinte);color:var(--tinte);cursor:pointer;font-family:inherit}.vw-c.ein:hover,.vw-c.ein.an{background:color-mix(in srgb,var(--tinte) 11%,var(--card))}.vw-c.ein svg{width:14px;height:14px}
 .vw-cs.neu .vw-c{animation:vwpop .5s cubic-bezier(.34,1.56,.64,1) backwards;animation-delay:calc(var(--i)*75ms)}
 @keyframes vwpop{from{opacity:0;transform:translateY(12px) scale(.86)}}
 .vw-ok{display:flex;align-items:center;gap:9px;flex:none}
@@ -4698,7 +4699,7 @@ body.vw-on #toast-root .toast{z-index:260;top:64px!important;bottom:auto!importa
   .vw-sc{padding:2px 8px 20px;scrollbar-gutter:auto}
   .vw[data-tab="alt"] .vw-r,.vw[data-tab="neu"] .vw-l{opacity:0;pointer-events:none}.vw[data-tab="beide"] .vw-l{opacity:.0}.vw[data-tab="beide"] .vw-r{opacity:1}
   .vw-f{flex-direction:column;align-items:stretch;gap:8px;min-height:0}.vw-cs{flex:none;flex-wrap:nowrap;overflow-x:auto;max-height:none;scrollbar-width:none;margin:0 -12px;padding:0 12px}
-  .vw-ok{justify-content:space-between}.vw-ok .btn{height:46px}.vw-kl>span{display:none}.vw-kl{flex:1;min-width:0}.vw-kl select{width:100%;max-width:none;height:46px}.vw-go{flex:1.4;justify-content:center;font-size:16px}
+  .vw-ok{justify-content:space-between;flex-wrap:wrap}.vw-ok .btn{height:46px}.vw-ok:has([data-vw="dazu"]) .vw-kl{flex:1 0 100%}.vw-ok:has([data-vw="dazu"]) .vw-kl select{height:40px}.vw-ok [data-vw="dazu"]{flex:1}.vw-kl>span{display:none}.vw-kl{flex:1;min-width:0}.vw-kl select{width:100%;max-width:none;height:46px}.vw-go{flex:1.4;justify-content:center;font-size:16px}
   .vw-pop{left:0!important;right:0;top:auto!important;bottom:0;width:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));animation:vwhoch .26s cubic-bezier(.22,1,.36,1)}
   @keyframes vwhoch{from{transform:translateY(100%)}}
   .vw-arts button,.vw-tl button{min-height:44px;font-size:14px}#vw-ds{display:none}.vw-drop b{font-size:18px}
@@ -4807,7 +4808,7 @@ body.vw-on #toast-root .toast{z-index:260;top:64px!important;bottom:auto!importa
 (() => {
 'use strict';
 
-const LW_BUILD = '8cd3ad5c2a';
+const LW_BUILD = '89833519da';
 /* ================= Grundlagen ================= */
 const MMPX = 96 / 25.4;
 // Digitale Fassung per Link (…/#d=ID): Die Seite zeigt nur das Blatt für Schülerinnen und Schüler
@@ -12326,7 +12327,7 @@ function buildBlock(b, ctx) {
     case 'chat': return { type: 'chat', el: put(chatHTML(b, ctx.mt && ctx.mt[b.id])) };
     case 'image': {
       if (Array.isArray(b.lb)) return { type: 'image', el: put(lbHTML(b, ctx)) };
-      const img = bubOn(b) ? bubStage(b) : b.src ? `<img src="${esc(b.src)}" alt="" style="width:${b.width || 80}%">` : '<div class="img-empty">Bild hinzufügen</div>';
+      const img = bubOn(b) ? bubStage(b) : b.src ? `<img src="${esc(b.src)}" alt=""${imgWH(b)} style="width:${b.width || 80}%">` : '<div class="img-empty">Bild hinzufügen</div>';
       const tag = ctx.mt && ctx.mt[b.id];
       if (tag) return { type: 'image', el: put(`<div class="blk blk-img lab"><div class="mat-head"><span class="mat-no">${designOf(meta) === 'akte' ? 'Anlage ' : ''}${tag}</span><span class="mat-title" data-ib="caption">${inlineHTML(b.caption) || '&nbsp;'}</span></div><div class="img-c">${img}</div>${b.source ? `<div class="img-src" data-ib="source">${inlineHTML(b.source)}</div>` : ''}</div>`) };
       return { type: 'image', el: put(`<div class="blk blk-img">${img}${b.caption ? `<div class="img-cap" data-ib="caption">${inlineHTML(b.caption)}</div>` : ''}${b.source ? `<div class="img-src" data-ib="source">${inlineHTML(b.source)}</div>` : ''}</div>`) };
@@ -12738,6 +12739,12 @@ document.addEventListener('pointerdown', e => {
 }, true);
 
 let fontsOK = false;
+// Mit Breite und Höhe im Bild steht sein Platz fest, bevor es geladen ist; sonst würde es beim Setzen mit Höhe null gezählt
+const IMG_WH = new Map(); // Maße älterer Bilder, bei denen sie nicht gespeichert sind: einmal nachsehen, dann neu setzen
+function imgWH(b) {
+  let w = +b.w, h = +b.h; if (!(w > 0 && h > 0)) { const m = IMG_WH.get(b.src); if (m) [w, h] = m; else if (!IMG_WH.has(b.src)) { IMG_WH.set(b.src, null); loadImg(b.src).then(i => { if (!i.naturalWidth) return; IMG_WH.set(b.src, [i.naturalWidth, i.naturalHeight]); scheduleRender(40); }).catch(() => {}); } }
+  return w > 0 && h > 0 ? ` width="${Math.round(w)}" height="${Math.round(h)}"` : '';
+}
 function layout() {
   const sh = state.sheet, meta = sh.meta; const v = sheetView();
   const buch = meta.paper === 'buch'; const a5 = meta.paper === 'a5x2' || buch; const q = meta.paper === 'a4q'; AVAIL = (GEO[a5 ? 'a5' : q ? 'a4q' : 'a4'].avail - (BOT_GAP[a5 ? 'a5' : 'a4'][meta.botGap] ?? BOT_GAP[a5 ? 'a5' : 'a4'][''])) * MMPX;
@@ -12847,7 +12854,7 @@ const FIT_STEPS = [
   m => { if (blkGapMM(m) <= 2.5) return false; m.blkGap = 'e'; return true; },
   (m, B) => fitFont(B), (m, B) => fitImg(B, .88), (m, B) => fitSpace(B, .88), (m, B) => fitFont(B), (m, B) => fitImg(B, .85),
   (m, B) => { let any = false; if (!isGS()) B.forEach(b => { if (b.type === 'material' && matFmt(b).lh !== 'eng') { b.fmt = { ...(b.fmt || {}), lh: matFmt(b).lh === 'weit' ? 'normal' : 'eng' }; any = true; } }); return any; },
-  (m, B) => fitSpace(B, .85), (m, B) => fitFont(B)
+  (m, B) => fitImg(B, .82), (m, B) => fitSpace(B, .85), (m, B) => fitFont(B), (m, B) => fitImg(B, .75)
 ];
 const fitMake = lv => { const sh = state.sheet, c = { ...sh, meta: clone(sh.meta), blocks: clone(sh.blocks), zrefs: clone(sh.zrefs || []) }; for (let i = 0; i < lv; i++) FIT_STEPS[i](c.meta, c.blocks); return c; };
 // Ein Blatt probeweise setzen, ohne die Vorschau anzufassen
@@ -12863,6 +12870,12 @@ function fitPlan() {
   let lo = 0, hi = FIT_STEPS.length; if (!ok(hi)) return null;
   while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (ok(mid)) hi = mid; else lo = mid; }
   return { lv: hi, pages: n - 1 };
+}
+// Bilder wieder so groß machen, wie der gewonnene Platz es zulässt (4 mm Luft bleiben)
+function fitFill(c, n) {
+  const I = c.blocks.map((b, i) => { const o = state.sheet.blocks[i]; return b.type === 'image' && o && +b.width < (+o.width || 80) ? { b, a: +b.width, z: +o.width || 80 } : null; }).filter(Boolean); if (!I.length) return c;
+  const auf = q => I.forEach(x => { x.b.width = Math.round(x.a + (x.z - x.a) * q); }); let lo = 0, hi = 1;
+  for (let k = 0; k < 4; k++) { const q = (lo + hi) / 2; auf(q); const L = fitProbe(c); if (L && L.pages.length < n && L.pages.every(p => p.used <= L.avail - 4 * MMPX)) lo = q; else hi = q; } auf(lo); return c;
 }
 // Was sich ändert, in einem Satz
 function fitText(a, b) {
@@ -12881,7 +12894,7 @@ function fitGo() {
   if (state.out !== 'blatt') return; if (IB.el) ibClose(true); histCommit(); clearTimeout(renderTimer); IB.flush = false; renderPreview();
   if (!LAY) return; if (LAY.pages.length < 2) { toast('Das Blatt steht schon auf einer Seite.'); return; }
   const p = fitPlan(); if (!p) { toast(`Auch eng gesetzt bleiben es ${pagesWord(LAY.pages.length)}. Hier hilft nur kürzen.`); return; }
-  const a = { meta: clone(state.sheet.meta), blocks: clone(state.sheet.blocks) }, c = fitMake(p.lv); state.sheet.meta = c.meta; state.sheet.blocks = c.blocks; const what = fitText(a, c);
+  const a = { meta: clone(state.sheet.meta), blocks: clone(state.sheet.blocks) }, c = fitFill(fitMake(p.lv), LAY.pages.length); state.sheet.meta = c.meta; state.sheet.blocks = c.blocks; const what = fitText(a, c);
   changed(true); clearTimeout(renderTimer); renderPreview(); toast(`Passt jetzt auf ${pagesWord(p.pages)}. ${what}`, 'Rückgängig', histUndo);
 }
 // Nach dem Setzen: freien Platz zeigen und in einer ruhigen Sekunde prüfen, ob sich ein Rest einpassen lässt
@@ -18234,6 +18247,7 @@ const HELP = [
     ['Zeilennummern', 'Alte Zeilennummern werden erkannt und weggelassen: links oder rechts am Rand, in jeder Zeile oder nur alle drei oder fünf, in einer Tabellenspalte, in einem Textfeld oder mitten in kopiertem Text. LehrWerk zählt die Zeilen neu.'],
     ['Zeilenangaben', 'LehrWerk sucht die Stellen vom alten Blatt im neuen Satz: Aus „Z. 12–15“ wird die passende neue Angabe. Was sich nicht zuordnen lässt, wird oben im Hinweis genannt.'],
     ['Übernehmen', 'legt eine neue Stunde an. „Zur offenen Stunde“ hängt das Blatt als weiteres Arbeitsblatt an. Bis dahin ändert sich an deinen Stunden nichts.'],
+    ['Eine Seite zu viel?', 'Braucht das neue Blatt mehr Seiten als das alte, passt LehrWerk kleine Überstände von selbst ein. Sonst steht unten „Auf 1 Seite einpassen“: Abstände, Bilder und Zeilenabstand werden enger, die Schrift bleibt gut lesbar. Noch ein Klick darauf setzt das Blatt wieder normal.'],
     ['Fotos', 'Blatt möglichst ganz und bei gutem Licht aufnehmen. Schief, quer oder mit Schatten ist kein Problem, das wird ausgeglichen. Wörter, bei denen die Erkennung unsicher war, sind orange; „Wörter prüfen“ zeigt dir dazu den Ausschnitt aus dem Foto. Mehrere Fotos werden mehrere Seiten.'],
     ['Schulbuchseiten und Bildschirmfotos', 'Auch das geht: eine Seite abfotografieren oder einen Screenshot aus dem E-Book nehmen. Zwei Spalten werden nacheinander gelesen, auch wenn ihre Zeilen versetzt stehen. Karikaturen bleiben mit ihren Sprechblasen ein Bild, farbige Aufgabennummern und Teilaufgaben a, b, c werden zu nummerierten Aufgaben. Uhrzeit, Adresszeile und Knöpfe am Rand des Bildschirms fallen weg. Am besten die ganze Seite zeigen und nicht hineinzoomen.'],
     ['Was bleibt auf dem Gerät?', 'Die Datei selbst. Gelesen wird in deinem Browser, ohne KI-Dienst und ohne Hochladen. Erst mit „Übernehmen“ wird das neue Blatt gespeichert wie jede andere Stunde. Beim ersten PDF oder Foto lädt LehrWerk das Leseprogramm aus dem Internet.']]],
@@ -19392,7 +19406,9 @@ async function vwFotoSeite(cv, prog, early) {
   words.forEach(o => { const b = o.v.bbox, w = b.x1 - b.x0, h = b.y1 - b.y0; if (o.t.length > 3 || w < o.lh * .45 || w > o.lh * 1.5 || w / h < .78 || w / h > 1.28) return; const dk = (x0, y0, x1, y1) => { let n = 0, d = 0; for (let y = Math.round(b.y0 + y0 * h); y < b.y0 + y1 * h; y++) for (let q = Math.round(b.x0 + x0 * w); q < b.x0 + x1 * w; q++) { n++; if (G[Math.max(0, Math.min(H - 1, y)) * W + Math.max(0, Math.min(W - 1, q))] < 165) d++; } return d / Math.max(1, n); }; if (dk(.3, .3, .7, .7) < .04 && [[0, 0], [.75, 0], [0, .75], [.75, .75]].every(([p, q]) => dk(p, q, p + .25, q + .25) > .16) && [dk(.3, 0, .7, .25), dk(.3, .75, .7, 1), dk(0, .3, .25, .7), dk(.75, .3, 1, .7)].every(z => z > .16)) { o.t = '☐'; o.ck = 1; } });
   // Fett erkennt man an der Strichbreite: mittlere Länge der dunklen Läufe im Wort, gemessen an der Schrifthöhe
   const dick = b => { let n = 0, s = 0; const y0 = Math.max(0, b.y0), y1 = Math.min(H, b.y1), hh = y1 - y0; for (let y = y0 + (hh * .2 | 0); y < y1 - hh * .2; y += 2) { let r = 0; for (let q = Math.max(0, b.x0); q <= Math.min(W - 1, b.x1); q++) { if (G[y * W + q] < 150) r++; else if (r) { if (r < hh * .45) { n++; s += r; } r = 0; } } } return n > 5 ? s / n : 0; };
-  words.forEach(({ v, t, lh, base, ck, erst, drin }) => { const b = v.bbox; if (!ck && v.confidence < (erst && /^[a-h][).]?$/.test(t) ? 8 : /^\P{L}*\p{L}{3,}\P{L}*$/u.test(t) && /[aeiouäöüy]/i.test(t) && b.y1 - b.y0 < lh * 1.3 ? 0 : /[\p{L}\d]{3}/u.test(t) ? 12 : /^[-–•*+()\d.,:;/°»«e©o]+$/.test(t) ? 25 : drin && /[\p{L}\d]/u.test(t) ? 24 : 48)) return; if (/^[\dıIl|OoSs]{1,3}$/.test(t) && /\d/.test(t)) t = t.replace(/[ıIl|]/g, '1').replace(/[Oo]/g, '0').replace(/[Ss]/g, '5'); if ((b.y1 - b.y0) > H * .12) return; t = t.replace(/^_+(?=\p{L})/u, ''); pg.items.push({ s: t, x: b.x0 / k, y: b.y0 / k, w: (b.x1 - b.x0) / k, h: Math.max(4, (b.y1 - b.y0) / k), base: base / k, sz: lh / k, b: 0, i: 0, dk: dick(b), c: ck ? 99 : v.confidence, sp: 1 }); });
+  // „(► S. 4)“: Der Pfeil wird zu Buchstaben, das Wort dann verworfen
+  words.forEach((w, i) => { const n = words[i + 1]; if (/^\([^\s(]{1,3}S\.$/.test(w.t) && n && /^\d{1,3}\b/.test(n.t) && Math.abs(n.v.bbox.y1 - w.v.bbox.y1) < w.lh) { w.t = '(S.'; w.v = { ...w.v, confidence: Math.max(w.v.confidence, 60) }; } });
+  words.forEach(({ v, t, lh, base, ck, erst, drin }) => { const b = v.bbox, strich = drin && /^[-–—_]$/.test(t) && b.x1 - b.x0 > Math.max(lh * .4, (b.y1 - b.y0) * 1.6); if (strich) t = '–'; if (!ck && !strich && v.confidence < (erst && /^[a-h][).]?$/.test(t) ? 8 : /^\P{L}*\p{L}{3,}\P{L}*$/u.test(t) && /[aeiouäöüy]/i.test(t) && b.y1 - b.y0 < lh * 1.3 ? 0 : /[\p{L}\d]{3}/u.test(t) ? 12 : /^[-–•*+()\d.,:;/°»«e©o]+$/.test(t) ? 25 : drin && /[\p{L}\d]/u.test(t) ? 24 : 48)) return; if (/^[\dıIl|OoSs]{1,3}$/.test(t) && /\d/.test(t)) t = t.replace(/[ıIl|]/g, '1').replace(/[Oo]/g, '0').replace(/[Ss]/g, '5'); if ((b.y1 - b.y0) > H * .12) return; t = t.replace(/^_+(?=\p{L})/u, ''); pg.items.push({ s: t, x: b.x0 / k, y: b.y0 / k, w: (b.x1 - b.x0) / k, h: Math.max(4, (b.y1 - b.y0) / k), base: base / k, sz: lh / k, b: 0, i: 0, dk: dick(b), c: ck ? 99 : v.confidence, sp: 1 }); });
   // Farbige Nummern stehen auf der Zeile des Textes rechts daneben
   marken.filter(m => m.t).forEach(m => { const y = (m.y + m.h / 2) / k, x1 = (m.x + m.w) / k, r = pg.items.filter(o => o.x > x1 - 2 && Math.abs(o.y + o.h / 2 - y) < o.sz * .75).sort((a, b) => a.x - b.x)[0]; const sz = r ? r.sz : zo.zh / k * 1.9; pg.items.push({ s: m.t, x: m.x / k, w: m.w / k, y: r ? r.y : m.y / k, h: r ? r.h : m.h / k, base: r ? r.base : (m.y + m.h) / k, sz, b: 1, i: 0, dk: 0, c: 99, sp: 1, marke: 1 }); });
   if (rz.length) { pg.ln = rz.map(m => ({ n: m.n, y: (m.y + m.h / 2) / k, x: m.x / k })); pg.lnEnde = Math.max(...rz.map(m => m.n)); pg.lz = rz.length; }
@@ -20160,7 +20176,7 @@ const VW_BSP = `<h1 style="font-size:17pt">Arbeitsblatt 3: Der Panther</h1><p><i
 /* ---------- Öffnen, Datei wählen ---------- */
 function vwOpen(files) {
   if (DG_VIEW || MAPPE_LOCK) return; if (IB.el) ibClose(); closeGloss(); closeZl(); closeMenu(); if (state.dz) dzClose(); if (state.dlg && state.dlg.mode !== 'login') closeDlg(); if (state.libOpen) { state.libOpen = false; renderLib(); }
-  Object.assign(VW, { on: true, doc: null, T: [], sh: null, pg: null, files: null, kl: KL(state.klasse).id, zoom: 'seite', tab: 'alt', st: 'wahl', sel: null, design: '', fert: false }); let r = $('#vw'); if (r) r.remove(); r = document.createElement('div'); r.id = 'vw'; r.className = 'vw'; r.setAttribute('role', 'dialog'); r.setAttribute('aria-modal', 'true'); r.setAttribute('aria-label', 'Vorhandenes Blatt verwandeln'); r.tabIndex = -1; document.body.append(r); document.body.classList.add('vw-on');
+  Object.assign(VW, { on: true, doc: null, T: [], sh: null, pg: null, files: null, kl: KL(state.klasse).id, zoom: 'seite', tab: 'alt', st: 'wahl', sel: null, design: '', fit: null, ep: null, fert: false }); let r = $('#vw'); if (r) r.remove(); r = document.createElement('div'); r.id = 'vw'; r.className = 'vw'; r.setAttribute('role', 'dialog'); r.setAttribute('aria-modal', 'true'); r.setAttribute('aria-label', 'Vorhandenes Blatt verwandeln'); r.tabIndex = -1; document.body.append(r); document.body.classList.add('vw-on');
   r.addEventListener('click', vwClick); document.addEventListener('keydown', vwKey, true); r.addEventListener('change', vwChange); r.addEventListener('pointerover', vwHover); r.addEventListener('pointerleave', () => vwLink(null)); if (files && files.length) vwStart(files); else vwWahl();
 }
 function vwClose(quiet) { if (!VW.on) return; VW.on = false; VW.run++; ocrRun++; const r = $('#vw'); document.body.classList.remove('vw-on'); removeEventListener('resize', vwMass); document.removeEventListener('keydown', vwKey, true); if (!r) return; if (quiet || vwRuhig()) { r.remove(); return; } r.classList.add('raus'); setTimeout(() => r.remove(), 240); }
@@ -20214,15 +20230,28 @@ function vwReiter() {
   document.querySelectorAll('#vw-alt .vw-pg').forEach(pg => { const w = pg.offsetWidth, h = pg.offsetHeight, frei = vwQ('#vw-alt').clientWidth - pg.offsetLeft - w > 104; let y0 = -99; pg.classList.toggle('vw-frei', frei); [...pg.querySelectorAll('.vw-tb')].sort((a, b) => a.dataset.y - b.dataset.y).forEach(l => { let y = l.dataset.y * h; if (frei) { y = Math.max(y, y0 + 25); y0 = y; l.style.left = w + 'px'; l.style.right = 'auto'; } else { l.style.left = 'auto'; l.style.right = Math.max(0, (1 - l.dataset.r) * w) + 'px'; } l.style.top = y + 'px'; }); });
 }
 // Das neue Blatt setzen, ohne die Vorschau der App anzufassen
-function vwSatz(sh) {
-  const K = { sheet: state.sheet, out: state.out, fassung: state.fassung, grp: state.grp, lvl: state.lvl, gapEdit: state.gapEdit, book: state.bookPages }, G0 = { ZL_MAP, SPLIT_MATS, AVAIL, GAP, LAY }; let out = [], ZM = {}, L = null;
-  try { Object.assign(state, { sheet: sh, out: 'blatt', fassung: 'schueler', grp: 'all', lvl: 'all', gapEdit: null }); out = layout(); ZM = ZL_MAP; L = LAY; } finally { Object.assign(state, { sheet: K.sheet, out: K.out, fassung: K.fassung, grp: K.grp, lvl: K.lvl, gapEdit: K.gapEdit, bookPages: K.book }); ZL_MAP = G0.ZL_MAP; SPLIT_MATS = G0.SPLIT_MATS; AVAIL = G0.AVAIL; GAP = G0.GAP; LAY = G0.LAY; setAccent($('#measure'), state.sheet.meta); } return { out, ZM, L };
+function vwMit(sh, f) {
+  const K = { sheet: state.sheet, out: state.out, fassung: state.fassung, grp: state.grp, lvl: state.lvl, gapEdit: state.gapEdit, book: state.bookPages }, G0 = { ZL_MAP, SPLIT_MATS, AVAIL, GAP, LAY };
+  try { Object.assign(state, { sheet: sh, out: 'blatt', fassung: 'schueler', grp: 'all', lvl: 'all', gapEdit: null }); return f(); } finally { Object.assign(state, { sheet: K.sheet, out: K.out, fassung: K.fassung, grp: K.grp, lvl: K.lvl, gapEdit: K.gapEdit, bookPages: K.book }); ZL_MAP = G0.ZL_MAP; SPLIT_MATS = G0.SPLIT_MATS; AVAIL = G0.AVAIL; GAP = G0.GAP; LAY = G0.LAY; setAccent($('#measure'), state.sheet.meta); }
 }
+const vwSatz = sh => vwMit(sh, () => { const out = layout(); return { out, ZM: ZL_MAP, L: LAY }; });
 function vwBauen() {
-  const sh = vwBau(VW.doc, VW.T, VW.kl); if (VW.design) sh.meta.design = VW.design; let S = vwSatz(sh); const z = vwZeilen2(sh, VW.T, S.ZM); if (z.zr.length) { sh.zrefs = z.zr; S = vwSatz(sh); } VW.sh = sh; VW.pg = S.out.map(o => o.pg); VW.ZM = S.ZM; VW.LAY = S.L; VW.zst = z.stat;
+  const neu = () => { const sh = vwBau(VW.doc, VW.T, VW.kl); if (VW.design) sh.meta.design = VW.design; return sh; }, setz = sh => { let S = vwSatz(sh); const z = vwZeilen2(sh, VW.T, S.ZM); if (z.zr.length) { sh.zrefs = z.zr; S = vwSatz(sh); } return { sh, S, z }; };
+  let R = setz(neu()); VW.ep = null; const n = R.S.out.length, alt = VW.doc.pages.length;
+  // Eine Seite mehr als das alte Blatt oder nur ein Rest auf der letzten: Unauffällige Stufen des Einpassens gehen von selbst, spürbare erst auf Wunsch
+  if (n > 1 && (n > alt || fitRest(R.S.L) >= 0)) { const p = vwMit(R.sh, () => { LAY = R.S.L; return fitPlan(); }); if (p) { VW.ep = { n: n - 1, an: false, was: '' };
+    if (VW.fit != null ? VW.fit : n > alt && p.lv <= 4) for (let lv = p.lv; lv <= FIT_STEPS.length; lv++) { const sh = neu(), a = { meta: clone(sh.meta), blocks: clone(sh.blocks) }, c = vwMit(sh, () => fitFill(fitMake(lv), n)); sh.meta = c.meta; sh.blocks = c.blocks; const was = vwMit(sh, () => fitText(a, c)), Q = setz(sh); if (Q.S.out.length < n) { R = Q; VW.ep = { n: n - 1, an: true, was }; break; } } } }
+  VW.sh = R.sh; VW.pg = R.S.out.map(o => o.pg); VW.ZM = R.S.ZM; VW.LAY = R.S.L; VW.zst = R.z.stat;
+}
+// Gesetzt wird erst, wenn die Schriften da sind: Mit einer Ersatzschrift brechen Zeilen und Seiten anders um
+const vwSchrift = () => { const F = FONT_SPECS.concat(DESIGN_FONTS[designOf(VW.sh.meta)] || []); let da = true; try { da = !document.fonts || F.every(f => document.fonts.check(f)); } catch {} return da ? null : Promise.race([Promise.all(F.map(f => document.fonts.load(f))), wait(3000)]).catch(() => {}); };
+// Nachsehen, ob wirklich alles über der Fußzeile endet; wenn nicht, noch einmal setzen
+const vwUeber = () => [...document.querySelectorAll('#vw-neu .page')].some((p, i) => { const f = p.querySelector('.pg-foot'), b = p.querySelector('.pg-body'), l = b && b.lastElementChild; return f && l && VW.LAY && VW.LAY.pages[i] && VW.LAY.pages[i].used <= VW.LAY.avail && l.getBoundingClientRect().bottom > f.getBoundingClientRect().top + 1; });
+async function vwNachsehen(run) {
+  const w = vwSchrift(); if (w) await w; await Promise.race([Promise.all([...document.querySelectorAll('#vw-neu img')].map(i => (i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })))), wait(3000)]); if (run !== VW.run || !VW.on || VW.st !== 'fertig' || vwQ('#vw-pop')) return; if (w || vwUeber()) { await vwZeig(false); vwFuss(); }
 }
 async function vwZeig(show) {
-  const run = VW.run; vwBauen(); loadDesignFonts(designOf(VW.sh.meta)); const r = $('#vw'), ne = vwQ('#vw-neu'), vor = new Map(); if (!show) ne.querySelectorAll('[data-bid]').forEach(n => { if (!vor.has(n.dataset.bid)) vor.set(n.dataset.bid, n.getBoundingClientRect()); }); const top = ne.scrollTop;
+  const run = VW.run; vwBauen(); { const w = show && vwSchrift(); if (w) { await w; if (run !== VW.run || !VW.on) return; vwBauen(); } } loadDesignFonts(designOf(VW.sh.meta)); const r = $('#vw'), ne = vwQ('#vw-neu'), vor = new Map(); if (!show) ne.querySelectorAll('[data-bid]').forEach(n => { if (!vor.has(n.dataset.bid)) vor.set(n.dataset.bid, n.getBoundingClientRect()); }); const top = ne.scrollTop;
   ne.innerHTML = ''; VW.pg.forEach(p => { const n = document.createElement('div'); n.className = 'vw-np'; n.append(p); ne.append(n); }); vwMass(); vwFuss(); vwFrag();
   if (!show) { ne.scrollTop = top; vwRegionen(true); if (!vwRuhig()) { const seen = new Set(); ne.querySelectorAll('[data-bid]').forEach(n => { const b = n.dataset.bid; if (seen.has(b)) return; seen.add(b); const a = vor.get(b), c = n.getBoundingClientRect(); if (!a) { n.animate([{ opacity: 0, transform: 'scale(.96)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.22,1,.36,1)' }); return; } const dy = (a.top - c.top) / VW.s, dx = (a.left - c.left) / VW.s; if (Math.abs(dx) + Math.abs(dy) > 1.5) n.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.22,1,.36,1)' }); }); } return; }
   if (vwRuhig()) { vwRegionen(true); vwFertig(); return; }
@@ -20248,7 +20277,7 @@ async function vwFlug(run) {
   }); await Promise.all(jobs); if (ab()) return; Z.forEach(n => n.classList.remove('vw-zu')); if (eng) { VW.tab = 'neu'; r.dataset.tab = 'neu'; vwTabs(); } vwFertig();
 }
 function vwFertig() {
-  VW.st = 'fertig'; const r = $('#vw'); r.dataset.st = 'fertig'; document.querySelectorAll('#vw-alt .vw-strahl').forEach(n => n.remove()); document.querySelectorAll('#vw .weggeflogen').forEach(n => n.classList.remove('weggeflogen')); if (vwEng() && VW.tab !== 'neu') { VW.tab = 'neu'; r.dataset.tab = 'neu'; vwTabs(); } r.classList.add('glanz'); setTimeout(() => { const x = $('#vw'); if (x) x.classList.remove('glanz'); }, 1700); vwFuss(true); vwFrag(); const b = vwQ('[data-vw="ok"]'); if (b) b.focus({ preventScroll: true });
+  VW.st = 'fertig'; const r = $('#vw'); r.dataset.st = 'fertig'; document.querySelectorAll('#vw-alt .vw-strahl').forEach(n => n.remove()); document.querySelectorAll('#vw .weggeflogen').forEach(n => n.classList.remove('weggeflogen')); if (vwEng() && VW.tab !== 'neu') { VW.tab = 'neu'; r.dataset.tab = 'neu'; vwTabs(); } r.classList.add('glanz'); setTimeout(() => { const x = $('#vw'); if (x) x.classList.remove('glanz'); }, 1700); vwFuss(true); vwFrag(); const b = vwQ('[data-vw="ok"]'); if (b) b.focus({ preventScroll: true }); vwNachsehen(VW.run);
 }
 
 /* ---------- Fußleiste: was erkannt wurde, Klasse, Übernehmen ---------- */
@@ -20266,7 +20295,7 @@ function vwHinweise() {
 }
 function vwFuss(neu) {
   const f = vwQ('.vw-f'); if (!f || VW.st !== 'fertig') return; const cur = state.sheet, dazu = cur && !cur.example && (cur.blocks || []).some(b => String(b.text || (b.items || []).map(x => x.text).join('')).trim()), kl = KL(VW.kl), fach = KLASSEN.filter(k => k.fach === kl.fach || k.id === VW.kl || KLASSEN.length < 7);
-  f.innerHTML = `<div class="vw-cs${neu ? ' neu' : ''}">${vwHinweise().map(([k, t, tip], i) => `<button type="button" class="vw-c hin" data-vw="hin" data-k="${k}"${tip ? ` title="${esc(tip)}"` : ''} style="--i:${i}">${esc(t)}</button>`).join('')}${vwZaehl().map(([a, t, tip], i) => `<span class="vw-c" style="--c:${VW_ART[a].c};--i:${i + 2}"${tip ? ` title="${esc(tip)}"` : ''}><i></i>${esc(t)}</span>`).join('')}</div>
+  f.innerHTML = `<div class="vw-cs${neu ? ' neu' : ''}">${VW.ep ? `<button type="button" class="vw-c ein${VW.ep.an ? ' an' : ''}" data-vw="ein" aria-pressed="${VW.ep.an}" title="${esc(VW.ep.an ? `${VW.ep.was}. Klick: wieder normal setzen` : 'Setzt das Blatt etwas enger, damit die letzte Seite wegfällt')}" style="--i:0">${VW.ep.an ? vwIc('check') : ''}Auf ${pagesWord(VW.ep.n)} ${VW.ep.an ? 'eingepasst' : 'einpassen'}</button>` : ''}${vwHinweise().map(([k, t, tip], i) => `<button type="button" class="vw-c hin" data-vw="hin" data-k="${k}"${tip ? ` title="${esc(tip)}"` : ''} style="--i:${i}">${esc(t)}</button>`).join('')}${vwZaehl().map(([a, t, tip], i) => `<span class="vw-c" style="--c:${VW_ART[a].c};--i:${i + 2}"${tip ? ` title="${esc(tip)}"` : ''}><i></i>${esc(t)}</span>`).join('')}</div>
     <div class="vw-ok"><label class="vw-kl"><span>Klasse</span><select id="vw-kls" aria-label="Klasse">${(fach.length ? fach : KLASSEN).map(k => `<option value="${esc(k.id)}"${k.id === VW.kl ? ' selected' : ''}>${esc(k.label)}</option>`).join('')}</select></label>${dazu ? `<button type="button" class="btn" data-vw="dazu" title="Kommt als weiteres Arbeitsblatt in „${esc(stTitle(cur))}“">Zur offenen Stunde</button>` : ''}<button type="button" class="btn primary vw-go" data-vw="ok">${vwIc('check')}Übernehmen</button></div>`;
   const ds = vwQ('#vw-ds'); if (ds) { const E = Object.entries(DESIGNS).filter(([, x]) => !!x.gs === (KL(VW.kl).stufe === 'gs') || !x.gs && !x.more); const c = designOf(VW.sh.meta); ds.innerHTML = `<label class="vw-dsl">Design <select id="vw-dss" aria-label="Design">${E.map(([k, x]) => `<option value="${k}"${k === c ? ' selected' : ''}>${esc(x.label)}</option>`).join('')}</select></label>`; }
   const hr = vwQ('#vw-hr'); if (hr) hr.innerHTML = `${VW.files && VW.files.art === 'foto' ? `<label class="btn ghost vw-mehr" title="Weitere Seite dazunehmen"><input type="file" id="vw-add" accept="image/*" multiple hidden>${vwIc('plus')}<span>Seite</span></label><button type="button" class="btn ghost" data-vw="dreh" title="Foto um 90° drehen und neu lesen" aria-label="Foto drehen">${vwIc('dreh')}<span>Drehen</span></button>` : ''}<button type="button" class="btn ghost" data-vw="neu" title="Andere Datei wählen" aria-label="Andere Datei wählen">${vwIc('datei')}<span>Andere Datei</span></button><button type="button" class="btn ghost vw-zb" data-vw="zoom" title="${VW.zoom === 'breit' ? 'Ganze Seite zeigen' : 'Größer zeigen'}">${vwIc(VW.zoom === 'breit' ? 'seite' : 'breit')}<span>${VW.zoom === 'breit' ? 'Ganze Seite' : 'Größer'}</span></button>`;
@@ -20323,6 +20352,7 @@ async function vwClick(e) {
   else if (k === 'verb') { const t = VW.sel, i = VW.T.indexOf(t), v = VW.T.slice(0, i).reverse().find(x => x.art !== 'weg' && x.art !== 'kopf'); if (v) { vwMerk(); t.els.forEach(z => { if (z.rolle === 'titel') delete z.rolle; }); v.els.push(...t.els); v.conf = 1; VW.T = VW.T.filter(x => x !== t); vwNeuBau('Verbunden'); } }
   else if (k === 'als-kopf') { const t = VW.sel, h = VW.T.find(x => x.art === 'kopf'); vwMerk(); const f = t.els.find(z => z.t === 'p'); if (f && h) { delete f.rolle; const alt = h.els.filter(z => z.id !== h.sub); h.els = [f, ...h.els.filter(z => z.id === h.sub)]; h.tiEl = f.id; h.nrEl = null; h.conf = 1; t.els = t.els.filter(z => z !== f); if (alt.length) VW.T.splice(VW.T.indexOf(h) + 1, 0, vwNeu('ueber', alt, { conf: 1 })); if (!t.els.length) VW.T = VW.T.filter(x => x !== t); vwNeuBau('Neuer Titel gesetzt'); } }
   else if (k === 'teilen') vwTeilen(VW.sel); else if (k === 'cut') vwCutAt(+a.dataset.i); else if (k === 'wort') vwWortOk(+a.dataset.i); else if (k === 'dreh') vwDreh(); else if (k === 'ok') vwTake(false); else if (k === 'dazu') vwTake(true);
+  else if (k === 'ein') { VW.fit = !(VW.ep && VW.ep.an); vwPopZu(); vwZeig(false).then(() => { vwFuss(); const e = VW.ep; toast(e && e.an ? `Passt jetzt auf ${pagesWord(e.n)}. ${e.was}` : 'Wieder normal gesetzt.'); }); }
   else if (k === 'hin') { const w = a.dataset.k; if (w === 'uns') { const t = VW.T.find(x => x.conf < .65 && !x.ok && x.art !== 'weg'), r = t && (vwEng() ? vwQ(`#vw-neu [data-bid="${t.bid}"]`) : vwQ(`.vw-rg[data-t="${t.id}"]`)); if (r) { r.scrollIntoView({ block: 'center' }); vwTeilPop(t, r); } } else if (w === 'wort') { if (vwEng()) { VW.tab = 'neu'; $('#vw').dataset.tab = 'neu'; vwTabs(); } vwWortPop(0); } else { const z = w === 'zeil' && VW.zst.off[0], n = z && vwQ(`#vw-neu [data-bid="${z[1]}"]`); if (n) { if (vwEng()) { VW.tab = 'neu'; $('#vw').dataset.tab = 'neu'; vwTabs(); } n.scrollIntoView({ block: 'center', behavior: 'smooth' }); n.classList.add('lk'); setTimeout(() => n.classList.remove('lk'), 2600); } if (a.title) toast(a.title); } }
 }
 function vwKey(e) { // hört am Dokument, damit Esc und Strg+Z auch ohne Fokus im Fenster gehen

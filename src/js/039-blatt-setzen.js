@@ -140,7 +140,7 @@ function buildBlock(b, ctx) {
     case 'chat': return { type: 'chat', el: put(chatHTML(b, ctx.mt && ctx.mt[b.id])) };
     case 'image': {
       if (Array.isArray(b.lb)) return { type: 'image', el: put(lbHTML(b, ctx)) };
-      const img = bubOn(b) ? bubStage(b) : b.src ? `<img src="${esc(b.src)}" alt="" style="width:${b.width || 80}%">` : '<div class="img-empty">Bild hinzufügen</div>';
+      const img = bubOn(b) ? bubStage(b) : b.src ? `<img src="${esc(b.src)}" alt=""${imgWH(b)} style="width:${b.width || 80}%">` : '<div class="img-empty">Bild hinzufügen</div>';
       const tag = ctx.mt && ctx.mt[b.id];
       if (tag) return { type: 'image', el: put(`<div class="blk blk-img lab"><div class="mat-head"><span class="mat-no">${designOf(meta) === 'akte' ? 'Anlage ' : ''}${tag}</span><span class="mat-title" data-ib="caption">${inlineHTML(b.caption) || '&nbsp;'}</span></div><div class="img-c">${img}</div>${b.source ? `<div class="img-src" data-ib="source">${inlineHTML(b.source)}</div>` : ''}</div>`) };
       return { type: 'image', el: put(`<div class="blk blk-img">${img}${b.caption ? `<div class="img-cap" data-ib="caption">${inlineHTML(b.caption)}</div>` : ''}${b.source ? `<div class="img-src" data-ib="source">${inlineHTML(b.source)}</div>` : ''}</div>`) };
@@ -552,6 +552,12 @@ document.addEventListener('pointerdown', e => {
 }, true);
 
 let fontsOK = false;
+// Mit Breite und Höhe im Bild steht sein Platz fest, bevor es geladen ist; sonst würde es beim Setzen mit Höhe null gezählt
+const IMG_WH = new Map(); // Maße älterer Bilder, bei denen sie nicht gespeichert sind: einmal nachsehen, dann neu setzen
+function imgWH(b) {
+  let w = +b.w, h = +b.h; if (!(w > 0 && h > 0)) { const m = IMG_WH.get(b.src); if (m) [w, h] = m; else if (!IMG_WH.has(b.src)) { IMG_WH.set(b.src, null); loadImg(b.src).then(i => { if (!i.naturalWidth) return; IMG_WH.set(b.src, [i.naturalWidth, i.naturalHeight]); scheduleRender(40); }).catch(() => {}); } }
+  return w > 0 && h > 0 ? ` width="${Math.round(w)}" height="${Math.round(h)}"` : '';
+}
 function layout() {
   const sh = state.sheet, meta = sh.meta; const v = sheetView();
   const buch = meta.paper === 'buch'; const a5 = meta.paper === 'a5x2' || buch; const q = meta.paper === 'a4q'; AVAIL = (GEO[a5 ? 'a5' : q ? 'a4q' : 'a4'].avail - (BOT_GAP[a5 ? 'a5' : 'a4'][meta.botGap] ?? BOT_GAP[a5 ? 'a5' : 'a4'][''])) * MMPX;

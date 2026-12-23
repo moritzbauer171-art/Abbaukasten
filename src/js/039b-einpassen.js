@@ -28,7 +28,7 @@ const FIT_STEPS = [
   m => { if (blkGapMM(m) <= 2.5) return false; m.blkGap = 'e'; return true; },
   (m, B) => fitFont(B), (m, B) => fitImg(B, .88), (m, B) => fitSpace(B, .88), (m, B) => fitFont(B), (m, B) => fitImg(B, .85),
   (m, B) => { let any = false; if (!isGS()) B.forEach(b => { if (b.type === 'material' && matFmt(b).lh !== 'eng') { b.fmt = { ...(b.fmt || {}), lh: matFmt(b).lh === 'weit' ? 'normal' : 'eng' }; any = true; } }); return any; },
-  (m, B) => fitSpace(B, .85), (m, B) => fitFont(B)
+  (m, B) => fitImg(B, .82), (m, B) => fitSpace(B, .85), (m, B) => fitFont(B), (m, B) => fitImg(B, .75)
 ];
 const fitMake = lv => { const sh = state.sheet, c = { ...sh, meta: clone(sh.meta), blocks: clone(sh.blocks), zrefs: clone(sh.zrefs || []) }; for (let i = 0; i < lv; i++) FIT_STEPS[i](c.meta, c.blocks); return c; };
 // Ein Blatt probeweise setzen, ohne die Vorschau anzufassen
@@ -44,6 +44,12 @@ function fitPlan() {
   let lo = 0, hi = FIT_STEPS.length; if (!ok(hi)) return null;
   while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (ok(mid)) hi = mid; else lo = mid; }
   return { lv: hi, pages: n - 1 };
+}
+// Bilder wieder so groß machen, wie der gewonnene Platz es zulässt (4 mm Luft bleiben)
+function fitFill(c, n) {
+  const I = c.blocks.map((b, i) => { const o = state.sheet.blocks[i]; return b.type === 'image' && o && +b.width < (+o.width || 80) ? { b, a: +b.width, z: +o.width || 80 } : null; }).filter(Boolean); if (!I.length) return c;
+  const auf = q => I.forEach(x => { x.b.width = Math.round(x.a + (x.z - x.a) * q); }); let lo = 0, hi = 1;
+  for (let k = 0; k < 4; k++) { const q = (lo + hi) / 2; auf(q); const L = fitProbe(c); if (L && L.pages.length < n && L.pages.every(p => p.used <= L.avail - 4 * MMPX)) lo = q; else hi = q; } auf(lo); return c;
 }
 // Was sich ändert, in einem Satz
 function fitText(a, b) {
@@ -62,7 +68,7 @@ function fitGo() {
   if (state.out !== 'blatt') return; if (IB.el) ibClose(true); histCommit(); clearTimeout(renderTimer); IB.flush = false; renderPreview();
   if (!LAY) return; if (LAY.pages.length < 2) { toast('Das Blatt steht schon auf einer Seite.'); return; }
   const p = fitPlan(); if (!p) { toast(`Auch eng gesetzt bleiben es ${pagesWord(LAY.pages.length)}. Hier hilft nur kürzen.`); return; }
-  const a = { meta: clone(state.sheet.meta), blocks: clone(state.sheet.blocks) }, c = fitMake(p.lv); state.sheet.meta = c.meta; state.sheet.blocks = c.blocks; const what = fitText(a, c);
+  const a = { meta: clone(state.sheet.meta), blocks: clone(state.sheet.blocks) }, c = fitFill(fitMake(p.lv), LAY.pages.length); state.sheet.meta = c.meta; state.sheet.blocks = c.blocks; const what = fitText(a, c);
   changed(true); clearTimeout(renderTimer); renderPreview(); toast(`Passt jetzt auf ${pagesWord(p.pages)}. ${what}`, 'Rückgängig', histUndo);
 }
 // Nach dem Setzen: freien Platz zeigen und in einer ruhigen Sekunde prüfen, ob sich ein Rest einpassen lässt

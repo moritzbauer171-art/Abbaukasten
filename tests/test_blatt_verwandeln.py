@@ -10,7 +10,7 @@ LESEN = """async ([b, n, t]) => { const u = Uint8Array.from(atob(b), c => c.char
   const T = V.erk(d), k = V.kl(d), sh = V.bau(d, T, k.id); return { kl: k.id, art: T.map(t => t.art).filter(a => a !== 'weg'), meta: sh.meta, B: sh.blocks, weg: T.filter(t => t.art === 'weg').flatMap(t => t.els.map(e => e.txt || '')), n: d.pages.length }; }"""
 
 def lesen(pg, name):
-    r = pg.evaluate(LESEN, [base64.b64encode((BL / name).read_bytes()).decode(), name, 'image/jpeg' if name.endswith('jpg') else ''])
+    r = pg.evaluate(LESEN, [base64.b64encode((BL / name).read_bytes()).decode(), name, 'image/jpeg' if name.endswith('jpg') else 'image/png' if name.endswith('png') else ''])
     if r.get('err') == 'NETZ': pytest.skip('Leseprogramm nicht erreichbar')
     assert not r.get('err'), r; return r
 def erste(r, typ, k=0): return [b for b in r['B'] if b['type'] == typ][k]
@@ -107,3 +107,22 @@ def test_foto(lw):
     pg.evaluate("() => { const e = __VW.S().T.find(t => t.art === 'material').els.find(x => /Beiträge/.test(x.txt)); e.q.push({ w: 'Redaktion,', c: 20, box: { x: e.box.x, y: e.box.y, w: 60, h: 12 } }); }"); pg.select_option('#vw-kls', 'k10'); pg.wait_for_timeout(500)
     pg.click('[data-k="wort"]'); pg.wait_for_selector('#vw-wi'); n = pg.evaluate("__VW.S().wq.length"); pg.fill('#vw-wi', 'Zeitung,') if n == 1 else None; pg.keyboard.press('Enter'); pg.wait_for_timeout(700)
     if n == 1: assert 'Zeitung,' in pg.evaluate("__VW.S().sh.blocks.find(b => b.type === 'material').text") and not pg.locator('[data-k="wort"]').count()
+
+ENDE = "() => [...document.querySelectorAll('#vw-neu .page')].map(p => Math.round(p.querySelector('.pg-foot').getBoundingClientRect().top - p.querySelector('.pg-body').lastElementChild.getBoundingClientRect().bottom))"
+def test_seiten_laufen_nicht_ueber_und_einpassen(lw):
+    """Ein Bild zählt beim Setzen sofort mit seiner Höhe; reicht eine Seite nicht, bietet die Fußleiste das Einpassen an."""
+    pg = ruhig(lw, viewport={'width': 412, 'height': 880}); verwandeln(pg, 'schulbuch/b036.pdf'); frei = pg.evaluate(ENDE); assert min(frei) >= 0, frei
+    # Etwas mehr Text, dann passt es nicht mehr auf eine Seite
+    pg.evaluate("w => { const e = __VW.S().T.find(t => t.art === 'material').els.filter(x => x.t === 'p' && !x.rolle && x.runs).pop(); e.runs.push({ ...e.runs[0], sup: 0, t: ' ' + w }); e.raw += ' ' + w; e.txt += ' ' + w; }", 'Der Text geht noch ein kleines Stück weiter als gedacht. ' * 24); pg.select_option('#vw-kls', 'k10'); pg.wait_for_timeout(900); frei = pg.evaluate(ENDE); assert min(frei) >= 0, frei
+    assert pg.evaluate("[...document.querySelectorAll('#vw-neu .blk-img img')].every(i => +i.getAttribute('width') > 0 && +i.getAttribute('height') > 0)")
+    b = pg.locator('[data-vw="ein"]'); n = len(frei); assert b.count() == 1, pg.inner_text('.vw-cs')
+    if b.get_attribute('aria-pressed') == 'false':
+        assert n == 2 and b.inner_text() == 'Auf 1 Seite einpassen'; b.click(); pg.wait_for_timeout(900)
+    frei = pg.evaluate(ENDE); assert len(frei) == 1 and frei[0] >= 0 and b.inner_text() == 'Auf 1 Seite eingepasst', frei
+    b.click(); pg.wait_for_timeout(900); frei = pg.evaluate(ENDE); assert len(frei) == 2 and min(frei) >= 0 and b.get_attribute('aria-pressed') == 'false'
+
+def test_bild_ohne_gespeicherte_masse(lw):
+    """Ältere Bilder ohne Maße: einmal nachsehen, dann steht die Höhe fest."""
+    pg = lw.open(); lw.new_lesson(pg); src = pg.evaluate("() => { const c = document.createElement('canvas'); c.width = 400; c.height = 700; c.getContext('2d').fillRect(0, 0, 400, 700); return c.toDataURL('image/jpeg'); }")
+    lw.setup(pg, [{'id': 'b1', 'type': 'image', 'src': src, 'w': 0, 'h': 0, 'width': 70, 'caption': 'Hochformat'}, {'id': 't1', 'type': 'tasks', 'title': '', 'items': [{'text': f'Beschreiben Sie Teil {j} des Bildes genau.'} for j in range(9)]}])
+    assert pg.locator('#pages .blk-img img').first.get_attribute('height') == '700' and pg.evaluate("document.querySelectorAll('#pages .page').length") == 2
