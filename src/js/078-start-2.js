@@ -129,12 +129,6 @@ function boot() {
     const i = +h.dataset.i; const w = tbWidths(b); const cum = w.slice(0, i + 1).reduce((a, x) => a + x, 0);
     cwSet(b, i, cum + (e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -1 : 1) * (e.shiftKey ? 5 : 1)); cwPaint(card, b); changed(false);
   });
-  let olDrag = null; const olClr = () => document.querySelectorAll('#editor .ol-b,#editor .ol-a').forEach(n => n.classList.remove('ol-b', 'ol-a'));
-  edEl.addEventListener('dragstart', e => { const c = e.target.closest && e.target.closest('.ol-c[draggable="true"]'); if (!c) return; olDrag = c.dataset.ob; try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', c.textContent); } catch {} setTimeout(() => c.classList.add('dragging'), 0); });
-  const olT = e => { const c = e.target.closest && e.target.closest('.ol-c[draggable="true"]'); if (!c || c.dataset.ob === olDrag) return null; const r = c.getBoundingClientRect(); return { c, before: e.clientX < r.left + r.width / 2 }; };
-  edEl.addEventListener('dragover', e => { if (!olDrag) return; const t = olT(e); olClr(); if (!t) return; e.preventDefault(); t.c.classList.add(t.before ? 'ol-b' : 'ol-a'); });
-  edEl.addEventListener('drop', e => { if (!olDrag) return; const t = olT(e); const id = olDrag; olDrag = null; olClr(); if (!t) return; e.preventDefault(); edDrop(id, t.c.dataset.ob, t.before); });
-  edEl.addEventListener('dragend', () => { olDrag = null; olClr(); document.querySelectorAll('#editor .ol-c.dragging').forEach(n => n.classList.remove('dragging')); });
   edEl.addEventListener('dragstart', e => {
     const h = e.target.closest && e.target.closest('.card-h[draggable="true"]'); if (!h) return;
     const c = h.closest('.card'); edDrag = c.dataset.bid;

@@ -14,6 +14,7 @@ function cmdItems() {
   if (state.out === 'blatt' && LAY && LAY.pages.length > 1) C('Befehle', `Auf ${pagesWord(LAY.pages.length - 1)} einpassen`, () => fitGo(), '', 'platz seite kleiner verkleinern passen');
   C('Befehle', 'In den Materialien suchen', () => { if (state.out !== 'blatt') setOut && setOut('blatt'); msrToggle(true); }, 'Strg ⇧ F', 'finden wort');
   if (!isBasis()) C('Befehle', (typeof GLS !== 'undefined' && GLS.on ? 'Vorschläge zum Glossieren ausblenden' : 'Vorschläge zum Glossieren zeigen'), () => glSugSet(!GLS.on), '', 'worterklärung glossar');
+  C('Befehle', state.allOpen ? 'Alle Karten zuklappen' : 'Alle Karten aufklappen', fake(`data-act="${state.allOpen ? 'fold-all' : 'unfold-all'}"`), '', 'einklappen ausklappen bausteine öffnen');
   C('Befehle', 'Weiteres Arbeitsblatt in dieser Stunde', () => abAdd(), '', 'ab neu');
   C('Befehle', 'Rahmenlehrplan', clk('btn-rlp'), '', 'rlp standards');
   if (!isBasis()) { C('Befehle', 'Tafel öffnen', clk('btn-tafel'), '', 'whiteboard stift'); C('Befehle', 'Lehrerzimmer', clk('btn-forum'), '', 'forum kollegium'); }
@@ -39,6 +40,7 @@ function cmdList() {
     const sc = x => { const l = bkNorm(x.label); return W.reduce((n, w) => n + (l.startsWith(w) ? 0 : l.includes(w) ? 1 : 2), 0) + (x.g.startsWith('Baustein') ? .5 : 0); };
     L = L.map((x, i) => [sc(x), i, x]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(z => z[2]); }
   else L = L.filter(x => !x.g.startsWith('Baustein') || /Material|Aufgaben/.test(x.g)).slice(0, 40);
+  if (W.length && CMD.q.trim().length > 2 && state.sheet.blocks.some(b => b.type === 'material')) { const w = CMD.q.trim(); L = [...L, { g: 'Auf dem Blatt', label: `„${w}“ in den Materialien suchen`, k: '', run: () => { if (state.out !== 'blatt') setOut('blatt'); msrToggle(true); const f = document.getElementById('msr-q'); if (f) { f.value = w; f.dispatchEvent(new Event('input', { bubbles: true })); } } }]; }
   CMD.L = L.slice(0, 60); CMD.i = Math.min(CMD.i, Math.max(0, CMD.L.length - 1));
   let g = '', h = '';
   CMD.L.forEach((x, i) => { if (x.g !== g) { g = x.g; h += `<div class="cmd-g">${esc(g)}</div>`; } h += `<button type="button" class="cmd-it${i === CMD.i ? ' on' : ''}" data-ci="${i}" role="option" aria-selected="${i === CMD.i}"><span>${esc(x.label)}</span>${x.k ? `<small>${esc(x.k)}</small>` : ''}</button>`; });

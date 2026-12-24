@@ -77,7 +77,7 @@ function ibOpen(bid, k, at) {
   const mat = ibm === 'mat', poem = mat && b.form === 'gedicht'; const v = String(ibGet(b, k) ?? ''), rich = mat || ibm === 'full' || !!cell, mode = mat || ibm === 'eh' ? 'inline' : cell ? 'line' : 'full';
   const e = document.createElement('div'); e.className = 'ib-ed' + (rich ? ' rtx rtx-' + mode : '') + (mat ? ' ib-mat' : '') + (cell ? ' ib-cell' : '') + (v.trim() ? '' : ' is-empty');
   e.setAttribute('role', 'textbox'); e.setAttribute('spellcheck', 'true'); e.dataset.k = k;
-  const task = /^items\.\d+\.text$/.test(k);
+  const task = /^items\.\d+\.text$/.test(k); if (task) tkAuf(bid, +k.split('.')[1]);
   e.dataset.ph = task ? 'Aufgabe schreiben · Enter = nächste Aufgabe' : IB_PH[k] || (/^glossary\./.test(k) ? 'Erklärung' : 'Text'); if (cell) e.dataset.ph = cell.kind === 'cols' ? 'Kopf ' + (cell.c + 1) : cell.kind === 'eh' ? 'Erwartung' : ''; if (mat) e.dataset.ph = poem ? 'Gedicht schreiben oder einfügen' : 'Text schreiben oder einfügen';
   e.setAttribute('aria-label', cell ? (cell.kind === 'cols' ? `Spaltenkopf ${cell.c + 1}` : `${cell.kind === 'eh' ? 'Erwartung ' : ''}Zeile ${cell.r + 1}, Spalte ${cell.c + 1}`) : task ? 'Aufgabe auf dem Blatt bearbeiten' : e.dataset.ph + ' auf dem Blatt bearbeiten');
   if (rich) { e.setAttribute('contenteditable', 'true'); e.setAttribute('aria-multiline', 'true'); e.dataset.rt = mode; if (mat && !poem) e.dataset.hd = '1'; e.innerHTML = richHTML(v, mode, mat && !poem); }
@@ -178,6 +178,7 @@ function taskSplit(raw) {
 const taskField = el => { const m = el && el.dataset && /^items\.(\d+)\.text$/.exec(el.dataset.k || ''); if (!m) return null; const c = el.closest('[data-bid]'), b = c && target(c.dataset.bid); return b && b.type === 'tasks' && b.items[+m[1]] ? { b, i: +m[1], it: b.items[+m[1]], page: el === IB.el } : null; };
 // Nach einer Änderung an der Aufgabenliste neu aufbauen und Aufgabe i öffnen (auf dem Blatt oder in der Karte)
 function taskGo(t, i, fresh) {
+  (state.taskAct = state.taskAct || {})[t.b.id] = i;
   if (t.page) { Object.assign(IB, { el: null, n: null, old: null, fresh: null, dirty: false, pend: false }); changed(true); clearTimeout(renderTimer); renderPreview(); if (ibOpen(t.b.id, `items.${i}.text`) && fresh) IB.fresh = fresh; return; }
   changed(true); const f = $(`#editor [data-bid="${t.b.id}"] [data-k="items.${i}.text"]`); if (f) { f.focus(); rtCaretEnd(f); }
 }

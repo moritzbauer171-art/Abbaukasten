@@ -77,11 +77,13 @@ function dcHTML() {
   return `<div class="pfx dcx"><h4>Didaktischer Blick${H.length ? ` <em>${H.length}</em>` : ''}</h4>${afb}${tm}${H.length ? `<ul>${H.map(h => `<li class="n"><button type="button" data-act="ol-go" data-ob="${h.bid}"${h.bid ? '' : ' disabled'}><i></i><span>${esc(h.t)}</span></button>${h.act ? `<button type="button" class="dc-a" data-act="${h.act[0]}">${h.act[1]}</button>` : ''}<button type="button" class="dc-x" data-act="dc-ok" data-key="${esc(h.key)}" title="Passt so: auf diesem Blatt nicht mehr zeigen" aria-label="Hinweis ausblenden">×</button></li>`).join('')}</ul>` : ''}${off ? `<button type="button" class="link dc-all" data-act="dc-reset">${off === 1 ? 'Ein Hinweis' : off + ' Hinweise'} ausgeblendet · wieder zeigen</button>` : ''}</div>`;
 }
 // Offene Punkte und Hinweise kurz nach dem Tippen oder Setzen auffrischen, ohne die Karten anzufassen
+// Punkt an Karten, bei denen noch etwas Wichtiges fehlt
+function warnSync() { const W = new Set(pruefList().filter(x => x.k === 'w').map(x => x.bid)); document.querySelectorAll('#editor .card[data-bid]').forEach(c => c.classList.toggle('warn', W.has(c.dataset.bid))); }
 function dcSync() {
   clearTimeout(dcSync.t); dcSync.t = setTimeout(() => {
     const pf = document.querySelector('#editor .pfx:not(.dcx)'), swap = (o, h) => { const n = h && el(h); if (o && n) { if (o.outerHTML !== n.outerHTML) o.replaceWith(n); else return o; } else if (o) o.remove(); return n; };
     if (pf && state.area === 'blatt' && !pf.contains(document.activeElement)) { const n = swap(pf, pruefHTML()), dc = document.querySelector('#editor .dcx'); if (!dc || !dc.contains(document.activeElement)) { const d = swap(dc, dcHTML()); if (!dc && d && n) n.after(d); } }
-    const warn = new Set(pruefList().filter(x => x.k === 'w').map(x => x.bid)); document.querySelectorAll('#editor .ol-c').forEach(c => c.classList.toggle('ol-warn', warn.has(c.dataset.ob)));
+    warnSync();
   }, 600);
 }
 

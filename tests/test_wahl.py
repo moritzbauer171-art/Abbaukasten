@@ -11,6 +11,7 @@ def test_wahlaufgabe(lw):
     pg = lw.open(); lw.new_lesson(pg)
     lw.setup(pg, blocks()); pg.evaluate("__S.sel = 'tw'; __RE(); __RP()"); pg.wait_for_timeout(600)
     card = pg.locator('#editor .card[data-bid="tw"]')
+    pg.evaluate("document.querySelector('#editor .card[data-bid=\"tw\"] .more-card .more-b').click()"); pg.wait_for_timeout(200)
     pg.evaluate("(() => { const c = document.querySelector('#editor .card[data-bid=\"tw\"] input[data-k=\"wahl\"]'); c.checked = true; c.dispatchEvent(new Event('change', { bubbles: true })); c.dispatchEvent(new Event('input', { bubbles: true })); })()"); pg.wait_for_timeout(800)
     assert pg.evaluate("__S.sheet.blocks[1].items.map(x => x.wl || '')") == ['b', 's', 'e', '']
     nos = pg.evaluate("[...document.querySelectorAll('#pages .task-no')].map(x => x.textContent.trim())")

@@ -12,7 +12,7 @@ D = "() => [...document.querySelectorAll('#editor .dcx li span')].map(x => x.tex
 def test_verweise_ins_leere_und_zeilen(lw):
     pg = start(lw, [M('m1'), M('m2', 'Anderes'), A('k1', 'Analysieren Sie M1.', 'Vergleichen Sie M1 mit M4.', 'Erläutern Sie M1, Z. 99.')])
     L = pg.evaluate(O); assert 'Aufgabe 2 nennt M4, das gibt es hier nicht.' in L and any(x.startswith('Aufgabe 3 verweist auf Z. 99, M1 hat aber nur') for x in L) and 'M2 kommt in keiner Aufgabe vor.' in L, L
-    assert pg.locator('#editor .ol-c.ol-warn').count() == 1
+    assert pg.locator('#editor .card.warn').count() == 1
     pg.locator('#editor .pfx:not(.dcx) li button', has_text='M2 kommt').click(); pg.wait_for_timeout(300); assert pg.evaluate('__S.sel') == 'm2'
     for text in ['Vergleichen Sie M1 und 2.', 'Vergleichen Sie M1–M2.', 'Vergleichen Sie beide Texte. Nutzen Sie M1.', 'Vergleichen Sie M1 mit dem anderen Text.', 'Lesen Sie im Buch S. 12 M7 und vergleichen Sie mit M1 und M2.']:
         neu(lw, pg, [M('m1'), M('m2', 'Anderes'), A('k1', text)]); assert not [x for x in pg.evaluate(O) if 'kommt in' in x or 'nennt' in x], (text, pg.evaluate(O))

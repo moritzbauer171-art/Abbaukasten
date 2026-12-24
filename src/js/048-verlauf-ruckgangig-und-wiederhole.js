@@ -129,7 +129,7 @@ function edDrop(id, ref, before) {
 function onClick(e) {
   const a = e.target.closest('[data-act]'); if (!a || a.disabled) return;
   if (hist.timer && !/^(toggle|undo|redo|ins-open|ins-close|sub-toggle|fmt-toggle)$/.test(a.dataset.act)) histCommit();
-  const act = a.dataset.act; if (act.startsWith('abx-') || act === 'stz-slot') { abAct(act, a); return; }
+  const act = a.dataset.act; if (act.startsWith('abx-') || act.startsWith('stz-')) { abAct(act, a); return; }
   if (act.startsWith('pp-')) { ppAct(act, a); return; }
   if (act === 'bk-open') { bkOpen(); return; }
   if (act === 'ol-go') { olGo(a.dataset.ob); return; }
@@ -189,7 +189,7 @@ function onClick(e) {
       else if (opening) state.closed.delete(bid); else state.closed.add(bid);
       state.sel = bid; saveClosed();
       document.querySelectorAll('#editor .card[data-bid]').forEach(c => { const zu = state.closed.has(c.dataset.bid); c.classList.toggle('closed', zu); const ch = c.querySelector('.chev'); if (ch) { ch.setAttribute('aria-expanded', String(!zu)); ch.title = zu ? 'Aufklappen' : 'Zuklappen'; } });
-      document.querySelectorAll('#editor .card.sel').forEach(c => c.classList.remove('sel')); card.classList.add('sel'); markSel(); olSync();
+      document.querySelectorAll('#editor .card.sel').forEach(c => c.classList.remove('sel')); card.classList.add('sel'); markSel();
       if (opening) { const r = card.getBoundingClientRect(), er = $('#editor').getBoundingClientRect(); if (r.top < er.top || r.top > er.top + er.height * .6) card.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
       if (opening && state.area === 'extras' && b) { const f = b.type === 'a3' ? a3Fmt(b) : 'exit'; if (state.out !== f) { state.out = f; state.areaOut.extras = f; renderOut(); clearTimeout(renderTimer); renderPreview(); document.querySelectorAll('#editor .xs').forEach(x => { const on = x.classList.contains('xs-' + f); x.classList.toggle('on', on); const e = x.querySelector('.xs-eye'); if (e) e.textContent = on ? 'in der Vorschau' : 'Vorschau ›'; }); } }
       return;
@@ -219,9 +219,10 @@ function onClick(e) {
       const nc = $(`#editor [data-bid="${nb.id}"]`); if (nc) { nc.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); const f = nc.querySelector('input[type=text],textarea,.rtx'); if (f) f.focus({ preventScroll: true }); }
       return;
     }
-    case 'task-add': b.items.push({ text: '', tag: '' }); changed(true); { const f = $(`#editor [data-bid="${bid}"] [data-k="items.${b.items.length - 1}.text"]`); if (f) f.focus(); } return;
-    case 'task-del': { const i = +a.dataset.i; snapshot(); b.items.splice(i, 1); changed(true); toast('Aufgabe entfernt', 'Rückgängig', histUndo); return; }
-    case 'task-up': { const i = +a.dataset.i; if (i > 0) { [b.items[i - 1], b.items[i]] = [b.items[i], b.items[i - 1]]; changed(true); } return; }
+    case 'tk-auf': tkAuf(bid, +a.dataset.i, true); return;
+    case 'task-add': b.items.push({ text: '', tag: '' }); (state.taskAct = state.taskAct || {})[bid] = b.items.length - 1; changed(true); { const f = $(`#editor [data-bid="${bid}"] [data-k="items.${b.items.length - 1}.text"]`); if (f) f.focus(); } return;
+    case 'task-del': { const i = +a.dataset.i; snapshot(); b.items.splice(i, 1); (state.taskAct = state.taskAct || {})[bid] = Math.max(0, Math.min(i, b.items.length - 1)); changed(true); toast('Aufgabe entfernt', 'Rückgängig', histUndo); return; }
+    case 'task-up': { const i = +a.dataset.i; if (i > 0) { [b.items[i - 1], b.items[i]] = [b.items[i], b.items[i - 1]]; (state.taskAct = state.taskAct || {})[bid] = i - 1; changed(true); } return; }
     case 'it-rk': { const it = (b.items || [])[+a.dataset.i]; if (!it) return; snapshot(); if (it.rk) delete it.rk; else it.rk = true; if (rkStyle(state.sheet.meta) === 'abschnitt') rkSort(b); changed(true); renderEditor(); return; }
     case 'par-nb': { const G = parGrp(b); if (!G) return; snapshot(); if (G[0].nb) delete G[0].nb; else G[0].nb = true; changed(true); renderEditor(); return; }
     case 'rk-style': snapshot(); if (a.dataset.v === 'abschnitt') { state.sheet.meta.rkStyle = 'abschnitt'; state.sheet.blocks.forEach(rkSort); } else delete state.sheet.meta.rkStyle; changed(true); renderEditor(); return;

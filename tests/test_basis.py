@@ -59,7 +59,7 @@ def test_basis_nur_blatt_und_praesentation(lw):
 def test_basis_aufgabenkarte_rakete_und_arbeitsform(lw):
     pg = lw.open(init=BASIS); lw.new_lesson(pg); pg.wait_for_timeout(400)
     pg.evaluate("() => { const b = __S.sheet.blocks.find(x => x.type === 'tasks'); b.items = [{ text: 'Beschreiben Sie Olimpia.', soz: 'pa' }]; __RE(); __RP(); }"); pg.wait_for_timeout(500)
-    pg.locator('#editor .ol-c:has-text("Aufgabe")').first.click(); pg.wait_for_timeout(500)
+    pg.locator('#editor .card:has(.task-ed) .card-h').first.click(); pg.wait_for_timeout(500)
     assert vis(pg, '#editor .task-ed-h .tk-rk') == 1
     assert vis(pg, '#editor .tk-meta .soz.arb [data-act="arb"]') >= 8
     assert vis(pg, '#editor .tk-meta [data-act="soz"]') == 5

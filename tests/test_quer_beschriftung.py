@@ -116,7 +116,7 @@ def test_moderationskarten(lw):
     assert pg.locator('#pages .task-hint').inner_text() == H
     assert pg.locator('#pages img.arb[alt="Moderationskarten"]').count() == 1
     # Auswahl im Editor schaltet Piktogramm und Hinweis um
-    pg.locator('#editor [data-act="arb"][data-i="1"][data-v="karten"]').click(); pg.wait_for_timeout(500)
+    pg.click('#editor .tk-z[data-i="1"]'); pg.locator('#editor [data-act="arb"][data-i="1"][data-v="karten"]').click(); pg.wait_for_timeout(500)
     assert pg.locator('#pages .task-hint').count() == 2
     xml = docx(pg, 'karten.docx'); assert xml.count('gut leserlich auf Moderationskarten') == 2
 
@@ -171,7 +171,7 @@ def test_raketenaufgabe(lw):
     pg = lw.open(); lw.new_lesson(pg)
     lw.setup(pg, [{'id': 't1', 'type': 'tasks', 'title': '', 'items': [{'text': 'Beschreiben Sie die Panels.', 'soz': 'ea'}, {'text': 'Entwerfen Sie ein eigenes Panel zu einer Tagebuchstelle.', 'soz': 'ea'}, {'text': 'Vergleichen Sie mit dem Tagebuch.', 'soz': 'pa'}]}])
     pg.evaluate("__RP()"); pg.wait_for_timeout(400)
-    pg.locator('#editor [data-act="it-rk"][data-i="1"]').click(); pg.wait_for_timeout(500)
+    pg.click('#editor .tk-z[data-i="1"]'); pg.locator('#editor [data-act="it-rk"][data-i="1"]').click(); pg.wait_for_timeout(500)
     assert pg.evaluate("__S.sheet.blocks[0].items[1].rk") is True
     # Standard: Rakete statt Nummer, zählt nicht mit
     nos = pg.evaluate("[...document.querySelectorAll('#pages .task-no')].map(x => x.classList.contains('rk') ? 'R' : x.textContent.trim())")

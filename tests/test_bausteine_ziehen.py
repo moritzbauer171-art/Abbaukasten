@@ -76,9 +76,9 @@ def test_klick_und_markieren_bleiben(lw):
     assert pg.evaluate(IDS)[0] == 'm1', pg.evaluate(IDS)
     clean(pg, lw)
 
-def test_gliederung_und_pfeile(lw):
-    pg = start(lw); x, y = grab(pg, '#editor .ol-c[data-ob="i1"]'); _, _, b = mid(pg, '#editor .ol-c[data-ob="q1"]')
-    pg.mouse.move(b['x'] + 8, y, steps=6); pg.wait_for_timeout(300); drop(pg); assert pg.evaluate(IDS)[:2] == ['i1', 'q1']
+def test_karten_und_pfeile(lw):
+    pg = start(lw); x, y = grab(pg, '#editor .card[data-bid="i1"] .card-h'); _, _, b = mid(pg, '#editor .card[data-bid="q1"] .card-h')
+    pg.mouse.move(x, b['y'] + 3, steps=6); pg.wait_for_timeout(300); drop(pg); assert pg.evaluate(IDS)[:2] == ['i1', 'q1']
     x, y, b = mid(pg, '#pages [data-bid="q1"]'); pg.mouse.move(x, y); pg.wait_for_timeout(300); t0 = top(pg, '#pages [data-bid="q1"]')
     pg.click('#pv-tools [data-pv="up"]'); assert pg.evaluate("document.getAnimations().some(a => a.id === 'bd-flip')")
     assert top(pg, '#pages [data-bid="q1"]') > t0 - 60; pg.wait_for_timeout(700); assert pg.evaluate(IDS)[:2] == ['q1', 'i1']
@@ -92,7 +92,7 @@ def test_ziellos_viele_zuege(lw):
     for paper in ['a4', 'buch', 'a5x2', 'a4q']:
         pg = start(lw, B); pg.evaluate("p => { __S.sheet.meta.paper = p; __RE(); __RP(); }", paper); pg.wait_for_timeout(500); R = random.Random(paper); ids = sorted(pg.evaluate(IDS)); moved = 0
         for n in range(9):
-            src = pg.evaluate("""() => { const v = [...document.querySelectorAll('#editor .card-h[draggable="true"], #editor .ol-c[draggable="true"], #pages .task-body, #pages .info-title, #pages h2[data-ib], #pages .mat-head')].map(q => q.getBoundingClientRect()).filter(r => r.width && r.top > 100 && r.bottom < 880 && r.left > 0 && r.right < 1440).map(r => [r.left + Math.min(r.width / 2, 90), r.top + Math.min(r.height / 2, 14)]); return v; }""")
+            src = pg.evaluate("""() => { const v = [...document.querySelectorAll('#editor .card-h[draggable="true"], #pages .task-body, #pages .info-title, #pages h2[data-ib], #pages .mat-head')].map(q => q.getBoundingClientRect()).filter(r => r.width && r.top > 100 && r.bottom < 880 && r.left > 0 && r.right < 1440).map(r => [r.left + Math.min(r.width / 2, 90), r.top + Math.min(r.height / 2, 14)]); return v; }""")
             x, y = R.choice(src); pg.mouse.move(x, y); pg.mouse.down(); pg.mouse.move(x + 4, y + 6, steps=2)
             for _ in range(R.randint(1, 3)):
                 pg.mouse.move(R.randint(20, 1400), R.randint(110, 880), steps=5); 

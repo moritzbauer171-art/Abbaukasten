@@ -395,7 +395,8 @@ async function checkRemote() {
 const HELP = [
   ['Überblick', [
     ['„+ Baustein hinzufügen“ oder Strg+K', 'zeigt alle Bausteine mit Suche: Material, Aufgaben, Unterrichtsschritte, Tafelbild, A4- und A3-Vorlagen, Exit-Ticket, Gespeichertes aus der Sammlung. Tippen filtert, Enter fügt den ersten Treffer ein; der Baustein landet in seinem Bereich.'],
-    ['„Mehr“ an Aufgaben und Karten', 'Phase, Gruppe, Etikett, Standards, Niveaus, „Nur auf der Folie“, Zeit und Timer, Spalten und Schrift stehen hinter „Mehr“; was eingestellt ist, steht kurz daneben. „Alle Optionen“ über den Karten zeigt immer alles.'],
+    ['Aufgaben', 'Offen ist nur die Aufgabe, an der du gerade arbeitest. Die anderen stehen als Zeile da, ein Klick öffnet sie.'],
+    ['Seltener gebraucht', 'Phase, Gruppe, Etikett, Standards, Niveaus und „Nur auf der Folie“ stehen an der Aufgabe hinter „Phase, Standards …“. Überschrift, Zeit, Timer, Wahlaufgabe und arbeitsteilig stehen darunter am ganzen Baustein. Was eingestellt ist, steht kurz daneben. „Alle Optionen“ über den Karten zeigt immer alles.'],
     ['Zahnrad oben', 'Einstellungen an einem Ort: Kurs und Anrede, Arbeitsblatt (Namensfeld, AFB …), Aussehen (Design, Farbe, Papier), Präsentation (Phasenleiste) und App (Basis oder Experte, Ansicht).'],
     ['Ausgeben', 'links wählen, was ausgegeben wird (auch „Ganze Stunde“ als Ordner), rechts Format und Fassung.']]],
   ['Direkt auf dem Blatt', [
@@ -423,8 +424,8 @@ const HELP = [
   ['Bausteine', [
     ['„+ Neue Stunde“ oben', 'fragt Klasse, Vorlage, Nummer, Titel, Thema, Papier und Ordner ab und öffnet danach gleich den ersten Text.'],
     ['„+“ zwischen zwei Karten', 'fügt einen Baustein genau dort ein.'],
-    ['Kopfzeile einer Karte anklicken', 'öffnet die Karte und schließt die anderen. Mehrere offen lassen: Haken bei „Eine Karte offen“ herausnehmen.'],
-    ['Kopfzeile einer Karte ziehen', 'sortiert die Bausteine um. Genauso in der Gliederung über den Karten oder direkt auf dem Blatt.'],
+    ['Kopfzeile einer Karte anklicken', 'öffnet die Karte und schließt die anderen. Alle auf einmal: Strg+K, dann „Alle Karten aufklappen“.'],
+    ['Kopfzeile einer Karte ziehen', 'sortiert die Bausteine um. Genauso direkt auf dem Blatt.'],
     ['⋯ an einer Karte', 'Duplizieren, Löschen, Gruppe A/B, in die Sammlung speichern.'],
     ['Tabelle: Spaltenbreite', 'Auf dem Blatt die Spaltengrenze ziehen. In der Karte die Griffe auf dem Lineal über der Tabelle ziehen, oder einen Griff anklicken und die Pfeiltasten nutzen (mit Umschalt in 5er-Schritten). „gleich breit“ setzt zurück.'],
     ['Tabelle: Ankreuzfelder', 'Unter „Ankreuzfelder“ Spalten wählen: leere Zellen bekommen ein Kästchen. Einzelne Kästchen mit [ ] in einer Zelle, angekreuzt mit [x]. Eine fertige Selbsteinschätzung liegt in der Sammlung.'],

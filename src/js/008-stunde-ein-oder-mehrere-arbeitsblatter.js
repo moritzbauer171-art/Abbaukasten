@@ -32,11 +32,11 @@ const abLabel = (m, k) => (String(m.nr || '').trim() ? 'AB ' + m.nr : 'AB ' + (k
 // Zeit der Stunde, gut sichtbar unter dem Titel: Zeitfenster der Schule als Knöpfe, sonst Beginn + Länge
 function stZeitHTML() {
   if (isBasis()) return '';
-  const m = state.sheet.meta, vp = vpOf(), Z = zeitenOf(m.school).filter(z => z.s && z.e), len = Number(m.lesson) || 45, s = hm(vp.start), ok = Number.isFinite(s);
-  return `<div class="st-zeit" role="group" aria-label="Zeit der Stunde"><div class="st-zh"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 5.5V10l3 2"/></svg><b>${ok ? `${hmFmt(s)}–${hmFmt(s + len)} Uhr` : 'Zeit der Stunde'}</b><span>${len} Min.</span></div>
+  const m = state.sheet.meta, vp = vpOf(), Z = zeitenOf(m.school).filter(z => z.s && z.e), len = Number(m.lesson) || 45, s = hm(vp.start), ok = Number.isFinite(s), auf = state.fmtOpen.has('stz');
+  return `<div class="st-zeit${auf ? ' auf' : ''}" role="group" aria-label="Zeit der Stunde"><button type="button" class="st-zh" data-act="stz-auf" aria-expanded="${auf}" title="Beginn und Länge der Stunde"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 5.5V10l3 2"/></svg><b>${ok ? `${hmFmt(s)}–${hmFmt(s + len)} Uhr` : 'Zeit der Stunde'}</b><span>${len} Min.</span><svg class="st-ch" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>${auf ? `
     <div class="st-zr">${Z.map(z => `<button type="button" class="st-zc" data-act="stz-slot" data-z="${esc(z.id)}" aria-pressed="${vp.slot === z.id}"><b>${esc(z.l || '')}</b><i>${esc(z.s)}–${esc(z.e)}</i></button>`).join('')}
       <label class="st-zf">Beginn <input type="text" inputmode="numeric" data-stz="start" value="${esc(vp.start || '')}" placeholder="08:00"></label><label class="st-zf">Länge <input type="number" min="10" max="240" step="5" data-stz="len" value="${len}"> Min.</label></div>
-    ${Z.length ? '' : '<small class="hint">Feste Zeitfenster deiner Schule legst du unter Einstellungen → Unterrichtszeiten an.</small>'}</div>`;
+    ${Z.length ? '' : '<small class="hint">Feste Zeitfenster deiner Schule legst du unter Einstellungen → Unterrichtszeiten an.</small>'}` : ''}</div>`;
 }
 function stZeitSet(t) {
   const m = state.sheet.meta, vp = vpOf();
@@ -70,7 +70,8 @@ function abAct(act, a) {
   const P = state.sheet;
   if (act === 'abx-go') { abGo(+a.dataset.abk); return; }
   if (act === 'abx-add') { abAdd(); return; }
-  if (act === 'stz-slot') { const z = zeitenOf(P.meta.school).find(x => x.id === a.dataset.z), vp = vpOf(); if (z) { vp.slot = z.id; vp.start = z.s; const d = hm(z.e) - hm(z.s); if (d > 0) P.meta.lesson = String(d); changed(true); renderEditor(); } return; }
+  if (act === 'stz-auf') { const k = 'stz'; if (!state.fmtOpen.delete(k)) state.fmtOpen.add(k); renderEditor(); return; }
+  if (act === 'stz-slot') { state.fmtOpen.delete('stz'); const z = zeitenOf(P.meta.school).find(x => x.id === a.dataset.z), vp = vpOf(); if (z) { vp.slot = z.id; vp.start = z.s; const d = hm(z.e) - hm(z.s); if (d > 0) P.meta.lesson = String(d); changed(true); renderEditor(); } return; }
   if (act === 'abx-out') { openOut(); if (state.dlg) { state.dlg.whole = true; renderDlg(); } return; }
   if (!P.abs) return; const k = P.abActive; if (hist.timer) histCommit();
   if (act === 'abx-par') { if (a.checked) P.meta.par = true; else delete P.meta.par; changed(true); clearTimeout(renderTimer); renderPreview(); return; }

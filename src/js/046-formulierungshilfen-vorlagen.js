@@ -118,15 +118,6 @@ function sumDetail(b) {
   } catch { return ''; }
 }
 // Kurzname für die Gliederung
-function olShort(b, num) {
-  const r = num[b.id];
-  if (b.type === 'material') return r ? r.tag || 'M' + r.m : 'M';
-  if (b.type === 'tasks') return !r || r.to < r.from ? 'Aufgaben' : r.from === r.to ? 'Aufgabe ' + r.from : `Aufgaben ${r.from}–${r.to}`;
-  if (b.type === 'info') return b.kind || 'Infokasten';
-  if (b.type === 'image') return r && r.tag ? r.tag : typeLabel(b);
-  if (b.type === 'heading') return plainText(b.text || '').slice(0, 18) || 'Überschrift';
-  return typeLabel(b);
-}
 // Offene Punkte auf dem Blatt (springen per Klick an die Stelle)
 function pruefList() {
   const sh = state.sheet, m = sh.meta, num = numbering(sh), L = [];
@@ -154,17 +145,6 @@ function pruefHTML() {
   const L = pruefList(); const nW = L.filter(x => x.k === 'w').length;
   if (!L.length) return '<div class="pfx"><div class="pfx-ok">✓ Alles da: Titel, Texte, Quellen und Erwartungen.</div></div>';
   return `<div class="pfx" aria-label="Noch offen"><h4>Noch offen <em>${L.length}</em></h4><ul>${L.slice(0, 12).map(x => `<li class="${x.k}"><button type="button" data-act="ol-go" data-ob="${x.bid}"><i></i><span>${esc(x.t)}</span><small>hin</small></button></li>`).join('')}</ul>${L.length > 12 ? `<small class="hint">… und ${L.length - 12} weitere</small>` : ''}${nW ? '' : ''}</div>`;
-}
-function olHTML() {
-  const sh = state.sheet, num = numbering(sh); const warn = new Set(pruefList().filter(x => x.k === 'w').map(x => x.bid));
-  const open = id => state.sel === id || (!state.closed.has(id) && oneCard() && !state.allOpen);
-  const chip = (id, ic, t, drag) => `<button type="button" class="ol-c${open(id) ? ' on' : ''}${warn.has(id) ? ' ol-warn' : ''}" data-act="ol-go" data-ob="${id}"${drag ? ' draggable="true"' : ''} title="${esc(t)}${drag ? ' · ziehen zum Umsortieren' : ''}"><i>${typeIcon(ic)}</i><span>${esc(t)}</span></button>`;
-  const bl = sh.blocks.filter(b => blockArea(b) === 'blatt');
-  return `<div class="olz" role="toolbar" aria-label="Gliederung des Arbeitsblatts">${chip('meta', 'meta', 'Kopf', false)}${bl.map(b => b.type === 'pagebreak' ? '<span class="ol-k" title="Neue Seite">⤓</span>' : chip(b.id, iconKey(b), olShort(b, num), true)).join('')}</div>`;
-}
-function olSync() {
-  document.querySelectorAll('#editor .ol-c').forEach(c => { const id = c.dataset.ob; const card = document.querySelector(`#editor .card[data-bid="${id}"]`); c.classList.toggle('on', state.sel === id || !!(card && !card.classList.contains('closed') && oneCard() && !state.allOpen)); });
-  const on = document.querySelector('#editor .ol-c.on'); if (on) { const o = on.parentElement, r = on.getBoundingClientRect(), orr = o.getBoundingClientRect(); if (r.left < orr.left || r.right > orr.right) o.scrollLeft += r.left - orr.left - 30; }
 }
 function olGo(bid) {
   if (!bid) return; if (state.area !== 'blatt' && bid !== 'meta') { const bb = state.sheet.blocks.find(x => x.id === bid); if (bb) { areaGo(blockArea(bb), bid); return; } }
@@ -203,6 +183,7 @@ function qrWarn(b) {
   if (!/^(https?:\/\/|www\.)/i.test(url)) return '<small class="gl-warn">Links beginnen meist mit https://</small>';
   return '';
 }
+const wahlSet = b => `<div class="wx-set"><div class="chks">${fCheck('wahl', 'Wahlaufgabe: eine dieser Aufgaben auswählen (eine Nummer, a/b/c, mit Schwierigkeitsgrad)', b.wahl)}</div>${b.wahl ? fText('wahlText', 'Arbeitsanweisung', b.wahlText || '', wahlIntro({}, state.sheet.meta)) : ''}</div>`;
 function bodyFor(b, num) {
   switch (b.type) {
     case 'heading': return `${fText('text', 'Überschrift', b.text, 'z. B. Vertiefung')}
@@ -223,13 +204,13 @@ function bodyFor(b, num) {
       ${glossRows(b)}
       ${fText('source', 'Quelle', b.source, 'Autor: Titel. Ort: Verlag Jahr, S. …')}
       ${b.post ? postEditor(b) : ''}
-      <div class="more-card">${moreBtn('b:' + b.id, mSum, 'Mehr: Lücken, Lesehilfe, Notiz')}${bm ? `<div class="more-in">${moreTop}<small class="hint dz-hint">Schrift, Größe, Zeilenabstand, Einzug und Rand: in der Vorschau über das Material fahren und den Pinsel „Gestaltung“ wählen (am Tablet: Material antippen).</small>${gapEditor(b)}${readEditor(b)}
+      <div class="more-card">${moreBtn('b:' + b.id, mSum, 'Lücken, Lesehilfe, Notiz …')}${bm ? `<div class="more-in">${moreTop}<small class="hint dz-hint">Schrift, Größe, Zeilenabstand, Einzug und Rand: in der Vorschau über das Material fahren und den Pinsel „Gestaltung“ wählen (am Tablet: Material antippen).</small>${gapEditor(b)}${readEditor(b)}
       ${fText('memo', 'Notiz für mich (wird nicht gedruckt)', b.memo, '')}</div>` : ''}</div>`; }
     case 'tasks': {
       const start = num[b.id].from; const nos = itNos(b, start); const bm = moreOn('b:' + b.id);
       const bSum = [tfStr(b.title).trim() ? '„' + plainText(b.title).trim().slice(0, 24) + '“' : '', itMin(b) ? itMin(b) + ' Min.' : '', b.timer ? 'Timer' : '', b.restart ? 'neu bei 1' : '', b.par ? 'arbeitsteilig' : '', b.wahl ? 'Wahlaufgabe' : '', FMT_SIZE[b.fs] ? String(FMT_SIZE[b.fs]).replace('.', ',') + ' pt' : ''].filter(Boolean).join(' · ');
       const hasPrev = state.sheet.blocks.slice(0, state.sheet.blocks.indexOf(b)).some(x => x.type === 'tasks');
-      return `${b.items.map((it, i) => `<div class="task-ed${itFo(it) ? ' fo' : ''}">
+      return `${b.items.map((it, i) => `<div class="task-ed${itFo(it) ? ' fo' : ''}${tkZu(b, i) ? ' zu' : ''}">${b.items.length > 1 ? tkZeile(b, i, nos[i]) : ''}
           <div class="task-ed-h">${itFo(it) ? `<span class="no fo" title="Nur auf der Folie: steht in Präsentation und PowerPoint, nicht auf dem Arbeitsblatt"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${AREA_IC.pres}</svg></span>` : itRkN(it) ? `<span class="no rk" title="Raketenaufgabe – zählt nicht mit">${RK_SVG}</span>` : wahlB(b) && wxLet(b, it) ? `<span class="no">${nos[i]}</span>` : `<input class="no no-in${it.no ? ' own' : ''}" type="text" data-k="items.${i}.no" value="${esc(it.no || String(nos[i]))}"${it.no ? '' : ` data-auto="${esc(String(nos[i]))}"`} maxlength="5" size="3" aria-label="Nummer von Aufgabe ${esc(String(nos[i]))}, leer = automatisch" title="Nummer: leer = automatisch (${esc(String(nos[i]))}). Eine Zahl wie 5 oder 2a setzen; die folgenden Aufgaben zählen von dort weiter.">`}${wahlB(b) && itCnt0(it) ? `<span class="seg sm wl-seg" role="group" aria-label="Schwierigkeit">${Object.entries(WL).map(([k, x]) => `<button type="button" data-act="wl" data-i="${i}" data-v="${k}" aria-pressed="${it.wl === k}" title="${x.n}">${x.s}</button>`).join('')}</span>` : ''}${opSelect(i)}
             <button type="button" class="tk-rk${it.rk ? ' on' : ''}" data-act="it-rk" data-i="${i}" aria-pressed="${!!it.rk}" title="${it.rk ? 'Raketenaufgabe: Zusatzaufgabe für alle, die schon fertig sind. Klicken zum Aufheben.' : 'Als Raketenaufgabe markieren – Zusatzaufgabe für alle, die schon fertig sind'}">${RK_SVG}<span>Rakete</span></button>
             <button class="ib" type="button" data-act="task-up" data-i="${i}" title="Nach oben"${i === 0 ? ' disabled' : ''}>${I.up}</button>
@@ -242,11 +223,12 @@ function bodyFor(b, num) {
           ${taskExtras(b, i, it)}
         </div>`).join('')}
         <button class="link" type="button" data-act="task-add">+ Aufgabe</button>
-        ${b.wahl || b.items.filter(it => itCnt0(it)).length >= 2 ? `<div class="wx-set"><div class="chks">${fCheck('wahl', 'Wahlaufgabe: eine dieser Aufgaben auswählen (eine Nummer, a/b/c, mit Schwierigkeitsgrad)', b.wahl)}</div>${b.wahl ? fText('wahlText', 'Arbeitsanweisung', b.wahlText || '', wahlIntro({}, state.sheet.meta)) : ''}</div>` : ''}
+        ${b.wahl ? wahlSet(b) : ''}
         ${b.items.some(it => it.rk) ? `<div class="rk-set"><span>${RK_SVG}Raketenaufgaben</span><div class="seg sm" role="group" aria-label="Darstellung der Raketenaufgaben"><button type="button" data-act="rk-style" data-v="nr" aria-pressed="${rkStyle(state.sheet.meta) === 'nr'}">Rakete an der Nummer</button><button type="button" data-act="rk-style" data-v="abschnitt" aria-pressed="${rkStyle(state.sheet.meta) === 'abschnitt'}">Eigener Abschnitt am Ende</button></div>${rkStyle(state.sheet.meta) === 'abschnitt' ? `<input type="text" class="rk-hd" data-rkh value="${esc(state.sheet.meta.rkHead || '')}" placeholder="Für alle, die schon fertig sind" aria-label="Überschrift des Raketen-Abschnitts">` : ''}<small class="hint">Gilt für das ganze Blatt.</small></div>` : ''}
         ${(() => { const G = parGrp(b); if (!G) return ''; const k = G.indexOf(b); return `<div class="ps-set"><div class="ps-set-h">${seiteHTML(seiteOf(b, G))}<small>Arbeitsteilig: Spalte ${k + 1} von ${G.length}</small></div><div class="chks"><label class="chk"><input type="checkbox" data-act="par-nb"${G[0].nb ? ' checked' : ''}> Auf dem Blatt nebeneinander, mit Markierung je Spalte</label></div><label class="f"><span>Markierung dieser Spalte</span><input type="text" data-k="seite" list="seite-dl" value="${esc(b.seite || '')}" placeholder="${esc(SEITE_AUTO(G.length)[k])}" maxlength="40"></label><datalist id="seite-dl">${SEITE_VORSCHLAG.map(s => `<option value="${esc(s)}">`).join('')}</datalist></div>`; })()}
-        <div class="more-card">${moreBtn('b:' + b.id, bSum, 'Mehr zum Baustein: Überschrift, Schriftgröße, Zeit, Timer, arbeitsteilig')}${bm ? `<div class="more-in">${fText('title', 'Überschrift (optional)', b.title, 'Arbeitsaufträge')}
+        <div class="more-card">${moreBtn('b:' + b.id, bSum, 'Überschrift, Zeit, Wahlaufgabe …')}${bm ? `<div class="more-in">${fText('title', 'Überschrift (optional)', b.title, 'Arbeitsaufträge')}
         ${timeCtl(b, 'Zeit (Min.)')}
+        ${!b.wahl && b.items.filter(it => itCnt0(it)).length >= 2 ? wahlSet(b) : ''}
         <div class="row">${fSelect('fs', 'Schriftgröße der Aufträge', b.fs || '', [['', 'Standard (10,5 pt)'], ...MAT_FMT.size.opts.filter(([k]) => k !== 'M')])}${state.sheet.blocks.filter(x => x.type === 'tasks').length > 1 ? `<button class="link" type="button" data-act="tfs-all" style="align-self:end;margin-bottom:8px">Für alle Aufgaben des Blatts übernehmen</button>` : ''}</div>
         <div class="chks">${fCheck('restart', 'Nummerierung neu bei 1 beginnen', b.restart)}${hasPrev || b.par ? fCheck('par', 'Arbeitsteilig: parallel zu den Aufgaben davor (gleiche Nummern, auf der Folie nebeneinander)', b.par) : ''}</div></div>` : ''}</div>
         <div class="prog" data-prog>${progressionHTML()}</div>`;
@@ -413,6 +395,7 @@ function renderEditor(focusSel) {
   try { crumbsRender(); } catch {}
   const ed = $('#editor'); const st = ed.scrollTop;
   const fa = document.activeElement; let focus = focusSel || null;
+  { const m = focus && focus.match(/data-bid="([^"]+)"\] \[data-k="items\.(\d+)\./); if (m) (state.taskAct = state.taskAct || {})[m[1]] = +m[2]; }
   if (!focus && fa && ed.contains(fa) && fa.dataset.k) { const c = fa.closest('[data-bid]'); if (c) focus = `[data-bid="${c.dataset.bid}"] [data-k="${fa.dataset.k}"]`; }
   state.area = areaNorm(state.area); if (state.out === 'vp') state.out = 'pres'; if (OUT_AREA[state.out] && state.area !== 'einst' && OUT_AREA[state.out] !== state.area) state.out = areaOutFor(state.area);
   basisClamp(); const A = state.area || 'blatt';
@@ -421,7 +404,7 @@ function renderEditor(focusSel) {
     enforceOne();
     const num = numbering(state.sheet); const blocks = state.sheet.blocks;
     const intro = state.out === 'exit' ? '<div class="memo-flag">Exit-Tickets entstehen aus Unterrichtsschritten mit „Exit-Ticket zum Ausdrucken“. Jede Seite enthält dasselbe Ticket mehrmals zum Ausschneiden.</div>' : state.out === 'tipps' ? '<div class="memo-flag">Tippkarten entstehen aus den gestuften Hilfen. Öffne dazu unter einer Aufgabe „Tipps“.</div>' : state.out === 'a3' ? '<div class="memo-flag">A3-Vorlagen und Exit-Tickets gehören zur Stunde, nicht aufs Arbeitsblatt. A3 siehst du rechts in A3; „2 × A4 zum Kleben“ verteilt jede Seite auf zwei A4-Blätter mit Schnittlinie.</div>' : state.out === 'tafel' ? '<div class="memo-flag">Tafelbilder der Stunde. Rechts stehen sie auf A4 quer, vollständig oder als Lückenfassung; „Am Beamer zeigen“ deckt sie Schritt für Schritt auf. Die Tafelkarten wählst du rechts oben.</div>' : '';
-    const fold = `<div class="fold-bar"><div class="hist-b"><button type="button" class="ib" data-act="undo" title="Rückgängig (Strg+Z)" aria-label="Rückgängig"${hist.past.length || hist.timer ? '' : ' disabled'}><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 3.5 2.5 6.5l3 3"/><path d="M2.8 6.5H10a3.5 3.5 0 0 1 0 7H7"/></svg></button><button type="button" class="ib" data-act="redo" title="Wiederholen (Strg+Y)" aria-label="Wiederholen"${hist.future.length ? '' : ' disabled'}><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m10.5 3.5 3 3-3 3"/><path d="M13.2 6.5H6a3.5 3.5 0 0 0 0 7h3"/></svg></button></div><button type="button" class="link" data-act="fold-all">Alle zuklappen</button><span aria-hidden="true">·</span><button type="button" class="link" data-act="unfold-all">Alle aufklappen</button></div>`;
+    const fold = `<div class="fold-bar"><div class="hist-b"><button type="button" class="ib" data-act="undo" title="Rückgängig (Strg+Z)" aria-label="Rückgängig"${hist.past.length || hist.timer ? '' : ' disabled'}><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 3.5 2.5 6.5l3 3"/><path d="M2.8 6.5H10a3.5 3.5 0 0 1 0 7H7"/></svg></button><button type="button" class="ib" data-act="redo" title="Wiederholen (Strg+Y)" aria-label="Wiederholen"${hist.future.length ? '' : ' disabled'}><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m10.5 3.5 3 3-3 3"/><path d="M13.2 6.5H6a3.5 3.5 0 0 0 0 7h3"/></svg></button></div></div>`;
     let body;
     if (A === 'start') body = startHTML();
     else if (A === 'einst') body = settingsHTML();
@@ -431,9 +414,9 @@ function renderEditor(focusSel) {
     else {
       const cards = blocks.map((b, i) => (inArea(b, A) ? (A === 'blatt' ? insRow(i) : '') + cardHTML(b, i, num) : A === 'blatt' && b.type !== 'pagebreak' ? phRowHTML(b, num) : '')).join('');
       const none = A !== 'blatt' && !blocks.some(b => inArea(b, A));
-      body = fold + (state.sheet.abs && state.sheet.abs.length > 1 ? abBarHTML() : `<div class="ab-bar st-solo">${stZeitHTML()}</div>`) + (A === 'blatt' ? rpStartHTML() : '') + intro + (A === 'blatt' ? metaCard() : '') + cards + (A === 'blatt' && state.out === 'blatt' ? pruefHTML() + dcHTML() : '') + (none ? `<div class="flow-empty">${A === 'tafel' ? 'Noch kein Tafelbild in diesem Arbeitsblatt.' : 'Noch keine A3-Vorlage und kein Exit-Ticket in diesem Arbeitsblatt.'}</div>` : '') + bkHTML();
+      body = fold + (state.sheet.abs && state.sheet.abs.length > 1 ? abBarHTML() : (isBasis() ? '' : `<div class="ab-bar st-solo">${stZeitHTML()}</div>`)) + (A === 'blatt' ? rpStartHTML() : '') + intro + (A === 'blatt' ? metaCard() : '') + cards + (A === 'blatt' && state.out === 'blatt' ? pruefHTML() + dcHTML() : '') + (none ? `<div class="flow-empty">${A === 'tafel' ? 'Noch kein Tafelbild in diesem Arbeitsblatt.' : 'Noch keine A3-Vorlage und kein Exit-Ticket in diesem Arbeitsblatt.'}</div>` : '') + bkHTML();
     }
-    ed.innerHTML = areaBarHTML() + body;
+    ed.innerHTML = areaBarHTML() + body; if (A === 'blatt') warnSync();
     { const ab = ed.querySelector('.area-bar'); if (ab && getComputedStyle(ab).position === 'sticky') ed.style.setProperty('--sm', ab.offsetHeight + 10 + 'px'); }
     document.body.classList.toggle('pp-on', ppOn()); if (ppOn()) { ppAfterStrip(); ppPanelRender(); } else ppPanelRender();
   }
@@ -445,7 +428,7 @@ function renderEditor(focusSel) {
 }
 function refreshSummaries() {
   const num = numbering(state.sheet);
-  state.sheet.blocks.forEach(b => { const s = document.querySelector(`#editor [data-bid="${b.id}"] [data-sum]`); if (s) s.textContent = summary(b, num); const s2 = document.querySelector(`#editor [data-bid="${b.id}"] [data-sum2]`); if (s2) s2.textContent = sumDetail(b); const oc = document.querySelector(`#editor .ol-c[data-ob="${b.id}"] span`); if (oc) oc.textContent = olShort(b, num); });
+  state.sheet.blocks.forEach(b => { const s = document.querySelector(`#editor [data-bid="${b.id}"] [data-sum]`); if (s) s.textContent = summary(b, num); const s2 = document.querySelector(`#editor [data-bid="${b.id}"] [data-sum2]`); if (s2) s2.textContent = sumDetail(b); });
   dcSync();
   const ms = document.querySelector('#editor [data-bid="meta"] .sum'); const m = state.sheet.meta;
   if (ms) ms.textContent = (m.nr ? 'AB ' + m.nr + ' · ' : '') + (m.title || 'Ohne Titel');

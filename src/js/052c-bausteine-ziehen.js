@@ -18,7 +18,6 @@ const bdClamp = (v, a, b) => Math.max(a, Math.min(Math.max(a, b), v));
 function bdSource(e) {
   const t = e.target; if (!t.closest || BD.busy) return null;
   const c = t.closest('#editor .card-h[draggable="true"]'); if (c) { const k = c.closest('.card'); return t.closest('input,textarea,select,.rtx') ? null : { id: k.dataset.bid, kind: 'cards', el: k }; }
-  const o = t.closest('#editor .ol-c[draggable="true"]'); if (o) return { id: o.dataset.ob, kind: 'chips', el: o };
   if (t.closest('#pv-tools .pvt-l')) return PVT.bid ? { id: PVT.bid, kind: 'page', el: PVT.el } : null;
   // Auf dem Blatt: überall am Baustein, auch mitten im Text. Nur im Schreibfeld wird stattdessen markiert
   if (!bdPageOK() || t.closest('.ib-ed,button,a,input,.ch-lnn')) return null;
@@ -60,7 +59,6 @@ function bdZones() {
   if (ed && ed.offsetWidth) {
     const c = ed.querySelector(`.card[data-bid="${BD.id}"]`) || [...ed.querySelectorAll('.card[data-bid]')].find(q => q.querySelector('.card-h[draggable="true"]'));
     if (c) Z.push(bdZone('cards', ed, [...c.parentElement.children].filter(n => !n.classList.contains('ins-row')), false, { host: c.parentElement }));
-    const o = ed.querySelector('.olz'); if (o && o.offsetWidth) Z.push(bdZone('chips', o, [...o.children], true, {}));
   }
   if (pv && pv.offsetWidth && bdPageOK()) document.querySelectorAll('#pages .pg-body').forEach(body => {
     const page = body.closest('.page'), r = page.getBoundingClientRect(); if (!r.width) return; const sc = r.width / page.offsetWidth;
@@ -164,7 +162,7 @@ function bdStart() {
   const id = BD.id, b = state.sheet.blocks.find(x => x.id === id); if (!b) { BD.id = null; return; }
   if (IB.el) { IB.down = false; ibClose(); IB.down = true; } if (IB.flush) ibFlush();
   // Durch das Neusetzen kann das gegriffene Element ausgetauscht sein
-  let n = BD.src.el; if (!n || !n.isConnected) n = BD.src.kind === 'cards' ? $(`#editor .card[data-bid="${id}"]`) : BD.src.kind === 'chips' ? $(`#editor .ol-c[data-ob="${id}"]`) : [...document.querySelectorAll(`#pages [data-bid="${id}"]`)].filter(q => !q.classList.contains('blk-parside')).pop();
+  let n = BD.src.el; if (!n || !n.isConnected) n = BD.src.kind === 'cards' ? $(`#editor .card[data-bid="${id}"]`) : [...document.querySelectorAll(`#pages [data-bid="${id}"]`)].filter(q => !q.classList.contains('blk-parside')).pop();
   if (!n) { BD.id = null; return; }
   document.getAnimations().forEach(a => { if (a.id === 'bd-flip') a.finish(); });
   const s = getSelection(); if (s) s.removeAllRanges(); pvInsClose(); pvHide(); if (state.dz) dzClose(); if (document.activeElement && document.activeElement.blur && document.activeElement !== document.body) document.activeElement.blur();
@@ -246,10 +244,9 @@ async function bdLand(id, hit, dur) {
   const z = BD.z, k = z.k, off = z.x ? 0 : z.box.scrollTop, src = z.src ? z.src.getBoundingClientRect() : null, L0 = z.L.find(q => q.first), kind = z.kind;
   const g = bdGapAt(z, k), left = z.x ? g - z.box.scrollLeft : (src ? src.left : L0.c - z.box.scrollLeft), top = z.x ? L0.el.getBoundingClientRect().top : g - off;
   bdFly({ left, top }, dur); if (dur) { await bdFrame(); await bdFrame(); }
-  const olz = $('#editor .olz'), ox = olz ? olz.scrollLeft : 0; document.body.classList.add('bd-snap'); const before = flipSnap(); document.body.classList.remove('bd-snap');
+  document.body.classList.add('bd-snap'); const before = flipSnap(); document.body.classList.remove('bd-snap');
   edDrop(id, hit.ref, hit.before); clearTimeout(renderTimer); renderPreview();
-  { const o = $('#editor .olz'); if (o) o.scrollLeft = ox; }
-  const n = kind === 'cards' ? $(`#editor .card[data-bid="${id}"]`) : kind === 'chips' ? $(`#editor .ol-c[data-ob="${id}"]`) : [...document.querySelectorAll(`#pages [data-bid="${id}"]`)].find(q => !q.classList.contains('blk-parside'));
+  const n = kind === 'cards' ? $(`#editor .card[data-bid="${id}"]`) : [...document.querySelectorAll(`#pages [data-bid="${id}"]`)].find(q => !q.classList.contains('blk-parside'));
   flipPlay(before, id, n); if (!n || !dur) return;
   // Erst ein Bild abwarten: Während des Neusetzens lief der Flug in die Lücke weiter, und der Stand davor wäre veraltet (er spränge zurück)
   n.classList.add('bd-gone'); await bdFrame(); if (!n.isConnected) return; const r = n.getBoundingClientRect(); await bdDone(bdFly(r, dur, kind === 'chips' ? null : r.height)); n.classList.remove('bd-gone');
@@ -260,7 +257,6 @@ async function bdLand(id, hit, dur) {
 /* ---------- Gleiten beim Umsortieren (Ziehen, Pfeile, Rückgängig) ---------- */
 function flipEls() {
   const M = new Map(), n = {}; document.querySelectorAll('#editor .card[data-bid]').forEach(c => { M.set('c:' + c.dataset.bid, { el: c, pg: 0 }); const p = c.parentElement; if (p && !M.has('x:pfx')) { const x = p.querySelector(':scope > .pfx'); if (x) M.set('x:pfx', { el: x, pg: 0 }); } });
-  document.querySelectorAll('#editor .ol-c[data-ob]').forEach(c => M.set('o:' + c.dataset.ob, { el: c, pg: 0 }));
   if (state.out === 'blatt') document.querySelectorAll('#pages .pg-body').forEach((b, i) => { [...b.children].forEach(c => { const id = (c.dataset.bid || '_' + c.className) + (c.classList.contains('blk-parside') ? '|' : ''), j = n[id] = (n[id] || 0) + 1; M.set(`p:${id}#${j}`, { el: c, pg: i }); }); });
   return M;
 }
