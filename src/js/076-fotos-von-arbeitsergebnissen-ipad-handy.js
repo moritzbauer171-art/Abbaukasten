@@ -123,7 +123,7 @@ function fotoAspect(Q, cw, ch) {
 }
 function fotoWarp(c, Q, max = 2000) {
   const ds = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]); let W = Math.max(ds(Q[0], Q[1]), ds(Q[3], Q[2])), H = Math.max(ds(Q[0], Q[3]), ds(Q[1], Q[2]));
-  { let r = fotoAspect(Q, c.width, c.height) || W / H; const A4 = Math.SQRT1_2; if (Math.abs(r / A4 - 1) < 0.09) r = A4; else if (Math.abs(r * A4 - 1) < 0.09) r = 1 / A4; const A = W * H; W = Math.sqrt(A * r); H = W / r; } // nahe an A4: genau A4
+  { const r0 = (ds(Q[0], Q[1]) + ds(Q[3], Q[2])) / (ds(Q[0], Q[3]) + ds(Q[1], Q[2])); let r = fotoAspect(Q, c.width, c.height) || r0; const A4 = Math.SQRT1_2, um = Math.abs(Math.log(r / r0)) > .28; if (um) r = r0; /* fast parallele Kanten: Die Rechnung aus der Perspektive wird haltlos */ const uneins = Math.abs(Math.log(r / r0)) > .07, nah = Math.abs(r0 / A4 - 1) < .2 || Math.abs(r0 * A4 - 1) < .2, tol = um ? .2 : uneins && nah ? .26 : .09; if (Math.abs(r / A4 - 1) < tol) r = A4; else if (Math.abs(r * A4 - 1) < tol) r = 1 / A4; const A = W * H; W = Math.sqrt(A * r); H = W / r; } // nahe an A4: genau A4
   const s = Math.min(1, max / Math.max(W, H)); W = Math.max(8, Math.round(W * s)); H = Math.max(8, Math.round(H * s));
   const h = fotoHomog([[0, 0], [W, 0], [W, H], [0, H]], Q); const sw = c.width, sh = c.height;
   const src = c.getContext('2d').getImageData(0, 0, sw, sh).data; const o = document.createElement('canvas'); o.width = W; o.height = H; const ox = o.getContext('2d'); const od = ox.createImageData(W, H), D = od.data;

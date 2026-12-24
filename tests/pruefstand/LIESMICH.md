@@ -9,3 +9,7 @@ Zufällig gestaltete Arbeitsblätter, deren Inhalt bekannt ist. So lässt sich z
 - `alle.py ORDNER [docx|pdf|jpg|png]` liest einen Ordner ein und nennt jede Abweichung. Fotos entstehen mit `blaetter.foto(pdf, jpg)`.
 
 Eine kleine Auswahl liegt in `fixtures/blaetter` und läuft bei jedem Test mit (`test_blatt_pruefstand.py`). Wer eine Regel in `072c`, `072c2`, `072c3` oder `072d` ändert, lässt vorher und nachher einige hundert Blätter laufen, auch mit neuen Startzahlen.
+
+## Fotos und Bauarten
+
+`tests/test_blatt_foto.py` liest selbst erzeugte Fotos (`fixtures/blaetter/fotos`: schief, geknickt, Schatten, blasse Linien, Notizen mit dem Stift, stark verkleinert) und Blätter in Bauarten, die in Kollegien vorkommen (`fixtures/blaetter/bauarten`, erzeugt mit `bauarten.py`). Fremde Blätter liegen hier nicht.

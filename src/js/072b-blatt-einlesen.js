@@ -10,7 +10,7 @@ const VW = { on: false, run: 0, doc: null, T: [], sh: null };
 const VW_BETA = '<span class="vw-beta" title="Diese Funktion ist noch in Erprobung">Beta</span>'; // solange die Funktion erprobt wird
 const vwId = () => 'e' + (++vwId.n); vwId.n = 0;
 const VW_GAP = /_{3,}|\.{6,}|…{3,}/;
-const VW_BUL = /^\s*([•●▪■◦○‣∙·➢➤►▶✓✔❖♦*–—-]|[\uF000-\uF0FF])\s+/;
+const VW_BUL = /^\s*([•●▪■◦○‣∙·➢➤►▶✓✔❖♦*–—-]|[\uF000-\uF0FF]|o(?=\s+\S))\s+/; // „o“: Word setzt für die zweite Ebene einen Buchstaben
 // Läufe [{ t, b, i, u, m, sup }] → Text mit Auszeichnung. Leerzeichen bleiben außerhalb der Zeichen, Unterstriche werden Lücken
 function vwRaw(runs) {
   const R = []; runs.forEach(r => { const l = R[R.length - 1]; if (l && !l.sup && !r.sup && RT_FL.every(f => !!l[f] === !!r[f])) l.t += r.t; else R.push({ ...r }); });
@@ -21,12 +21,12 @@ function vwRaw(runs) {
     }).join('')).join('\n');
   }).join('').replace(/[ \t]{2,}/g, ' ');
 }
-const vwTxt = runs => runs.map(r => (r.sup && /^\s*(\d+|\*)\s*$/.test(r.t) ? '' : r.t)).join('').replace(/[ \t\u00a0]+/g, ' ').trim();
+const vwTxt = runs => runs.map(r => (r.sup && /^\s*(\d+|\*)\s*$/.test(r.t) ? '' : r.t)).join('').replace(/[ \t\u00a0]+/g, ' ').replace(/(\p{Ll}) (?=ß)/gu, '$1').trim();
 // Absatz fertig machen: durchgehend fett gilt als Eigenschaft des Absatzes und nicht als Auszeichnung im Text
 function vwPara(e) {
   const S = e.runs.filter(r => r.t.trim() && !r.sup), all = f => S.length > 0 && S.every(r => r[f]);
   e.txt = vwTxt(e.runs); e.b = e.b || all('b'); e.i = all('i'); e.u = all('u');
-  const R = e.runs.map(r => ({ ...r, b: e.b ? 0 : r.b, i: e.i ? 0 : r.i, u: e.u ? 0 : r.u })); e.raw = vwRaw(R).replace(/^[ \t]+|[ \t]+$/g, ''); if (e.i) e.it = 1;
+  const R = e.runs.map(r => ({ ...r, b: e.b ? 0 : r.b, i: e.i ? 0 : r.i, u: e.u ? 0 : r.u })); e.raw = vwRaw(R).replace(/^[ \t]+|[ \t]+$/g, '').replace(/(\p{Ll}) +(?=ß)/gu, '$1'); /* mit ß beginnt kein Wort */ if (e.i) e.it = 1;
   if (!e.sz) { let n = 0, z = 0; S.forEach(r => { n += r.t.length; z += r.t.length * (r.sz || 11); }); e.sz = n ? z / n : 11; }
   return e;
 }
