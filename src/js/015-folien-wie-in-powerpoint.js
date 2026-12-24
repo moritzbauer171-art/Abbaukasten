@@ -148,7 +148,7 @@ function ppUnlinkDo(s) {
       if (s.k === 'tasks') {
         const nos = s.items.map(x => x.no).filter(Boolean); const one = s.items.length === 1;
         Object.assign(n, { fol: 'text', title: one && nos.length ? 'Aufgabe ' + nos[0] : 'Arbeitsauftrag', head: one ? (nos.length ? 'Aufgabe ' + nos[0] : 'Arbeitsauftrag') : nos.length > 1 ? `Aufgaben ${nos[0]}–${nos[nos.length - 1]}` : 'Arbeitsauftrag',
-          text: s.items.map(x => (one || !x.no ? '' : x.no + '. ') + tfStr(x.it.text).trim()).join('\n'), eh: s.items.map(x => tfStr(x.it.eh).trim()).filter(Boolean).join('\n') });
+          text: s.items.map(x => (one || !x.no ? '' : x.no + '. ') + ohneFelder(tfStr(x.it.text)).trim()).join('\n'), eh: s.items.map(x => tfStr(x.it.eh).trim()).filter(Boolean).join('\n') });
         const it0 = s.items[0] && s.items[0].it; if (it0) { n.ph = itPh(it0) || itPh(b) || ''; n.soz = it0.soz || ''; n.min = String(itMin(b) || itMin(it0) || ''); }
         s.items.forEach(x => { const k = b.items.indexOf(x.it); if (k >= 0) off.add(b.id + ':' + k); });
       } else if (s.k === 'mat') { Object.assign(n, { fol: 'text', title: plainText(matTitle(b) || '') || 'Material', head: plainText(matTitle(b) || '') || (s.tag || 'Material'), text: tfStr(b.text) }); delete b.pres; }

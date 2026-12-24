@@ -6,6 +6,7 @@ const RT_HINT = 'Text markieren zum Formatieren · „- “ beginnt eine Liste �
 function edTok(k) {
   if (k.sup) return '<sup>' + esc(k.t) + '</sup>';
   if (k.gap) return GAP_ED;
+  if (k.fld) return feldBild(feldAus(k.fld));
   let h = esc(k.t);
   if (k.m) h = `<span class="mk" style="background-color: ${ED_MARK};">${h}</span>`;
   if (k.u) h = '<u>' + h + '</u>';
@@ -19,10 +20,11 @@ function richHTML(raw, mode, hd) {
   const inl = l => inlineTokens(l).map(edTok).join('');
   if (mode === 'line') return inl(s.replace(/\s*\n\s*/g, ' '));
   let h = '', list = null;
-  const flushL = () => { if (list) h += `<${list.tag}>${list.items.join('')}</${list.tag}>`; list = null; };
+  const flushL = () => { if (list) h += `<${list.tag}${list.ck ? ' class="ck"' : ''}>${list.items.join('')}</${list.tag}>`; list = null; };
   s.split('\n').forEach(l => {
     const m = mode === 'full' && l.match(LIST_LINE);
-    if (m) { const tag = m[1] ? 'ul' : 'ol'; if (!list || list.tag !== tag) { flushL(); list = { tag, items: [] }; } list.items.push(`<li>${inl(m[3]) || '<br>'}</li>`); return; }
+    const kz = mode === 'full' && l.match(KREUZ_ZL); if (kz) { if (!list || !list.ck) { flushL(); list = { tag: 'ul', ck: 1, items: [] }; } list.items.push(`<li${/[☑☒]/.test(kz[1]) ? ' class="ok"' : ''}>${inl(kz[2] || '') || '<br>'}</li>`); return; }
+    if (m) { const tag = m[1] ? 'ul' : 'ol'; if (!list || list.ck || list.tag !== tag) { flushL(); list = { tag, items: [] }; } list.items.push(`<li>${inl(m[3]) || '<br>'}</li>`); return; }
     flushL(); if (hd && MH_RE.test(l.trim())) { h += `<h3>${inl(l.trim().replace(MH_RE, '')) || '<br>'}</h3>`; return; } h += `<div>${inl(l) || '<br>'}</div>`;
   });
   flushL(); return h;
@@ -76,10 +78,10 @@ function rtSerialize(root, opt = {}) {
       if (n.nodeType !== 1) continue;
       const tag = n.nodeName;
       if (tag === 'BR') { if (!trailing(n, blockOf(n))) push(); continue; }
-      if (tag === 'IMG') { if (n.classList.contains('gap')) run({ gap: 1 }); else { const alt = emojiAlt(n); if (alt) text(alt, fl); } continue; }
+      if (tag === 'IMG') { if (n.dataset.fld) { if (cur().runs.some(r => !r.s)) push(); run({ fld: n.dataset.fld }); closed = true; } else if (n.classList.contains('gap')) run({ gap: 1 }); else { const alt = emojiAlt(n); if (alt) text(alt, fl); } continue; }
       if (tag === 'SUP') { const t = n.textContent; if (/^(\d+|\*)$/.test(t)) run({ sup: t }); else text(t, fl); continue; }
-      if (tag === 'UL' || tag === 'OL') { walk(n, fl, tag); closed = true; continue; }
-      if (BLOCK.test(tag)) { blockStart(tag === 'LI' ? (listTag === 'OL' ? 'ol' : 'ul') : root.dataset.hd && /^H[1-6]$/.test(tag) ? 'h' : ''); walk(n, flagsOf(n, fl), listTag); closed = true; continue; }
+      if (tag === 'UL' || tag === 'OL') { walk(n, fl, n.classList.contains('ck') ? 'CK' : tag); closed = true; continue; }
+      if (BLOCK.test(tag)) { blockStart(tag === 'LI' ? (listTag === 'CK' ? (n.classList.contains('ok') ? 'ckx' : 'ck') : listTag === 'OL' ? 'ol' : 'ul') : root.dataset.hd && /^H[1-6]$/.test(tag) ? 'h' : ''); walk(n, flagsOf(n, fl), listTag); closed = true; continue; }
       walk(n, flagsOf(n, fl), listTag);
     }
   };
@@ -96,12 +98,12 @@ function emitLines(lines, mode, plain = false) {
   const out = []; let olN = 0, prev = '';
   for (const L of lines) {
     let t = '';
-    if (plain) t = L.runs.map(r => r.s || (r.gap ? '___' : r.sup != null ? r.sup : r.t)).join('');
+    if (plain) t = L.runs.map(r => r.s || (r.fld ? '' : r.gap ? '___' : r.sup != null ? r.sup : r.t)).join('');
     else {
       const open = { b: 0, i: 0, u: 0, m: 0 };
       for (const r of L.runs) {
         if (r.s) { t += r.s; continue; }
-        if (r.gap) { t += '___'; continue; }
+        if (r.gap) { t += '___'; continue; } if (r.fld) { t += '[[' + r.fld + ']]'; continue; }
         if (r.sup != null) { t += '^' + r.sup; continue; }
         for (const f of RT_FL) if ((r[f] || 0) !== open[f]) { t += RT_MK[f]; open[f] = r[f] || 0; }
         t += rtEsc(r.t);
@@ -110,6 +112,7 @@ function emitLines(lines, mode, plain = false) {
     }
     let pre = '';
     if (L.pre === 'h') { pre = '## '; t = t.replace(/^\*\*([\s\S]*)\*\*$/, '$1'); }
+    else if (mode === 'full' && /^ck/.test(L.pre)) pre = plain ? '' : L.pre === 'ckx' ? '☑ ' : '☐ ';
     else if (mode === 'full' && L.pre) { olN = L.pre === 'ol' ? (prev === 'ol' ? olN + 1 : 1) : 0; pre = L.pre === 'ol' ? olN + '. ' : '- '; }
     else if (mode === 'full' && !plain && LIST_LINE.test(t.replace(/[\uE0F0\uE0F1]/g, ''))) t = t.replace(/^([\uE0F0\uE0F1]*)([-•]|\d{1,2})/, (m0, sn, x) => /^\d/.test(x) ? sn + x + '\\' : sn + '\\' + x);
     prev = L.pre; out.push(pre + t);

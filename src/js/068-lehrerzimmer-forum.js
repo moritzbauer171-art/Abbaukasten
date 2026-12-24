@@ -475,6 +475,8 @@ const HELP = [
     ['Enter am Ende einer Aufgabe', 'legt die nächste an, Umschalt+Enter macht eine neue Zeile. Rücktaste in einer leeren Aufgabe löscht sie.'],
     ['Aufgabenliste einfügen', 'Eine nummerierte Liste in eine leere Aufgabe einfügen: Jede Zeile wird eine eigene Aufgabe.'],
     ['„EA 10“ oder „(PA, 15 Min.)“ am Ende', 'setzt Sozialform und Zeit.'],
+    ['Antwortfelder', 'Unter der Aufgabe auf „Antwortfeld“: Schreiblinien, Kästchen, freie Fläche, Ankreuzen oder eine kleine Tabelle direkt unter dem Auftrag oder unter a), b), c). „Unter jede Teilaufgabe“ setzt sie überall auf einmal. Ein Klick auf das Feld (links oder auf dem Blatt) ändert Art und Größe oder entfernt es; auf dem Blatt lässt es sich mit der Maus an der Unterkante größer ziehen. Beim Verwandeln alter Blätter wandern Linien und leere Tabellen von selbst in die Aufgabe, unter der sie standen.'],
+    ['Ankreuzen mit Lösung', 'Auf das Kästchen vor der richtigen Antwort klicken. Das Kreuz steht nur in der Lehrerfassung; auf dem Blatt, auf den Folien und in der digitalen Fassung bleibt es leer.'],
     ['Operatoren', 'werden erkannt und fett gesetzt; dazu der Anforderungsbereich.'],
     ['Erwartung', 'steht nur in der Lehrerfassung und im Erwartungshorizont (.md).'],
     ['Zuordnen und Sortieren', 'Baustein „Zuordnen“: Paare eins zu eins verbinden. Mit „Sortieren“ stehen links wenige Oberbegriffe und rechts beliebig viele Wörter; mehrere Wörter gehören zum selben Begriff, Ablenker zu keinem. „Mehrere Wörter auf einmal“ nimmt eine ganze Liste.'],

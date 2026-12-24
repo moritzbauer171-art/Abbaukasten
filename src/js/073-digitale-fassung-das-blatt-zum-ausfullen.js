@@ -83,7 +83,7 @@ function dgRuntime(K) {
     });
     $$('svg.ck', root).forEach(sv => { const k = 'c' + (ck++); sv.dataset.k = k; sv.setAttribute('role', 'checkbox'); sv.setAttribute('tabindex', '0'); if (k in d.c) setCk(sv, !!d.c[k]); else sv.setAttribute('aria-checked', String(sv.classList.contains('x'))); });
     $$('.tb td', root).forEach(td => { if (td.classList.contains('ckc') || td.textContent.trim() || td.querySelector('img,svg,input')) return; const k = 'w' + (wi++); const e = mk('div', 'dg-cell'); e.contentEditable = 'true'; e.dataset.k = k; e.textContent = d.w[k] || ''; td.classList.add('dg-td'); td.appendChild(e); });
-    $$('.blk-lines', root).forEach(bl => { const k = 'a' + (ai++); const ta = mk('textarea', 'dg-area'); ta.dataset.k = k; ta.value = d.t[k] || ''; ta.setAttribute('aria-label', 'Schreibfläche'); if (bl.querySelector('.grid-area')) ta.classList.add('grid'); bl.appendChild(ta); });
+    $$('.blk-lines, .af-l, .af-k, .af-r', root).forEach(bl => { const k = 'a' + (ai++); const ta = mk('textarea', 'dg-area'); ta.dataset.k = k; ta.value = d.t[k] || ''; ta.setAttribute('aria-label', 'Schreibfläche'); if (bl.querySelector('.grid-area')) ta.classList.add('grid'); bl.appendChild(ta); });
     $$('.blk-tasks', root).forEach(b => { const bid = b.dataset.bid; $$('.task', b).forEach(t => {
       const n = ti[bid] || 0; ti[bid] = n + 1; const k = bid + ':' + n; t.dataset.k = k;
       const tips = K.tipsOn ? (K.tips[lv + '|' + k] || []) : []; let h = '';
@@ -354,7 +354,7 @@ async function dgBuild(opt) {
       const tmp = {}; box.querySelectorAll('.blk-mat[data-bid]').forEach(el => el.querySelectorAll('.gapl').forEach(g => (tmp[el.dataset.bid] = tmp[el.dataset.bid] || []).push(g.textContent.trim())));
       Object.entries(tmp).forEach(([bid, L]) => { if (!K.gaps[bid]) K.gaps[bid] = L; });
       state.fassung = 'schueler'; const v = sheetView(); const pages = layout().map(o => o.pg);
-      sh.blocks.forEach(b => { if (b.type !== 'tasks' || !blockVisible(b, v)) return; itemsFor(b, v).forEach((it, k) => { const t = tipsOf(it); if (t.length) K.tips[lv + '|' + b.id + ':' + k] = t.map(x => inlineHTML(x)); if (it.noDg) K.off[lv + '|' + b.id + ':' + k] = 1; }); });
+      sh.blocks.forEach(b => { if (b.type !== 'tasks' || !blockVisible(b, v)) return; itemsFor(b, v).forEach((it, k) => { const t = tipsOf(it); if (t.length) K.tips[lv + '|' + b.id + ':' + k] = t.map(x => inlineHTML(x)); if (it.noDg || mitFeld(it.text)) K.off[lv + '|' + b.id + ':' + k] = 1; }); });
       K.vars[lv] = pages.map(p => { p.classList.add('pout'); p.style.setProperty('page', +p.dataset.w > +p.dataset.h ? 'quer' : 'hoch'); return p.outerHTML; }).join('');
     }
   } finally { Object.assign(state, keep); MAPPE_LOCK = false; renderPreview(); }

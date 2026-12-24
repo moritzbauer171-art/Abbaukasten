@@ -436,6 +436,7 @@ function inlineTokens(str) {
     const c = str[i], n = str[i + 1];
     if (c === '\\' && n && RT_ESC.includes(n)) { add(n, i); i += 2; continue; }
     if (c === '_' && n === '_' && str[i + 2] === '_') { flush(); let j = i; while (str[j] === '_') j++; lex.push({ k: 'gap', rs: i, re: j }); i = j; continue; }
+    if (c === '[' && n === '[') { const m = str.slice(i, i + 260).match(FELD_IN); if (m) { flush(); lex.push({ k: 'fld', t: m[1].trim(), rs: i, re: i + m[0].length }); i += m[0].length; continue; } }
     if (c === '^' && n && /[0-9*]/.test(n)) { flush(); const t = str.slice(i + 1).match(/^(\d+|\*)/)[1]; lex.push({ k: 'sup', t, rs: i, re: i + 1 + t.length }); i += 1 + t.length; continue; }
     const f = c === '*' ? (n === '*' ? 'b' : 'i') : c === '+' && n === '+' ? 'u' : c === '=' && n === '=' ? 'm' : null;
     if (f) { flush(); const len = RT_MK[f].length; lex.push({ k: 'mk', f, t: str.slice(i, i + len), rs: i, re: i + len }); i += len; continue; }
@@ -449,13 +450,15 @@ function inlineTokens(str) {
     if (x.k === 'mk') { fl[x.f] ^= 1; continue; }
     if (x.k === 'gap') { out.push({ t: '', gap: 1, rs: x.rs, re: x.re }); continue; }
     if (x.k === 'sup') { out.push({ t: x.t, sup: 1, rs: x.rs, re: x.re }); continue; }
+    if (x.k === 'fld') { out.push({ t: '', fld: x.t, rs: x.rs, re: x.re }); continue; }
     const p = out[out.length - 1];
-    if (p && !p.gap && !p.sup && p.re === x.rs && RT_FL.every(f => p[f] === fl[f])) { p.t += x.t; p.re = x.re; }
+    if (p && !p.gap && !p.sup && !p.fld && p.re === x.rs && RT_FL.every(f => p[f] === fl[f])) { p.t += x.t; p.re = x.re; }
     else out.push({ t: x.t, b: fl.b, i: fl.i, u: fl.u, m: fl.m, rs: x.rs, re: x.re });
   }
   return quoteToks(out);
 }
 function tokHTML(k) {
+  if (k.fld) return '';
   if (k.sup) return '<sup>' + esc(k.t) + '</sup>';
   if (k.gap) return '<span class="gap"></span>';
   let h = esc(k.t);
@@ -656,7 +659,8 @@ function opBold(text) {
   runs.forEach(r => { out += src.slice(p, r.s) + '**' + src.slice(r.s, r.e) + '**'; p = r.e; });
   return out + src.slice(p);
 }
-const taskText = (it, meta) => meta && meta.opBold === false ? (it.text || '') : opBold(it.text);
+// felder: mit Antwortfeldern (Blatt, Word, digitale Fassung), sonst nur der Auftrag
+const taskText = (it, meta, felder) => { const t = felder ? it.text : ohneFelder(it.text); return meta && meta.opBold === false ? (t || '') : opBold(t); };
 // Setzt einen Operator an den Anfang des ersten Satzes (Sie- oder du-Form); ein Operator dort wird ersetzt.
 function applyOperator(text, o, anrede) {
   const tpl = anrede === 'du' ? o.tplDu : o.tpl;

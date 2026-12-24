@@ -277,6 +277,7 @@ function vwBau(doc, T, kl) {
   sh.ohneTitel = !plainText(meta.title).trim(); if (sh.ohneTitel) meta.title = doc.kind === 'text' ? 'Neues Arbeitsblatt' : rtEsc(doc.name.replace(/\.\w{2,5}$/, '').replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim()) || 'Neues Arbeitsblatt'; if (!meta.nr) meta.nr = nextNr(kl);
   // Beginnt die Zählung der Aufgaben im Original neu, tut sie es hier auch
   let last = 0; T.forEach(t => { if (t.art !== 'aufgaben') return; const N = (t.nr || []).filter(Boolean), b = sh.blocks.find(x => x.id === t.bid); if (N.length) { if (N[0] === 1 && last > 0) b.restart = true; last = N[N.length - 1]; } });
+  try { vwFelder(sh, T); } catch (err) { console.error(err); }
   // M3 bleibt M3: eigene Nummer nur, wenn LehrWerk von selbst anders zählen würde
   const auto = matTags(sh.blocks); T.forEach(t => { const m = (t.no || '').match(/^(\w+)\s+(\w+)$/); if (!m) return; const b = sh.blocks.find(x => x.id === t.bid); if (!b || !['material', 'image'].includes(b.type)) return; const w = /^[MQD]$/.test(m[1]) ? m[1] + m[2] : m[1] === 'Material' ? 'M' + m[2] : m[1] === 'Quelle' ? 'Q' + m[2] : m[1] + ' ' + m[2]; if (auto[b.id] !== w) { b.mno = w; Object.assign(auto, matTags(sh.blocks)); } });
   // Heißt der zweite Text „Text 2“, ist der erste ohne Namen „Text 1“

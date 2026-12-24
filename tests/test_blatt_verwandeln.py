@@ -27,7 +27,8 @@ def test_word_blatt(lw):
     assert r['kl'] == 'k10' and r['meta']['nr'] == '4' and r['meta']['title'] == 'Franz Kafka – Die Verwandlung' and r['meta']['topic'] == 'Der Anfang der Erzählung'
     m = erste(r, 'material'); assert m['title'].startswith('Franz Kafka: Die Verwandlung') and [g['term'] for g in m['glossary']] == ['Ungeziefer', 'Niedergleiten'] and 'Kurt Wolff' in m['source']
     A = aufgaben(r); assert [a.get('soz', '') for a in A][:2] == ['ea', 'pa'] and len(A) == 5 and A[-1].get('rk') and not any('(EA' in a['text'] for a in A)
-    assert erste(r, 'table')['cols'] == ['Textstelle (Z.)', 'Erzählweise', 'Wirkung'] and erste(r, 'info')['title'] == 'Personaler Erzähler' and erste(r, 'lines')['count'] == 4 and erste(r, 'image')['src'].startswith('data:image')
+    assert A[2]['text'].endswith('\n[[Tabelle 3: Textstelle (Z.) | Erzählweise | Wirkung]]') and A[3]['text'].endswith('\n[[Linien 4]]') # leere Tabelle und Linien stehen in der Aufgabe, zu der sie gehören
+    assert erste(r, 'info')['title'] == 'Personaler Erzähler' and erste(r, 'image')['src'].startswith('data:image')
     assert any('Name:' in x for x in r['weg'])
 
 @pytest.mark.parametrize('name,art', [
@@ -102,7 +103,7 @@ def test_einstiege(lw):
 @pytest.mark.skipif(not NODE, reason='Texterkennung nur mit LW_NODE (Sprachpaket liegt lokal)')
 def test_foto(lw):
     pg = ruhig(lw); lw.new_lesson(pg); r = lesen(pg, 'medien_foto.jpg'); assert r['kl'] == 'k910' and r['art'] == ['kopf', 'material', 'info', 'aufgaben', 'linien'] and r['meta']['title'] == 'Soziale Medien und Demokratie'
-    m = erste(r, 'material'); assert 'Beiträge, die Wut oder Angst auslösen' in m['text'] and len(m['glossary']) == 2 and len(aufgaben(r)) == 3 and erste(r, 'lines')['count'] == 5
+    m = erste(r, 'material'); assert 'Beiträge, die Wut oder Angst auslösen' in m['text'] and len(m['glossary']) == 2 and len(aufgaben(r)) == 3 and any(a['text'].endswith('\n[[Linien 5]]') for a in aufgaben(r))
     verwandeln(pg, 'medien_foto.jpg'); assert pg.locator('[data-vw="dreh"]').count() == 1 and len(pg.evaluate("__VW.S().sh.zrefs")) == 2
     pg.evaluate("() => { const e = __VW.S().T.find(t => t.art === 'material').els.find(x => /Beiträge/.test(x.txt)); e.q.push({ w: 'Redaktion,', c: 20, box: { x: e.box.x, y: e.box.y, w: 60, h: 12 } }); }"); pg.select_option('#vw-kls', 'k10'); pg.wait_for_timeout(500)
     pg.click('[data-k="wort"]'); pg.wait_for_selector('#vw-wi'); n = pg.evaluate("__VW.S().wq.length"); pg.fill('#vw-wi', 'Zeitung,') if n == 1 else None; pg.keyboard.press('Enter'); pg.wait_for_timeout(700)

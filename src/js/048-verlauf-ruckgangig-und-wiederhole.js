@@ -417,6 +417,8 @@ function onClick(e) {
     case 'menu': openMenu(bid, a); return;
     case 'mode': state.sheet.meta.mode = a.dataset.v; changed(true); return;
     case 'sub-toggle': { const key = a.dataset.key; if (state.fmtOpen.has(key)) state.fmtOpen.delete(key); else state.fmtOpen.add(key); renderEditor(); return; }
+    case 'af-ein': afEin(b.id, +a.dataset.i, a.dataset.v); return;
+    case 'af-alle': AF.alle = a.checked; return;
     case 'tx': {
       const i = +a.dataset.i, w = a.dataset.w, key = taskKey(bid, i, w);
       if (state.taskOpen.has(key)) state.taskOpen.delete(key);

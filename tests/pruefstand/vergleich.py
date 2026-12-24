@@ -6,8 +6,17 @@ def diff(a,b):
     for t,i,j,k,l in difflib.SequenceMatcher(None,a.split(' '),b.split(' '),autojunk=False).get_opcodes():
         if t!='equal': o.append(f"-[{' '.join(a.split(' ')[i:j])[:70]}] +[{' '.join(b.split(' ')[k:l])[:90]}]")
     return ' '.join(o[:3])
+FELD=re.compile(r'\s*\[\[(Linien|Kästchen|Rahmen|Tabelle) (\d+)(?:: ([^\]]*))?\]\]')
+def felder(B): # Antwortfelder in Aufgaben zählen wie eigene Bausteine
+    L=0; T=[]
+    for b in B:
+        for i in b.get('items',[]) if b['type']=='tasks' else []:
+            for f in FELD.finditer(i['text']):
+                if f[1]=='Tabelle': T.append((len(f[3].split('|')),int(f[2])))
+                else: L+=1
+    return L,T
 def pruef(W,r,foto=False):
-    I=[]; B=r['B']; ok=lambda a,b: (difflib.SequenceMatcher(None,a,b,autojunk=False).ratio()>.985 if foto else a==b)
+    I=[]; B=r['B']; FL,FT=felder(B); ok=lambda a,b: (difflib.SequenceMatcher(None,a,b,autojunk=False).ratio()>.985 if foto else a==b)
     if not ok(nor(W['titel']),nor(r['meta']['title'])): I.append(('titel',f"{W['titel']} | {r['meta']['title']}"))
     if W['nr'] and r['meta']['nr']!=W['nr']: I.append(('nr',f"{W['nr']} | {r['meta']['nr']}"))
     if W.get('unter') and nor(W['unter'])!=nor(r['meta'].get('topic')): I.append(('unter',f"{W['unter']} | {r['meta'].get('topic')}"))
@@ -24,7 +33,7 @@ def pruef(W,r,foto=False):
         if m['gl']!=len(b.get('glossary') or []): I.append(('M-gloss',f"{m['glart']} {m['gl']} | {[g['term'] for g in b.get('glossary') or []]}"))
     for k,t in enumerate(mt):
         if k not in used: I.append(('M-zuviel',t[:80]))
-    A=[i for b in B if b['type']=='tasks' for i in b['items']]; g=[nor(a['text']) for a in A]; w=[nor(a['text']+''.join(f' {"abc"[j]}) {x}' for j,x in enumerate(a.get('sub',[])))+''.join(' ☐ '+x for x in a.get('ck',[]))) for a in W['A']]
+    A=[i for b in B if b['type']=='tasks' for i in b['items']]; g=[nor(FELD.sub('',a['text'])) for a in A]; w=[nor(a['text']+''.join(f' {"abc"[j]}) {x}' for j,x in enumerate(a.get('sub',[])))+''.join(' ☐ '+x for x in a.get('ck',[]))) for a in W['A']]
     if len(g)!=len(w): I.append(('A-zahl',f"{len(w)} | {len(g)}: "+' ## '.join(x[:40] for x in g)))
     for a,x in zip(W['A'],w):
         c=[k for k,y in enumerate(g) if ok(x,y)]
@@ -36,9 +45,9 @@ def pruef(W,r,foto=False):
     for x in wi:
         if not any(ok(x,y) for y in inf): I.append(('I',f"{x[:50]} | {[y[:60] for y in inf]}"))
     if len(inf)>len(wi): I.append(('I-zuviel',str([y[:60] for y in inf])))
-    tb=[(len(b['cols']),len(b['rows'])) for b in B if b['type']=='table']; wt=[(len(a),b) for a,b in W['T']]
+    tb=[(len(b['cols']),len(b['rows'])) for b in B if b['type']=='table']+FT; wt=[(len(a),b) for a,b in W['T']]
     if sorted(tb)!=sorted(wt) and not (len(tb)==len(wt) and all(a[0]==b[0] and 0<=a[1]-b[1]<=1 for a,b in zip(sorted(tb),sorted(wt)))): I.append(('T',f"{wt} | {tb}"))
-    ln=sum(b['type']=='lines' for b in B); im=sum(b['type']=='image' for b in B)
+    ln=sum(b['type']=='lines' for b in B)+FL; im=sum(b['type']=='image' for b in B)
     if ln!=W['L']: I.append(('L',f"{W['L']} | {ln}"))
     if im!=W['B']: I.append(('B',f"{W['B']} | {im}"))
     rest=[nor(b['text']) for b in B if b['type'] in('text','heading') and nor(b['text'])]

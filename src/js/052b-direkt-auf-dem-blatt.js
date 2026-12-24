@@ -88,6 +88,7 @@ function ibOpen(bid, k, at) {
   else { if (cell && !keep.length && n.nodeName !== 'DIV') e.style.minHeight = n.clientHeight + 'px'; n.replaceChildren(e, ...keep); }
   n.classList.add('ib-on');
   Object.assign(IB, { el: e, n, bid, k, sheet: state.sheet, dirty: false, pend: false, fresh: null, mat, grow: mat ? ibGrow(n, bid) : null, keep: null });
+  if (task) ibAll(bid, k).forEach(x => { if (x !== n && x.closest('.task') && (x.dataset.teil || n.dataset.teil)) x.closest('.task').classList.add('ib-weg'); }); /* Rest derselben Aufgabe auf der nächsten Seite */
   if (mat) ibMark(e); ibHi(); pvHide(); tbBar(); if (IB.grow) IB.grow.fit(); e.focus({ preventScroll: true });
   if (k === 'title' && bid === 'meta' && /^(Neues Arbeitsblatt|Ohne Titel|Arbeitsblatt \d+)$/.test(v.trim())) { const r = document.createRange(); r.selectNodeContents(e); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return true; }
   if (mat) {
@@ -117,7 +118,7 @@ function ibWord() {
 }
 // Die ersten Male nach einem einfachen Klick auf einen Text sagen, wie man schreibt. Wer es einmal getan hat, weiß es
 const ibHintN = n => { try { if (n != null) localStorage.setItem('abw.dblhint', String(n)); return +(localStorage.getItem('abw.dblhint') || 0); } catch { return 9; } };
-function ibHint(touch) { const p = IB.tap; if (ibHintN() < 3) setTimeout(() => { if (IB.tap !== p || IB.el || BD.on || state.out !== 'blatt') return; ibHintN(ibHintN() + 1); toast(touch ? 'Zum Schreiben doppelt auf den Text tippen.' : 'Zum Schreiben doppelt auf den Text klicken.'); }, 700); }
+function ibHint(touch) { const p = IB.tap; if (ibHintN() < 3) setTimeout(() => { if (IB.tap !== p || IB.el || BD.on || AF.pop || state.out !== 'blatt') return; ibHintN(ibHintN() + 1); toast(touch ? 'Zum Schreiben doppelt auf den Text tippen.' : 'Zum Schreiben doppelt auf den Text klicken.'); }, 700); }
 function ibInput() {
   const e = IB.el; if (!e) return; const b = target(IB.bid); if (!b || IB.sheet !== state.sheet) return;
   const v = ibRead(e); e.classList.toggle('is-empty', !v.trim()); if (IB.k === 'text' && (b.type === 'material' || b.type === 'info')) glTrack(b, b.text, v); setPath(b, IB.k, v); IB.dirty = true; if (IB.mat) ibMark(e); ibHi(); if (IB.el.classList.contains('ib-cell')) tbBarPos();
@@ -129,7 +130,7 @@ function ibInput() {
 }
 // quiet: der Aufrufer baut selbst neu auf
 function ibClose(quiet) {
-  const e = IB.el; if (!e) return; const b = target(IB.bid), same = IB.sheet === state.sheet; let need = IB.dirty || IB.pend;
+  const e = IB.el; if (!e) return; document.querySelectorAll('#pages .ib-weg').forEach(x => x.classList.remove('ib-weg')); const b = target(IB.bid), same = IB.sheet === state.sheet; let need = IB.dirty || IB.pend;
   if (b && same) {
     const m = IB.k.match(/^items\.(\d+)\.text$/), it = m && b.items && b.items[+m[1]];
     if (it && IB.fresh === it && !String(it.text || '').trim() && b.items.length > 1) { b.items.splice(+m[1], 1); need = true; changed(false); }
@@ -200,14 +201,14 @@ function taskKeys(e) {
     e.preventDefault(); if (hist.timer) histCommit(); t.b.items.splice(t.i, 1); taskGo(t, t.i - 1); return true;
   }
   const r = s.getRangeAt(0), rest = document.createRange(); rest.selectNodeContents(el); rest.setStart(r.endContainer, r.endOffset);
-  if (rest.toString().trim()) return false; // mitten im Text: Zeilenumbruch
+  if (rest.toString().trim() || rest.cloneContents().querySelector('img.fld')) return false; // mitten im Text: Zeilenumbruch
   if (!v.trim()) { e.preventDefault(); if (t.page) ibClose(); return true; }
   const last = v.split('\n').pop();
   // In einer Aufzählung oder nach einem Doppelpunkt schreibt Enter die nächste Zeile; eine leere Zeile beendet sie
   let ln = r.startContainer; while (ln !== el && !/^(DIV|P|LI)$/.test(ln.nodeName)) ln = ln.parentNode;
   const leer = ln !== el && !ln.textContent.replace(/[\s\u00a0\u200b]/g, '');
-  if (!leer && last.trim() && (/^\s*([-–•*]\s|[a-z]\)|\d{1,2}[.)]\s)/.test(last) || /:\s*$/.test(plainText(last)))) return false;
-  e.preventDefault(); t.it.text = v.replace(/\s*(\n\s*[-–•*]?\s*)*$/, ''); taskShort(t.it); if (hist.timer) histCommit();
+  if (!leer && last.trim() && (/^\s*([-–•*☐☑]\s|[a-z]\)|\d{1,2}[.)]\s)/.test(last) || /:\s*$/.test(plainText(last)))) return false;
+  e.preventDefault(); t.it.text = v.replace(/\s*(\n\s*[-–•*☐☑]?\s*)*$/, ''); taskShort(t.it); if (hist.timer) histCommit();
   const nw = { text: '', tag: '' }; if (t.it.grp) nw.grp = t.it.grp; t.b.items.splice(t.i + 1, 0, nw); taskGo(t, t.i + 1, nw); return true;
 }
 /* ---------- Klick und Doppelklick auf dem Blatt ---------- */
