@@ -4733,6 +4733,17 @@ body.vw-on #toast-root .toast{z-index:260;top:64px!important;bottom:auto!importa
 .bk-v:hover,.bk-v:focus-visible{border-color:var(--acc,#2B45B8);color:var(--acc,#2B45B8);background:var(--acc-soft,#EEF1FB);outline:none}
 .bk-top .bk-v{min-height:32px;padding:5px 12px;font-size:12.5px}
 @media (max-width:899px){.bk-v{min-height:34px;padding:6px 12px;font-size:13px}}
+/* Ein Schreibort: Am Rechner steht links statt des Textfelds nur der Anfang des Textes; geschrieben wird auf dem Blatt */
+.tl{display:contents}.tl-go{display:none}
+body.auf-blatt .tl:not(.da){display:none}
+body.auf-blatt .tl:not(.da)+.tl-go{display:flex}
+.tl-go{align-items:flex-start;gap:9px;width:100%;min-height:40px;padding:9px 11px;border:1px solid var(--line-strong);border-radius:9px;background:var(--card);color:var(--ink);font:500 13.5px/1.4 var(--f-ui);text-align:left;cursor:pointer}
+.tl-go svg{flex:none;margin-top:2px;color:var(--acc,#2B45B8)}.tl-go span{flex:1;min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.tl-go span.leer{color:var(--muted)}
+.tl-go small{flex:none;margin-top:2px;color:var(--muted);font-size:11.5px;font-weight:600;white-space:nowrap}
+.tl-go:hover{border-color:var(--acc,#2B45B8);background:var(--acc-soft,#EEF1FB)}.tl-go:focus-visible{outline:2px solid var(--acc,#2B45B8);outline-offset:1px}
+/* Tabelle: Zeilen, Spalten und Spaltenbreite stehen schon auf dem Blatt */
+.tl-xm{display:contents}body.auf-blatt .tl-x{display:none}
+@media (hover:hover) and (pointer:fine){body.auf-blatt .tl-xm{display:none}}
 </style>
 </head>
 <body>
@@ -4835,7 +4846,7 @@ body.vw-on #toast-root .toast{z-index:260;top:64px!important;bottom:auto!importa
 (() => {
 'use strict';
 
-const LW_BUILD = '869f7bb8fa';
+const LW_BUILD = 'c85113aeeb';
 /* ================= Grundlagen ================= */
 const MMPX = 96 / 25.4;
 // Digitale Fassung per Link (…/#d=ID): Die Seite zeigt nur das Blatt für Schülerinnen und Schüler
@@ -5626,7 +5637,7 @@ function glossRows(b) {
   const rows = gm.list.map(x => { const i = G.indexOf(x.g); return `<div class="gl-row"><span class="gl-no">${x.no}</span><button type="button" class="gl-w" data-act="gl-edit" data-i="${i}" title="Bearbeiten">${esc(normTerm(x.g.term))}</button><input type="text" data-k="glossary.${i}.text" value="${esc(x.g.text)}" placeholder="Erklärung" aria-label="Erklärung zu ${esc(normTerm(x.g.term))}"><button class="ib" type="button" data-act="gl-remove" data-i="${i}" title="Worterklärung entfernen">${I.x}</button></div>`; }).join('')
     + gm.missing.map(g => { const i = G.indexOf(g); return `<div class="gl-row miss"><span class="gl-no">!</span><span class="gl-w">${esc(normTerm(g.term) || 'ohne Wort')}</span><span class="gl-miss">steht nicht mehr im Text</span><button class="ib" type="button" data-act="gl-remove" data-i="${i}" title="Entfernen">${I.x}</button></div>`; }).join('');
   return `<div class="f gl-box" data-gl="${b.id}"><span>Worterklärungen</span>${rows ? `<div class="gl-list">${rows}</div>` : ''}
-    <div class="gl-add"><button class="btn" type="button" data-act="gl-add">+ Worterklärung</button><small>Oder im Text ein Wort oder eine Phrase markieren, dann „Erklären“. Das geht hier und auf dem Blatt.</small></div></div>`;
+    <div class="gl-add"><button class="btn" type="button" data-act="gl-add">+ Worterklärung</button><small>Oder im Text ein Wort oder eine Phrase markieren, dann „Erklären“.</small></div></div>`;
 }
 function openGloss(o) { o.sc = { p: $('#preview-scroll').scrollTop, e: $('#editor').scrollTop }; o.t0 = Date.now(); gl.open = o; renderGloss(); glPick(); }
 function closeGloss() { if (!gl.open) return; gl.open = null; renderGloss(); glPick(); }
@@ -5648,6 +5659,7 @@ function termFromRaw(raw, s, e) {
   return { term, n };
 }
 function glossFromTextarea(card, b, anchor) {
+  const o = ibSel(); if (o && o.bid === b.id) return ibExplain(o);
   const ta = card.querySelector('[data-k="text"]'); const rect = rectOf(anchor);
   const sel = getSelection();
   if (ta && ta.classList.contains('rtx') && sel.rangeCount && !sel.isCollapsed && ta.contains(sel.anchorNode)) {
@@ -6990,6 +7002,7 @@ function settingsHTML() {
       <div class="f"><span>Ansicht</span><div class="set-chks">
         ${true ? '' : `<button type="button" class="link onecard" data-act="start-pref" aria-pressed="${String(lsGet(LS_START)) !== '0'}"><span class="cb" aria-hidden="true"></span>Beim Öffnen einer Stunde die Übersicht zeigen</button>`}
         <button type="button" class="link onecard" data-act="more-all" aria-pressed="${moreAll()}"><span class="cb" aria-hidden="true"></span>In den Karten immer alle Optionen zeigen (sonst unter „Mehr“)</button>
+        <button type="button" class="link onecard" data-act="tl-links" aria-pressed="${tlLinks()}"><span class="cb" aria-hidden="true"></span>Textfelder zusätzlich links zeigen (sonst schreibst du nur auf dem Blatt)</button>
         <button type="button" class="link onecard" data-act="onecard" aria-pressed="${oneCard()}"><span class="cb" aria-hidden="true"></span>Nur eine Karte gleichzeitig offen</button></div></div>
       <div class="f"><span>Speicherort</span><div class="set-store">${esc(($('#status span') || {}).textContent || '')}</div>${$('#btn-login') && !$('#btn-login').hidden ? '<button class="btn sm" type="button" data-act="login">Anmelden und online speichern</button>' : ''}</div>
       <div class="f"><span>Hilfe</span><div class="tf-ed-acts"><button class="btn sm" type="button" data-act="help">Hilfe und häufige Fragen</button></div><small>Tastenkürzel: Strg+K Baustein hinzufügen · Strg+Z rückgängig · Strg+Umschalt+S speichern unter</small></div>
@@ -7112,6 +7125,7 @@ function cmdItems() {
   C('Befehle', 'In den Materialien suchen', () => { if (state.out !== 'blatt') setOut && setOut('blatt'); msrToggle(true); }, 'Strg ⇧ F', 'finden wort');
   if (!isBasis()) C('Befehle', (typeof GLS !== 'undefined' && GLS.on ? 'Vorschläge zum Glossieren ausblenden' : 'Vorschläge zum Glossieren zeigen'), () => glSugSet(!GLS.on), '', 'worterklärung glossar');
   C('Befehle', state.allOpen ? 'Alle Karten zuklappen' : 'Alle Karten aufklappen', fake(`data-act="${state.allOpen ? 'fold-all' : 'unfold-all'}"`), '', 'einklappen ausklappen bausteine öffnen');
+  C('Befehle', tlLinks() ? 'Textfelder links ausblenden, nur auf dem Blatt schreiben' : 'Textfelder auch links zeigen', () => tlLinksSet(!tlLinks()), '', 'schreiben bearbeiten eingabe textfeld');
   C('Befehle', 'Weiteres Arbeitsblatt in dieser Stunde', () => abAdd(), '', 'ab neu');
   C('Befehle', 'Rahmenlehrplan', clk('btn-rlp'), '', 'rlp standards');
   if (!isBasis()) { C('Befehle', 'Tafel öffnen', clk('btn-tafel'), '', 'whiteboard stift'); C('Befehle', 'Lehrerzimmer', clk('btn-forum'), '', 'forum kollegium'); }
@@ -11583,7 +11597,7 @@ function zlInsert() {
 }
 // Neue Zwischenüberschrift vor der Zeile mit der Schreibmarke (sonst am Ende); der Platzhalter ist markiert, Tippen ersetzt ihn
 function matHeadInsert(bid) {
-  const x = $(`#editor [data-bid="${bid}"] [data-k="text"].rtx`); if (!x) return;
+  const x = IB.el && IB.bid === bid && IB.k === 'text' || tlOn() && tlGo(bid, 'text', true) ? IB.el : $(`#editor [data-bid="${bid}"] [data-k="text"].rtx`); if (!x) return;
   const sel = getSelection(); let pos = null;
   if (sel && sel.rangeCount && x.contains(sel.anchorNode)) { try { pos = rtSerialize(x, { caret: sel.getRangeAt(0) }).start; } catch { pos = null; } }
   const val = rtSerialize(x).raw; const atEnd = pos == null || pos < 0 || pos >= val.length;
@@ -13066,7 +13080,7 @@ function renderPreview0() {
   $('#pagecount').textContent += fitFree(); fitUI(); if (state.out === 'blatt') dcSync();
   if (state.out === 'karten') { const ov = document.querySelector('#editor [data-kkover]'); if (ov) ov.innerHTML = state.kkOver ? `<small class="gl-warn">${state.kkOver} ${state.kkOver === 1 ? 'Karte ist' : 'Karten sind'} für die feste Größe zu voll und ${state.kkOver === 1 ? 'wird' : 'werden'} kleiner gesetzt.</small>` : ''; }
   $('#pv-hint').hidden = true;
-  renderOut(); applyScale(); host.style.minHeight = ''; if (scP && Math.abs(scP.scrollTop - top0) > 1) scP.scrollTop = top0; markSel(); markZl(); lbArrows(host); chatLines(host); bubScan(host);
+  renderOut(); applyScale(); host.style.minHeight = ''; if (scP && Math.abs(scP.scrollTop - top0) > 1) scP.scrollTop = top0; markSel(); markZl(); lbArrows(host); chatLines(host); bubScan(host); tlSync(true);
 }
 function applyScale() {
   const pane = $('#preview-scroll'); const cs = getComputedStyle(pane);
@@ -13671,6 +13685,8 @@ function olGo(bid) {
   state.sel = bid; if (state.allOpen) state.closed.delete(bid); else openOnly(bid); saveClosed();
   renderEditor(); markSel(); clearTimeout(renderTimer); renderPreview();
   const c = $(`#editor .card[data-bid="${bid}"]`); if (c) c.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  // Fehlt der Text, gleich dort hineinspringen
+  { const b = tlOn() && target(bid), k = !b ? '' : b.type === 'tasks' ? (i => (i < 0 ? '' : `items.${i}.text`))(b.items.findIndex(it => !String(it.text || '').trim())) : b.type === 'material' && !b.post && !String(b.text || '').trim() ? 'text' : ''; if (k && tlGo(bid, k, true)) return; }
   setTimeout(() => { const n = document.querySelector(`#pages [data-bid="${bid}"]`); if (n) n.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 120);
 }
 function summary(b, num) {
@@ -13706,9 +13722,9 @@ function qrWarn(b) {
 const wahlSet = b => `<div class="wx-set"><div class="chks">${fCheck('wahl', 'Wahlaufgabe: eine dieser Aufgaben auswählen (eine Nummer, a/b/c, mit Schwierigkeitsgrad)', b.wahl)}</div>${b.wahl ? fText('wahlText', 'Arbeitsanweisung', b.wahlText || '', wahlIntro({}, state.sheet.meta)) : ''}</div>`;
 function bodyFor(b, num) {
   switch (b.type) {
-    case 'heading': return `${fText('text', 'Überschrift', b.text, 'z. B. Vertiefung')}
+    case 'heading': return `${tlFeld(b, 'text', fText('text', 'Überschrift', b.text, 'z. B. Vertiefung'))}
       <div class="row">${[['padTop', 'Abstand davor'], ['padBot', 'Abstand danach']].map(([f, l]) => `<div class="f"><span>${l}</span><div class="seg sm" role="group" aria-label="${l}">${[['', 'normal'], ['m', 'mehr'], ['l', 'viel']].map(([v, t]) => `<button type="button" data-act="blk-set" data-f="${f}" data-v="${v}" aria-pressed="${(b[f] || '') === v}">${t}</button>`).join('')}</div></div>`).join('')}</div>`;
-    case 'text': return `${fRich('text', 'Text', b.text, { rows: 4, ph: 'Einleitung oder Hinweis', hint: RT_HINT })}`;
+    case 'text': return tlFeld(b, 'text', fRich('text', 'Text', b.text, { rows: 4, ph: 'Einleitung oder Hinweis', hint: RT_HINT }));
     case 'material': { const poem = b.form === 'gedicht'; const bm = moreOn('b:' + b.id);
       const mSum = [fachBase() === 'gp' && b.mk ? ({ q: 'Quelle', d: 'Darstellung' })[b.mk] : '', matFmt(b).cols === 2 ? 'zwei Spalten' : ''].filter(Boolean).join(' · ');
       const moreTop = `${fachBase() === 'gp' || b.mk ? `<div class="f"><span>Art</span><div class="seg sm" role="group" aria-label="Art des Materials">${[['', 'Material (M)'], ['q', 'Quelle (Q)'], ['d', 'Darstellung (D)']].map(([v, l]) => `<button type="button" data-act="mat-kind" data-v="${v}" aria-pressed="${(b.mk || '') === v}">${l}</button>`).join('')}</div></div>` : ''}
@@ -13716,8 +13732,8 @@ function bodyFor(b, num) {
         <div class="f"><span>Spalten</span><div class="seg sm cols-seg" role="group" aria-label="Spalten">${[['', 'eine', '<path d="M5.5 2.5h12.5M5.5 6h12.5M5.5 9.5h12.5M5.5 13h9"/><path d="M1.6 6h1.4" stroke-width="1.3"/>'], ['2', 'zwei', '<path d="M4 2.5h5.5M4 6h5.5M4 9.5h5.5M4 13h4M13 2.5h5.5M13 6h5.5M13 9.5h5.5M13 13h3.5"/><path d="M1 6h1.4M10 6h1.4" stroke-width="1.3"/>']].map(([v, l, d]) => `<button type="button" data-act="fmt" data-f="cols" data-v="${v}" aria-pressed="${(matFmt(b).cols === 2 ? '2' : '') === v}"><svg viewBox="0 0 20 15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">${d}</svg>${l}</button>`).join('')}</div></div></div>`;
       return `${b.memo ? `<div class="memo-flag">${esc(b.memo)}</div>` : ''}${srcFormSeg(b)}
       <div class="row mno-row">${fMno(b)}${fText('title', fachBase() === 'gp' ? 'Titel / Verfasser' : 'Titel / Autor', b.title, fachBase() === 'gp' ? (b.mk === 'd' ? 'z. B. Heinrich August Winkler: Der lange Weg nach Westen (2000), Auszug' : 'z. B. Otto von Bismarck: Rede vor dem Reichstag (1888), Auszug') : fachBase() === 'bio' ? 'z. B. Wie Pflanzen Licht nutzen (nach: Natura 2, S. 84)' : poem ? 'z. B. Gottfried Benn: Kleine Aster (1912)' : 'z. B. Caroline Wahl: 22 Bahnen (2023), Auszug')}</div>
-      ${poem ? fWord('text', 'Gedicht', b.text, { bid: b.id, gl: true, head: `${num[b.id] && num[b.id].tag || 'Material'} · Gedicht`, mode: 'inline', rows: 12, ph: 'Gedicht einfügen oder abtippen', cls: 'serif', hint: 'Jede Zeile ist ein Vers, eine Leerzeile beginnt eine neue Strophe. Gezählt werden Verse. Text markieren zum Hervorheben.' })
-        : fWord('text', 'Text', b.text, { bid: b.id, gl: true, head: `${num[b.id] && num[b.id].tag || 'Material'} · Text`, mode: 'inline', rows: 9, ph: 'Originaltext einfügen', cls: 'serif', hd: true, hint: 'Enter = neue Zeile, Leerzeile = neuer Absatz, jede weitere Leerzeile bleibt auf dem Blatt sichtbar. „## “ am Zeilenanfang macht eine Zwischenüberschrift. Text aus PDFs wird beim Einfügen zu Fließtext zusammengezogen; Strg+Umschalt+V behält die Zeilen. Text markieren zum Hervorheben.' })}
+      ${tlFeld(b, 'text', poem ? fWord('text', 'Gedicht', b.text, { bid: b.id, gl: true, head: `${num[b.id] && num[b.id].tag || 'Material'} · Gedicht`, mode: 'inline', rows: 12, ph: 'Gedicht einfügen oder abtippen', cls: 'serif', hint: 'Jede Zeile ist ein Vers, eine Leerzeile beginnt eine neue Strophe. Gezählt werden Verse. Text markieren zum Hervorheben.' })
+        : fWord('text', 'Text', b.text, { bid: b.id, gl: true, head: `${num[b.id] && num[b.id].tag || 'Material'} · Text`, mode: 'inline', rows: 9, ph: 'Originaltext einfügen', cls: 'serif', hd: true, hint: 'Enter = neue Zeile, Leerzeile = neuer Absatz, jede weitere Leerzeile bleibt auf dem Blatt sichtbar. „## “ am Zeilenanfang macht eine Zwischenüberschrift. Text aus PDFs wird beim Einfügen zu Fließtext zusammengezogen; Strg+Umschalt+V behält die Zeilen. Text markieren zum Hervorheben.' }))}
       <div class="ocr-link"><button class="link" type="button" data-act="ocr-open">${CAM_SVG}Text aus Foto oder PDF übernehmen</button>${poem ? '' : '<button class="link" type="button" data-act="mat-h" title="Neue Zwischenüberschrift an der Schreibmarke (sonst am Ende)">+ Zwischenüberschrift</button>'}</div>
       ${ulCount(b.text) || bdCount(b.text) ? `<div class="ul-hint">${ulCount(b.text) ? `<button class="link" type="button" data-act="mat-noul">Alle Unterstreichungen im Text entfernen (${ulCount(b.text)})</button>` : ''}${bdCount(b.text) ? `<button class="link" type="button" data-act="mat-nobd">Allen Fettdruck im Text entfernen (${bdCount(b.text)})</button>` : ''}</div>` : ''}
       ${!poem && matHasH(b.text) ? `<div class="chks">${fCheck('hdCount', 'Zwischenüberschriften bei den Zeilennummern mitzählen', b.hdCount)}</div>` : ''}
@@ -13735,7 +13751,7 @@ function bodyFor(b, num) {
             <button type="button" class="tk-rk${it.rk ? ' on' : ''}" data-act="it-rk" data-i="${i}" aria-pressed="${!!it.rk}" title="${it.rk ? 'Raketenaufgabe: Zusatzaufgabe für alle, die schon fertig sind. Klicken zum Aufheben.' : 'Als Raketenaufgabe markieren – Zusatzaufgabe für alle, die schon fertig sind'}">${RK_SVG}<span>Rakete</span></button>
             <button class="ib" type="button" data-act="task-up" data-i="${i}" title="Nach oben"${i === 0 ? ' disabled' : ''}>${I.up}</button>
             <button class="ib" type="button" data-act="task-del" data-i="${i}" title="Aufgabe entfernen">${I.x}</button></div>
-          ${rtField(`items.${i}.text`, it.text, { rows: 2, ph: state.sheet.meta.anrede === 'du' ? 'Analysiere …' : 'Analysieren Sie …', aria: nos[i] ? `Aufgabe ${nos[i]}` : 'Auftrag nur auf der Folie' })}
+          ${tlFeld(b, `items.${i}.text`, rtField(`items.${i}.text`, it.text, { rows: 2, ph: state.sheet.meta.anrede === 'du' ? 'Analysiere …' : 'Analysieren Sie …', aria: nos[i] ? `Aufgabe ${nos[i]}` : 'Auftrag nur auf der Folie' }))}
           <div class="chips" data-chips="${i}">${chipsHTML(it.text)}</div>
           <div class="tk-meta"><span class="tk-l">Sozialform</span><div class="soz" role="group" aria-label="Sozialform">${Object.entries(SOZ).map(([k, sz]) => `<button type="button" data-act="soz" data-i="${i}" data-v="${k}" aria-pressed="${it.soz === k}" title="${sz.label}">${sozSVG(k, 'currentColor', 'var(--soz-bg)')}<span>${sz.short}</span></button>`).join('')}</div>
             <span class="tk-l">Arbeitsform</span><div class="tk-arbw"><div class="soz arb" role="group" aria-label="Arbeitsform">${Object.entries(ARB).filter(([k, x]) => !x.gs || isGS() || arbOf(it).includes(k)).map(([k, x]) => `<button type="button" data-act="arb" data-i="${i}" data-v="${k}" aria-pressed="${arbOf(it).includes(k)}" title="${x.label}" aria-label="${x.label}">${arbSVG(k, 'currentColor')}</button>`).join('')}</div>${arbOf(it).length ? `<small class="arb-sel">${arbOf(it).map(k => (ARB[k] || {}).label).filter(Boolean).map(esc).join(' · ')}</small>` : ''}</div></div>
@@ -13755,7 +13771,7 @@ function bodyFor(b, num) {
     }
     case 'chat': return chatEdHTML(b);
     case 'info': return `<div class="row">${fSelect('kind', 'Art', b.kind, [...[...new Set([...(INFO_KINDS_BY[fachKey()] || INFO_KINDS_BY[fachBase()] || INFO_KINDS), b.kind].filter(k => k && k !== '-'))].map(k => [k, k]), ['-', '– ohne Bezeichnung –']])}${fText('title', 'Titel (optional)', b.title, '')}</div>
-      ${fRich('text', 'Text', b.text, { rows: 4, hint: RT_HINT })}
+      ${tlFeld(b, 'text', fRich('text', 'Text', b.text, { rows: 4, hint: RT_HINT }))}
       ${glossRows(b)}
       ${stilTiles(b, ST_INFO)}`;
     case 'phrases': {
@@ -13770,7 +13786,7 @@ function bodyFor(b, num) {
         <button class="link" type="button" data-act="phr-add">+ Gruppe</button>
         <small class="hint">Eine Formulierung pro Zeile. „…“ zeigt, wo weitergeschrieben wird.</small>`;
     }
-    case 'quote': return `${fRich('text', 'Zitat', b.text, { rows: 3, ph: '„…“' })}${fText('author', 'Quelle / Urheber', b.author, 'z. B. Victor Klemperer: LTI (1947)')}`;
+    case 'quote': return `${tlFeld(b, 'text', fRich('text', 'Zitat', b.text, { rows: 3, ph: '„…“' }))}${fText('author', 'Quelle / Urheber', b.author, 'z. B. Victor Klemperer: LTI (1947)')}`;
     case 'table': {
       const cols = b.cols.length; if (!Array.isArray(b.rowH)) b.rowH = []; const each = !!b.rowEach;
       b.eh = b.rows.map((r, ri) => Array.from({ length: cols }, (_, ci) => String((b.eh && b.eh[ri] && b.eh[ri][ci]) || '')));
@@ -13788,14 +13804,14 @@ function bodyFor(b, num) {
         <p class="hint" style="margin:0">Die Farben erscheinen auf dem Blatt, auf der Folie und in Word. Tipp: Eine Zeile in Farbe als Zwischenüberschrift trennt Abschnitte deutlich.</p>`; }
       return `<button type="button" class="tbm-open" data-act="tbm-open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg>Groß bearbeiten</button>${fText('title', 'Titel (optional)', b.title, '')}
         <div class="f"><span>Eintragen</span><div class="seg sm" role="group" aria-label="Eintragen"><button type="button" data-act="tb-mode" data-v="" aria-pressed="${!ehMode}">Inhalt</button><button type="button" data-act="tb-mode" data-v="eh" aria-pressed="${ehMode}">Erwartung${nEh ? ` · ${nEh}` : ''}</button><button type="button" data-act="tb-mode" data-v="farbe" aria-pressed="false">Farbe${Object.keys(b.bg || {}).length ? ` · ${Object.keys(b.bg).length}` : ''}</button></div>${ehMode ? '<small>Die Erwartungen stehen nur in der Lehrerfassung in den Zellen. Eine Zeile = ein Punkt.</small>' : ''}</div>
-        ${cols > 1 ? cwBarHTML(b) : ''}
-        <div class="tbl-ed"><table style="min-width:${tbEdMin(b, each)}px"><colgroup>${tbWidths(b).map((p, ci) => `<col data-ci="${ci}" style="width:${p}%">`).join('')}${each ? '<col style="width:72px">' : ''}</colgroup>
+        ${cols > 1 ? (each ? cwBarHTML(b) : `<div class="tl-xm">${cwBarHTML(b)}</div>`) : ''}
+        ${each ? '' : `<div class="tl" data-tl="${ehMode ? 'eh.0.0' : 'cols.0 rows.0.0'}">`}<div class="tbl-ed"><table style="min-width:${tbEdMin(b, each)}px"><colgroup>${tbWidths(b).map((p, ci) => `<col data-ci="${ci}" style="width:${p}%">`).join('')}${each ? '<col style="width:72px">' : ''}</colgroup>
           <tr>${b.cols.map((c, ci) => `<td>${rtField(`cols.${ci}`, c, { mode: 'line', ph: `Kopf ${ci + 1}`, aria: `Spaltenkopf ${ci + 1}` })}</td>`).join('')}${each ? '<td class="rh-c rh-h">Höhe<br>in mm</td>' : ''}</tr>
           ${b.rows.map((r, ri) => `<tr>${Array.from({ length: cols }, (_, ci) => ehMode
             ? `<td class="eh-td">${String(r[ci] || '').trim() ? `<div class="tb-ehv">${inlineHTML(r[ci])}</div>` : ''}${rtField(`eh.${ri}.${ci}`, b.eh[ri][ci], { mode: 'inline', rows: 1, ph: 'Erwartung', aria: `Erwartung Zeile ${ri + 1}, Spalte ${ci + 1}` })}</td>`
             : `<td${tbCk(b, ci) ? ' class="ck-td"' : ''}>${rtField(`rows.${ri}.${ci}`, r[ci] || '', { mode: 'line', ph: tbCk(b, ci) ? '☐ Kästchen' : 'leer', aria: `Zeile ${ri + 1}, Spalte ${ci + 1}` })}</td>`).join('')}${each ? `<td class="rh-c"><input type="number" min="5" max="250" step="1" data-k="rowH.${ri}" value="${esc(b.rowH[ri] || '')}" placeholder="${tbBaseMM(b)}" aria-label="Höhe von Zeile ${ri + 1} in mm" title="leer = wie unten eingestellt"></td>` : ''}</tr>`).join('')}
-        </table></div>
-        <div class="row" style="gap:16px">
+        </table></div>${each ? '' : `</div><button type="button" class="tl-go" data-act="tl-go" data-tk="${ehMode ? 'eh.0.0' : 'cols.0 rows.0.0'}" title="Auf dem Blatt bearbeiten">${tlInhalt(b, 'cols.0')}</button>`}
+        <div class="row${each ? '' : ' tl-x'}" style="gap:16px">
           <button class="link" type="button" data-act="row-add">+ Zeile</button>
           <button class="link" type="button" data-act="row-del"${b.rows.length < 2 ? ' disabled' : ''}>− Zeile</button>
           <button class="link" type="button" data-act="col-add"${cols >= 6 ? ' disabled' : ''}>+ Spalte</button>
@@ -13937,7 +13953,7 @@ function renderEditor(focusSel) {
       const none = A !== 'blatt' && !blocks.some(b => inArea(b, A));
       body = fold + (state.sheet.abs && state.sheet.abs.length > 1 ? abBarHTML() : (isBasis() ? '' : `<div class="ab-bar st-solo">${stZeitHTML()}</div>`)) + (A === 'blatt' ? rpStartHTML() : '') + intro + (A === 'blatt' ? metaCard() : '') + cards + (A === 'blatt' && state.out === 'blatt' ? pruefHTML() + dcHTML() : '') + (none ? `<div class="flow-empty">${A === 'tafel' ? 'Noch kein Tafelbild in diesem Arbeitsblatt.' : 'Noch keine A3-Vorlage und kein Exit-Ticket in diesem Arbeitsblatt.'}</div>` : '') + bkHTML();
     }
-    ed.innerHTML = areaBarHTML() + body; if (A === 'blatt') warnSync();
+    ed.innerHTML = areaBarHTML() + body; tlSync(); if (A === 'blatt') warnSync();
     { const ab = ed.querySelector('.area-bar'); if (ab && getComputedStyle(ab).position === 'sticky') ed.style.setProperty('--sm', ab.offsetHeight + 10 + 'px'); }
     document.body.classList.toggle('pp-on', ppOn()); if (ppOn()) { ppAfterStrip(); ppPanelRender(); } else ppPanelRender();
   }
@@ -14219,7 +14235,7 @@ function onChange(e) {
     const it = b.items[i];
     it.text = applyOperator(it.text, o, state.sheet.meta.anrede);
     changed(true);
-    const ta = $(`#editor [data-bid="${b.id}"] [data-k="items.${i}.text"]`);
+    const ta = tlOn() && tlGo(b.id, `items.${i}.text`, true) ? IB.el : $(`#editor [data-bid="${b.id}"] [data-k="items.${i}.text"]`);
     if (ta && ta.classList.contains('rtx')) { ta.focus(); if (!rtSelectText(ta, '…')) rtCaretEnd(ta); }
     else if (ta) { ta.focus(); const p = ta.value.indexOf('…'); if (p >= 0) ta.setSelectionRange(p, p + 1); }
     return;
@@ -14346,12 +14362,12 @@ function onClick(e) {
     case 'ins-add': {
       const nb = paletteBlock(a.dataset.pk, a.dataset.type); bkCount(a.dataset.pk); const at = Math.max(0, Math.min(blocks.length, +a.dataset.at));
       blocks.splice(at, 0, nb); state.sel = nb.id; state.insAt = null; openOnly(nb.id); changed(true);
-      const nc = $(`#editor [data-bid="${nb.id}"]`); if (nc) { nc.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); const f = nc.querySelector('input[type=text],textarea,.rtx'); if (f) f.focus({ preventScroll: true }); }
+      const nc = $(`#editor [data-bid="${nb.id}"]`); if (nc) nc.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); if (nc && !tlNeu(nb)) { const f = nc.querySelector('input[type=text],textarea,.rtx'); if (f) f.focus({ preventScroll: true }); }
       return;
     }
     case 'add': {
       const nb = paletteBlock(a.dataset.pk, a.dataset.type); bkCount(a.dataset.pk);
-      if (state.insAt != null) { const at = Math.max(0, Math.min(blocks.length, state.insAt)); state.insAt = null; blocks.splice(at, 0, nb); state.sel = nb.id; openOnly(nb.id); changed(true); const nc = $(`#editor [data-bid="${nb.id}"]`); if (nc) { nc.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); const f = nc.querySelector('input[type=text],textarea,.rtx'); if (f) f.focus({ preventScroll: true }); } return; }
+      if (state.insAt != null) { const at = Math.max(0, Math.min(blocks.length, state.insAt)); state.insAt = null; blocks.splice(at, 0, nb); state.sel = nb.id; openOnly(nb.id); changed(true); const nc = $(`#editor [data-bid="${nb.id}"]`); if (nc) nc.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); if (nc && !tlNeu(nb)) { const f = nc.querySelector('input[type=text],textarea,.rtx'); if (f) f.focus({ preventScroll: true }); } return; }
       const A = state.area || 'blatt'; const si = state.sel && state.sel !== 'meta' ? blocks.findIndex(x => x.id === state.sel) : -1;
       let at = si >= 0 && inArea(blocks[si], A) ? si + 1 : -1;
       if (at < 0) { let li = -1; blocks.forEach((x, j) => { if (inArea(x, A) || (A === 'blatt' && x.type === 'pagebreak')) li = j; });
@@ -14360,11 +14376,13 @@ function onClick(e) {
         else if (A === 'blatt') { at = 0; while (at < blocks.length && blocks[at].type === 'step') at++; }
         else at = blocks.length; }
       blocks.splice(at > 0 ? at : blocks.length, 0, nb); state.sel = nb.id; openOnly(nb.id); changed(true);
-      const nc = $(`#editor [data-bid="${nb.id}"]`); if (nc) { nc.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); const f = nc.querySelector('input[type=text],textarea,.rtx'); if (f) f.focus({ preventScroll: true }); }
+      const nc = $(`#editor [data-bid="${nb.id}"]`); if (nc) nc.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); if (nc && !tlNeu(nb)) { const f = nc.querySelector('input[type=text],textarea,.rtx'); if (f) f.focus({ preventScroll: true }); }
       return;
     }
     case 'tk-auf': tkAuf(bid, +a.dataset.i, true); return;
-    case 'task-add': b.items.push({ text: '', tag: '' }); (state.taskAct = state.taskAct || {})[bid] = b.items.length - 1; changed(true); { const f = $(`#editor [data-bid="${bid}"] [data-k="items.${b.items.length - 1}.text"]`); if (f) f.focus(); } return;
+    case 'tl-go': tlGo(bid, a.dataset.tk); return;
+    case 'tl-links': tlLinksSet(!tlLinks()); return;
+    case 'task-add': b.items.push({ text: '', tag: '' }); (state.taskAct = state.taskAct || {})[bid] = b.items.length - 1; changed(true); if (!tlOn() || !tlGo(bid, `items.${b.items.length - 1}.text`, true)) { const f = $(`#editor [data-bid="${bid}"] [data-k="items.${b.items.length - 1}.text"]`); if (f) f.focus(); } return;
     case 'task-del': { const i = +a.dataset.i; snapshot(); b.items.splice(i, 1); (state.taskAct = state.taskAct || {})[bid] = Math.max(0, Math.min(i, b.items.length - 1)); changed(true); toast('Aufgabe entfernt', 'Rückgängig', histUndo); return; }
     case 'task-up': { const i = +a.dataset.i; if (i > 0) { [b.items[i - 1], b.items[i]] = [b.items[i], b.items[i - 1]]; (state.taskAct = state.taskAct || {})[bid] = i - 1; changed(true); } return; }
     case 'it-rk': { const it = (b.items || [])[+a.dataset.i]; if (!it) return; snapshot(); if (it.rk) delete it.rk; else it.rk = true; if (rkStyle(state.sheet.meta) === 'abschnitt') rkSort(b); changed(true); renderEditor(); return; }
@@ -14542,7 +14560,7 @@ function onClick(e) {
     case 'soz': { const it = b.items[+a.dataset.i]; if (it) { it.soz = it.soz === a.dataset.v ? '' : a.dataset.v; changed(true); } return; }
     case 'arb': { const it = b.items[+a.dataset.i]; if (it) { const k = a.dataset.v, L = arbOf(it); it.arb = L.includes(k) ? L.filter(x => x !== k) : [...L, k]; if (!it.arb.length) delete it.arb; changed(true); } return; }
     case 'fmt': b.fmt = { ...(b.fmt || {}), [a.dataset.f]: a.dataset.v }; changed(true); return;
-    case 'rd-show': { const r = readStats(b); const o = r && r.long[+a.dataset.i]; const f = $(`#editor [data-bid="${bid}"] .rtx[data-k="text"]`); if (o && f) { f.focus({ preventScroll: true }); if (!rtSelectPlain(f, o.x)) toast('Die Stelle wurde nicht gefunden.'); } return; }
+    case 'rd-show': { const r = readStats(b); const o = r && r.long[+a.dataset.i]; const f = o && tlOn() && tlGo(bid, 'text', true) ? IB.el : $(`#editor [data-bid="${bid}"] .rtx[data-k="text"]`); if (o && f) { f.focus({ preventScroll: true }); if (!rtSelectPlain(f, o.x)) toast('Die Stelle wurde nicht gefunden.'); } return; }
     case 'rd-gl': openGlossFor(b, a.dataset.t, 0, rectOf(a)); return;
     case 'gap-edit': state.gapEdit = state.gapEdit === bid ? null : bid; if (state.gapEdit) state.fmtOpen.add('gap:' + bid); renderEditor(); clearTimeout(renderTimer); renderPreview(); if (state.gapEdit) toast('Wörter in der Vorschau anklicken, um Lücken zu setzen.'); return;
     case 'gap-del': { const i = +a.dataset.i; if (Array.isArray(b.gaps) && b.gaps[i]) { b.gaps.splice(i, 1); if (!b.gaps.length) delete b.gaps; changed(true); } return; }
@@ -15606,7 +15624,7 @@ function pvShow(n) {
     if (PVT.qx == null) { try { PVT.qx = localStorage.getItem('abw.pvqx') === '1'; } catch { PVT.qx = false; } }
     const qOn = b.type === 'material' && !b.post && PVT.qx && innerWidth >= 1100 && innerHeight >= 700;
     t.classList.toggle('has-q', qOn);
-    t.innerHTML = `<span class="pvt-l" title="Ziehen zum Verschieben (Mausrad scrollt dabei)"><svg viewBox="0 0 10 16" width="8" height="13" fill="currentColor" aria-hidden="true"><circle cx="2.5" cy="3" r="1.4"/><circle cx="7.5" cy="3" r="1.4"/><circle cx="2.5" cy="8" r="1.4"/><circle cx="7.5" cy="8" r="1.4"/><circle cx="2.5" cy="13" r="1.4"/><circle cx="7.5" cy="13" r="1.4"/></svg>${esc(typeLabel(b))}</span><button type="button" data-pv="edit" title="Links bearbeiten">${pvI('edit')}</button><button type="button" data-pv="up" title="Nach oben"${k <= 0 ? ' disabled' : ''}>${pvI('up')}</button><button type="button" data-pv="down" title="Nach unten"${k < 0 || k >= ord.length - 1 ? ' disabled' : ''}>${pvI('down')}</button>${extra}<button type="button" data-pv="dup" title="Verdoppeln">${pvI('dup')}</button><span class="pvt-sep" aria-hidden="true"></span><button type="button" data-pv-ins="a" title="Darüber einen Baustein einfügen">${pvI('insA')}</button><button type="button" data-pv-ins="b" title="Darunter einen Baustein einfügen">${pvI('insB')}</button><span class="pvt-sep" aria-hidden="true"></span><button type="button" data-pv="del" class="danger" title="Löschen">${pvI('del')}</button>`;
+    t.innerHTML = `<span class="pvt-l" title="Ziehen zum Verschieben (Mausrad scrollt dabei)"><svg viewBox="0 0 10 16" width="8" height="13" fill="currentColor" aria-hidden="true"><circle cx="2.5" cy="3" r="1.4"/><circle cx="7.5" cy="3" r="1.4"/><circle cx="2.5" cy="8" r="1.4"/><circle cx="7.5" cy="8" r="1.4"/><circle cx="2.5" cy="13" r="1.4"/><circle cx="7.5" cy="13" r="1.4"/></svg>${esc(typeLabel(b))}</span><button type="button" data-pv="edit" title="Einstellungen links öffnen">${pvI('edit')}</button><button type="button" data-pv="up" title="Nach oben"${k <= 0 ? ' disabled' : ''}>${pvI('up')}</button><button type="button" data-pv="down" title="Nach unten"${k < 0 || k >= ord.length - 1 ? ' disabled' : ''}>${pvI('down')}</button>${extra}<button type="button" data-pv="dup" title="Verdoppeln">${pvI('dup')}</button><span class="pvt-sep" aria-hidden="true"></span><button type="button" data-pv-ins="a" title="Darüber einen Baustein einfügen">${pvI('insA')}</button><button type="button" data-pv-ins="b" title="Darunter einen Baustein einfügen">${pvI('insB')}</button><span class="pvt-sep" aria-hidden="true"></span><button type="button" data-pv="del" class="danger" title="Löschen">${pvI('del')}</button>`;
     if (b.type === 'material' && !b.post) { t.insertAdjacentHTML('beforeend', `<button type="button" data-pv="qx" class="pvq-x${qOn ? ' on' : ''}" aria-expanded="${qOn}" title="${qOn ? 'Schnelleinstellungen zuklappen' : 'Schnelleinstellungen: Spalten, Satz, Rand, Zeilennummern, Zwischenüberschriften'}">Aa</button>`); if (qOn) t.insertAdjacentHTML('beforeend', pvQuick(b)); }
   }
   PVT.bid = bid; PVT.el = n; t.hidden = false; ins.hidden = false;
@@ -15629,7 +15647,7 @@ const pvInsClose = () => { const p = $('#pv-insp'); if (p) { p.hidden = true; p.
 function pvInsert(at, pk, type) {
   const blocks = state.sheet.blocks; const nb = paletteBlock(pk, type); bkCount(pk); at = Math.max(0, Math.min(blocks.length, at));
   blocks.splice(at, 0, nb); state.sel = nb.id; openOnly(nb.id); saveClosed(); changed(true);
-  setTimeout(() => { const nc = $(`#editor [data-bid="${nb.id}"]`); if (nc) { nc.scrollIntoView({ block: 'start', behavior: 'smooth' }); const f = nc.querySelector('input[type=text],textarea,.rtx'); if (f) f.focus({ preventScroll: true }); } }, 60);
+  setTimeout(() => { const nc = $(`#editor [data-bid="${nb.id}"]`); if (nc) nc.scrollIntoView({ block: 'start', behavior: 'smooth' }); if (nc && !tlNeu(nb)) { const f = nc.querySelector('input[type=text],textarea,.rtx'); if (f) f.focus({ preventScroll: true }); } }, 60);
 }
 function pvAct(act) {
   const bid = PVT.bid; const blocks = state.sheet.blocks; const idx = blocks.findIndex(x => x.id === bid); const b = blocks[idx]; if (!b) return;
@@ -15752,7 +15770,7 @@ function ibOpen(bid, k, at) {
   const task = /^items\.\d+\.text$/.test(k); if (task) tkAuf(bid, +k.split('.')[1]);
   e.dataset.ph = task ? 'Aufgabe schreiben · Enter = nächste Aufgabe' : IB_PH[k] || (/^glossary\./.test(k) ? 'Erklärung' : 'Text'); if (cell) e.dataset.ph = cell.kind === 'cols' ? 'Kopf ' + (cell.c + 1) : cell.kind === 'eh' ? 'Erwartung' : ''; if (mat) e.dataset.ph = poem ? 'Gedicht schreiben oder einfügen' : 'Text schreiben oder einfügen';
   e.setAttribute('aria-label', cell ? (cell.kind === 'cols' ? `Spaltenkopf ${cell.c + 1}` : `${cell.kind === 'eh' ? 'Erwartung ' : ''}Zeile ${cell.r + 1}, Spalte ${cell.c + 1}`) : task ? 'Aufgabe auf dem Blatt bearbeiten' : e.dataset.ph + ' auf dem Blatt bearbeiten');
-  if (rich) { e.setAttribute('contenteditable', 'true'); e.setAttribute('aria-multiline', 'true'); e.dataset.rt = mode; if (mat && !poem) e.dataset.hd = '1'; e.innerHTML = richHTML(v, mode, mat && !poem); }
+  if (rich) { e.setAttribute('contenteditable', 'true'); e.setAttribute('aria-multiline', 'true'); e.dataset.rt = mode; if (mat && !poem) e.dataset.hd = '1'; e.innerHTML = richHTML(v, mode, mat && !poem) || (mat ? '<div><br></div>' : ''); }
   else { e.setAttribute('contenteditable', 'plaintext-only'); if (e.contentEditable !== 'plaintext-only') e.setAttribute('contenteditable', 'true'); e.textContent = v; }
   if (cell) IB.rowH = n.closest('tr').offsetHeight;
   IB.old = [...n.childNodes]; const keep = IB.old.filter(x => x.nodeType === 1 && (x.classList.contains('notes') || mat && !x.matches('.ln,.mcol') || cell && ibm === 'line' && x.classList.contains('tb-eh')));
@@ -15796,6 +15814,7 @@ function ibInput() {
   // Das Feld links schreibt mit
   const f = document.querySelector(`#editor [data-bid="${IB.bid}"] [data-k="${IB.k}"]`);
   if (f) { if (f.classList.contains('rtx')) { f.innerHTML = e.innerHTML; f.classList.toggle('is-empty', !v.trim()); } else if ('value' in f) f.value = v; }
+  tlZeile(IB.bid, IB.k);
   changed(false);
 }
 // quiet: der Aufrufer baut selbst neu auf
@@ -15808,7 +15827,7 @@ function ibClose(quiet) {
   }
   if (TBS.head && b && same) { TBS.head = null; need = true; } if (TBS.stale) { TBS.stale = false; need = true; }
   const { n, old, grow, mat, bid } = IB, kp = mat && same && e.isConnected ? { bid, rank: ibCaretRank(e) ?? 0, y: ibCaretY() } : null;
-  Object.assign(IB, { el: null, n: null, old: null, fresh: null, dirty: false, pend: false, mat: false, grow: null }); ibHi(); tbBar();
+  Object.assign(IB, { el: null, n: null, old: null, fresh: null, dirty: false, pend: false, mat: false, grow: null }); ibHi(); tbBar(); bar0();
   if (hist.timer) histCommit();
   if (!need) { if (n && n.isConnected) { n.replaceChildren(...old); n.classList.remove('ib-on'); if (grow) grow.undo(); if (kp) ibKeep(kp); } return; }
   IB.keep = kp; if (grow) grow.fit();
@@ -15942,6 +15961,8 @@ function ibInit(paste, track) {
   pg.addEventListener('input', e => { if (IB.el && IB.el.contains(e.target)) { if (IB.el.classList.contains('rtx') && rtAuto(e, IB.el)) return; ibInput(); } });
   pg.addEventListener('keydown', ibKeys);
   ed.addEventListener('keydown', e => { taskKeys(e); });
+  // „+ Zwischenüberschrift“ und „+ Worterklärung“ links: Cursor und Markierung auf dem Blatt bleiben stehen
+  ed.addEventListener('mousedown', e => { if (IB.el && e.target.closest('[data-act="mat-h"], [data-act="gl-add"]')) e.preventDefault(); });
   pg.addEventListener('paste', e => { if (IB.el && IB.el.contains(e.target)) paste(e); });
   ['focusin', 'keyup', 'mouseup', 'input', 'focusout'].forEach(ev => pg.addEventListener(ev, track));
   document.addEventListener('selectionchange', () => { if (IB.mat && IB.el) ibMark(IB.el); });
@@ -16407,6 +16428,45 @@ function tbInit() {
   $('#preview-scroll').addEventListener('scroll', tbBarPos, { passive: true }); window.addEventListener('resize', tbBarPos);
 }
 
+
+/* ================= Ein Schreibort: auf dem Blatt =================
+   Am Rechner stehen die Texte nur noch einmal da, nämlich auf dem Blatt. Links bleiben die Einstellungen; statt des Textfelds
+   zeigt dort eine Zeile den Anfang des Textes, ein Klick darauf öffnet ihn auf dem Blatt. Das Feld selbst bleibt im Dokument
+   (.tl, ausgeblendet) und schreibt mit. Es erscheint wieder, wenn der Text gerade nicht auf dem Blatt steht (z. B. nur auf der Folie),
+   auf schmalen Bildschirmen, in der Präsentation und auf Wunsch immer (Einstellungen → App). */
+const TL = { S: new Set(), ids: new Set(), mq: window.matchMedia('(min-width: 900px)') };
+const TL_FELD = { material: ['text'], text: ['text'], info: ['text'], quote: ['text'], heading: ['text'], tasks: ['items.0.text'], table: ['cols.0', 'rows.0.0'] };
+const tlLinks = () => { try { return localStorage.getItem('abw.textlinks') === '1'; } catch { return false; } };
+function tlLinksSet(on) { try { if (on) localStorage.setItem('abw.textlinks', '1'); else localStorage.removeItem('abw.textlinks'); } catch {} renderEditor(); toast(on ? 'Textfelder stehen jetzt auch links.' : 'Geschrieben wird jetzt auf dem Blatt.'); }
+const tlOn = () => state.out === 'blatt' && !MAPPE_LOCK && !DG_VIEW && TL.mq.matches && !tlLinks();
+const TL_STIFT = '<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l.7-3L10.8 2.9a1.4 1.4 0 0 1 2 2L5.8 12z"/></svg>';
+function tlInhalt(b, k) {
+  if (b.type === 'table') return `${TL_STIFT}<span>Zellen auf dem Blatt ausfüllen</span>`;
+  const t = plainText(tfStr(ibGet(b, k) ?? '')).replace(/^#{1,3}\s/gm, '').replace(/\s+/g, ' ').trim(), n = b.type === 'material' ? (t.match(/\S+/g) || []).length : 0;
+  return `${TL_STIFT}<span class="${t ? '' : 'leer'}">${t ? esc(t.length > 160 ? t.slice(0, 160).replace(/\s+\S*$/, '') + ' …' : t) : b.type === 'material' ? 'Auf dem Blatt schreiben oder einfügen' : 'Auf dem Blatt schreiben'}</span>${n ? `<small>${n === 1 ? '1 Wort' : n + ' Wörter'}</small>` : ''}`;
+}
+const tlFeld = (b, k, html) => `<div class="tl" data-tl="${k}">${html}</div><button type="button" class="tl-go" data-act="tl-go" data-tk="${k}" title="Auf dem Blatt bearbeiten">${tlInhalt(b, k)}</button>`;
+// neu: Die Vorschau wurde gerade gesetzt; dann steht fest, welche Texte auf dem Blatt stehen
+function tlSync(neu) {
+  const on = tlOn(); document.body.classList.toggle('auf-blatt', on); if (!on) return;
+  if (neu) { TL.S = new Set([...document.querySelectorAll('#pages [data-ib]')].map(n => (n.closest('[data-bid]') || { dataset: {} }).dataset.bid + '|' + n.dataset.ib)); TL.ids = new Set(state.sheet.blocks.map(b => b.id)); }
+  document.querySelectorAll('#editor .tl').forEach(n => { const c = n.closest('[data-bid]'), bid = c && c.dataset.bid; n.classList.toggle('da', TL.ids.has(bid) && !n.dataset.tl.split(' ').some(k => TL.S.has(bid + '|' + k))); });
+}
+// Beim Schreiben auf dem Blatt läuft die Zeile links mit
+function tlZeile(bid, k) { const g = document.querySelector(`#editor .card[data-bid="${bid}"] .tl-go[data-tk="${k}"]`), b = g && target(bid); if (b) g.innerHTML = tlInhalt(b, k); }
+// Text k des Bausteins auf dem Blatt öffnen. ende: Cursor ans Ende (Neues), sonst bei langen Texten an den Anfang
+function tlGo(bid, ks, ende) {
+  const b = target(bid); if (!b) return false; state.sel = bid; if (IB.el) ibClose(true); if (state.dz) dzClose(); clearTimeout(renderTimer); if (IB.flush) ibFlush(); else renderPreview(); markSel();
+  const k = [].concat(ks).flatMap(x => x.split(' ')).find(x => ibFind(bid, x)), auf = !!k && ibOK() && ibOpen(bid, k);
+  if (!auf) { const n = document.querySelector(`#editor .card[data-bid="${bid}"] .tl[data-tl="${[].concat(ks)[0]}"]`), f = n && n.querySelector('.rtx, input'); if (n) n.classList.add('da'); if (f) f.focus(); return false; }
+  const sc = $('#preview-scroll'), v = sc.getBoundingClientRect(), leer = !IB.el.textContent.trim(); if (leer && IB.mat) { IB.el.style.minHeight = '7em'; if (IB.grow) IB.grow.fit(); }
+  const r = IB.n.getBoundingClientRect(); if (!ende && IB.mat && !leer) { const t = ibTexts(IB.el)[0]; if (t) getSelection().collapse(t[0], 0); sc.scrollTop += r.top - v.top - 90; }
+  else if (!IB.mat || leer) { if (r.bottom > v.bottom - 140 || r.top < v.top + 50) sc.scrollTop += r.top - v.top - Math.min(v.height * .4, 320); }
+  return true;
+}
+// Ein neuer Baustein wird gleich auf dem Blatt beschrieben. false: links weitermachen wie bisher
+function tlNeu(nb) { const L = TL_FELD[nb.type]; return !!L && !nb.post && tlOn() && tlGo(nb.id, L, true); }
+TL.mq.addEventListener('change', () => tlSync());
 /* ================= Funktionstour beim ersten Mal ================= */
 const LS_TOUR = 'abw.tour';
 // Unterstützung: freiwilliger Kaffee über PayPal
@@ -16450,7 +16510,7 @@ const TOUR = [
   { sel: '#cr-kl', t: 'Deine Klassen und Fächer', d: 'Hier wechselst du die Klasse und legst neue an. Jede hat eigene Stunden, Farbe und Anrede (du oder Sie). Das Fach wechselst du mit der roten Randnotiz neben „LehrWerk“.' },
   { sel: () => { const b = document.getElementById('btn-rlp'); return b && b.getClientRects().length ? '#btn-rlp' : '#btn-mmore'; }, t: 'Der Rahmenlehrplan ist eingebaut', d: () => '„RLP“ öffnet den Berliner Rahmenlehrplan passend zur Klasse, ohne Hochladen und mit Suche. In Deutsch sind Klasse 1–10 und die Oberstufe dabei.' + (isPhone() ? ' Auf dem Handy liegt er hinter den drei Punkten.' : '') },
   { sel: '#editor .qbar', prep: () => { if ((state.area || 'blatt') !== 'blatt') setArea('blatt'); }, t: 'Bausteine einfügen', d: 'Material, Aufgaben, Infokasten und mehr: Ein Klick fügt den Baustein ein, „+ Baustein“ zeigt alle mit Suche. Darüber schaltest du zwischen Arbeitsblatt und Präsentation um.' },
-  { sel: '#preview-scroll', t: 'Direkt auf dem Blatt schreiben', d: () => isNarrow() ? 'Auf dem Handy schreibst du in den Karten und siehst das Ergebnis in der Vorschau. Am Rechner und Tablet geht es auch direkt auf dem Blatt: Doppelklick auf einen Text.' : 'Ein Klick wählt einen Baustein aus, ein Doppelklick auf einen Text oder eine Tabelle schreibt. Esc beendet das Schreiben. In den Karten links stehen dieselben Texte, dazu Einstellungen wie Zeit, Phase und Sozialform.' },
+  { sel: '#preview-scroll', t: 'Direkt auf dem Blatt schreiben', d: () => isNarrow() ? 'Auf dem Handy schreibst du in den Karten und siehst das Ergebnis in der Vorschau. Am Rechner und Tablet geht es auch direkt auf dem Blatt: Doppelklick auf einen Text.' : 'Alle Texte schreibst du hier: Ein Klick wählt einen Baustein aus, ein Doppelklick schreibt, Esc beendet das Schreiben. Links stehen die Einstellungen dazu, etwa Operator, Sozialform, Rakete und Quelle.' },
   { sel: '#preview-scroll', t: 'Bausteine verschieben', d: () => isNarrow() ? 'Auf dem Handy verschiebst du Bausteine über ⋯ an der Karte, am Rechner ziehst du sie mit der Maus.' : 'Zieh einen Baustein an die neue Stelle, die anderen machen Platz. In der kleinen Leiste daneben gestaltest, verdoppelst oder löschst du ihn.' },
   { sel: '#preview-scroll', t: 'Wörter und Phrasen erklären', d: () => isNarrow() ? 'Markier in der Materialkarte ein Wort oder eine Phrase und tipp auf „Erklären“. Die Fußnote entsteht von selbst.' : 'Doppelklick auf ein Wort im Material, dann „Erklären“ in der Leiste darüber. Für eine Phrase markierst du die Wörter vorher. Die Fußnote entsteht von selbst. Ein Klick auf eine Zeilennummer ergibt eine Zeilenangabe.' },
   { sel: () => getComputedStyle(document.getElementById('mbar')).display !== 'none' ? '#mbar [data-mb="out"]' : '#btn-out', t: 'Ausgeben und Präsentieren', d: 'PDF, Word oder Drucken, als Schüler- oder Lehrerfassung. „Präsentieren“ zeigt die Folien, mit zwei Bildschirmen auch mit Referentenansicht.' },
@@ -18241,8 +18301,9 @@ const HELP = [
     ['Zahnrad oben', 'Einstellungen an einem Ort: Kurs und Anrede, Arbeitsblatt (Namensfeld, AFB …), Aussehen (Design, Farbe, Papier), Präsentation (Phasenleiste) und App (Basis oder Experte, Ansicht).'],
     ['Ausgeben', 'links wählen, was ausgegeben wird (auch „Ganze Stunde“ als Ordner), rechts Format und Fassung.']]],
   ['Direkt auf dem Blatt', [
-    ['Ein Klick', 'wählt den Baustein aus und öffnet links seine Karte.'],
-    ['Doppelklick auf einen Text', 'schreibt genau dort: Titel, Thema, Aufgabe, Tabelle, Zitat, Infokasten, Überschrift, Material, Quelle und Fußnoten. Im selben Baustein kommst du danach mit einem Klick weiter, Tab springt zum nächsten Text, Esc beendet das Schreiben. Die Karte links schreibt mit.'],
+    ['Ein Klick', 'wählt den Baustein aus und öffnet links seine Einstellungen.'],
+    ['Neuer Baustein', 'Er ist gleich zum Schreiben offen: einfügen und lostippen.'],
+    ['Doppelklick auf einen Text', 'schreibt genau dort: Titel, Thema, Aufgabe, Tabelle, Zitat, Infokasten, Überschrift, Material, Quelle und Fußnoten. Im selben Baustein kommst du danach mit einem Klick weiter, Tab springt zum nächsten Text, Esc beendet das Schreiben. Links zeigt die Zeile mit dem Stift den Anfang des Textes; ein Klick darauf öffnet ihn ebenfalls.'],
     ['Baustein ziehen', 'mit der Maus packen, auch mitten im Text, und an die neue Stelle ziehen. Die anderen Bausteine machen Platz, das Mausrad scrollt weiter, Esc legt den Baustein zurück. Du kannst auch eine Karte von links aufs Blatt ziehen.'],
     ['Doppelklick in eine Tabelle', 'öffnet die Zelle, die nächste danach ein Klick. Tab und Pfeiltasten springen weiter, Enter geht eine Zeile tiefer, Tab in der letzten Zelle hängt eine Zeile an. Über der Tabelle fügst du Zeilen, Spalten und eine Kopfzeile ein. In der Lehrerfassung schreibst du in leere Zellen die Erwartung.'],
     ['Spaltengrenze oder Zeilenrand ziehen', 'macht Spalten breiter und Zeilen höher.'],
@@ -18254,6 +18315,7 @@ const HELP = [
   ['Häufige Fragen', [
     ['Auf Seite 2 stehen nur noch ein paar Zeilen. Was tun?', 'Über der Vorschau erscheint dann „Auf 1 Seite einpassen“. LehrWerk nimmt zuerst engere Abstände, dann eine etwas kleinere Schrift (nie unter 9,5 pt, in der Mittelstufe 10 pt) und erst danach Schreibplatz. Der Knopf kommt nur, wenn es klappt; „Rückgängig“ stellt alles wieder her.'],
     ['Was zeigt der „Didaktische Blick“?', 'Er steht unter den Karten: Anforderungsbereich je Aufgabe, verplante Zeit und Hinweise, etwa auf eine fehlende Sicherung oder zu wenig Lesezeit. Es sind Anregungen, keine Fehler. Mit × blendest du einen Hinweis für dieses Blatt aus. Verweise ins Leere, etwa auf ein M3, das es nicht gibt, stehen unter „Noch offen“.'],
+    ['Wo sind die Textfelder links geblieben?', 'Am Rechner schreibst du jetzt nur noch auf dem Blatt, links stehen die Einstellungen. So gibt es jeden Text nur einmal. Wer lieber links tippt: Einstellungen → App → „Textfelder zusätzlich links zeigen“ (oder Strg+K, „Textfelder“). Auf dem Handy, in der Präsentation und bei Zuordnen, Chat und Formulierungshilfen schreibst du wie bisher in den Karten.'],
     ['Warum schreibt ein einfacher Klick nicht mehr?', 'So landest du nicht aus Versehen im Text, wenn du einen Baustein nur auswählen oder ziehen willst. Überall gilt: Klick wählt aus, Doppelklick schreibt, Ziehen verschiebt.'],
     ['Wie erkläre ich mehrere Wörter zusammen?', 'Text mit Doppelklick öffnen, die Wörter markieren, „Erklären“. Unten auf dem Blatt steht dann „Phrase: Erklärung“.'],
     ['Wo ist der Schalter „Glossieren“?', 'Den gibt es nicht mehr. Nach jeder Erklärung bist du wieder im Text: nächstes Wort doppelt anklicken, „Erklären“, weiter.'],
@@ -18272,7 +18334,7 @@ const HELP = [
     ['Tabelle: Ankreuzfelder', 'Unter „Ankreuzfelder“ Spalten wählen: leere Zellen bekommen ein Kästchen. Einzelne Kästchen mit [ ] in einer Zelle, angekreuzt mit [x]. Eine fertige Selbsteinschätzung liegt in der Sammlung.'],
     ['Baustein in der Vorschau anklicken', 'öffnet die passende Karte. Ein Doppelklick auf einen Text schreibt direkt auf dem Blatt.']]],
   ['Material und Gedicht', [
-    ['Wörter und Phrasen erklären', 'Wort oder Phrase markieren, dann „Erklären“, auf dem Blatt oder in der Karte. Mehr dazu oben unter „Direkt auf dem Blatt“.'],
+    ['Wörter und Phrasen erklären', 'Wort oder Phrase markieren, dann „Erklären“. Mehr dazu oben unter „Direkt auf dem Blatt“.'],
     ['Zeilennummer in der Vorschau anklicken', 'ergibt eine Zeilenangabe; eine zweite Nummer macht daraus einen Bereich (Z. 3–5). „Einfügen“ setzt sie in die zuletzt bearbeitete Aufgabe.'],
     ['Text aus einem PDF einfügen', 'Zeilenumbrüche, Trennstriche und Zeilennummern werden entfernt. Strg+Umschalt+V behält die Zeilen.'],
     ['Enter / Leerzeile', 'neue Zeile / neuer Absatz.'],

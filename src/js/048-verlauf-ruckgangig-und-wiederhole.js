@@ -75,7 +75,7 @@ function onChange(e) {
     const it = b.items[i];
     it.text = applyOperator(it.text, o, state.sheet.meta.anrede);
     changed(true);
-    const ta = $(`#editor [data-bid="${b.id}"] [data-k="items.${i}.text"]`);
+    const ta = tlOn() && tlGo(b.id, `items.${i}.text`, true) ? IB.el : $(`#editor [data-bid="${b.id}"] [data-k="items.${i}.text"]`);
     if (ta && ta.classList.contains('rtx')) { ta.focus(); if (!rtSelectText(ta, '…')) rtCaretEnd(ta); }
     else if (ta) { ta.focus(); const p = ta.value.indexOf('…'); if (p >= 0) ta.setSelectionRange(p, p + 1); }
     return;
@@ -202,12 +202,12 @@ function onClick(e) {
     case 'ins-add': {
       const nb = paletteBlock(a.dataset.pk, a.dataset.type); bkCount(a.dataset.pk); const at = Math.max(0, Math.min(blocks.length, +a.dataset.at));
       blocks.splice(at, 0, nb); state.sel = nb.id; state.insAt = null; openOnly(nb.id); changed(true);
-      const nc = $(`#editor [data-bid="${nb.id}"]`); if (nc) { nc.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); const f = nc.querySelector('input[type=text],textarea,.rtx'); if (f) f.focus({ preventScroll: true }); }
+      const nc = $(`#editor [data-bid="${nb.id}"]`); if (nc) nc.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); if (nc && !tlNeu(nb)) { const f = nc.querySelector('input[type=text],textarea,.rtx'); if (f) f.focus({ preventScroll: true }); }
       return;
     }
     case 'add': {
       const nb = paletteBlock(a.dataset.pk, a.dataset.type); bkCount(a.dataset.pk);
-      if (state.insAt != null) { const at = Math.max(0, Math.min(blocks.length, state.insAt)); state.insAt = null; blocks.splice(at, 0, nb); state.sel = nb.id; openOnly(nb.id); changed(true); const nc = $(`#editor [data-bid="${nb.id}"]`); if (nc) { nc.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); const f = nc.querySelector('input[type=text],textarea,.rtx'); if (f) f.focus({ preventScroll: true }); } return; }
+      if (state.insAt != null) { const at = Math.max(0, Math.min(blocks.length, state.insAt)); state.insAt = null; blocks.splice(at, 0, nb); state.sel = nb.id; openOnly(nb.id); changed(true); const nc = $(`#editor [data-bid="${nb.id}"]`); if (nc) nc.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); if (nc && !tlNeu(nb)) { const f = nc.querySelector('input[type=text],textarea,.rtx'); if (f) f.focus({ preventScroll: true }); } return; }
       const A = state.area || 'blatt'; const si = state.sel && state.sel !== 'meta' ? blocks.findIndex(x => x.id === state.sel) : -1;
       let at = si >= 0 && inArea(blocks[si], A) ? si + 1 : -1;
       if (at < 0) { let li = -1; blocks.forEach((x, j) => { if (inArea(x, A) || (A === 'blatt' && x.type === 'pagebreak')) li = j; });
@@ -216,11 +216,13 @@ function onClick(e) {
         else if (A === 'blatt') { at = 0; while (at < blocks.length && blocks[at].type === 'step') at++; }
         else at = blocks.length; }
       blocks.splice(at > 0 ? at : blocks.length, 0, nb); state.sel = nb.id; openOnly(nb.id); changed(true);
-      const nc = $(`#editor [data-bid="${nb.id}"]`); if (nc) { nc.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); const f = nc.querySelector('input[type=text],textarea,.rtx'); if (f) f.focus({ preventScroll: true }); }
+      const nc = $(`#editor [data-bid="${nb.id}"]`); if (nc) nc.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); if (nc && !tlNeu(nb)) { const f = nc.querySelector('input[type=text],textarea,.rtx'); if (f) f.focus({ preventScroll: true }); }
       return;
     }
     case 'tk-auf': tkAuf(bid, +a.dataset.i, true); return;
-    case 'task-add': b.items.push({ text: '', tag: '' }); (state.taskAct = state.taskAct || {})[bid] = b.items.length - 1; changed(true); { const f = $(`#editor [data-bid="${bid}"] [data-k="items.${b.items.length - 1}.text"]`); if (f) f.focus(); } return;
+    case 'tl-go': tlGo(bid, a.dataset.tk); return;
+    case 'tl-links': tlLinksSet(!tlLinks()); return;
+    case 'task-add': b.items.push({ text: '', tag: '' }); (state.taskAct = state.taskAct || {})[bid] = b.items.length - 1; changed(true); if (!tlOn() || !tlGo(bid, `items.${b.items.length - 1}.text`, true)) { const f = $(`#editor [data-bid="${bid}"] [data-k="items.${b.items.length - 1}.text"]`); if (f) f.focus(); } return;
     case 'task-del': { const i = +a.dataset.i; snapshot(); b.items.splice(i, 1); (state.taskAct = state.taskAct || {})[bid] = Math.max(0, Math.min(i, b.items.length - 1)); changed(true); toast('Aufgabe entfernt', 'Rückgängig', histUndo); return; }
     case 'task-up': { const i = +a.dataset.i; if (i > 0) { [b.items[i - 1], b.items[i]] = [b.items[i], b.items[i - 1]]; (state.taskAct = state.taskAct || {})[bid] = i - 1; changed(true); } return; }
     case 'it-rk': { const it = (b.items || [])[+a.dataset.i]; if (!it) return; snapshot(); if (it.rk) delete it.rk; else it.rk = true; if (rkStyle(state.sheet.meta) === 'abschnitt') rkSort(b); changed(true); renderEditor(); return; }
@@ -398,7 +400,7 @@ function onClick(e) {
     case 'soz': { const it = b.items[+a.dataset.i]; if (it) { it.soz = it.soz === a.dataset.v ? '' : a.dataset.v; changed(true); } return; }
     case 'arb': { const it = b.items[+a.dataset.i]; if (it) { const k = a.dataset.v, L = arbOf(it); it.arb = L.includes(k) ? L.filter(x => x !== k) : [...L, k]; if (!it.arb.length) delete it.arb; changed(true); } return; }
     case 'fmt': b.fmt = { ...(b.fmt || {}), [a.dataset.f]: a.dataset.v }; changed(true); return;
-    case 'rd-show': { const r = readStats(b); const o = r && r.long[+a.dataset.i]; const f = $(`#editor [data-bid="${bid}"] .rtx[data-k="text"]`); if (o && f) { f.focus({ preventScroll: true }); if (!rtSelectPlain(f, o.x)) toast('Die Stelle wurde nicht gefunden.'); } return; }
+    case 'rd-show': { const r = readStats(b); const o = r && r.long[+a.dataset.i]; const f = o && tlOn() && tlGo(bid, 'text', true) ? IB.el : $(`#editor [data-bid="${bid}"] .rtx[data-k="text"]`); if (o && f) { f.focus({ preventScroll: true }); if (!rtSelectPlain(f, o.x)) toast('Die Stelle wurde nicht gefunden.'); } return; }
     case 'rd-gl': openGlossFor(b, a.dataset.t, 0, rectOf(a)); return;
     case 'gap-edit': state.gapEdit = state.gapEdit === bid ? null : bid; if (state.gapEdit) state.fmtOpen.add('gap:' + bid); renderEditor(); clearTimeout(renderTimer); renderPreview(); if (state.gapEdit) toast('Wörter in der Vorschau anklicken, um Lücken zu setzen.'); return;
     case 'gap-del': { const i = +a.dataset.i; if (Array.isArray(b.gaps) && b.gaps[i]) { b.gaps.splice(i, 1); if (!b.gaps.length) delete b.gaps; changed(true); } return; }

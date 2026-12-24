@@ -121,7 +121,7 @@ function zlInsert() {
 }
 // Neue Zwischenüberschrift vor der Zeile mit der Schreibmarke (sonst am Ende); der Platzhalter ist markiert, Tippen ersetzt ihn
 function matHeadInsert(bid) {
-  const x = $(`#editor [data-bid="${bid}"] [data-k="text"].rtx`); if (!x) return;
+  const x = IB.el && IB.bid === bid && IB.k === 'text' || tlOn() && tlGo(bid, 'text', true) ? IB.el : $(`#editor [data-bid="${bid}"] [data-k="text"].rtx`); if (!x) return;
   const sel = getSelection(); let pos = null;
   if (sel && sel.rangeCount && x.contains(sel.anchorNode)) { try { pos = rtSerialize(x, { caret: sel.getRangeAt(0) }).start; } catch { pos = null; } }
   const val = rtSerialize(x).raw; const atEnd = pos == null || pos < 0 || pos >= val.length;

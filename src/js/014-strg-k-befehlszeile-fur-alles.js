@@ -15,6 +15,7 @@ function cmdItems() {
   C('Befehle', 'In den Materialien suchen', () => { if (state.out !== 'blatt') setOut && setOut('blatt'); msrToggle(true); }, 'Strg ⇧ F', 'finden wort');
   if (!isBasis()) C('Befehle', (typeof GLS !== 'undefined' && GLS.on ? 'Vorschläge zum Glossieren ausblenden' : 'Vorschläge zum Glossieren zeigen'), () => glSugSet(!GLS.on), '', 'worterklärung glossar');
   C('Befehle', state.allOpen ? 'Alle Karten zuklappen' : 'Alle Karten aufklappen', fake(`data-act="${state.allOpen ? 'fold-all' : 'unfold-all'}"`), '', 'einklappen ausklappen bausteine öffnen');
+  C('Befehle', tlLinks() ? 'Textfelder links ausblenden, nur auf dem Blatt schreiben' : 'Textfelder auch links zeigen', () => tlLinksSet(!tlLinks()), '', 'schreiben bearbeiten eingabe textfeld');
   C('Befehle', 'Weiteres Arbeitsblatt in dieser Stunde', () => abAdd(), '', 'ab neu');
   C('Befehle', 'Rahmenlehrplan', clk('btn-rlp'), '', 'rlp standards');
   if (!isBasis()) { C('Befehle', 'Tafel öffnen', clk('btn-tafel'), '', 'whiteboard stift'); C('Befehle', 'Lehrerzimmer', clk('btn-forum'), '', 'forum kollegium'); }

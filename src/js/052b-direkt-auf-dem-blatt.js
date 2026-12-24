@@ -80,7 +80,7 @@ function ibOpen(bid, k, at) {
   const task = /^items\.\d+\.text$/.test(k); if (task) tkAuf(bid, +k.split('.')[1]);
   e.dataset.ph = task ? 'Aufgabe schreiben · Enter = nächste Aufgabe' : IB_PH[k] || (/^glossary\./.test(k) ? 'Erklärung' : 'Text'); if (cell) e.dataset.ph = cell.kind === 'cols' ? 'Kopf ' + (cell.c + 1) : cell.kind === 'eh' ? 'Erwartung' : ''; if (mat) e.dataset.ph = poem ? 'Gedicht schreiben oder einfügen' : 'Text schreiben oder einfügen';
   e.setAttribute('aria-label', cell ? (cell.kind === 'cols' ? `Spaltenkopf ${cell.c + 1}` : `${cell.kind === 'eh' ? 'Erwartung ' : ''}Zeile ${cell.r + 1}, Spalte ${cell.c + 1}`) : task ? 'Aufgabe auf dem Blatt bearbeiten' : e.dataset.ph + ' auf dem Blatt bearbeiten');
-  if (rich) { e.setAttribute('contenteditable', 'true'); e.setAttribute('aria-multiline', 'true'); e.dataset.rt = mode; if (mat && !poem) e.dataset.hd = '1'; e.innerHTML = richHTML(v, mode, mat && !poem); }
+  if (rich) { e.setAttribute('contenteditable', 'true'); e.setAttribute('aria-multiline', 'true'); e.dataset.rt = mode; if (mat && !poem) e.dataset.hd = '1'; e.innerHTML = richHTML(v, mode, mat && !poem) || (mat ? '<div><br></div>' : ''); }
   else { e.setAttribute('contenteditable', 'plaintext-only'); if (e.contentEditable !== 'plaintext-only') e.setAttribute('contenteditable', 'true'); e.textContent = v; }
   if (cell) IB.rowH = n.closest('tr').offsetHeight;
   IB.old = [...n.childNodes]; const keep = IB.old.filter(x => x.nodeType === 1 && (x.classList.contains('notes') || mat && !x.matches('.ln,.mcol') || cell && ibm === 'line' && x.classList.contains('tb-eh')));
@@ -124,6 +124,7 @@ function ibInput() {
   // Das Feld links schreibt mit
   const f = document.querySelector(`#editor [data-bid="${IB.bid}"] [data-k="${IB.k}"]`);
   if (f) { if (f.classList.contains('rtx')) { f.innerHTML = e.innerHTML; f.classList.toggle('is-empty', !v.trim()); } else if ('value' in f) f.value = v; }
+  tlZeile(IB.bid, IB.k);
   changed(false);
 }
 // quiet: der Aufrufer baut selbst neu auf
@@ -136,7 +137,7 @@ function ibClose(quiet) {
   }
   if (TBS.head && b && same) { TBS.head = null; need = true; } if (TBS.stale) { TBS.stale = false; need = true; }
   const { n, old, grow, mat, bid } = IB, kp = mat && same && e.isConnected ? { bid, rank: ibCaretRank(e) ?? 0, y: ibCaretY() } : null;
-  Object.assign(IB, { el: null, n: null, old: null, fresh: null, dirty: false, pend: false, mat: false, grow: null }); ibHi(); tbBar();
+  Object.assign(IB, { el: null, n: null, old: null, fresh: null, dirty: false, pend: false, mat: false, grow: null }); ibHi(); tbBar(); bar0();
   if (hist.timer) histCommit();
   if (!need) { if (n && n.isConnected) { n.replaceChildren(...old); n.classList.remove('ib-on'); if (grow) grow.undo(); if (kp) ibKeep(kp); } return; }
   IB.keep = kp; if (grow) grow.fit();
@@ -270,6 +271,8 @@ function ibInit(paste, track) {
   pg.addEventListener('input', e => { if (IB.el && IB.el.contains(e.target)) { if (IB.el.classList.contains('rtx') && rtAuto(e, IB.el)) return; ibInput(); } });
   pg.addEventListener('keydown', ibKeys);
   ed.addEventListener('keydown', e => { taskKeys(e); });
+  // „+ Zwischenüberschrift“ und „+ Worterklärung“ links: Cursor und Markierung auf dem Blatt bleiben stehen
+  ed.addEventListener('mousedown', e => { if (IB.el && e.target.closest('[data-act="mat-h"], [data-act="gl-add"]')) e.preventDefault(); });
   pg.addEventListener('paste', e => { if (IB.el && IB.el.contains(e.target)) paste(e); });
   ['focusin', 'keyup', 'mouseup', 'input', 'focusout'].forEach(ev => pg.addEventListener(ev, track));
   document.addEventListener('selectionchange', () => { if (IB.mat && IB.el) ibMark(IB.el); });

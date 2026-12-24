@@ -101,7 +101,7 @@ def blocks_standard():
 @pytest.fixture
 def lw(browser, page_file):
     ctx = browser.new_context(viewport={'width': 1440, 'height': 900}, accept_downloads=True)
-    ctx.add_init_script("localStorage.setItem('abw.tips', '1'); localStorage.setItem('abw.start', '0'); localStorage.setItem('abw.news', JSON.stringify('kollegium-2026-11')); if (!localStorage.getItem('fakeuser')) localStorage.setItem('fakeuser', 'userA'); if (!localStorage.getItem('abw.umfang')) localStorage.setItem('abw.umfang', JSON.stringify('experte')); localStorage.setItem('abw.onecard', '1')")
+    ctx.add_init_script("localStorage.setItem('abw.tips', '1'); localStorage.setItem('abw.start', '0'); localStorage.setItem('abw.news', JSON.stringify('kollegium-2026-11')); if (!localStorage.getItem('fakeuser')) localStorage.setItem('fakeuser', 'userA'); if (!localStorage.getItem('abw.umfang')) localStorage.setItem('abw.umfang', JSON.stringify('experte')); localStorage.setItem('abw.onecard', '1')" + ("" if os.environ.get('LW_BLATT') else "; if (localStorage.getItem('abw.textlinks') == null) localStorage.setItem('abw.textlinks', '1')"))
     ctx.add_init_script((FIX / 'init.js').read_text())
     ctx.route('**/*', _route)
     w = LW(ctx, page_file); yield w

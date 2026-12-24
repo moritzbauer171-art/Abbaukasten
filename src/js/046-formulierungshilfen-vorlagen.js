@@ -151,6 +151,8 @@ function olGo(bid) {
   state.sel = bid; if (state.allOpen) state.closed.delete(bid); else openOnly(bid); saveClosed();
   renderEditor(); markSel(); clearTimeout(renderTimer); renderPreview();
   const c = $(`#editor .card[data-bid="${bid}"]`); if (c) c.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  // Fehlt der Text, gleich dort hineinspringen
+  { const b = tlOn() && target(bid), k = !b ? '' : b.type === 'tasks' ? (i => (i < 0 ? '' : `items.${i}.text`))(b.items.findIndex(it => !String(it.text || '').trim())) : b.type === 'material' && !b.post && !String(b.text || '').trim() ? 'text' : ''; if (k && tlGo(bid, k, true)) return; }
   setTimeout(() => { const n = document.querySelector(`#pages [data-bid="${bid}"]`); if (n) n.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 120);
 }
 function summary(b, num) {
@@ -186,9 +188,9 @@ function qrWarn(b) {
 const wahlSet = b => `<div class="wx-set"><div class="chks">${fCheck('wahl', 'Wahlaufgabe: eine dieser Aufgaben auswählen (eine Nummer, a/b/c, mit Schwierigkeitsgrad)', b.wahl)}</div>${b.wahl ? fText('wahlText', 'Arbeitsanweisung', b.wahlText || '', wahlIntro({}, state.sheet.meta)) : ''}</div>`;
 function bodyFor(b, num) {
   switch (b.type) {
-    case 'heading': return `${fText('text', 'Überschrift', b.text, 'z. B. Vertiefung')}
+    case 'heading': return `${tlFeld(b, 'text', fText('text', 'Überschrift', b.text, 'z. B. Vertiefung'))}
       <div class="row">${[['padTop', 'Abstand davor'], ['padBot', 'Abstand danach']].map(([f, l]) => `<div class="f"><span>${l}</span><div class="seg sm" role="group" aria-label="${l}">${[['', 'normal'], ['m', 'mehr'], ['l', 'viel']].map(([v, t]) => `<button type="button" data-act="blk-set" data-f="${f}" data-v="${v}" aria-pressed="${(b[f] || '') === v}">${t}</button>`).join('')}</div></div>`).join('')}</div>`;
-    case 'text': return `${fRich('text', 'Text', b.text, { rows: 4, ph: 'Einleitung oder Hinweis', hint: RT_HINT })}`;
+    case 'text': return tlFeld(b, 'text', fRich('text', 'Text', b.text, { rows: 4, ph: 'Einleitung oder Hinweis', hint: RT_HINT }));
     case 'material': { const poem = b.form === 'gedicht'; const bm = moreOn('b:' + b.id);
       const mSum = [fachBase() === 'gp' && b.mk ? ({ q: 'Quelle', d: 'Darstellung' })[b.mk] : '', matFmt(b).cols === 2 ? 'zwei Spalten' : ''].filter(Boolean).join(' · ');
       const moreTop = `${fachBase() === 'gp' || b.mk ? `<div class="f"><span>Art</span><div class="seg sm" role="group" aria-label="Art des Materials">${[['', 'Material (M)'], ['q', 'Quelle (Q)'], ['d', 'Darstellung (D)']].map(([v, l]) => `<button type="button" data-act="mat-kind" data-v="${v}" aria-pressed="${(b.mk || '') === v}">${l}</button>`).join('')}</div></div>` : ''}
@@ -196,8 +198,8 @@ function bodyFor(b, num) {
         <div class="f"><span>Spalten</span><div class="seg sm cols-seg" role="group" aria-label="Spalten">${[['', 'eine', '<path d="M5.5 2.5h12.5M5.5 6h12.5M5.5 9.5h12.5M5.5 13h9"/><path d="M1.6 6h1.4" stroke-width="1.3"/>'], ['2', 'zwei', '<path d="M4 2.5h5.5M4 6h5.5M4 9.5h5.5M4 13h4M13 2.5h5.5M13 6h5.5M13 9.5h5.5M13 13h3.5"/><path d="M1 6h1.4M10 6h1.4" stroke-width="1.3"/>']].map(([v, l, d]) => `<button type="button" data-act="fmt" data-f="cols" data-v="${v}" aria-pressed="${(matFmt(b).cols === 2 ? '2' : '') === v}"><svg viewBox="0 0 20 15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">${d}</svg>${l}</button>`).join('')}</div></div></div>`;
       return `${b.memo ? `<div class="memo-flag">${esc(b.memo)}</div>` : ''}${srcFormSeg(b)}
       <div class="row mno-row">${fMno(b)}${fText('title', fachBase() === 'gp' ? 'Titel / Verfasser' : 'Titel / Autor', b.title, fachBase() === 'gp' ? (b.mk === 'd' ? 'z. B. Heinrich August Winkler: Der lange Weg nach Westen (2000), Auszug' : 'z. B. Otto von Bismarck: Rede vor dem Reichstag (1888), Auszug') : fachBase() === 'bio' ? 'z. B. Wie Pflanzen Licht nutzen (nach: Natura 2, S. 84)' : poem ? 'z. B. Gottfried Benn: Kleine Aster (1912)' : 'z. B. Caroline Wahl: 22 Bahnen (2023), Auszug')}</div>
-      ${poem ? fWord('text', 'Gedicht', b.text, { bid: b.id, gl: true, head: `${num[b.id] && num[b.id].tag || 'Material'} · Gedicht`, mode: 'inline', rows: 12, ph: 'Gedicht einfügen oder abtippen', cls: 'serif', hint: 'Jede Zeile ist ein Vers, eine Leerzeile beginnt eine neue Strophe. Gezählt werden Verse. Text markieren zum Hervorheben.' })
-        : fWord('text', 'Text', b.text, { bid: b.id, gl: true, head: `${num[b.id] && num[b.id].tag || 'Material'} · Text`, mode: 'inline', rows: 9, ph: 'Originaltext einfügen', cls: 'serif', hd: true, hint: 'Enter = neue Zeile, Leerzeile = neuer Absatz, jede weitere Leerzeile bleibt auf dem Blatt sichtbar. „## “ am Zeilenanfang macht eine Zwischenüberschrift. Text aus PDFs wird beim Einfügen zu Fließtext zusammengezogen; Strg+Umschalt+V behält die Zeilen. Text markieren zum Hervorheben.' })}
+      ${tlFeld(b, 'text', poem ? fWord('text', 'Gedicht', b.text, { bid: b.id, gl: true, head: `${num[b.id] && num[b.id].tag || 'Material'} · Gedicht`, mode: 'inline', rows: 12, ph: 'Gedicht einfügen oder abtippen', cls: 'serif', hint: 'Jede Zeile ist ein Vers, eine Leerzeile beginnt eine neue Strophe. Gezählt werden Verse. Text markieren zum Hervorheben.' })
+        : fWord('text', 'Text', b.text, { bid: b.id, gl: true, head: `${num[b.id] && num[b.id].tag || 'Material'} · Text`, mode: 'inline', rows: 9, ph: 'Originaltext einfügen', cls: 'serif', hd: true, hint: 'Enter = neue Zeile, Leerzeile = neuer Absatz, jede weitere Leerzeile bleibt auf dem Blatt sichtbar. „## “ am Zeilenanfang macht eine Zwischenüberschrift. Text aus PDFs wird beim Einfügen zu Fließtext zusammengezogen; Strg+Umschalt+V behält die Zeilen. Text markieren zum Hervorheben.' }))}
       <div class="ocr-link"><button class="link" type="button" data-act="ocr-open">${CAM_SVG}Text aus Foto oder PDF übernehmen</button>${poem ? '' : '<button class="link" type="button" data-act="mat-h" title="Neue Zwischenüberschrift an der Schreibmarke (sonst am Ende)">+ Zwischenüberschrift</button>'}</div>
       ${ulCount(b.text) || bdCount(b.text) ? `<div class="ul-hint">${ulCount(b.text) ? `<button class="link" type="button" data-act="mat-noul">Alle Unterstreichungen im Text entfernen (${ulCount(b.text)})</button>` : ''}${bdCount(b.text) ? `<button class="link" type="button" data-act="mat-nobd">Allen Fettdruck im Text entfernen (${bdCount(b.text)})</button>` : ''}</div>` : ''}
       ${!poem && matHasH(b.text) ? `<div class="chks">${fCheck('hdCount', 'Zwischenüberschriften bei den Zeilennummern mitzählen', b.hdCount)}</div>` : ''}
@@ -215,7 +217,7 @@ function bodyFor(b, num) {
             <button type="button" class="tk-rk${it.rk ? ' on' : ''}" data-act="it-rk" data-i="${i}" aria-pressed="${!!it.rk}" title="${it.rk ? 'Raketenaufgabe: Zusatzaufgabe für alle, die schon fertig sind. Klicken zum Aufheben.' : 'Als Raketenaufgabe markieren – Zusatzaufgabe für alle, die schon fertig sind'}">${RK_SVG}<span>Rakete</span></button>
             <button class="ib" type="button" data-act="task-up" data-i="${i}" title="Nach oben"${i === 0 ? ' disabled' : ''}>${I.up}</button>
             <button class="ib" type="button" data-act="task-del" data-i="${i}" title="Aufgabe entfernen">${I.x}</button></div>
-          ${rtField(`items.${i}.text`, it.text, { rows: 2, ph: state.sheet.meta.anrede === 'du' ? 'Analysiere …' : 'Analysieren Sie …', aria: nos[i] ? `Aufgabe ${nos[i]}` : 'Auftrag nur auf der Folie' })}
+          ${tlFeld(b, `items.${i}.text`, rtField(`items.${i}.text`, it.text, { rows: 2, ph: state.sheet.meta.anrede === 'du' ? 'Analysiere …' : 'Analysieren Sie …', aria: nos[i] ? `Aufgabe ${nos[i]}` : 'Auftrag nur auf der Folie' }))}
           <div class="chips" data-chips="${i}">${chipsHTML(it.text)}</div>
           <div class="tk-meta"><span class="tk-l">Sozialform</span><div class="soz" role="group" aria-label="Sozialform">${Object.entries(SOZ).map(([k, sz]) => `<button type="button" data-act="soz" data-i="${i}" data-v="${k}" aria-pressed="${it.soz === k}" title="${sz.label}">${sozSVG(k, 'currentColor', 'var(--soz-bg)')}<span>${sz.short}</span></button>`).join('')}</div>
             <span class="tk-l">Arbeitsform</span><div class="tk-arbw"><div class="soz arb" role="group" aria-label="Arbeitsform">${Object.entries(ARB).filter(([k, x]) => !x.gs || isGS() || arbOf(it).includes(k)).map(([k, x]) => `<button type="button" data-act="arb" data-i="${i}" data-v="${k}" aria-pressed="${arbOf(it).includes(k)}" title="${x.label}" aria-label="${x.label}">${arbSVG(k, 'currentColor')}</button>`).join('')}</div>${arbOf(it).length ? `<small class="arb-sel">${arbOf(it).map(k => (ARB[k] || {}).label).filter(Boolean).map(esc).join(' · ')}</small>` : ''}</div></div>
@@ -235,7 +237,7 @@ function bodyFor(b, num) {
     }
     case 'chat': return chatEdHTML(b);
     case 'info': return `<div class="row">${fSelect('kind', 'Art', b.kind, [...[...new Set([...(INFO_KINDS_BY[fachKey()] || INFO_KINDS_BY[fachBase()] || INFO_KINDS), b.kind].filter(k => k && k !== '-'))].map(k => [k, k]), ['-', '– ohne Bezeichnung –']])}${fText('title', 'Titel (optional)', b.title, '')}</div>
-      ${fRich('text', 'Text', b.text, { rows: 4, hint: RT_HINT })}
+      ${tlFeld(b, 'text', fRich('text', 'Text', b.text, { rows: 4, hint: RT_HINT }))}
       ${glossRows(b)}
       ${stilTiles(b, ST_INFO)}`;
     case 'phrases': {
@@ -250,7 +252,7 @@ function bodyFor(b, num) {
         <button class="link" type="button" data-act="phr-add">+ Gruppe</button>
         <small class="hint">Eine Formulierung pro Zeile. „…“ zeigt, wo weitergeschrieben wird.</small>`;
     }
-    case 'quote': return `${fRich('text', 'Zitat', b.text, { rows: 3, ph: '„…“' })}${fText('author', 'Quelle / Urheber', b.author, 'z. B. Victor Klemperer: LTI (1947)')}`;
+    case 'quote': return `${tlFeld(b, 'text', fRich('text', 'Zitat', b.text, { rows: 3, ph: '„…“' }))}${fText('author', 'Quelle / Urheber', b.author, 'z. B. Victor Klemperer: LTI (1947)')}`;
     case 'table': {
       const cols = b.cols.length; if (!Array.isArray(b.rowH)) b.rowH = []; const each = !!b.rowEach;
       b.eh = b.rows.map((r, ri) => Array.from({ length: cols }, (_, ci) => String((b.eh && b.eh[ri] && b.eh[ri][ci]) || '')));
@@ -268,14 +270,14 @@ function bodyFor(b, num) {
         <p class="hint" style="margin:0">Die Farben erscheinen auf dem Blatt, auf der Folie und in Word. Tipp: Eine Zeile in Farbe als Zwischenüberschrift trennt Abschnitte deutlich.</p>`; }
       return `<button type="button" class="tbm-open" data-act="tbm-open"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg>Groß bearbeiten</button>${fText('title', 'Titel (optional)', b.title, '')}
         <div class="f"><span>Eintragen</span><div class="seg sm" role="group" aria-label="Eintragen"><button type="button" data-act="tb-mode" data-v="" aria-pressed="${!ehMode}">Inhalt</button><button type="button" data-act="tb-mode" data-v="eh" aria-pressed="${ehMode}">Erwartung${nEh ? ` · ${nEh}` : ''}</button><button type="button" data-act="tb-mode" data-v="farbe" aria-pressed="false">Farbe${Object.keys(b.bg || {}).length ? ` · ${Object.keys(b.bg).length}` : ''}</button></div>${ehMode ? '<small>Die Erwartungen stehen nur in der Lehrerfassung in den Zellen. Eine Zeile = ein Punkt.</small>' : ''}</div>
-        ${cols > 1 ? cwBarHTML(b) : ''}
-        <div class="tbl-ed"><table style="min-width:${tbEdMin(b, each)}px"><colgroup>${tbWidths(b).map((p, ci) => `<col data-ci="${ci}" style="width:${p}%">`).join('')}${each ? '<col style="width:72px">' : ''}</colgroup>
+        ${cols > 1 ? (each ? cwBarHTML(b) : `<div class="tl-xm">${cwBarHTML(b)}</div>`) : ''}
+        ${each ? '' : `<div class="tl" data-tl="${ehMode ? 'eh.0.0' : 'cols.0 rows.0.0'}">`}<div class="tbl-ed"><table style="min-width:${tbEdMin(b, each)}px"><colgroup>${tbWidths(b).map((p, ci) => `<col data-ci="${ci}" style="width:${p}%">`).join('')}${each ? '<col style="width:72px">' : ''}</colgroup>
           <tr>${b.cols.map((c, ci) => `<td>${rtField(`cols.${ci}`, c, { mode: 'line', ph: `Kopf ${ci + 1}`, aria: `Spaltenkopf ${ci + 1}` })}</td>`).join('')}${each ? '<td class="rh-c rh-h">Höhe<br>in mm</td>' : ''}</tr>
           ${b.rows.map((r, ri) => `<tr>${Array.from({ length: cols }, (_, ci) => ehMode
             ? `<td class="eh-td">${String(r[ci] || '').trim() ? `<div class="tb-ehv">${inlineHTML(r[ci])}</div>` : ''}${rtField(`eh.${ri}.${ci}`, b.eh[ri][ci], { mode: 'inline', rows: 1, ph: 'Erwartung', aria: `Erwartung Zeile ${ri + 1}, Spalte ${ci + 1}` })}</td>`
             : `<td${tbCk(b, ci) ? ' class="ck-td"' : ''}>${rtField(`rows.${ri}.${ci}`, r[ci] || '', { mode: 'line', ph: tbCk(b, ci) ? '☐ Kästchen' : 'leer', aria: `Zeile ${ri + 1}, Spalte ${ci + 1}` })}</td>`).join('')}${each ? `<td class="rh-c"><input type="number" min="5" max="250" step="1" data-k="rowH.${ri}" value="${esc(b.rowH[ri] || '')}" placeholder="${tbBaseMM(b)}" aria-label="Höhe von Zeile ${ri + 1} in mm" title="leer = wie unten eingestellt"></td>` : ''}</tr>`).join('')}
-        </table></div>
-        <div class="row" style="gap:16px">
+        </table></div>${each ? '' : `</div><button type="button" class="tl-go" data-act="tl-go" data-tk="${ehMode ? 'eh.0.0' : 'cols.0 rows.0.0'}" title="Auf dem Blatt bearbeiten">${tlInhalt(b, 'cols.0')}</button>`}
+        <div class="row${each ? '' : ' tl-x'}" style="gap:16px">
           <button class="link" type="button" data-act="row-add">+ Zeile</button>
           <button class="link" type="button" data-act="row-del"${b.rows.length < 2 ? ' disabled' : ''}>− Zeile</button>
           <button class="link" type="button" data-act="col-add"${cols >= 6 ? ' disabled' : ''}>+ Spalte</button>
@@ -417,7 +419,7 @@ function renderEditor(focusSel) {
       const none = A !== 'blatt' && !blocks.some(b => inArea(b, A));
       body = fold + (state.sheet.abs && state.sheet.abs.length > 1 ? abBarHTML() : (isBasis() ? '' : `<div class="ab-bar st-solo">${stZeitHTML()}</div>`)) + (A === 'blatt' ? rpStartHTML() : '') + intro + (A === 'blatt' ? metaCard() : '') + cards + (A === 'blatt' && state.out === 'blatt' ? pruefHTML() + dcHTML() : '') + (none ? `<div class="flow-empty">${A === 'tafel' ? 'Noch kein Tafelbild in diesem Arbeitsblatt.' : 'Noch keine A3-Vorlage und kein Exit-Ticket in diesem Arbeitsblatt.'}</div>` : '') + bkHTML();
     }
-    ed.innerHTML = areaBarHTML() + body; if (A === 'blatt') warnSync();
+    ed.innerHTML = areaBarHTML() + body; tlSync(); if (A === 'blatt') warnSync();
     { const ab = ed.querySelector('.area-bar'); if (ab && getComputedStyle(ab).position === 'sticky') ed.style.setProperty('--sm', ab.offsetHeight + 10 + 'px'); }
     document.body.classList.toggle('pp-on', ppOn()); if (ppOn()) { ppAfterStrip(); ppPanelRender(); } else ppPanelRender();
   }

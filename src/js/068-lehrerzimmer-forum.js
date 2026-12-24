@@ -400,8 +400,9 @@ const HELP = [
     ['Zahnrad oben', 'Einstellungen an einem Ort: Kurs und Anrede, Arbeitsblatt (Namensfeld, AFB …), Aussehen (Design, Farbe, Papier), Präsentation (Phasenleiste) und App (Basis oder Experte, Ansicht).'],
     ['Ausgeben', 'links wählen, was ausgegeben wird (auch „Ganze Stunde“ als Ordner), rechts Format und Fassung.']]],
   ['Direkt auf dem Blatt', [
-    ['Ein Klick', 'wählt den Baustein aus und öffnet links seine Karte.'],
-    ['Doppelklick auf einen Text', 'schreibt genau dort: Titel, Thema, Aufgabe, Tabelle, Zitat, Infokasten, Überschrift, Material, Quelle und Fußnoten. Im selben Baustein kommst du danach mit einem Klick weiter, Tab springt zum nächsten Text, Esc beendet das Schreiben. Die Karte links schreibt mit.'],
+    ['Ein Klick', 'wählt den Baustein aus und öffnet links seine Einstellungen.'],
+    ['Neuer Baustein', 'Er ist gleich zum Schreiben offen: einfügen und lostippen.'],
+    ['Doppelklick auf einen Text', 'schreibt genau dort: Titel, Thema, Aufgabe, Tabelle, Zitat, Infokasten, Überschrift, Material, Quelle und Fußnoten. Im selben Baustein kommst du danach mit einem Klick weiter, Tab springt zum nächsten Text, Esc beendet das Schreiben. Links zeigt die Zeile mit dem Stift den Anfang des Textes; ein Klick darauf öffnet ihn ebenfalls.'],
     ['Baustein ziehen', 'mit der Maus packen, auch mitten im Text, und an die neue Stelle ziehen. Die anderen Bausteine machen Platz, das Mausrad scrollt weiter, Esc legt den Baustein zurück. Du kannst auch eine Karte von links aufs Blatt ziehen.'],
     ['Doppelklick in eine Tabelle', 'öffnet die Zelle, die nächste danach ein Klick. Tab und Pfeiltasten springen weiter, Enter geht eine Zeile tiefer, Tab in der letzten Zelle hängt eine Zeile an. Über der Tabelle fügst du Zeilen, Spalten und eine Kopfzeile ein. In der Lehrerfassung schreibst du in leere Zellen die Erwartung.'],
     ['Spaltengrenze oder Zeilenrand ziehen', 'macht Spalten breiter und Zeilen höher.'],
@@ -413,6 +414,7 @@ const HELP = [
   ['Häufige Fragen', [
     ['Auf Seite 2 stehen nur noch ein paar Zeilen. Was tun?', 'Über der Vorschau erscheint dann „Auf 1 Seite einpassen“. LehrWerk nimmt zuerst engere Abstände, dann eine etwas kleinere Schrift (nie unter 9,5 pt, in der Mittelstufe 10 pt) und erst danach Schreibplatz. Der Knopf kommt nur, wenn es klappt; „Rückgängig“ stellt alles wieder her.'],
     ['Was zeigt der „Didaktische Blick“?', 'Er steht unter den Karten: Anforderungsbereich je Aufgabe, verplante Zeit und Hinweise, etwa auf eine fehlende Sicherung oder zu wenig Lesezeit. Es sind Anregungen, keine Fehler. Mit × blendest du einen Hinweis für dieses Blatt aus. Verweise ins Leere, etwa auf ein M3, das es nicht gibt, stehen unter „Noch offen“.'],
+    ['Wo sind die Textfelder links geblieben?', 'Am Rechner schreibst du jetzt nur noch auf dem Blatt, links stehen die Einstellungen. So gibt es jeden Text nur einmal. Wer lieber links tippt: Einstellungen → App → „Textfelder zusätzlich links zeigen“ (oder Strg+K, „Textfelder“). Auf dem Handy, in der Präsentation und bei Zuordnen, Chat und Formulierungshilfen schreibst du wie bisher in den Karten.'],
     ['Warum schreibt ein einfacher Klick nicht mehr?', 'So landest du nicht aus Versehen im Text, wenn du einen Baustein nur auswählen oder ziehen willst. Überall gilt: Klick wählt aus, Doppelklick schreibt, Ziehen verschiebt.'],
     ['Wie erkläre ich mehrere Wörter zusammen?', 'Text mit Doppelklick öffnen, die Wörter markieren, „Erklären“. Unten auf dem Blatt steht dann „Phrase: Erklärung“.'],
     ['Wo ist der Schalter „Glossieren“?', 'Den gibt es nicht mehr. Nach jeder Erklärung bist du wieder im Text: nächstes Wort doppelt anklicken, „Erklären“, weiter.'],
@@ -431,7 +433,7 @@ const HELP = [
     ['Tabelle: Ankreuzfelder', 'Unter „Ankreuzfelder“ Spalten wählen: leere Zellen bekommen ein Kästchen. Einzelne Kästchen mit [ ] in einer Zelle, angekreuzt mit [x]. Eine fertige Selbsteinschätzung liegt in der Sammlung.'],
     ['Baustein in der Vorschau anklicken', 'öffnet die passende Karte. Ein Doppelklick auf einen Text schreibt direkt auf dem Blatt.']]],
   ['Material und Gedicht', [
-    ['Wörter und Phrasen erklären', 'Wort oder Phrase markieren, dann „Erklären“, auf dem Blatt oder in der Karte. Mehr dazu oben unter „Direkt auf dem Blatt“.'],
+    ['Wörter und Phrasen erklären', 'Wort oder Phrase markieren, dann „Erklären“. Mehr dazu oben unter „Direkt auf dem Blatt“.'],
     ['Zeilennummer in der Vorschau anklicken', 'ergibt eine Zeilenangabe; eine zweite Nummer macht daraus einen Bereich (Z. 3–5). „Einfügen“ setzt sie in die zuletzt bearbeitete Aufgabe.'],
     ['Text aus einem PDF einfügen', 'Zeilenumbrüche, Trennstriche und Zeilennummern werden entfernt. Strg+Umschalt+V behält die Zeilen.'],
     ['Enter / Leerzeile', 'neue Zeile / neuer Absatz.'],

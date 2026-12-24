@@ -125,6 +125,7 @@ function settingsHTML() {
       <div class="f"><span>Ansicht</span><div class="set-chks">
         ${true ? '' : `<button type="button" class="link onecard" data-act="start-pref" aria-pressed="${String(lsGet(LS_START)) !== '0'}"><span class="cb" aria-hidden="true"></span>Beim Öffnen einer Stunde die Übersicht zeigen</button>`}
         <button type="button" class="link onecard" data-act="more-all" aria-pressed="${moreAll()}"><span class="cb" aria-hidden="true"></span>In den Karten immer alle Optionen zeigen (sonst unter „Mehr“)</button>
+        <button type="button" class="link onecard" data-act="tl-links" aria-pressed="${tlLinks()}"><span class="cb" aria-hidden="true"></span>Textfelder zusätzlich links zeigen (sonst schreibst du nur auf dem Blatt)</button>
         <button type="button" class="link onecard" data-act="onecard" aria-pressed="${oneCard()}"><span class="cb" aria-hidden="true"></span>Nur eine Karte gleichzeitig offen</button></div></div>
       <div class="f"><span>Speicherort</span><div class="set-store">${esc(($('#status span') || {}).textContent || '')}</div>${$('#btn-login') && !$('#btn-login').hidden ? '<button class="btn sm" type="button" data-act="login">Anmelden und online speichern</button>' : ''}</div>
       <div class="f"><span>Hilfe</span><div class="tf-ed-acts"><button class="btn sm" type="button" data-act="help">Hilfe und häufige Fragen</button></div><small>Tastenkürzel: Strg+K Baustein hinzufügen · Strg+Z rückgängig · Strg+Umschalt+S speichern unter</small></div>
