@@ -43,7 +43,7 @@ async function vwStart(files, text) {
 function vwBuehne(nm) {
   const r = $('#vw'); r.dataset.st = 'lesen'; r.dataset.tab = 'alt'; VW.tab = 'alt';
   r.innerHTML = `${vwKopfHTML(nm)}<div class="vw-tabs" role="tablist"><button type="button" role="tab" data-vw="tab" data-v="alt" aria-selected="true">Vorher</button><button type="button" role="tab" data-vw="tab" data-v="neu" aria-selected="false">Nachher</button></div>
-    <div class="vw-b"><section class="vw-s vw-l" aria-label="Vorher"><h3>Vorher</h3><div class="vw-sc" id="vw-alt"><div class="vw-pg vw-leer"><div class="vw-ph"></div></div></div></section><section class="vw-s vw-r" aria-label="Nachher"><h3>Nachher<span id="vw-ds"></span></h3><div class="vw-sc" id="vw-neu"><div class="vw-np vw-leer"></div></div></section><div class="vw-fly" id="vw-fly" aria-hidden="true"></div></div>
+    <div class="vw-b"><section class="vw-s vw-l" aria-label="Vorher"><h3>Vorher<small class="vw-blh">Blasses ist übernommen</small></h3><div class="vw-sc" id="vw-alt"><div class="vw-pg vw-leer"><div class="vw-ph"></div></div></div></section><section class="vw-s vw-r" aria-label="Nachher"><h3>Nachher<span id="vw-ds"></span></h3><div class="vw-sc" id="vw-neu"><div class="vw-np vw-leer"></div></div></section><div class="vw-fly" id="vw-fly" aria-hidden="true"></div></div>
     <footer class="vw-f"><div class="vw-lauf" id="vw-lauf"><span id="vw-msg" role="status">Blatt wird gelesen …</span><div id="vw-bar"><i></i></div></div></footer>`; addEventListener('resize', vwMass); vwMass();
 }
 // Maßstab: ganze Seite oder Breite; links und rechts dieselbe Papiergröße
@@ -91,9 +91,9 @@ async function vwNachsehen(run) {
 async function vwZeig(show) {
   const run = VW.run; vwBauen(); { const w = show && vwSchrift(); if (w) { await w; if (run !== VW.run || !VW.on) return; vwBauen(); } } vwKonNeu(); loadDesignFonts(designOf(VW.sh.meta)); const r = $('#vw'), ne = vwQ('#vw-neu'), vor = new Map(); if (!show) ne.querySelectorAll('[data-bid]').forEach(n => { if (!vor.has(n.dataset.bid)) vor.set(n.dataset.bid, n.getBoundingClientRect()); }); const top = ne.scrollTop;
   ne.innerHTML = ''; VW.pg.forEach(p => { const n = document.createElement('div'); n.className = 'vw-np'; n.append(p); ne.append(n); }); vwMass(); vwFuss(); vwFrag();
-  if (!show) { ne.scrollTop = top; vwRegionen(true); if (!vwRuhig()) { const seen = new Set(); ne.querySelectorAll('[data-bid]').forEach(n => { const b = n.dataset.bid; if (seen.has(b)) return; seen.add(b); const a = vor.get(b), c = n.getBoundingClientRect(); if (!a) { n.animate([{ opacity: 0, transform: 'scale(.96)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.22,1,.36,1)' }); return; } const dy = (a.top - c.top) / VW.s, dx = (a.left - c.left) / VW.s; if (Math.abs(dx) + Math.abs(dy) > 1.5) n.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.22,1,.36,1)' }); }); } return; }
+  if (!show) { ne.scrollTop = top; vwRegionen(true); vwBlass(); if (!vwRuhig()) { const seen = new Set(); ne.querySelectorAll('[data-bid]').forEach(n => { const b = n.dataset.bid; if (seen.has(b)) return; seen.add(b); const a = vor.get(b), c = n.getBoundingClientRect(); if (!a) { n.animate([{ opacity: 0, transform: 'scale(.96)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.22,1,.36,1)' }); return; } const dy = (a.top - c.top) / VW.s, dx = (a.left - c.left) / VW.s; if (Math.abs(dx) + Math.abs(dy) > 1.5) n.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.22,1,.36,1)' }); }); } return; }
   if (vwRuhig()) { vwRegionen(true); vwFertig(); return; }
-  await vwFlug(run);
+  await (wfLahm() ? vwFlug : vwWortFlug)(run);
 }
 
 /* ---------- Der Flug ---------- */
@@ -103,7 +103,7 @@ function vwStueck(f) { // Ausschnitt des alten Papiers als schwebendes Stück
   return { d, w, h, x: r.left + f.box.x * q - 5, y: r.top + f.box.y * q - 4 };
 }
 async function vwFlug(run) {
-  const r = $('#vw'), fly = vwQ('#vw-fly'), ne = vwQ('#vw-neu'), al = vwQ('#vw-alt'), eng = vwEng(), ab = () => run !== VW.run || !VW.on; r.dataset.st = 'flug'; const msg = vwQ('#vw-msg'); if (msg) msg.textContent = 'Erkannt. Jetzt wird neu gesetzt …';
+  const r = $('#vw'), fly = vwQ('#vw-fly'), ne = vwQ('#vw-neu'), al = vwQ('#vw-alt'), eng = vwEng(), ab = () => run !== VW.run || !VW.on; r.dataset.st = 'flug'; r.classList.remove('wf'); const msg = vwQ('#vw-msg'); if (msg) msg.textContent = 'Erkannt. Jetzt wird neu gesetzt …';
   document.querySelectorAll('#vw-alt .vw-strahl').forEach(n => n.classList.add('aus')); vwRegionen(false); const Z = []; ne.querySelectorAll('.page [data-bid]').forEach(n => { if (n.parentElement.closest('[data-bid]')) return; n.classList.add('vw-zu'); Z.push(n); }); void r.offsetWidth; document.querySelectorAll('#vw-alt .vw-rg,#vw-alt .vw-tb').forEach(b => b.classList.add('an')); await wait(Math.min(900, 420 + VW.T.length * 55)); if (ab()) return;
   const fr = fly.getBoundingClientRect(), O = [], vh = al.getBoundingClientRect(), nh = ne.getBoundingClientRect(); if (eng) { r.dataset.tab = 'beide'; }
   VW.T.forEach(t => { if (t.art === 'weg') return; (t.fl || []).forEach((f, i) => { const bid = t.art === 'kopf' ? 'meta' : t.bid; const N = Z.filter(n => n.dataset.bid === bid); if (!N.length) return; const nur = r => t.els.filter(e => e.pg === f.pg && e.box && vwIn(e.box, f.box, 3)).every(e => e.rolle === r), in1 = s => N.map(n => n.querySelector(s)).filter(Boolean).pop(); const ziel = f.gl && in1('.notes') || nur('src') && in1('.src,.img-src') || nur('titel') && t.fl.length > 1 && N[0].querySelector('.mat-head') || N[Math.min(i, N.length - 1)]; O.push({ t, f, ziel, N, erst: !i }); }); });
@@ -115,7 +115,7 @@ async function vwFlug(run) {
   }); await Promise.all(jobs); if (ab()) return; Z.forEach(n => n.classList.remove('vw-zu')); if (eng) { VW.tab = 'neu'; r.dataset.tab = 'neu'; vwTabs(); } vwFertig();
 }
 function vwFertig() {
-  VW.st = 'fertig'; const r = $('#vw'); r.dataset.st = 'fertig'; document.querySelectorAll('#vw-alt .vw-strahl').forEach(n => n.remove()); document.querySelectorAll('#vw .weggeflogen').forEach(n => n.classList.remove('weggeflogen')); if (vwEng() && VW.tab !== 'neu') { VW.tab = 'neu'; r.dataset.tab = 'neu'; vwTabs(); } r.classList.add('glanz'); setTimeout(() => { const x = $('#vw'); if (x) x.classList.remove('glanz'); }, 1700); vwFuss(true); vwFrag(); const b = vwQ('[data-vw="ok"]'); if (b) b.focus({ preventScroll: true }); vwNachsehen(VW.run);
+  VW.st = 'fertig'; vwBlass(); const r = $('#vw'); r.dataset.st = 'fertig'; document.querySelectorAll('#vw-alt .vw-strahl').forEach(n => n.remove()); document.querySelectorAll('#vw .weggeflogen').forEach(n => n.classList.remove('weggeflogen')); if (vwEng() && VW.tab !== 'neu') { VW.tab = 'neu'; r.dataset.tab = 'neu'; vwTabs(); } r.classList.add('glanz'); setTimeout(() => { const x = $('#vw'); if (x) x.classList.remove('glanz'); }, 1700); vwFuss(true); vwFrag(); const b = vwQ('[data-vw="ok"]'); if (b) b.focus({ preventScroll: true }); vwNachsehen(VW.run);
 }
 
 /* ---------- Fußleiste: was erkannt wurde, Klasse, Übernehmen ---------- */
