@@ -37,10 +37,10 @@ def test_basis_nur_blatt_und_praesentation(lw):
     # Menü „…“
     pg.click('#btn-mmore'); pg.wait_for_timeout(300); t = texts(pg, '#mmore-pop')
     assert 'Tafel' not in t and 'Lehrerzimmer' not in t and 'Einstellungen' in t; esc(pg)
-    # Ausgeben: kein Verlaufsplan, keine digitale Fassung, keine leeren Tippkarten, kein A5
+    # Ausgeben: kein Verlaufsplan, keine digitale Fassung, keine leeren Tippkarten; alle vier Papierformate
     pg.click('#btn-out'); pg.wait_for_timeout(500); t = texts(pg, '#dlg-root')
-    for w in ['Verlaufsplan', 'Digital', 'Tippkarten', 'A5', 'Ganze Stunde', 'Tafelbild']: assert w not in t, w
-    for w in ['PDF', 'Word', 'PowerPoint', 'Lehrerfassung']: assert w in t, w
+    for w in ['Verlaufsplan', 'Digital', 'Tippkarten', 'Ganze Stunde', 'Tafelbild']: assert w not in t, w
+    for w in ['PDF', 'Word', 'PowerPoint', 'Lehrerfassung', 'A5 als Buch', 'A5 doppelt']: assert w in t, w
     esc(pg)
     # Kartenmenü ohne „Phase und Zeit“
     pg.locator('#editor .card[data-bid] [data-act="menu"]').first.click(); pg.wait_for_timeout(300)
@@ -51,7 +51,7 @@ def test_basis_nur_blatt_und_praesentation(lw):
         pg.locator(f'#editor .set-tabs button:has-text("{name}"), #editor [data-act="set-tab"]:has-text("{name}")').first.click(); pg.wait_for_timeout(300)
         return pg.evaluate("() => [...document.querySelectorAll('#editor .set-card *')].filter(e => e.children.length === 0 && e.getClientRects().length).map(e => e.textContent).join(' ')")
     t = tab('Arbeitsblatt'); assert 'Klausur' not in t
-    t = tab('Aussehen'); assert 'Mehr Designs' not in t and 'A5' not in t and 'Abstand nach dem Kopf' not in t and 'A4 quer' in t
+    t = tab('Aussehen'); assert 'Mehr Designs' not in t and 'A5 als Buch' in t and 'A5 doppelt' in t and 'Abstand nach dem Kopf' not in t and 'A4 quer' in t
     t = tab('Präsentation'); assert 'Timer nach der Uhr' not in t and 'Phasenleiste' not in t and 'Sicherungen' not in t
     t = tab('App'); assert 'Startseite von selbst' not in t and 'Basis' in t
     assert not lw.errs, lw.errs
