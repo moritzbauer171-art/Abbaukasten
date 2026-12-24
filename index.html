@@ -4725,6 +4725,14 @@ body.vw-on #toast-root .toast{z-index:260;top:64px!important;bottom:auto!importa
 .ab-bar.st-solo{padding:0 10px;border-color:var(--line)}
 @media (min-width:641px){.fold-bar{display:none}}
 @media (max-width:480px){.area-bar.a2 .area-b i{display:none}.area-bar.a2 .area-b,.area-mb{padding-left:6px;padding-right:6px;font-size:12px}}
+/* Bausteine: Verwandte teilen sich eine Kachel, ihre Arten stehen als Knöpfe darunter */
+.bk-fam{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:9px;background:var(--bg-soft,var(--field))}
+.bk-fam .bk-it{flex:1;border:0;background:none;border-radius:8px}.bk-fam:hover{border-color:color-mix(in srgb,var(--acc,#2B45B8) 45%,var(--line))}
+.bk-vs{display:flex;flex-wrap:wrap;gap:4px}.bk-fam .bk-vs{padding:0 7px 8px 9px}.bk-fam .bk-v{padding:3px 8px;font-size:11.5px}
+.bk-v{padding:3px 9px;min-height:26px;border:1px solid var(--line-strong);border-radius:99px;background:var(--card);color:var(--ink);font:600 12px/1.2 var(--f-ui);cursor:pointer}
+.bk-v:hover,.bk-v:focus-visible{border-color:var(--acc,#2B45B8);color:var(--acc,#2B45B8);background:var(--acc-soft,#EEF1FB);outline:none}
+.bk-top .bk-v{min-height:32px;padding:5px 12px;font-size:12.5px}
+@media (max-width:899px){.bk-v{min-height:34px;padding:6px 12px;font-size:13px}}
 </style>
 </head>
 <body>
@@ -4827,7 +4835,7 @@ body.vw-on #toast-root .toast{z-index:260;top:64px!important;bottom:auto!importa
 (() => {
 'use strict';
 
-const LW_BUILD = '98b8e084a7';
+const LW_BUILD = '869f7bb8fa';
 /* ================= Grundlagen ================= */
 const MMPX = 96 / 25.4;
 // Digitale Fassung per Link (…/#d=ID): Die Seite zeigt nur das Blatt für Schülerinnen und Schüler
@@ -7030,6 +7038,17 @@ function bkItems() {
   }
   return L;
 }
+// Verwandte Bausteine teilen sich eine Kachel: Der erste ist die Kachel selbst, die anderen stehen als Knöpfe darunter
+const BK_FAM = [['quelle', 'darstellung', 'material', 'poem', 'post', 'chat'], ['bildquelle', 'image', 'abbildung', 'beschriftet'], ['film', 'storyboard', 'filmprotokoll'], ['match', 'sortieren'], ['table', 'wertetabelle', 'zeitleiste', 'protokoll'], ['lines', 'rechen', 'lineatur', 'zeichnung', 'malfeld'], ['heading', 'text']];
+const BK_ART = { beschriftet: 'mit Beschriftungen', filmprotokoll: 'Protokoll', film: 'Filmische Mittel', text: 'Absatz' };
+function bkFamilien(L) {
+  const use = x => (x.uk ? bkN(x.uk) : 0), F = []; L.forEach((x, i) => { const n = x.uk ? BK_FAM.findIndex(f => f.includes(x.uk)) : -1, f = n < 0 ? null : F.find(q => q.n === n); if (f) f.L.push(x); else F.push({ n, i, L: [x] }); });
+  F.forEach(f => { f.use = f.L.reduce((a, x) => a + use(x), 0); }); return F.sort((a, b) => (a.L[0].g === b.L[0].g ? b.use - a.use : 0) || a.i - b.i);
+}
+const bkKnopf = x => `<button type="button" class="bk-v" ${x.attrs} data-bk-area="${x.ar}" title="${esc(x.label + ': ' + x.desc)}">${esc(BK_ART[x.uk] || x.label)}</button>`;
+function bkFamHTML(F, A) {
+  const order = [...new Set(F.map(f => f.L[0].g))]; return order.map(g => { const G = F.filter(f => f.L[0].g === g), a = G[0].L[0]; return `<div class="bk-g"><small>${esc(g)}${a.ar !== A && !isBasis() ? ` <i>→ ${esc(AREA_NAME[a.ar])}</i>` : ''}</small><div class="bk-grid">${G.map(f => `<div class="bk-fam">${bkKachel(f.L[0])}${f.L.length > 1 ? `<div class="bk-vs">${f.L.slice(1).map(bkKnopf).join('')}</div>` : ''}</div>`).join('')}</div></div>`; }).join('');
+}
 function bkList() {
   const A = state.area || 'blatt'; const q = bkNorm(state.bkQ || '').trim(); const words = q.split(/\s+/).filter(Boolean);
   let L = bkItems(); if (words.length) {
@@ -7044,14 +7063,15 @@ function bkList() {
   if (!L.length) return '<div class="bk-none">Kein Baustein gefunden. Versuch es mit einem anderen Wort, etwa „Tabelle“, „Karten“ oder „Einstieg“.</div>';
   let moreBtn = ''; const use = x => (x.uk ? bkN(x.uk) : 0);
   if (isBasis()) { const vis = x => x.core || use(x) >= 2; const nX = L.filter(x => !vis(x)).length; if (!state.bkAll) L = L.filter(vis); if (nX) moreBtn = `<button type="button" class="bk-all" data-act="bk-all" aria-expanded="${!!state.bkAll}">${state.bkAll ? 'Weniger Bausteine zeigen' : `Alle Bausteine zeigen <small>${nX} weitere</small>`}</button>`; }
-  // Häufig genutzte zuerst (ab zweimal eingefügt), in jeder Gruppe dann nach Nutzung; sonst bleibt die feste Reihenfolge
-  const top = L.filter(x => x.ar === A && use(x) >= 2).map((x, i) => [use(x), i, x]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).slice(0, 6).map(z => z[2]);
-  L = L.filter(x => !top.includes(x)).map((x, i) => [use(x), i, x]).sort((a, b) => (a[2].g === b[2].g ? b[0] - a[0] : 0) || a[1] - b[1]).map(z => z[2]);
+  else { const n = L.filter(x => x.ar !== A).length; if (n && !state.bkAll) L = L.filter(x => x.ar === A); if (n) moreBtn = `<button type="button" class="bk-all" data-act="bk-all" aria-expanded="${!!state.bkAll}">${state.bkAll ? 'Nur Bausteine für diesen Bereich' : `Auch Schritte, Tafel und Druckvorlagen zeigen <small>${n} weitere</small>`}</button>`; }
+  // Häufig genutzte zuerst als schnelle Knöpfe (ab zweimal eingefügt), in jeder Gruppe dann nach Nutzung; sonst bleibt die feste Reihenfolge
+  const top = L.filter(x => x.ar === A && use(x) >= 2).map((x, i) => [use(x), i, x]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).slice(0, 5).map(z => z[2]);
   // aktueller Bereich zuerst
-  const order = [...new Set([...L.filter(x => x.ar === A).map(x => x.g), ...L.map(x => x.g)])];
-  return (top.length ? bkGroup('Häufig genutzt', top, A, 'nach deiner Nutzung') : '') + order.map(g => bkGroup(g, L.filter(x => x.g === g), A)).join('') + moreBtn;
+  L = [...L.filter(x => x.ar === A), ...L.filter(x => x.ar !== A)];
+  return (top.length ? `<div class="bk-g bk-top"><small>Häufig genutzt</small><div class="bk-vs">${top.map(bkKnopf).join('')}</div></div>` : '') + bkFamHTML(bkFamilien(L), A) + moreBtn;
 }
-const bkGroup = (g, G, A, note) => `<div class="bk-g${note ? ' bk-top' : ''}"><small>${esc(g)}${note ? ` <i>${esc(note)}</i>` : G[0].ar !== A && !isBasis() ? ` <i>→ ${esc(AREA_NAME[G[0].ar])}</i>` : ''}</small><div class="bk-grid">${G.map(x => `<button type="button" class="bk-it" ${x.attrs} data-bk-area="${x.ar}" title="${esc(x.desc)}"><i class="add-ic">${x.ic}</i><span><b>${esc(x.label)}</b><small>${esc(x.desc)}</small></span></button>`).join('')}</div></div>`;
+const bkKachel = x => `<button type="button" class="bk-it" ${x.attrs} data-bk-area="${x.ar}" title="${esc(x.desc)}"><i class="add-ic">${x.ic}</i><span><b>${esc(x.label)}</b><small>${esc(x.desc)}</small></span></button>`;
+const bkGroup = (g, G, A) => `<div class="bk-g"><small>${esc(g)}${G[0].ar !== A && !isBasis() ? ` <i>→ ${esc(AREA_NAME[G[0].ar])}</i>` : ''}</small><div class="bk-grid">${G.map(bkKachel).join('')}</div></div>`;
 function bkHTML() {
   if (!state.bkOpen) return `<div class="bk"><button type="button" class="bk-open" data-act="bk-open"><b>+</b> Baustein hinzufügen<small>Strg+K</small></button></div>`;
   return `<div class="bk open"><div class="bk-h"><input type="search" data-bkq value="${esc(state.bkQ || '')}" placeholder="Suchen, z. B. Tabelle, Karten, Einstieg …" aria-label="Baustein suchen" autocomplete="off"><button type="button" class="ib" data-act="bk-close" title="Schließen (Esc)" aria-label="Schließen">${I.x}</button></div>
@@ -11051,7 +11071,7 @@ function saveSnip(b) {
 }
 // Einfügen an Ort und Stelle: ein „+“ zwischen den Karten öffnet die Bausteinauswahl genau dort
 function insRow(i) {
-  if (state.insAt === i) return `<div class="ins-pal" data-at="${i}"><div class="ins-pal-h"><span>Baustein hier einfügen</span><button type="button" class="ib" data-act="ins-close" title="Schließen">${I.x}</button></div><div class="ins-grid">${areaPalette(state.area || 'blatt').map(t => `<button type="button" class="ins-b" data-act="ins-add" data-type="${t.type}" data-pk="${t.k}" data-at="${i}" title="${esc(t.desc)}"><i class="add-ic">${typeIcon(t.ic)}</i><b>${t.label}</b></button>`).join('')}</div></div>`;
+  if (state.insAt === i) return `<div class="ins-pal" data-at="${i}"><div class="ins-pal-h"><span>Baustein hier einfügen</span><button type="button" class="ib" data-act="ins-close" title="Schließen">${I.x}</button></div>${bkFamHTML(bkFamilien(bkItems().filter(x => x.uk && x.ar === (state.area || 'blatt') && (!isBasis() || x.core || bkN(x.uk) > 1))), state.area || 'blatt')}</div>`;
   return `<div class="ins-row" data-act="ins-open" data-at="${i}"><button type="button" class="ins-btn" data-act="ins-open" data-at="${i}" title="Baustein hier einfügen" aria-label="Baustein hier einfügen">+</button></div>`;
 }
 function adderHTML(A = 'blatt') {
@@ -13867,6 +13887,10 @@ function seiteCard() {
     : `<div class="f"><span>Farbe${state.sheet.abs ? ' <small>dieses Arbeitsblatts</small>' : ''}</span><div class="swatches">${Object.entries(ACCENTS).map(([k, a]) => `<button type="button" class="sw" data-act="accent" data-v="${k}" aria-pressed="${(m.abAcc || m.accent) === k}"><i style="background:${a.c}"></i>${a.name}</button>`).join('')}</div><small>Graphit eignet sich für Schwarz-Weiß-Drucker.${state.sheet.abs ? ' Die Farbe gilt nur für dieses Arbeitsblatt.' : ''}</small>${state.sheet.abs && m.abAcc ? `<button type="button" class="link" data-act="accent-all">${esc((ACCENTS[m.abAcc] || {}).name || '')} für alle Arbeitsblätter der Stunde übernehmen</button>` : ''}</div>`;
   const paper = m.paper || 'a4'; const gl = { w: 'weniger', n: 'normal', m: 'mehr', l: 'viel' };
   const sum = [DESIGNS[designOf(m)].label, DESIGNS[designOf(m)].mono ? '' : (ACCENTS[m.accent] || {}).name, { a4: 'A4', a4q: 'A4 quer', buch: 'A5 als Buch', a5x2: 'A5 doppelt' }[paper], 'Abstände ' + (m.headGap === m.botGap ? gl[m.headGap || 'n'] : gl[m.headGap || 'n'] + '/' + gl[m.botGap || 'n'])].filter(Boolean).join(' · ');
+  const fein = `<div class="f x-pro${m.blkGap && m.blkGap !== 'n' ? ' used' : ''}"><span>Abstand zwischen den Bausteinen</span><div class="seg sm" role="group" aria-label="Abstand zwischen den Bausteinen">${[['e', 'eng'], ['w', 'weniger'], ['n', 'normal'], ['m', 'mehr']].map(([v, t]) => `<button type="button" data-act="meta-set" data-f="blkGap" data-v="${v}" aria-pressed="${(BLK_GAP[m.blkGap] ? m.blkGap : 'n') === v}">${t}</button>`).join('')}</div></div>
+      <div class="row x-pro${['m', 'l'].includes(m.headGap) || ['m', 'l'].includes(m.botGap) ? ' used' : ''}">${[['headGap', 'Abstand nach dem Kopf'], ['botGap', 'Rand unten']].map(([f, l]) => `<div class="f"><span>${l}</span><div class="seg sm" role="group" aria-label="${l}">${[['w', 'weniger'], ['n', 'normal'], ['m', 'mehr'], ['l', 'viel']].map(([v, t]) => `<button type="button" data-act="meta-set" data-f="${f}" data-v="${v}" aria-pressed="${((m[f] || 'n') === 'n' ? 'n' : m[f]) === v}">${t}</button>`).join('')}</div></div>`).join('')}</div>
+      <div class="f x-pro${['2', '3'].includes(m.glCols) ? ' used' : ''}"><span>Worterklärungen unter dem Material</span><div class="seg sm" role="group" aria-label="Worterklärungen unter dem Material">${[['1', 'untereinander'], ['2', '2 Spalten'], ['3', '3 Spalten']].map(([v, t]) => `<button type="button" data-act="meta-set" data-f="glCols" data-v="${v}" aria-pressed="${(['2', '3'].includes(m.glCols) ? m.glCols : '1') === v}">${t}</button>`).join('')}</div></div>
+      <div class="f x-pro${m.glHi === 'aus' ? ' used' : ''}"><span>Wörter mit Worterklärung</span><div class="seg sm" role="group" aria-label="Wörter mit Worterklärung">${[['fett', 'halbfett in Blattfarbe'], ['aus', 'nur Nummer']].map(([v, t]) => `<button type="button" data-act="meta-set" data-f="glHi" data-v="${v}" aria-pressed="${(m.glHi === 'aus' ? 'aus' : 'fett') === v}">${t}</button>`).join('')}</div></div>`, feinSum = ['blkGap', 'headGap', 'botGap'].some(f => m[f] && m[f] !== 'n' && m[f] !== 'w') ? 'angepasst' : '';
   return `<div class="card${closed ? ' closed' : ''}${state.sel === 'seite' ? ' sel' : ''}" data-bid="seite">
     <div class="card-h" data-act="toggle"><button type="button" class="chev" data-act="toggle" aria-expanded="${!closed}" title="${closed ? 'Aufklappen' : 'Zuklappen'}"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button><span class="kind-i">${typeIcon('seite')}</span><span class="kind">Seite</span><span class="sum">${esc(sum)}</span></div>
     <div class="card-b">
@@ -13874,10 +13898,7 @@ function seiteCard() {
       ${colors}
       <div class="f"><span>Papier</span><div class="seg sm" role="group" aria-label="Papier">${[['a4', 'A4'], ['a4q', 'A4 quer'], ['buch', 'A5 als Buch'], ['a5x2', 'A5 doppelt']].filter(([v]) => !isBasis() || v === 'a4' || v === 'a4q' || v === paper).map(([v, t]) => `<button type="button" data-act="paper" data-v="${v}" aria-pressed="${paper === v}">${t}</button>`).join('')}</div><small>${paper === 'buch' ? 'Zwei A5-Seiten nebeneinander auf A4 quer, wie ein aufgeschlagenes Buch.' : paper === 'a5x2' ? 'Dieselbe A5-Seite zweimal auf A4 quer, zum Schneiden.' : 'Normales A4 hoch.'}</small></div>
       ${allFsRow()}
-      <div class="f x-pro${m.blkGap && m.blkGap !== 'n' ? ' used' : ''}"><span>Abstand zwischen den Bausteinen</span><div class="seg sm" role="group" aria-label="Abstand zwischen den Bausteinen">${[['e', 'eng'], ['w', 'weniger'], ['n', 'normal'], ['m', 'mehr']].map(([v, t]) => `<button type="button" data-act="meta-set" data-f="blkGap" data-v="${v}" aria-pressed="${(BLK_GAP[m.blkGap] ? m.blkGap : 'n') === v}">${t}</button>`).join('')}</div></div>
-      <div class="row x-pro${['m', 'l'].includes(m.headGap) || ['m', 'l'].includes(m.botGap) ? ' used' : ''}">${[['headGap', 'Abstand nach dem Kopf'], ['botGap', 'Rand unten']].map(([f, l]) => `<div class="f"><span>${l}</span><div class="seg sm" role="group" aria-label="${l}">${[['w', 'weniger'], ['n', 'normal'], ['m', 'mehr'], ['l', 'viel']].map(([v, t]) => `<button type="button" data-act="meta-set" data-f="${f}" data-v="${v}" aria-pressed="${((m[f] || 'n') === 'n' ? 'n' : m[f]) === v}">${t}</button>`).join('')}</div></div>`).join('')}</div>
-      <div class="f x-pro${['2', '3'].includes(m.glCols) ? ' used' : ''}"><span>Worterklärungen unter dem Material</span><div class="seg sm" role="group" aria-label="Worterklärungen unter dem Material">${[['1', 'untereinander'], ['2', '2 Spalten'], ['3', '3 Spalten']].map(([v, t]) => `<button type="button" data-act="meta-set" data-f="glCols" data-v="${v}" aria-pressed="${(['2', '3'].includes(m.glCols) ? m.glCols : '1') === v}">${t}</button>`).join('')}</div></div>
-      <div class="f x-pro${m.glHi === 'aus' ? ' used' : ''}"><span>Wörter mit Worterklärung</span><div class="seg sm" role="group" aria-label="Wörter mit Worterklärung">${[['fett', 'halbfett in Blattfarbe'], ['aus', 'nur Nummer']].map(([v, t]) => `<button type="button" data-act="meta-set" data-f="glHi" data-v="${v}" aria-pressed="${(m.glHi === 'aus' ? 'aus' : 'fett') === v}">${t}</button>`).join('')}</div></div>
+      ${isBasis() ? fein : `<div class="more-card">${moreBtn('seite', feinSum, 'Abstände und Worterklärungen …')}${moreOn('seite') ? `<div class="more-in">${fein}</div>` : ''}</div>`}
 
     </div></div>`;
 }
@@ -14290,7 +14311,7 @@ function onClick(e) {
     case 'out-open': openOut(); return;
     case 'sv-ab': { const k = +a.dataset.abk; if (state.sheet.abs && k !== state.sheet.abActive) { abSwitch(k); state.sel = null; state.closed = defaultClosed(); state.taskOpen = new Set(); } setArea('blatt'); return; }
     case 'pres-tg': if (b && PRES_OPT.has(b.type)) { if (presOn(b)) delete b.pres; else b.pres = true; const off = new Set(state.sheet.meta.presOff || []); off.delete(b.id); state.sheet.meta.presOff = [...off]; changed(true); toast(presOn(b) ? `„${plainText(summary(b, numbering(state.sheet)) || typeLabel(b)).slice(0, 40)}“ steht jetzt auf einer Folie` : 'Nicht mehr auf den Folien'); } return;
-    case 'more': { const k = 'more:' + a.dataset.key; if (state.fmtOpen.has(k)) state.fmtOpen.delete(k); else state.fmtOpen.add(k); renderEditor(); return; }
+    case 'more': { const k = 'more:' + a.dataset.key; if (state.fmtOpen.has(k)) state.fmtOpen.delete(k); else state.fmtOpen.add(k); if (state.dlg) renderDlg(); renderEditor(); return; }
     case 'more-all': lsSet(LS_MORE, moreAll() ? '0' : '1'); renderEditor(); return;
     case 'area-go': areaGo(a.dataset.area, a.dataset.bid, a.dataset.abk != null ? +a.dataset.abk : NaN); return;
     case 'st-new': stepNew(a.dataset.v); return;

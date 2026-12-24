@@ -173,6 +173,17 @@ function bkItems() {
   }
   return L;
 }
+// Verwandte Bausteine teilen sich eine Kachel: Der erste ist die Kachel selbst, die anderen stehen als Knöpfe darunter
+const BK_FAM = [['quelle', 'darstellung', 'material', 'poem', 'post', 'chat'], ['bildquelle', 'image', 'abbildung', 'beschriftet'], ['film', 'storyboard', 'filmprotokoll'], ['match', 'sortieren'], ['table', 'wertetabelle', 'zeitleiste', 'protokoll'], ['lines', 'rechen', 'lineatur', 'zeichnung', 'malfeld'], ['heading', 'text']];
+const BK_ART = { beschriftet: 'mit Beschriftungen', filmprotokoll: 'Protokoll', film: 'Filmische Mittel', text: 'Absatz' };
+function bkFamilien(L) {
+  const use = x => (x.uk ? bkN(x.uk) : 0), F = []; L.forEach((x, i) => { const n = x.uk ? BK_FAM.findIndex(f => f.includes(x.uk)) : -1, f = n < 0 ? null : F.find(q => q.n === n); if (f) f.L.push(x); else F.push({ n, i, L: [x] }); });
+  F.forEach(f => { f.use = f.L.reduce((a, x) => a + use(x), 0); }); return F.sort((a, b) => (a.L[0].g === b.L[0].g ? b.use - a.use : 0) || a.i - b.i);
+}
+const bkKnopf = x => `<button type="button" class="bk-v" ${x.attrs} data-bk-area="${x.ar}" title="${esc(x.label + ': ' + x.desc)}">${esc(BK_ART[x.uk] || x.label)}</button>`;
+function bkFamHTML(F, A) {
+  const order = [...new Set(F.map(f => f.L[0].g))]; return order.map(g => { const G = F.filter(f => f.L[0].g === g), a = G[0].L[0]; return `<div class="bk-g"><small>${esc(g)}${a.ar !== A && !isBasis() ? ` <i>→ ${esc(AREA_NAME[a.ar])}</i>` : ''}</small><div class="bk-grid">${G.map(f => `<div class="bk-fam">${bkKachel(f.L[0])}${f.L.length > 1 ? `<div class="bk-vs">${f.L.slice(1).map(bkKnopf).join('')}</div>` : ''}</div>`).join('')}</div></div>`; }).join('');
+}
 function bkList() {
   const A = state.area || 'blatt'; const q = bkNorm(state.bkQ || '').trim(); const words = q.split(/\s+/).filter(Boolean);
   let L = bkItems(); if (words.length) {
@@ -187,14 +198,15 @@ function bkList() {
   if (!L.length) return '<div class="bk-none">Kein Baustein gefunden. Versuch es mit einem anderen Wort, etwa „Tabelle“, „Karten“ oder „Einstieg“.</div>';
   let moreBtn = ''; const use = x => (x.uk ? bkN(x.uk) : 0);
   if (isBasis()) { const vis = x => x.core || use(x) >= 2; const nX = L.filter(x => !vis(x)).length; if (!state.bkAll) L = L.filter(vis); if (nX) moreBtn = `<button type="button" class="bk-all" data-act="bk-all" aria-expanded="${!!state.bkAll}">${state.bkAll ? 'Weniger Bausteine zeigen' : `Alle Bausteine zeigen <small>${nX} weitere</small>`}</button>`; }
-  // Häufig genutzte zuerst (ab zweimal eingefügt), in jeder Gruppe dann nach Nutzung; sonst bleibt die feste Reihenfolge
-  const top = L.filter(x => x.ar === A && use(x) >= 2).map((x, i) => [use(x), i, x]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).slice(0, 6).map(z => z[2]);
-  L = L.filter(x => !top.includes(x)).map((x, i) => [use(x), i, x]).sort((a, b) => (a[2].g === b[2].g ? b[0] - a[0] : 0) || a[1] - b[1]).map(z => z[2]);
+  else { const n = L.filter(x => x.ar !== A).length; if (n && !state.bkAll) L = L.filter(x => x.ar === A); if (n) moreBtn = `<button type="button" class="bk-all" data-act="bk-all" aria-expanded="${!!state.bkAll}">${state.bkAll ? 'Nur Bausteine für diesen Bereich' : `Auch Schritte, Tafel und Druckvorlagen zeigen <small>${n} weitere</small>`}</button>`; }
+  // Häufig genutzte zuerst als schnelle Knöpfe (ab zweimal eingefügt), in jeder Gruppe dann nach Nutzung; sonst bleibt die feste Reihenfolge
+  const top = L.filter(x => x.ar === A && use(x) >= 2).map((x, i) => [use(x), i, x]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).slice(0, 5).map(z => z[2]);
   // aktueller Bereich zuerst
-  const order = [...new Set([...L.filter(x => x.ar === A).map(x => x.g), ...L.map(x => x.g)])];
-  return (top.length ? bkGroup('Häufig genutzt', top, A, 'nach deiner Nutzung') : '') + order.map(g => bkGroup(g, L.filter(x => x.g === g), A)).join('') + moreBtn;
+  L = [...L.filter(x => x.ar === A), ...L.filter(x => x.ar !== A)];
+  return (top.length ? `<div class="bk-g bk-top"><small>Häufig genutzt</small><div class="bk-vs">${top.map(bkKnopf).join('')}</div></div>` : '') + bkFamHTML(bkFamilien(L), A) + moreBtn;
 }
-const bkGroup = (g, G, A, note) => `<div class="bk-g${note ? ' bk-top' : ''}"><small>${esc(g)}${note ? ` <i>${esc(note)}</i>` : G[0].ar !== A && !isBasis() ? ` <i>→ ${esc(AREA_NAME[G[0].ar])}</i>` : ''}</small><div class="bk-grid">${G.map(x => `<button type="button" class="bk-it" ${x.attrs} data-bk-area="${x.ar}" title="${esc(x.desc)}"><i class="add-ic">${x.ic}</i><span><b>${esc(x.label)}</b><small>${esc(x.desc)}</small></span></button>`).join('')}</div></div>`;
+const bkKachel = x => `<button type="button" class="bk-it" ${x.attrs} data-bk-area="${x.ar}" title="${esc(x.desc)}"><i class="add-ic">${x.ic}</i><span><b>${esc(x.label)}</b><small>${esc(x.desc)}</small></span></button>`;
+const bkGroup = (g, G, A) => `<div class="bk-g"><small>${esc(g)}${G[0].ar !== A && !isBasis() ? ` <i>→ ${esc(AREA_NAME[G[0].ar])}</i>` : ''}</small><div class="bk-grid">${G.map(bkKachel).join('')}</div></div>`;
 function bkHTML() {
   if (!state.bkOpen) return `<div class="bk"><button type="button" class="bk-open" data-act="bk-open"><b>+</b> Baustein hinzufügen<small>Strg+K</small></button></div>`;
   return `<div class="bk open"><div class="bk-h"><input type="search" data-bkq value="${esc(state.bkQ || '')}" placeholder="Suchen, z. B. Tabelle, Karten, Einstieg …" aria-label="Baustein suchen" autocomplete="off"><button type="button" class="ib" data-act="bk-close" title="Schließen (Esc)" aria-label="Schließen">${I.x}</button></div>
