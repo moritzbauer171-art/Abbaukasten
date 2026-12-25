@@ -524,6 +524,7 @@ const HELP = [
   ['iPad oder Handy als Tafel', [
     ['Verbinden', 'Auf dem iPad oder Handy LehrWerk mit demselben Konto öffnen. Sobald du am Rechner „Präsentieren“ anklickst, erscheint dort „Als Tafel verbinden“. Wer die Adresse mit ?tafel am Ende auf den Home-Bildschirm legt, muss gar nichts mehr antippen.'],
     ['Folie', '„Weiter“ liegt groß unten rechts, „Zurück“ links. Wischen blättert auch. Finger auf der Folie halten zeigt der Klasse einen Laserpunkt, ein Tablet-Stift ebenso. Zum Schreiben unten „Stift“ wählen (auf dem Handy „Schreiben“).'],
+    ['Vergrößern', 'Zwei Finger auseinanderziehen, auf der Folie und auf der Tafel. Der Beamer zeigt denselben Ausschnitt, bis du „Nur bei mir“ antippst. Ein Finger verschiebt die vergrößerte Folie, Doppeltippen oder „Ganz zeigen“ holt alles zurück. Beim Weiterblättern geschieht das von selbst.'],
     ['Tafel', 'Was du schreibst, steht sofort am Beamer. Der große Knopf links zeigt die Tafel dort oder nimmt sie weg, „Zur Folie“ bringt die Folie zurück.'],
     ['Fotos', 'Schülerergebnisse fotografieren, antippen, „Am Beamer zeigen“. Auf dem Foto kannst du zoomen, zeigen und markieren.'],
     ['Notizen und Impulse', 'Hochkant und auf dem Handy stehen sie unter der Folie, am iPad quer hinter „Notizen“. Die Klasse sieht sie nie.'],

@@ -27,7 +27,7 @@ const fotoListen = f => { fotoChannel(); fotoCh.h.add(f); return () => fotoCh.h.
    Senden gesammelt alle 150 ms, Abholen alle 0,5 s. Ohne Ersatzbetrieb wird nur alle 4 s nachgesehen,
    ob ein anderes Gerät ihn nutzt – dann schaltet dieses Gerät mit um. */
 const FB = { on: false, init: false, last: 0, q: [], qt: 0, t: 0, busy: false, dev: Math.random().toString(36).slice(2, 10), h: new Set(), err: 0 };
-const FB_LAST = new Set(['stk', 'las', 'view', 'blas', 'tfv', 'ping']);
+const FB_LAST = new Set(['stk', 'las', 'view', 'blas', 'bzm', 'tfv', 'ping']);
 function fbSet(on) { if (FB.on === on) return; FB.on = on; FB.h.forEach(f => { try { f(on); } catch {} }); if (on) { clearTimeout(FB.t); fbPoll(); } }
 function fbQueue(m) {
   // Zwischenstände (Stiftspitze, Laser, Ansicht) nur als letzten Stand schicken
