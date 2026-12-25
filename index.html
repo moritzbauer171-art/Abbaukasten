@@ -1018,6 +1018,8 @@ body.mw-max-on{overflow:hidden}
 .tpl[aria-pressed="true"]{border-color:var(--tinte);background:var(--tinte-soft);box-shadow:0 0 0 2px var(--tinte-soft)}
 .tpl[aria-pressed="true"] .add-ic{background:var(--tinte);color:var(--tinte-ink)}
 .nw-row{align-items:flex-end}
+.nw-tit .f:last-child input{font-size:17px;padding-top:10px;padding-bottom:10px}.nw-tit .f:first-child input{padding-top:10px;padding-bottom:10px;font-size:17px}
+.nw-mehr>summary{cursor:pointer;font-weight:600;font-size:13.5px;color:var(--tinte);padding:4px 0}.nw-mehr>summary small{color:var(--muted);font-weight:400;margin-left:6px}.nw-mehr[open]>summary{margin-bottom:8px}
 .f>span .opt{font-style:normal;font-weight:400;color:var(--faint)}
 .btn-new svg{width:15px;height:15px}
 .tpl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
@@ -4954,7 +4956,7 @@ body.pp-on .main{position:relative}#pp-raster{position:absolute;inset:0;z-index:
 .dlg.dlg-direkt{max-width:640px}
 .fx-chks .chk input{flex:none;margin-top:1px}
 .pr-ttl.zwei{white-space:normal;text-overflow:clip;text-wrap:balance}
-.page .plh,.page .plh .w{color:var(--paper-hair,#C3C8D2)}
+.page .plh,.page .plh .w{color:#A3A9B6}
 .lk-l{list-style:none;margin:10px 0;padding:0;display:flex;flex-direction:column;gap:6px}.lk-l li{display:flex;gap:10px;align-items:baseline;font-size:15px}.lk-l .link{font-weight:700;flex:none}
 .fx-fehlt{margin:0;font-size:13px;line-height:1.4;color:var(--warn)}
 </style>
@@ -5060,7 +5062,7 @@ body.pp-on .main{position:relative}#pp-raster{position:absolute;inset:0;z-index:
 (() => {
 'use strict';
 
-const LW_BUILD = 'd61fb11963';
+const LW_BUILD = 'dba8ecd18b';
 /* ================= Grundlagen ================= */
 const MMPX = 96 / 25.4;
 // Digitale Fassung per Link (…/#d=ID): Die Seite zeigt nur das Blatt für Schülerinnen und Schüler
@@ -9074,6 +9076,9 @@ function lueckeHin(x) {
   setArea('pres'); setTimeout(() => { if (!ppOn()) return; ppSlides(); PP.cur = Math.min(x.i, PP.S.length - 1); PP.mk = new Set([ppKey(PP.S[PP.cur])]); ppRefresh(true); setTimeout(() => { if (!PP.S.length || FE.e || !FE.F.length) return; const j = FE.F.findIndex(f => f.k === (x.f === 'title' ? 'title' : x.f === 'frage' ? 'frage' : 'text')); feOpen(j < 0 ? 0 : j); }, 120); }, 60);
 }
 function titelStart() { const m = $('#editor .card[data-bid="meta"]'); if (!m) return; state.closed.delete('meta'); renderEditor(); const f = $('#editor .card[data-bid="meta"] [data-k="title"]'); if (f) { f.scrollIntoView({ block: 'center' }); f.focus(); if (f.select) f.select(); } }
+// Enter im Titel führt weiter: in den ersten leeren Text, sonst ist man fertig
+document.addEventListener('keydown', e => { const t = e.target; if (e.key !== 'Enter' || e.isComposing || !t.matches || !t.matches('#editor .card[data-bid="meta"] input[data-k="title"]')) return; e.preventDefault(); t.dispatchEvent(new Event('change', { bubbles: true })); const b = state.sheet.blocks.find(x => x.type === 'material' && !plainText(tfStr(x.text)).trim()) || state.sheet.blocks.find(x => x.type === 'tasks' && x.items.every(i => !tfStr(i.text).trim())); if (b) inhaltStart(b); else t.blur(); });
+document.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('nw-mehr') && state.dlg) state.dlg.mehr = e.target.open; }, true);
 /* ================= A3-Methodenvorlagen =================
    Baustein „A3-Vorlage“: steht nicht auf dem Arbeitsblatt, sondern in der Ausgabe „A3-Vorlagen“ (A3 oder zwei A4 zum Zusammenkleben). */
 const A3_TPL = {
@@ -13280,17 +13285,19 @@ function newDlgHTML() {
   return `<h2 id="dlg-t">Neue Stunde</h2>
     <div class="nw-g">
       <button type="button" class="nw-vw" data-act="nw-vw"><span class="vw-logo">${vwIc('zau')}</span><span><b>Vorhandenes Blatt verwandeln ${VW_BETA}</b><small>Am besten als Word, sonst als PDF oder Foto. LehrWerk baut es in Bausteinen nach</small></span></button>
+      <div class="row nw-tit"><label class="f narrow"><span>${isK ? 'Nr.' : 'AB-Nr.'}</span><input class="inp" id="nw-nr" value="${esc(d.nr)}" placeholder="7"></label>
+        <label class="f" style="flex:1"><span>Titel</span><input class="inp" id="nw-title" value="${esc(d.titleSet ? d.title : defTitle)}" placeholder="${d.tpl === 'copy' ? 'leer = Titel der Grundlage' : 'Worum geht es?'}" maxlength="140"></label></div>
       <div class="f"><span>Klasse</span><div class="nw-kl">${KLASSEN.filter(k => k.fach === kl.fach).map(k => `<button type="button" class="nw-k" data-act="nw-kl" data-v="${k.id}" aria-pressed="${k.id === kl.id}"><i style="background:${ACCENTS[k.accent].c}"></i>${esc(k.label)}</button>`).join('')}</div>
         <small>${esc(FAECHER[kl.fach].label)}${kl.course && kl.course !== FAECHER[kl.fach].label ? ' · ' + esc(kl.course) : ''}${kl.school ? ' · ' + esc(kl.school) : ''} · Aufgaben in der ${kl.anrede === 'du' ? 'du' : 'Sie'}-Form</small></div>
       <div class="f"><span>Vorlage</span><div class="tpl-grid nw-tpl">${tpls.map(x => `<button type="button" class="tpl" data-act="nw-tpl" data-k="${x.k}" aria-pressed="${x.k === d.tpl}" title="${esc(x.d)}"><i class="add-ic">${x.ic === 'dup' ? I.dup : typeIcon(x.ic)}</i><span><b>${x.label}</b><span>${x.d}</span></span></button>`).join('')}</div></div>
       ${d.tpl === 'copy' ? `<label class="f"><span>Grundlage</span><select id="nw-src">${list.map(x => `<option value="${esc(x.id)}"${x.id === d.src ? ' selected' : ''}>${x.nr ? 'AB ' + esc(x.nr) + ' · ' : ''}${esc(x.title)}</option>`).join('')}</select></label>` : ''}
-      <div class="row"><label class="f narrow"><span>${isK ? 'Nr.' : 'AB-Nr.'}</span><input class="inp" id="nw-nr" value="${esc(d.nr)}" placeholder="7"></label>
-        <label class="f" style="flex:1"><span>Titel</span><input class="inp" id="nw-title" value="${esc(d.titleSet ? d.title : defTitle)}" placeholder="${d.tpl === 'copy' ? 'leer = Titel der Grundlage' : 'Worum geht es?'}" maxlength="140"></label></div>
+      <details class="nw-mehr"${d.mehr ? ' open' : ''}><summary>Thema, Papier${fs.length ? ', Ordner' : ''} <small>${esc([d.topic, { a4: 'A4', a4q: 'A4 quer', buch: 'A5 als Buch', a5x2: 'A5 doppelt' }[d.paper], (fs.find(f => f.id === d.folder) || {}).name].filter(Boolean).join(' · '))}</small></summary><div class="nw-g">
       ${isK ? '' : `<label class="f"><span>Thema / Unterzeile <em class="opt">optional</em></span><input class="inp" id="nw-topic" value="${esc(d.topic)}" placeholder="${({ gp: 'z. B. Die Weimarer Republik zwischen Krise und Stabilität', bio: 'z. B. Fotosynthese: Licht als Energiequelle' })[kl.fach] || 'z. B. Sprache der Distanz im literarischen Text'}" maxlength="200"></label>`}
       <div class="row nw-row"><div class="f"><span>Papier</span><div class="seg sm" role="group">${[['a4', 'A4'], ['a4q', 'A4 quer'], ['buch', 'A5 als Buch'], ['a5x2', 'A5 doppelt']].map(([v, l]) => `<button type="button" data-act="nw-paper" data-v="${v}" aria-pressed="${d.paper === v}">${l}</button>`).join('')}</div></div>
         ${fs.length ? `<label class="f" style="flex:1"><span>Ordner</span><select id="nw-f"><option value="">Ohne Ordner</option>${fs.map(f => `<option value="${esc(f.id)}"${f.id === d.folder ? ' selected' : ''}>${esc(f.name)}</option>`).join('')}</select></label>` : ''}</div>
+      </div></details>
     </div>
-    <div class="row"><button class="btn primary" type="button" data-act="nw-go">Blatt anlegen und bearbeiten</button><button class="btn" type="button" data-act="dlg-close">Abbrechen</button></div>`;
+    <div class="row"><button class="btn primary" type="button" data-act="nw-go">Loslegen</button><button class="btn" type="button" data-act="dlg-close">Abbrechen</button></div>`;
 }
 function newDlgRead() {
   const d = state.dlg; if (!d) return;
@@ -13316,12 +13323,15 @@ async function newGo() {
   state.dlg = null; renderDlg(); state.libOpen = false; state.confirmDel = null; renderLib();
   openSheet(sh, { edit: true }); state.openSnap = null; saveNow();
   if (d.folder) { setPlace(sh.id, d.folder); savePrefs(); }
-  // direkt bearbeiten: die erste inhaltliche Karte öffnen und hineinspringen
+  // Ohne Titel zuerst in den Titel, sonst gleich in den ersten Text
+  if (d.tpl === 'leer' && titelLeer(sh.meta)) { setView('edit'); state.sel = 'meta'; openOnly('meta'); titelStart(); toast('Neue Stunde angelegt'); return; }
   const first = sh.blocks.find(b => b.type === 'material' || b.type === 'poem' || (b.type === 'image' && b.mk)) || sh.blocks.find(b => b.type !== 'pagebreak');
   setView('edit');
-  if (first) { state.sel = first.id; openOnly(first.id); renderEditor(); const c = $(`#editor [data-bid="${first.id}"]`); if (c) { c.scrollIntoView({ block: 'start' }); const f = c.querySelector('.rtx,textarea,input[type=text]'); if (f) f.focus({ preventScroll: true }); } }
+  if (first) inhaltStart(first);
   toast(d.tpl === 'leer' ? 'Neue Stunde angelegt' : d.tpl === 'copy' ? 'Kopie angelegt' : `Vorlage „${(tplsFor(d.kl).find(x => x.k === d.tpl) || {}).label}“ angelegt`);
 }
+// Karte eines Bausteins öffnen und gleich in seinen Text springen, nicht in die Nummer davor
+function inhaltStart(b) { state.sel = b.id; openOnly(b.id); renderEditor(); const c = $(`#editor [data-bid="${b.id}"]`); if (!c) return; c.scrollIntoView({ block: 'start' }); const f = c.querySelector('.rtx') || c.querySelector('textarea,input[type=text]'); if (f) f.focus({ preventScroll: true }); }
 function exampleSheet() {
   const b = (type, o) => Object.assign(newBlock(type), o);
   return {
@@ -14883,7 +14893,7 @@ function sumDetail(b) {
   try {
     switch (b.type) {
       case 'material': { const w = wc(b.text), g = (b.glossary || []).length; return [w ? pl(w, 'Wort', 'Wörter') : 'noch kein Text', g ? pl(g, 'Worterklärung', 'Worterklärungen') : '', String(b.source || '').trim() ? '' : 'ohne Quelle'].filter(Boolean).join(' · '); }
-      case 'tasks': { const L = b.items || []; if (isBasis() && !abHasEH([b])) return pl(L.length, 'Aufgabe', 'Aufgaben'); const noEh = L.filter(it => String(it.text || '').trim() && !ehLines(it).length).length; return [pl(L.length, 'Aufgabe', 'Aufgaben'), noEh ? (noEh === L.length ? 'ohne Erwartung' : `${noEh} ohne Erwartung`) : 'Erwartung ✓'].join(' · '); }
+      case 'tasks': { const L = b.items || []; if (isBasis() && !abHasEH([b])) return pl(L.length, 'Aufgabe', 'Aufgaben'); const noEh = L.filter(it => String(it.text || '').trim() && !ehLines(it).length).length; return [pl(L.length, 'Aufgabe', 'Aufgaben'), !L.some(it => String(it.text || '').trim()) ? 'noch kein Text' : noEh ? (noEh === L.length ? 'ohne Erwartung' : `${noEh} ohne Erwartung`) : 'Erwartung ✓'].join(' · '); }
       case 'chat': { const n = (b.msgs || []).filter(m => !m.sys).length, e = (b.msgs || []).filter(m => !m.sys && !String(m.t || '').trim()).length; return [pl(n, 'Nachricht', 'Nachrichten'), e ? e + ' zum Ausfüllen' : '', CHAT_ST[chatSt(b)].l].filter(Boolean).join(' · '); }
       case 'info': case 'text': case 'quote': { const w = wc(b.text); return w ? plainText(b.text).trim().slice(0, 70) : 'noch leer'; }
       case 'image': if (Array.isArray(b.lb)) return `${b.lb.length} Kästen${b.lbMode ? ' · zum Beschriften' : ''}${b.src ? '' : ' · noch kein Bild'}`; return b.src ? (b.caption ? plainText(b.caption).slice(0, 60) : 'Bild vorhanden') : 'noch kein Bild';

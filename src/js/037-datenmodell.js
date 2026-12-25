@@ -378,17 +378,19 @@ function newDlgHTML() {
   return `<h2 id="dlg-t">Neue Stunde</h2>
     <div class="nw-g">
       <button type="button" class="nw-vw" data-act="nw-vw"><span class="vw-logo">${vwIc('zau')}</span><span><b>Vorhandenes Blatt verwandeln ${VW_BETA}</b><small>Am besten als Word, sonst als PDF oder Foto. LehrWerk baut es in Bausteinen nach</small></span></button>
+      <div class="row nw-tit"><label class="f narrow"><span>${isK ? 'Nr.' : 'AB-Nr.'}</span><input class="inp" id="nw-nr" value="${esc(d.nr)}" placeholder="7"></label>
+        <label class="f" style="flex:1"><span>Titel</span><input class="inp" id="nw-title" value="${esc(d.titleSet ? d.title : defTitle)}" placeholder="${d.tpl === 'copy' ? 'leer = Titel der Grundlage' : 'Worum geht es?'}" maxlength="140"></label></div>
       <div class="f"><span>Klasse</span><div class="nw-kl">${KLASSEN.filter(k => k.fach === kl.fach).map(k => `<button type="button" class="nw-k" data-act="nw-kl" data-v="${k.id}" aria-pressed="${k.id === kl.id}"><i style="background:${ACCENTS[k.accent].c}"></i>${esc(k.label)}</button>`).join('')}</div>
         <small>${esc(FAECHER[kl.fach].label)}${kl.course && kl.course !== FAECHER[kl.fach].label ? ' · ' + esc(kl.course) : ''}${kl.school ? ' · ' + esc(kl.school) : ''} · Aufgaben in der ${kl.anrede === 'du' ? 'du' : 'Sie'}-Form</small></div>
       <div class="f"><span>Vorlage</span><div class="tpl-grid nw-tpl">${tpls.map(x => `<button type="button" class="tpl" data-act="nw-tpl" data-k="${x.k}" aria-pressed="${x.k === d.tpl}" title="${esc(x.d)}"><i class="add-ic">${x.ic === 'dup' ? I.dup : typeIcon(x.ic)}</i><span><b>${x.label}</b><span>${x.d}</span></span></button>`).join('')}</div></div>
       ${d.tpl === 'copy' ? `<label class="f"><span>Grundlage</span><select id="nw-src">${list.map(x => `<option value="${esc(x.id)}"${x.id === d.src ? ' selected' : ''}>${x.nr ? 'AB ' + esc(x.nr) + ' · ' : ''}${esc(x.title)}</option>`).join('')}</select></label>` : ''}
-      <div class="row"><label class="f narrow"><span>${isK ? 'Nr.' : 'AB-Nr.'}</span><input class="inp" id="nw-nr" value="${esc(d.nr)}" placeholder="7"></label>
-        <label class="f" style="flex:1"><span>Titel</span><input class="inp" id="nw-title" value="${esc(d.titleSet ? d.title : defTitle)}" placeholder="${d.tpl === 'copy' ? 'leer = Titel der Grundlage' : 'Worum geht es?'}" maxlength="140"></label></div>
+      <details class="nw-mehr"${d.mehr ? ' open' : ''}><summary>Thema, Papier${fs.length ? ', Ordner' : ''} <small>${esc([d.topic, { a4: 'A4', a4q: 'A4 quer', buch: 'A5 als Buch', a5x2: 'A5 doppelt' }[d.paper], (fs.find(f => f.id === d.folder) || {}).name].filter(Boolean).join(' · '))}</small></summary><div class="nw-g">
       ${isK ? '' : `<label class="f"><span>Thema / Unterzeile <em class="opt">optional</em></span><input class="inp" id="nw-topic" value="${esc(d.topic)}" placeholder="${({ gp: 'z. B. Die Weimarer Republik zwischen Krise und Stabilität', bio: 'z. B. Fotosynthese: Licht als Energiequelle' })[kl.fach] || 'z. B. Sprache der Distanz im literarischen Text'}" maxlength="200"></label>`}
       <div class="row nw-row"><div class="f"><span>Papier</span><div class="seg sm" role="group">${[['a4', 'A4'], ['a4q', 'A4 quer'], ['buch', 'A5 als Buch'], ['a5x2', 'A5 doppelt']].map(([v, l]) => `<button type="button" data-act="nw-paper" data-v="${v}" aria-pressed="${d.paper === v}">${l}</button>`).join('')}</div></div>
         ${fs.length ? `<label class="f" style="flex:1"><span>Ordner</span><select id="nw-f"><option value="">Ohne Ordner</option>${fs.map(f => `<option value="${esc(f.id)}"${f.id === d.folder ? ' selected' : ''}>${esc(f.name)}</option>`).join('')}</select></label>` : ''}</div>
+      </div></details>
     </div>
-    <div class="row"><button class="btn primary" type="button" data-act="nw-go">Blatt anlegen und bearbeiten</button><button class="btn" type="button" data-act="dlg-close">Abbrechen</button></div>`;
+    <div class="row"><button class="btn primary" type="button" data-act="nw-go">Loslegen</button><button class="btn" type="button" data-act="dlg-close">Abbrechen</button></div>`;
 }
 function newDlgRead() {
   const d = state.dlg; if (!d) return;
@@ -414,12 +416,15 @@ async function newGo() {
   state.dlg = null; renderDlg(); state.libOpen = false; state.confirmDel = null; renderLib();
   openSheet(sh, { edit: true }); state.openSnap = null; saveNow();
   if (d.folder) { setPlace(sh.id, d.folder); savePrefs(); }
-  // direkt bearbeiten: die erste inhaltliche Karte öffnen und hineinspringen
+  // Ohne Titel zuerst in den Titel, sonst gleich in den ersten Text
+  if (d.tpl === 'leer' && titelLeer(sh.meta)) { setView('edit'); state.sel = 'meta'; openOnly('meta'); titelStart(); toast('Neue Stunde angelegt'); return; }
   const first = sh.blocks.find(b => b.type === 'material' || b.type === 'poem' || (b.type === 'image' && b.mk)) || sh.blocks.find(b => b.type !== 'pagebreak');
   setView('edit');
-  if (first) { state.sel = first.id; openOnly(first.id); renderEditor(); const c = $(`#editor [data-bid="${first.id}"]`); if (c) { c.scrollIntoView({ block: 'start' }); const f = c.querySelector('.rtx,textarea,input[type=text]'); if (f) f.focus({ preventScroll: true }); } }
+  if (first) inhaltStart(first);
   toast(d.tpl === 'leer' ? 'Neue Stunde angelegt' : d.tpl === 'copy' ? 'Kopie angelegt' : `Vorlage „${(tplsFor(d.kl).find(x => x.k === d.tpl) || {}).label}“ angelegt`);
 }
+// Karte eines Bausteins öffnen und gleich in seinen Text springen, nicht in die Nummer davor
+function inhaltStart(b) { state.sel = b.id; openOnly(b.id); renderEditor(); const c = $(`#editor [data-bid="${b.id}"]`); if (!c) return; c.scrollIntoView({ block: 'start' }); const f = c.querySelector('.rtx') || c.querySelector('textarea,input[type=text]'); if (f) f.focus({ preventScroll: true }); }
 function exampleSheet() {
   const b = (type, o) => Object.assign(newBlock(type), o);
   return {
