@@ -100,7 +100,7 @@ function outApply(o) {
   if ((state.sheet.meta.paper || 'a4') !== o.paper) { state.sheet.meta.paper = o.paper; changed(true); }
   clearTimeout(renderTimer); renderPreview();
 }
-const OUT_FMTS = { blatt: ['pdf', 'docx', 'print', 'digital', 'pptx'], vp: ['docx'], pres: ['pptx'] };
+const OUT_FMTS = { blatt: ['pdf', 'docx', 'print', 'digital', 'pptx'], vp: ['docx'], pres: ['pptx', 'pdf'] };
 const fmtOk = (v, out) => (OUT_FMTS[out] || ['pdf', 'print']).includes(v) && (v !== 'print' || canPrint);
 const fmtFirst = out => (OUT_FMTS[out] || ['pdf']).find(v => fmtOk(v, out)) || 'pdf';
 function openOut() {
@@ -109,7 +109,7 @@ function openOut() {
   closeGloss(); closeZl(); closeMenu();
   clearTimeout(renderTimer); renderPreview();
   const f = lsGet(LS_OUTFMT); const fmt = ['pdf', 'docx', 'print', 'digital'].includes(f) && (f !== 'print' || canPrint) ? f : 'pdf';
-  state.dlg = { mode: 'out', orig: outState(), fmt: fmtOk(fmt, state.out) ? fmt : fmtFirst(state.out) };
+  state.dlg = { mode: 'out', orig: outState(), fmt: state.out === 'pres' ? fxOpt().fmt : fmtOk(fmt, state.out) ? fmt : fmtFirst(state.out) };
   renderDlg();
 }
 // Hinweise vor dem Ausgeben (nichts davon hält auf, es ist nur zum Draufschauen)
@@ -148,11 +148,12 @@ function outChecks() {
 function outHTML() {
   const d = state.dlg, sh = state.sheet; const nT = tipCards().length, nK = (sh.cards || []).length, SB = stBlocks(), nTf = SB.filter(x => x.type === 'tafel').length, nA3 = SB.filter(x => x.type === 'a3' && a3Fmt(x) === 'a3').length, nA4 = SB.filter(x => x.type === 'a3' && a3Fmt(x) === 'a4').length, nE = exitSteps().length;
   const seg = (f, opts, cur) => `<div class="seg sm" role="group">${opts.map(([v, t, dis]) => `<button type="button" data-act="out-set" data-f="${f}" data-v="${v}" aria-pressed="${cur === v}"${dis ? ' disabled' : ''}>${t}</button>`).join('')}</div>`;
-  const fmts = [['pdf', 'PDF', 'zum Drucken und Teilen', '<path d="M5 2.5h6.5l3 3V17.5H5z"/><path d="M11.5 2.5v3h3"/><path d="M7.5 11h5M7.5 14h3.5"/>'],
+  const fmts = [['pdf', 'PDF', state.out === 'pres' ? 'zum Zeigen, Drucken und Teilen' : 'zum Drucken und Teilen', '<path d="M5 2.5h6.5l3 3V17.5H5z"/><path d="M11.5 2.5v3h3"/><path d="M7.5 11h5M7.5 14h3.5"/>'],
     ['docx', 'Word', state.out === 'blatt' || state.out === 'vp' ? 'zum Weiterbearbeiten' : 'für das Arbeitsblatt', '<path d="M5 2.5h6.5l3 3V17.5H5z"/><path d="M11.5 2.5v3h3"/><path d="m7 9.5 1.2 5 1.8-3.8 1.8 3.8 1.2-5"/>'],
     ...(canPrint ? [['print', 'Drucken', 'direkt an den Drucker', '<path d="M6 7V2.5h8V7"/><rect x="3" y="7" width="14" height="6.5" rx="1.2"/><path d="M6 11.5h8v6H6z"/>']] : []),
     ...(isBasis() && d.fmt !== 'digital' ? [] : [['digital', 'Digital', state.out === 'blatt' ? 'zum Ausfüllen am Tablet, mit QR-Code' : 'nur fürs Arbeitsblatt', '<rect x="4" y="2.5" width="12" height="15" rx="1.8"/><path d="M7.5 7h5M7.5 10h3"/><path d="m8 13.2 1.3 1.3 2.7-2.7"/>']]),
-    ['pptx', 'PowerPoint', state.out === 'blatt' || state.out === 'pres' ? 'Folien der Stunde, bearbeitbar' : 'für Blatt und Präsentation', '<rect x="2.5" y="3.5" width="15" height="10" rx="1.2"/><path d="M10 13.5v3M7 17.5h6"/><path d="M6 7h4M6 10h7"/>']];
+    ['pptx', 'PowerPoint', state.out === 'blatt' || state.out === 'pres' ? 'Folien der Stunde, bearbeitbar' : 'für Blatt und Präsentation', '<rect x="2.5" y="3.5" width="15" height="10" rx="1.2"/><path d="M10 13.5v3M7 17.5h6"/><path d="M6 7h4M6 10h7"/>']]
+    .filter(x => state.out !== 'pres' || OUT_FMTS.pres.includes(x[0])).sort((a, b) => (state.out === 'pres' ? OUT_FMTS.pres.indexOf(a[0]) - OUT_FMTS.pres.indexOf(b[0]) : 0)); const folien = state.out === 'pres' || d.fmt === 'pptx' && state.out === 'blatt';
   const pages = document.querySelectorAll('#pages .pout').length;
   const checks = outChecks();
   const go = { pdf: 'PDF erstellen', docx: 'Word-Datei erstellen', print: 'Drucken', digital: 'Weiter zur digitalen Fassung', pptx: 'PowerPoint erstellen' }[d.fmt];
@@ -162,13 +163,14 @@ function outHTML() {
     ${W.map(([g, L]) => `<small class="ow-g">${g}</small>${L.map(([k, l, n, always]) => `<button type="button" class="ow" data-act="out-set" data-f="out" data-v="${k}" aria-pressed="${!d.whole && state.out === k}"${!always && !n ? ' disabled title="Noch nichts angelegt"' : ''}><b>${l}</b>${n ? `<em>${n}</em>` : ''}</button>`).join('')}`).join('')}${isBasis() ? '' : '<small class="ow-g">Planung</small><button type="button" class="ow" data-act="out-vp"><b>Verlaufsplan</b><small>Word oder PDF</small></button>'}</nav>`;
   if (d.whole) { const A = stABs(); const WO = wholeOpts(); const P2 = state.sheet;
     const abBl = x => (P2.abs && x.k !== (P2.abActive || 0) ? (P2.abs[x.k] || {}).blocks : P2.blocks) || [];
-    const L = ['PowerPoint mit allen Folien', ...A.map(x => { const eh = abHasEH(abBl(x)); return `${esc(abLabel(x.meta, x.k))}: Arbeitsblatt als PDF${eh ? ', Lehrerfassung und Erwartungshorizont' : ''}${WO.word ? ', Word' : ''}${WO.dig ? ', digitale Fassung' : ''}`; }),
+    const L = ['PowerPoint mit allen Folien' + (WO.fpdf ? ', dazu als PDF' : ''), ...A.map(x => { const eh = abHasEH(abBl(x)); return `${esc(abLabel(x.meta, x.k))}: Arbeitsblatt als PDF${eh ? ', Lehrerfassung und Erwartungshorizont' : ''}${WO.word ? ', Word' : ''}${WO.dig ? ', digitale Fassung' : ''}`; }),
       ...(WO.extra ? [tipCards().length ? 'Tippkarten' : '', nTf ? 'Tafelbild, vollständig und als Lückenfassung' : '', nK ? 'Tafelkarten' : '', nA4 ? 'A4-Vorlagen' : '', nA3 ? 'A3-Vorlagen in A3 und auf 2 × A4' : '', nE ? 'Exit-Tickets' : '', 'Inhaltsliste'] : [])].filter(Boolean); const hasX = tipCards().length || nTf || nK || nA4 || nA3 || nE;
     return `<h2 id="dlg-t">Ausgeben</h2><div class="out-2">${what}<div class="out-how"><div class="out-whole"><b>Ganze Stunde als Ordner</b><p>${window.abw ? 'Du wählst einen Ort, der Ordner wird dort angelegt.' : 'Der Ordner kommt als ZIP-Datei.'} Die Dateien sind durchnummeriert:</p><ul>${L.map(x => `<li>${x}</li>`).join('')}</ul>
       <p class="ow-note">Standardmäßig nur Arbeitsblätter und Präsentation. Lehrerfassung und Erwartungshorizont kommen nur mit, wenn im Arbeitsblatt Erwartungen oder Lösungen stehen.</p>
-      <div class="chks"><label class="chk"><input type="checkbox" data-whole="word"${WO.word ? ' checked' : ''}>Auch Word-Dateien zum Weiterbearbeiten</label><label class="chk"><input type="checkbox" data-whole="dig"${WO.dig ? ' checked' : ''}>Auch die digitale Fassung zum Ausfüllen</label>${hasX ? `<label class="chk"><input type="checkbox" data-whole="extra"${WO.extra ? ' checked' : ''}>Auch Zusatzmaterial: ${[tipCards().length ? 'Tippkarten' : '', nTf ? 'Tafelbild' : '', nK ? 'Tafelkarten' : '', nA4 || nA3 ? 'Druckvorlagen' : '', nE ? 'Exit-Tickets' : ''].filter(Boolean).join(', ')}</label>` : ''}</div></div>
+      <div class="chks"><label class="chk"><input type="checkbox" data-whole="word"${WO.word ? ' checked' : ''}>Auch Word-Dateien zum Weiterbearbeiten</label><label class="chk"><input type="checkbox" data-whole="dig"${WO.dig ? ' checked' : ''}>Auch die digitale Fassung zum Ausfüllen</label><label class="chk"><input type="checkbox" data-whole="fpdf"${WO.fpdf ? ' checked' : ''}>Auch die Folien als PDF</label>${hasX ? `<label class="chk"><input type="checkbox" data-whole="extra"${WO.extra ? ' checked' : ''}>Auch Zusatzmaterial: ${[tipCards().length ? 'Tippkarten' : '', nTf ? 'Tafelbild' : '', nK ? 'Tafelkarten' : '', nA4 || nA3 ? 'Druckvorlagen' : '', nE ? 'Exit-Tickets' : ''].filter(Boolean).join(', ')}</label>` : ''}</div></div>
       <div class="row"><button class="btn primary" type="button" data-act="out-stunde">Ordner erstellen</button><button class="btn" type="button" data-act="dlg-close">Abbrechen</button></div></div></div>`; }
-  return `<h2 id="dlg-t">Ausgeben</h2><div class="out-2">${what}<div class="out-how">
+  const direkt = d.direkt && state.out === 'pres';
+  return `<h2 id="dlg-t">${direkt ? 'Folien ausgeben' : 'Ausgeben'}</h2><div class="${direkt ? 'out-1' : 'out-2'}">${direkt ? '' : what}<div class="out-how">
     <div class="out-g">
     <div class="f"><span>Als</span><div class="out-fmts">${fmts.map(([v, t, sub, ic]) => `<button type="button" class="out-fmt" data-act="out-set" data-f="fmt" data-v="${v}" aria-pressed="${d.fmt === v}"${fmtOk(v, state.out) ? '' : ' disabled'}><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg><b>${t}</b><span>${sub}</span></button>`).join('')}</div></div>
     ${state.out === 'blatt' ? `<div class="f"><span>Fassung</span>${seg('fassung', [['schueler', 'Schülerfassung'], ['lehrer', 'Lehrerfassung']], state.fassung)}</div>
@@ -177,17 +179,17 @@ function outHTML() {
       <div class="f"><span>Papier</span>${seg('paper', [['a4', 'A4'], ['a4q', 'A4 quer'], ['buch', 'A5 als Buch'], ['a5x2', 'A5 doppelt']], sh.meta.paper || 'a4')}</div>` : ''}
     ${state.out === 'a3' ? `<div class="f"><span>Papier</span>${seg('a3p', [['a3', 'A3'], ['a4x2', '2 × A4 zum Kleben']], state.a3p || 'a3')}</div>` : ''}
     ${state.out === 'tafel' ? `<div class="f"><span>Fassung</span>${seg('fassung', [['lehrer', 'Vollständig'], ['schueler', 'Lückenfassung']], state.fassung)}</div>` : ''}</div>
-    ${d.fmt === 'pptx' && (state.out === 'blatt' || state.out === 'pres') ? presPickHTML() : ''}
-    ${state.out === 'vp' || state.out === 'pres' ? '' : `<div class="out-chk"><div class="out-chk-h">${checks.some(c => c.k === 'warn') ? 'Bitte kurz prüfen' : 'Alles bereit'}<span>${pages} ${state.out === 'karten' ? (pages === 1 ? 'Blatt' : 'Blätter') : (pages === 1 ? 'Seite' : 'Seiten')}</span></div>
+    ${folien ? fxDlgHTML(d) : ''}
+    ${state.out === 'vp' || folien ? '' : `<div class="out-chk"><div class="out-chk-h">${checks.some(c => c.k === 'warn') ? 'Bitte kurz prüfen' : 'Alles bereit'}<span>${pages} ${state.out === 'karten' ? (pages === 1 ? 'Blatt' : 'Blätter') : (pages === 1 ? 'Seite' : 'Seiten')}</span></div>
       ${checks.length ? `<ul>${checks.map(c => `<li class="${c.k}">${esc(c.t)}</li>`).join('')}</ul>` : '<p class="out-ok">Keine Auffälligkeiten gefunden.</p>'}</div>`}
-    <div class="row"><button class="btn primary" type="button" data-act="out-go">${go}</button>${d.fmt === 'pptx' && (state.out === 'blatt' || state.out === 'pres') ? '<button class="btn" type="button" data-act="out-pres">Im Browser präsentieren</button>' : ''}<button class="btn" type="button" data-act="dlg-close">Abbrechen</button>${state.out === 'blatt' && state.fassung === 'lehrer' ? '<button class="link" type="button" data-act="out-eh" style="margin-left:auto">Erwartungshorizont (.md)</button>' : ''}</div></div></div>`;
+    <div class="row"><button class="btn primary" type="button" data-act="out-go">${go}</button>${folien && !direkt ? '<button class="btn" type="button" data-act="out-pres">Im Browser präsentieren</button>' : ''}<button class="btn" type="button" data-act="dlg-close">Abbrechen</button>${state.out === 'blatt' && state.fassung === 'lehrer' ? '<button class="link" type="button" data-act="out-eh" style="margin-left:auto">Erwartungshorizont (.md)</button>' : ''}</div></div></div>`;
 }
 async function outGo() {
-  const d = state.dlg; if (!d) return; d.done = true; lsSet(LS_OUTFMT, d.fmt);
+  const d = state.dlg; if (!d) return; d.done = true; if (state.out !== 'pres') lsSet(LS_OUTFMT, d.fmt);
   const fmt = d.fmt; state.dlg = null; renderDlg(); renderOut();
   if (fmt === 'digital') { openDg(); return; }
   if (state.out === 'vp') { await exportVP(); return; }
-  if (fmt === 'pptx') { await exportPPTX(); return; }
+  if (fmt === 'pptx' || state.out === 'pres') { await fxAusgeben(d); return; }
   if (fmt === 'docx') await exportDOCX(); else if (fmt === 'print') doPrint(); else await exportPDF();
 }
 
@@ -298,7 +300,7 @@ function renderDlg() {
   if (d.mode === 'conflict') { r.querySelector('.dlg-scrim').removeAttribute('data-act'); return; }
   if (d.mode === 'klassen') { r.querySelector('.dlg').classList.add('dlg-kl'); if (d.setup) r.querySelector('.dlg-scrim').removeAttribute('data-act'); const f = r.querySelector(d.setup ? '#kl-school' : '[data-kf="label"]'); if (f && d.setup) f.focus(); return; }
   if (d.mode === 'new') { r.querySelector('.dlg').classList.add('dlg-new'); const f = r.querySelector('#nw-title'); if (f && !d.focused) { d.focused = true; f.focus(); } return; }
-  if (d.mode === 'out') { r.querySelector('.dlg').classList.add('dlg-out'); const g = r.querySelector('[data-act="out-go"]'); if (g) g.focus(); return; }
+  if (d.mode === 'out') { r.querySelector('.dlg').classList.add('dlg-out'); r.querySelector('.dlg').classList.toggle('dlg-direkt', !!r.querySelector('.out-1')); const g = r.querySelector('[data-act="out-go"]'); if (g) g.focus(); return; }
   const f = r.querySelector(d.mode === 'login' && !d.email ? '#dlg-email' : '#dlg-pw'); if (f) f.focus();
 }
 function dlgMsg(err, info) {
@@ -404,9 +406,9 @@ async function onDlgClick(e) {
   if (state.dlg.mode === 'out') {
     if (act === 'out-set') {
       const f = a.dataset.f, v = a.dataset.v; const o = outState();
-      if (f === 'fmt') state.dlg.fmt = v;
+      if (f === 'fmt') state.dlg.fmt = v; else if (f === 'fxblatt') fxOptSet({ blatt: v }); else if (f === 'fxnur') state.dlg.fxNur = v;
       else if (f === 'whole') state.dlg.whole = true;
-      else { if (f === 'out') state.dlg.whole = false; o[f] = v; if (f === 'out' && !fmtOk(state.dlg.fmt, v)) state.dlg.fmt = fmtFirst(v); if (f === 'fassung' && v === 'lehrer') state.sheet.blocks.forEach(x => { if (x.type === 'tasks') x.items.forEach((_, i) => state.taskOpen.add(taskKey(x.id, i, 'eh'))); }); outApply(o); renderOut(); }
+      else { if (f === 'out') state.dlg.whole = false; o[f] = v; if (f === 'out' && (v === 'pres' || !fmtOk(state.dlg.fmt, v))) state.dlg.fmt = v === 'pres' ? fxOpt().fmt : fmtFirst(v); if (f === 'fassung' && v === 'lehrer') state.sheet.blocks.forEach(x => { if (x.type === 'tasks') x.items.forEach((_, i) => state.taskOpen.add(taskKey(x.id, i, 'eh'))); }); outApply(o); renderOut(); }
       renderDlg(); return;
     }
     if (act === 'out-go') { outGo(); return; }

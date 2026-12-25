@@ -4942,6 +4942,18 @@ body.pp-on .main{position:relative}#pp-raster{position:absolute;inset:0;z-index:
 @media (max-width:1010px){.pp-rib :is([data-pv="pp-dup"],[data-pv="pp-del"],[data-pv="pp-hide"]) span{display:none}}
 /* ---------- einfache Ansicht ---------- */
 .st-img+.st-img{margin-top:6px}
+/* ---------- Folien für PowerPoint und PDF setzen (unsichtbar neben der App) ---------- */
+.fx-host{position:fixed;left:-20000px;top:0;width:1600px;pointer-events:none}.fx-w{position:relative;width:1600px;height:900px;overflow:hidden}.fx-w>.pr-slide{left:0;top:0;transform:none;box-shadow:none}
+.fx-lays{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px}
+.fx-lay{display:flex;flex-direction:column;align-items:center;gap:1px;border:1.5px solid var(--line);background:var(--field);border-radius:10px;padding:8px 4px 7px;cursor:pointer;color:var(--ink);text-align:center}
+.fx-lay svg{width:44px;height:40px;color:var(--tinte);margin-bottom:2px}.fx-lay b{font-size:13px}.fx-lay span{font-size:11px;color:var(--muted);line-height:1.2}
+.fx-lay[aria-pressed="true"]{border-color:var(--tinte);background:var(--tinte-soft);box-shadow:0 0 0 2px var(--tinte-soft)}
+.fx-chks{display:flex;flex-direction:column;gap:7px}.fx-chks:empty{display:none}.fx-chks .chk{align-items:flex-start}.fx-chks small{display:block;color:var(--muted);font-size:12px;font-weight:400;line-height:1.3}
+.fx-pick>summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--tinte);padding:4px 0}.fx-pick[open]>summary{margin-bottom:6px}
+.fx-info{margin:0;font-size:13px;color:var(--muted);line-height:1.4}.fx-info b{color:var(--ink)}
+.dlg.dlg-direkt{max-width:640px}
+.fx-chks .chk input{flex:none;margin-top:1px}
+.pr-ttl.zwei{white-space:normal;text-overflow:clip;text-wrap:balance}
 </style>
 </head>
 <body>
@@ -5045,7 +5057,7 @@ body.pp-on .main{position:relative}#pp-raster{position:absolute;inset:0;z-index:
 (() => {
 'use strict';
 
-const LW_BUILD = '1ad0b76313';
+const LW_BUILD = '79de4e00d0';
 /* ================= Grundlagen ================= */
 const MMPX = 96 / 25.4;
 // Digitale Fassung per Link (…/#d=ID): Die Seite zeigt nur das Blatt für Schülerinnen und Schüler
@@ -7249,7 +7261,12 @@ function layWechsel(b, v) {
 const alK = (b, k) => (b && b.al && /^[lcr]$/.test(b.al[k] || '') ? ' al-' + b.al[k] : ''), vaK = b => (b && b.va === 'o' ? ' va-o' : '');
 // Größte Schrift einer Folie in Folienpixeln (1600 breit): von Hand gewählt (fpx) oder so groß wie möglich
 function prMax(s) { const m = PR_MAX[s.k]; if (!m) return 0; const b = s.k === 'tasks' ? ppAnyBlock(s.bid) : s.b, v = b && +b.fpx; return v >= 12 && v <= 200 ? v : s.k === 'step' && s.fol === 'tab' ? 40 : m; }
-function prFit(sl, s) { const f = sl.querySelector('.pr-fit'), body = sl.querySelector('.pr-body'), m = f && body && s ? prMax(s) : 0; if (m) fitUp(f, body, m); }
+// Lange Überschriften: erst kleiner, dann zwei Zeilen, statt mit „…“ abzuschneiden
+function prTtlFit(sl) {
+  const t = sl.querySelector('.pr-ttl'); if (!t) return; t.style.fontSize = ''; t.classList.remove('zwei'); const w = t.clientWidth; if (!w || t.scrollWidth <= w + 1) return; let z = parseFloat(getComputedStyle(t).fontSize); const f = w / t.scrollWidth * .985; if (f >= .72) { t.style.fontSize = (z * f).toFixed(1) + 'px'; return; }
+  t.classList.add('zwei'); for (z *= .76; z >= 22; z -= 2) { t.style.fontSize = z.toFixed(1) + 'px'; if (t.offsetHeight <= z * 1.12 * 2.3) break; }
+}
+function prFit(sl, s) { prTtlFit(sl); const f = sl.querySelector('.pr-fit'), body = sl.querySelector('.pr-body'), m = f && body && s ? prMax(s) : 0; if (m) fitUp(f, body, m); }
 function layHTML(s, { chips, qr, hq, pops }) {
   const b = s.b, m = state.sheet.meta, f = s.fol, ed = !!s.ed, H = tfStr(b.head).trim(), top = H || ed || chips ? presHead('', H ? inlineHTML(b.head) : '', chips) : '', nk = { n: 0 };
   const tx = k => { const o = { text: tfStr(b[k]) }; const L = prLinesRaw(o, m), liste = L.length > 1 && L.some(x => PR_SUB_B.test(x) || PR_SUB_N.test(x)); return b.stufig ? prStufig(o, m, nk) : (f === 'zwei' || f === 'vgl') && !liste ? prLinesOf(o, m).map(x => `<p>${x}</p>`).join('') : prTaskHTML(o, m); }, st = () => (b.stufig && nk.n++ ? ` data-st="${nk.n - 1}"` : '');
@@ -7291,26 +7308,6 @@ function layRow(b, fol) {
   if (fol === 'tab') return layTabVoll(b) ? 'Tabelle auf der Folie' + (tfStr(b.head).trim() ? `: ${plainText(b.head).trim()}` : '') : '';
   const satz = x => layZ(x).map(z => plainText(z.replace(PR_SUB_B, '')).trim()).reduce((a, z) => (!a ? z : a + (/[.!?:;,…“"]$/.test(a) ? ' ' : ', ') + z), '');
   return (fol === 'vgl' ? [[b.sa, b.text], [b.sb, b.text2]].map(([h, x]) => [plainText(tfStr(h)).trim(), satz(x)].filter(Boolean).join(': ')) : [satz(b.text), satz(b.text2)]).filter(Boolean).join(' / ');
-}
-/* ---------- PowerPoint: dieselben Layouts als bearbeitbare Textfelder, Bilder und Tabellen ---------- */
-async function layPptx(sl, s, o) {
-  const b = s.b, f = s.fol, { X, BOT, tw, F, INK, ACC, TINT, GREY } = o, H = plainText(tfStr(b.head)).trim(); if (H || o.chips.length) o.head(sl, '', H, o.chips); const Y = o.hatKopf ? o.Y0 : 0.6, h = BOT - Y, pic = (src, x, y, w, hh) => o.imgIn(sl, /^data:/.test(src) ? src : null, /^data:/.test(src) ? null : src, x, y, w, hh);
-  const text = (t, k, x, y, w, hh, fs, va) => { const it = { text: tfStr(t) }; if (!it.text.trim()) return; sl.addText(o.stepRuns([it], fs), { x, y, w, h: hh, fontFace: F, fontSize: fs, color: INK, valign: va, margin: 0, lineSpacingMultiple: 1.12, ...o.al(b, k) }); };
-  if (f === 'zwei' || f === 'vgl') {
-    const g = 0.6, w = (tw - g) / 2, kp = f === 'vgl' ? 0.62 : 0, P = [b.text, b.text2].map(t => (tfStr(t).trim() ? o.stepPlain({ text: tfStr(t) }) : [])), L = o.groessen(b, [32, 30, 28, 26, 24, 22, 20, 18, 16, 14]), fs = L.find(z => P.every(p => !p.length || o.needH(p, w - 0.2, z) <= h - kp - 0.35)) || 14, hh = Math.max(...P.map(p => (p.length ? o.needH(p, w - 0.2, fs) : 0))) + kp + 0.3, y = b.va === 'o' ? Y + 0.05 : Y + Math.max(0.05, (h - hh) / 2);
-    [['sa', 'text', b.sa, b.text], ['sb', 'text2', b.sb, b.text2]].forEach(([kk, kt, kopf, t], i) => { const x = X + i * (w + g); if (kp && tfStr(kopf).trim()) sl.addShape('roundRect', { x, y, w, h: 0.52, rectRadius: 0.06, fill: { color: TINT }, line: { color: TINT, width: 0 } }); if (kp && tfStr(kopf).trim()) sl.addText(htmlRuns(inlineHTML(kopf), {}, { fs: Math.min(24, fs) }), { x: x + 0.14, y, w: w - 0.28, h: 0.52, fontFace: F, fontSize: Math.min(24, fs), bold: true, color: ACC, valign: 'middle', margin: 0, ...o.al(b, kk) }); text(t, kt, x + (kp ? 0.14 : 0), y + kp + (kp ? 0.1 : 0), w - 0.1, BOT - y - kp - 0.15, fs, 'top'); }); return;
-  }
-  if (f === 'tb' || f === 'gb') {
-    const x0 = b.fimg && b.fimg.src ? b.fimg : null, hatT = !!tfStr(b.text).trim(), g = 0.45, bw = !x0 ? 0 : !hatT ? tw : (tw - g) * (f === 'gb' ? 0.66 : 0.44), w = tw - (x0 ? bw + g : 0), li = x0 && (x0.pos || (f === 'gb' ? 'l' : 'r')) === 'l'; if (x0) await pic(x0.src, hatT && !li ? X + w + g : X, Y, bw, h);
-    if (hatT) { const p = o.stepPlain({ text: b.text }), fs = o.fitFs(p, w - 0.1, h - 0.2, o.groessen(b, [32, 30, 28, 26, 24, 22, 20, 18, 16, 14])); text(b.text, 'text', li ? X + bw + g : X, Y, w, h, fs, o.hoehe(b)); } return;
-  }
-  if (f === 'bilder') {
-    const L = layBl(b).slice(0, LAY_MAXB), n = L.length, c = n < 4 ? n : n === 4 ? 2 : 3, z = Math.ceil(n / c), g = 0.3, w = (tw - (c - 1) * g) / c, hh = (h - (z - 1) * g) / z;
-    for (let i = 0; i < n; i++) { const x = X + (i % c) * (w + g), y = Y + Math.floor(i / c) * (hh + g), u = plainText(L[i].cap || '').trim(); await pic(L[i].src, x, y, w, hh - (u ? 0.42 : 0)); if (u) sl.addText(u, { x, y: y + hh - 0.38, w, h: 0.36, fontFace: F, fontSize: 14, color: GREY, align: 'center', valign: 'middle', margin: 0, fit: 'shrink' }); } return;
-  }
-  const T = layTab(b), kopf = T.cols.some(x => x.trim()), R = T.rows.length + (kopf ? 1 : 0), mx = Math.max(...T.rows.flat().map(x => plainText(x).length), 1), fs = o.groessen(b, [R <= 5 && mx < 60 ? 22 : R <= 8 && mx < 110 ? 18 : R <= 11 ? 15 : 12])[0], zelle = (x, i, opt) => { const r = htmlRuns(inlineHTML(prCk(x)).replace(/\n/g, '<br>'), {}, { fs }); return { text: r, options: { ...o.al(b, 'tab' + i), ...opt } }; };
-  const rh = Math.min(0.9, (h - 0.3) / R);
-  sl.addTable([...(kopf ? [T.cols.map((x, i) => zelle(x, i, { bold: true, color: ACC, fill: { color: TINT } }))] : []), ...T.rows.map(r => r.map((x, i) => zelle(x, i, {})))], { x: X, y: b.va === 'o' ? Y + 0.1 : Y + Math.max(0.1, (h - R * rh) / 2), w: tw, fontFace: F, fontSize: fs, color: INK, border: { type: 'solid', pt: 1, color: 'B7BCC6' }, valign: 'middle', margin: 0.08, rowH: rh, autoPage: false });
 }
 /* ================= Arbeitsbereiche der Stunde =================
    Der Editor zeigt je Bereich nur, was dazugehört; die Vorschau rechts wechselt mit. Daten und Reihenfolge der Bausteine bleiben, wie sie sind. */
@@ -7773,7 +7770,7 @@ function presEditorHTML() {
   const planNote = PL ? `<small class="hint pt-note">Stunde ${hmFmt(PL.s0)}–${hmFmt(PL.end)} Uhr · geplant ${PL.total} von ${PL.end - PL.s0} Min.${PL.total > PL.end - PL.s0 ? ' · <b class="late">' + (PL.total - (PL.end - PL.s0)) + ' Min. zu viel</b>' : ''}</small>` : '';
   const fine = state.fmtOpen.has('fmfine');
   if (!state.stInit) { state.stInit = true; state.closed.add('stunde'); }
-  return `<div class="fm-top"><button class="btn primary" type="button" data-act="pres-go">Präsentieren</button><div class="seg sm" role="group" aria-label="Ansicht beim Präsentieren" title="Wird je Klasse gemerkt">${[['folien', 'Nur Folie'], ['tafel', 'Folie mit Timer']].map(([v, t]) => `<button type="button" data-act="pres-mode" data-v="${v}" aria-pressed="${presModeOf(state.sheet.klasse) === v}">${t}</button>`).join('')}</div><button class="btn" type="button" data-act="pres-pptx">PowerPoint</button>${fotoOK() ? '<button class="btn" type="button" data-act="fotos" title="Fotos vom iPad oder Handy zu dieser Stunde">📷 Fotos</button>' : ''}<button class="btn" type="button" data-act="settings" data-tab="pres" title="Phasenleiste, Timergröße, Uhrzeit, Sicherungen">Folien-Einstellungen</button></div>
+  return `<div class="fm-top"><button class="btn primary" type="button" data-act="pres-go">Präsentieren</button><div class="seg sm" role="group" aria-label="Ansicht beim Präsentieren" title="Wird je Klasse gemerkt">${[['folien', 'Nur Folie'], ['tafel', 'Folie mit Timer']].map(([v, t]) => `<button type="button" data-act="pres-mode" data-v="${v}" aria-pressed="${presModeOf(state.sheet.klasse) === v}">${t}</button>`).join('')}</div><button class="btn" type="button" data-act="pres-pptx" title="PowerPoint oder PDF">Als Datei</button>${fotoOK() ? '<button class="btn" type="button" data-act="fotos" title="Fotos vom iPad oder Handy zu dieser Stunde">📷 Fotos</button>' : ''}<button class="btn" type="button" data-act="settings" data-tab="pres" title="Phasenleiste, Timergröße, Uhrzeit, Sicherungen">Folien-Einstellungen</button></div>
     ${(state.sheet.abs ? abBarHTML() : '') + (isBasis() ? '' : stundeCard())}
     <div class="fm"><div class="fm-h"><b>Folien</b><small>In der Reihenfolge der Stunde. Mit „+ Zwischenfolie“ fügst du Folien ein, die nur in der Präsentation stehen. Phase und Zeit trägst du direkt ein.</small>${planNote}</div>${list}
       ${any ? '' : '<small class="hint">Noch keine Aufgaben auf dem Arbeitsblatt.</small>'}
@@ -7786,7 +7783,7 @@ function presEditorHTMLalt() {
   const tl = { '': 'kein Timer', klick: 'per Klick', auto: 'mit der Folie' }; const PL = stPlan();
   const planNote = PL ? `<small class="hint pt-note">Stunde ${hmFmt(PL.s0)}–${hmFmt(PL.end)} Uhr · geplant ${PL.total} von ${PL.end - PL.s0} Min. · Dauer oder „fertig bis“ eintragen, das andere wird ergänzt${PL.total > PL.end - PL.s0 ? ' · <b class="late">' + (PL.total - (PL.end - PL.s0)) + ' Min. zu viel</b>' : ''}${uhrOn() ? ' · Timer laufen nach der Uhr' : ''}</small>` : '<small class="hint pt-note">Mit Beginn oder Zeitfenster (Bereich „Stunde“) richten sich die Timer nach der Uhr.</small>';
   return `<div class="card pres-ed"><div class="card-b">
-      <div class="tf-ed-acts main"><button class="btn primary" type="button" data-act="pres-go">Präsentieren</button><button class="btn" type="button" data-act="pres-pptx">PowerPoint erstellen</button></div>
+      <div class="tf-ed-acts main"><button class="btn primary" type="button" data-act="pres-go">Präsentieren</button><button class="btn" type="button" data-act="pres-pptx">PowerPoint oder PDF</button></div>
       <small class="hint">Im Browser: Pfeiltasten oder Klick blättern, T startet den Timer, H zeigt Tipps, E die Erwartung, Esc beendet. Läuft ein Timer, fragt die Präsentation nach, bevor er abgebrochen wird. Rechts ein Klick auf eine Folie startet dort.</small>
     </div></div>
     <div class="card pres-ed"><div class="card-b"><div class="f"><span>Zeit und Timer${state.sheet.abs ? ' · ' + esc(abLabel(state.sheet.meta, state.sheet.abActive || 0)) : ''}</span>${planNote}${rows.length ? `<div class="pt-list">${rows.map(b => `<div class="pt-row" data-bid="${b.id}"><span class="pt-l"><i>${typeIcon(iconKey(b))}</i><span>${esc(b.type === 'step' ? stepLabel(b) : summary(b, num).replace(/ · \d+ Min\.( · Timer)?$/, ''))}</span></span><span class="pt-min"><input type="text" inputmode="numeric" maxlength="3" data-k="min" value="${esc(itMin(b) || '')}" placeholder="–" aria-label="Minuten"><small>Min.</small></span><label class="pt-until" title="Feste Uhrzeit, zu der dieser Teil spätestens fertig sein muss (optional)"><small>fertig bis</small><input type="time" data-k="until" value="${esc(hmOk(b.until))}" aria-label="Fertig bis"></label>${(() => { const x = PL && PL.at[b.id]; if (!x) return ''; const late = Number.isFinite(x.until) && x.to > x.until + 0.01; return `<small class="pt-plan${late ? ' late' : ''}" title="${late ? 'Passt nicht: nach Plan erst um ' + hmFmt(x.to) + ' fertig' : 'Geplante Uhrzeit'}">${hmFmt(x.from)}–${hmFmt(x.to)}</small>`; })()}<div class="seg sm" role="group" aria-label="Timer">${TIMER_OPTS.map(([v]) => `<button type="button" data-act="tm-set" data-v="${v}" aria-pressed="${(b.timer || '') === v}">${tl[v]}</button>`).join('')}</div></div>`).join('')}</div>` : '<small class="hint">Noch keine Aufgaben oder Unterrichtsschritte.</small>'}</div></div></div>
@@ -7799,7 +7796,7 @@ function presPickChange(t) {
   const m = state.sheet.meta; const k = t.dataset.prk; const off = new Set(Array.isArray(m.presOff) ? m.presOff : []);
   if (t.dataset.prb) { const bb = stBlocks().find(x => x.id === t.dataset.prb); if (bb) { if (t.checked) bb.pres = true; else delete bb.pres; } off.delete(k); } else if (t.checked) off.delete(k); else off.add(k);
   m.presOff = [...off]; changed(false);
-  const L = presPick(); document.querySelectorAll('#pr-pick-n').forEach(nEl => { nEl.textContent = `${L.filter(x => (x.opt ? presOn(x.opt) : true) && !off.has(x.key)).length} von ${L.length} ausgewählt`; }); return true;
+  const L = presPick(); document.querySelectorAll('#pr-pick-n').forEach(nEl => { nEl.textContent = `${L.filter(x => (x.opt ? presOn(x.opt) : true) && !off.has(x.key)).length} von ${L.length} ausgewählt`; }); const fn = $('#fx-n'); if (fn) fn.textContent = fxZahl(null); return true;
 }
 // Vorschau rechts: Verlaufsplan und Folien
 function renderVPPreview(host) {
@@ -7956,7 +7953,7 @@ function ppMenu(L, x, y) {
 function ppMehr(a) {
   const pm = presModeOf(state.sheet.klasse), cur = (state.prefs && state.prefs.trans) || 'none', r = a.getBoundingClientRect();
   ppMenu([{ l: 'Von vorn präsentieren', kb: 'F5', f: () => openPres(0) }, { l: 'Beim Präsentieren: nur die Folie', an: pm !== 'tafel', f: () => { setPresMode('folien'); } }, { l: 'Beim Präsentieren: Folie mit Timer', an: pm === 'tafel', f: () => { setPresMode('tafel'); } }, '|',
-    { l: 'Zeitplan und Folienauswahl', f: () => ppAct('pp-list', a) }, { l: 'Als PowerPoint-Datei', f: () => exportPPTX() }, { l: 'Einstellungen der Folien', f: () => openSettings('pres') },
+    { l: 'Zeitplan und Folienauswahl', f: () => ppAct('pp-list', a) }, { l: 'Als PowerPoint oder PDF …', f: () => openFolienOut() }, { l: 'Einstellungen der Folien', f: () => openSettings('pres') },
     ...(ADM.is ? ['|', ...Object.entries(PR_VT).map(([k, l]) => ({ l: 'Übergang: ' + l, an: cur === k, f: () => ppAct('pp-trans', { dataset: { v: k } }) }))] : [])], r.right - 270, r.bottom + 6);
 }
 function ppRefresh(scroll) { feAus(); renderEditor(); clearTimeout(renderTimer); renderPreview(); ppPanelRender(true); if (scroll) ppAfterStrip(); }
@@ -8452,7 +8449,7 @@ function ppRechts(e) {
   const th = ppOn() && e.target.closest('.pp-th'); if (!th) return; e.preventDefault(); if (PZ.on || PZ.i >= 0 && e.pointerType === 'touch') return; const i = +th.dataset.i; if (!ppAusw().includes(i)) ppSelect(i); else if (i !== PP.cur) { PP.cur = i; ppRefresh(); }
   const s = PP.S[PP.cur], V = ppAusw(), viele = V.length > 1, own = ppOwn(s), alleE = V.every(j => ppOwn(PP.S[j])), A = k => () => ppAct(k, { dataset: {} }), z = d => { let g = PP.cur + (d < 0 ? -1 : 2); return g >= 0 && g <= PP.S.length && (own || (x => x && !x.bleibt)(ppZiel(s, g))); }, n = ppClip(), kop = V.some(j => ppEigen(PP.S[j]));
   ppMenu([!viele && { l: 'Ab hier präsentieren', kb: '⇧ F5', f: () => openPres(PP.cur) }, !viele && '|', { l: 'Ausschneiden', kb: 'Strg X', aus: !kop, f: () => ppKopier(true) }, { l: 'Kopieren', kb: 'Strg C', aus: !kop, f: () => ppKopier(false) }, { l: n > 1 ? `${n} Folien einfügen` : 'Einfügen', kb: 'Strg V', aus: !n, f: () => ppEinfuegen(ppClipL()) }, { l: 'Duplizieren', kb: 'Strg D', aus: !kop, f: A('pp-dup') }, '|',
-    !viele && (own || ppCanUnlink(s)) && { l: 'Layout ändern …', f: () => ppGal(document.querySelector('[data-pv="pp-layout"]') || th, true) }, !viele && !own && ppCanUnlink(s) && { l: 'Nur diese Folie ändern', f: A('pp-unlink') }, !viele && !own && { l: 'Auf dem Blatt bearbeiten', f: A('pp-ab') }, !viele && { l: PP.raster ? 'Nach vorn' : 'Nach oben', kb: 'Alt ↑', aus: !z(-1), f: A('pp-up') }, !viele && { l: PP.raster ? 'Nach hinten' : 'Nach unten', kb: 'Alt ↓', aus: !z(1), f: A('pp-down') }, !PP.raster && { l: 'Alle Folien im Raster', f: () => ppRaster(true) }, '|', { l: alleE ? 'Löschen' : viele ? 'Entfernen' : 'Ausblenden', kb: 'Entf', f: A(own || viele ? 'pp-del' : 'pp-hide') }], e.clientX, e.clientY);
+    !viele && (own || ppCanUnlink(s)) && { l: 'Layout ändern …', f: () => ppGal(document.querySelector('[data-pv="pp-layout"]') || th, true) }, !viele && !own && ppCanUnlink(s) && { l: 'Nur diese Folie ändern', f: A('pp-unlink') }, !viele && !own && { l: 'Auf dem Blatt bearbeiten', f: A('pp-ab') }, !viele && { l: PP.raster ? 'Nach vorn' : 'Nach oben', kb: 'Alt ↑', aus: !z(-1), f: A('pp-up') }, !viele && { l: PP.raster ? 'Nach hinten' : 'Nach unten', kb: 'Alt ↓', aus: !z(1), f: A('pp-down') }, !PP.raster && { l: 'Alle Folien im Raster', f: () => ppRaster(true) }, { l: viele ? `${V.length} Folien ausgeben …` : 'Diese Folie ausgeben …', f: () => openFolienOut(true) }, '|', { l: alleE ? 'Löschen' : viele ? 'Entfernen' : 'Ausblenden', kb: 'Entf', f: A(own || viele ? 'pp-del' : 'pp-hide') }], e.clientX, e.clientY);
 }
 // Text oder Tabelle aus einem anderen Programm, ohne dass ein Textfeld offen ist: daraus wird eine neue Folie
 function ppTextRein(e) {
@@ -10990,313 +10987,7 @@ function openPres(start, opts = {}) {
   }
 }
 
-/* PowerPoint: dieselben Folien als bearbeitbare Textfelder und Tabellen (PptxGenJS); Erwartung und Tipps stehen in den Notizen */
-// Farbe, Größe und Marker aus den Klassen (001c)
-function pptxStil(c, st) {
-  const k = String(c.className || ''), f = (k.match(/\btc-(\w)/) || [])[1], z = (k.match(/\btz-(\d)/) || [])[1], m = c.tagName === 'MARK' ? (k.match(/\bmk-(\w)/) || [0, ''])[1] : null, h = x => x[1].slice(1).toUpperCase();
-  return { c: f && TC[f] ? h(TC[f]) : st.c, z: z && TZ[z] ? TZ[z] : st.z, m: m != null && TM[m] ? h(TM[m]) : st.m };
-}
-function htmlRuns(html, base = {}, hl = {}) {
-  const body = new DOMParser().parseFromString('<body>' + html + '</body>', 'text/html').body; const out = [];
-  const brk = () => { if (out.length) out[out.length - 1].options.breakLine = true; };
-  const walk = (n, st) => n.childNodes.forEach(c => {
-    if (c.nodeType === 3) { const t = c.nodeValue.replace(/[^\S\u00a0]+/g, ' '); if (t.trim() || (t && out.length && !out[out.length - 1].options.breakLine)) out.push({ text: t, options: { ...base, ...(st.b ? { bold: true, ...(hl.b ? { color: hl.b } : {}) } : {}), ...(st.i ? { italic: true } : {}), ...(st.u ? { underline: { style: 'sng' } } : {}), ...(st.r && hl.ref ? { bold: true, color: hl.ref } : {}), ...(st.c ? { color: st.c } : {}), ...(st.m ? { highlight: st.m } : {}), ...(st.z && hl.fs ? { fontSize: Math.max(8, Math.round(hl.fs * st.z)) } : {}) } }); return; }
-    if (c.nodeType !== 1) return; const tg = c.tagName;
-    if (tg === 'BR') { brk(); return; } if (tg === 'SUP' || tg === 'SCRIPT' || tg === 'STYLE') return;
-    walk(c, { b: st.b || tg === 'B' || tg === 'STRONG', i: st.i || tg === 'I' || tg === 'EM', u: st.u || tg === 'U', r: st.r || (c.classList && c.classList.contains('pr-ref')), ...pptxStil(c, st) });
-    if (/^(P|DIV|LI|H\d)$/.test(tg)) brk();
-  });
-  walk(body, {});
-  if (out.length) { delete out[out.length - 1].options.breakLine; out[0].text = out[0].text.replace(/^\s+/, ''); }
-  return out.length ? out : [{ text: ' ', options: base }];
-}
 const imgSize = src => new Promise(res => { const im = new Image(); im.onload = () => res([im.naturalWidth || 4, im.naturalHeight || 3]); im.onerror = () => res([4, 3]); im.src = src; });
-async function tfImage(b) {
-  await loadScript(LIBS.h2c);
-  const bb = tfTpl(b) === 'cluster' && !tfStr(b.center).trim() ? b : { ...b, title: '' };
-  const box = el(`<div class="tf-cap" style="position:fixed;left:-20000px;top:0;width:1300px;padding:24px;background:#fff">${tafelHTML(bb, { gaps: false })}</div>`);
-  setAccent(box, state.sheet.meta); document.body.appendChild(box);
-  try {
-    box.querySelector('.tf').style.fontSize = '26px'; if (document.fonts && document.fonts.ready) await document.fonts.ready; tfDraw(box);
-    const c = await window.html2canvas(box, { scale: 2, backgroundColor: '#ffffff', logging: false });
-    return { data: c.toDataURL('image/png'), w: c.width, h: c.height };
-  } finally { box.remove(); }
-}
-// PowerPoint-Timer ohne Makros: Animationen (Microsoft-Methode „Bildschirm-Timer“). Der Balken trägt Modus und Minuten im Namen.
-// Platzhalter mit eigener Lage: PptxGenJS übernimmt immer die Lage aus der Masterfolie; „abwPos|x|y|w|h“ im Namen setzt sie hier (Zoll)
-function pptxPos(xml) {
-  return xml.replace(/<p:sp>(?:(?!<\/p:sp>)[\s\S])*?name="abwPos\|([\d.]+)\|([\d.]+)\|([\d.]+)\|([\d.]+)"[\s\S]*?<\/p:sp>/g, (sp, x, y, w, h) => {
-    const E = v => Math.round(parseFloat(v) * 914400);
-    return sp.replace(/name="abwPos[^"]*"/, 'name="Platzhalter"').replace(/<a:off x="\d+" y="\d+"\/>/, `<a:off x="${E(x)}" y="${E(y)}"/>`).replace(/<a:ext cx="\d+" cy="\d+"\/>/, `<a:ext cx="${E(w)}" cy="${E(h)}"/>`);
-  });
-}
-function pptxTiming(xml) {
-  const bar = /<p:cNvPr id="(\d+)" name="abwTimerBar-(klick|auto)-(\d+)"/.exec(xml); if (!bar || /<p:timing>/.test(xml)) return xml;
-  const barId = bar[1], auto = bar[2] === 'auto', N = +bar[3], ms = N * 60000; const ids = {};
-  xml.replace(/<p:cNvPr id="(\d+)" name="abwTimerM(\d+)"/g, (a, id, k) => { ids[k] = id; return a; });
-  let n = 4; const nid = () => ++n;
-  const hide = (spid, delay) => `<p:set><p:cBhvr><p:cTn id="${nid()}" dur="1" fill="hold"><p:stCondLst><p:cond delay="${delay}"/></p:stCondLst></p:cTn><p:tgtEl><p:spTgt spid="${spid}"/></p:tgtEl><p:attrNameLst><p:attrName>style.visibility</p:attrName></p:attrNameLst></p:cBhvr><p:to><p:strVal val="hidden"/></p:to></p:set>`;
-  const e1 = nid(), e1a = nid();
-  let eff = `<p:par><p:cTn id="${e1}" presetID="22" presetClass="exit" presetSubtype="2" fill="hold" grpId="0" nodeType="${auto ? 'withEffect' : 'clickEffect'}"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst><p:animEffect transition="out" filter="wipe(left)"><p:cBhvr><p:cTn id="${e1a}" dur="${ms}"/><p:tgtEl><p:spTgt spid="${barId}"/></p:tgtEl></p:cBhvr></p:animEffect>${hide(barId, ms - 1)}</p:childTnLst></p:cTn></p:par>`;
-  for (let k = N; k >= 1; k--) { if (!ids[k]) continue; const a = nid(); eff += `<p:par><p:cTn id="${a}" presetID="1" presetClass="exit" presetSubtype="0" fill="hold" grpId="0" nodeType="withEffect"><p:stCondLst><p:cond delay="${(N - k + 1) * 60000}"/></p:stCondLst><p:childTnLst>${hide(ids[k], 0)}</p:childTnLst></p:cTn></p:par>`; }
-  const start = auto ? '<p:cond delay="indefinite"/><p:cond evt="onBegin" delay="0"><p:tn val="2"/></p:cond>' : '<p:cond delay="indefinite"/>';
-  const bld = [barId, ...Object.values(ids)].map(i => `<p:bldP spid="${i}" grpId="0" animBg="1"/>`).join('');
-  const timing = `<p:timing><p:tnLst><p:par><p:cTn id="1" dur="indefinite" restart="never" nodeType="tmRoot"><p:childTnLst><p:seq concurrent="1" nextAc="seek"><p:cTn id="2" dur="indefinite" nodeType="mainSeq"><p:childTnLst><p:par><p:cTn id="3" fill="hold"><p:stCondLst>${start}</p:stCondLst><p:childTnLst><p:par><p:cTn id="4" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst>${eff}</p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn><p:prevCondLst><p:cond evt="onPrev" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:prevCondLst><p:nextCondLst><p:cond evt="onNext" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:nextCondLst></p:seq></p:childTnLst></p:cTn></p:par></p:tnLst><p:bldLst>${bld}</p:bldLst></p:timing>`;
-  return /<\/p:clrMapOvr>/.test(xml) ? xml.replace('</p:clrMapOvr>', '</p:clrMapOvr>' + timing) : xml.replace('</p:cSld>', '</p:cSld>' + timing);
-}
-async function exportPPTX() {
-  if (busy) return; busy = true; overlay('PowerPoint wird erstellt …');
-  try {
-    const S = presSlides(); if (!S.length) { overlay(''); toast('Es ist keine Folie ausgewählt.'); return; }
-    await loadScript(LIBS.pptx); if (!window.PptxGenJS) throw new Error('PptxGenJS fehlt'); const m = state.sheet.meta; const A = pageAcc(m);
-    const hex = (x, d) => (/^#[0-9a-f]{6}$/i.test(x || '') ? x.slice(1).toUpperCase() : d);
-    const ACC = hex(A.c, '1F4FA0'), TINT = hex(A.t, 'E9EEF8'), INK = '1C1F27', GREY = '5A606E', LIGHT = '8A909C', F = 'Calibri', FT = 'Georgia';
-    const pptx = new window.PptxGenJS(); pptx.layout = 'LAYOUT_WIDE';
-    pptx.title = plainText(state.sheet.abs ? stTitle(state.sheet) : m.title || 'Arbeitsblatt'); pptx.subject = plainText(m.topic || ''); pptx.company = m.school || ''; pptx.author = m.course || '';
-    // Maße wie die Folie im Browser (1600 × 900 Pixel = 13,33 × 7,5 Zoll)
-    const W = 13.333, X = 0.87, RM = 0.7, CW = W - X - RM, Y0 = 1.62; const bar = S.bar || []; const PS = phSize(m); const BOT = bar.length ? 7.12 - PS.ih - 0.25 : 6.9; const BH = BOT - Y0;
-    const multi = !!state.sheet.abs; const foot = multi ? stTitle(state.sheet) : [m.nr ? 'AB ' + m.nr : '', plainText(m.title || '')].filter(Boolean).join(' · ');
-    const footer = { text: { text: foot, options: { x: X, y: 7.12, w: 9, h: 0.26, fontFace: F, fontSize: 9, color: LIGHT, margin: 0, valign: 'middle' } } };
-    const num = { x: W - RM - 0.6, y: 7.12, w: 0.6, h: 0.26, fontFace: F, fontSize: 9, color: LIGHT, align: 'right' };
-    // Masterfolien im Design des Blatts: Titel, Abschnitt, Inhalt, Zwei Inhalte, Nur Titel, Leer. Titel und Text stehen in Platzhaltern,
-    // so passen neue Folien in PowerPoint (Start → Neue Folie) zum Rest; Schriften kommen aus dem Design (Theme).
-    pptx.theme = { headFontFace: F, bodyFontFace: F };
-    const bar0 = { rect: { x: 0, y: 0, w: 0.13, h: 7.5, fill: { color: ACC } } }, barT = { rect: { x: 0, y: 0, w: 0.33, h: 7.5, fill: { color: ACC } } };
-    const hdLine = { line: { x: X, y: 1.4, w: CW, h: 0, line: { color: TINT, width: 2.5 } } };
-    const PH = { title: { fontFace: F, fontSize: 29, bold: true, color: INK, valign: 'middle', margin: 0 }, body: { fontFace: F, fontSize: 24, color: INK, valign: 'top', margin: 0 } };
-    // Achtung: PptxGenJS verändert die Platzhalter-Objekte, daher für jede Masterfolie neu anlegen
-    const phT = () => ({ placeholder: { options: { name: 'title', type: 'title', align: 'left', x: X, y: 0.74, w: CW, h: 0.56, ...PH.title }, text: 'Titel hinzufügen' } });
-    const phB = (name, x, w) => ({ placeholder: { options: { name, type: 'body', align: 'left', x, y: Y0, w, h: BH, ...PH.body }, text: 'Text hinzufügen' } });
-    const half = (CW - 0.5) / 2;
-    pptx.defineSlideMaster({ title: 'AB Inhalt', background: { color: 'FFFFFF' }, objects: [bar0, hdLine, footer, phT(), phB('body', X, CW)], slideNumber: num });
-    pptx.defineSlideMaster({ title: 'AB Zwei Inhalte', background: { color: 'FFFFFF' }, objects: [bar0, hdLine, footer, phT(), phB('links', X, half), phB('rechts', X + half + 0.5, half)], slideNumber: num });
-    pptx.defineSlideMaster({ title: 'AB Nur Titel', background: { color: 'FFFFFF' }, objects: [bar0, hdLine, footer, phT()], slideNumber: num });
-    pptx.defineSlideMaster({ title: 'AB Leer', background: { color: 'FFFFFF' }, objects: [bar0, footer], slideNumber: num });
-    pptx.defineSlideMaster({ title: 'AB Titel', background: { color: TINT }, objects: [barT, footer, { placeholder: { options: { name: 'title', type: 'title', align: 'left', x: 1.0, y: 1.8, w: W - 1.0 - RM, h: 1.5, fontFace: F, fontSize: 44, bold: true, color: INK, valign: 'middle', margin: 0 }, text: 'Titel hinzufügen' } }, { placeholder: { options: { name: 'body', type: 'body', align: 'left', x: 1.0, y: 3.35, w: W - 1.0 - RM, h: 0.8, fontFace: F, fontSize: 24, color: GREY, valign: 'top', margin: 0 }, text: 'Untertitel hinzufügen' } }], slideNumber: num });
-    pptx.defineSlideMaster({ title: 'AB Abschnitt', background: { color: TINT }, objects: [barT, footer, { placeholder: { options: { name: 'title', type: 'title', align: 'left', x: 1.0, y: 3.1, w: W - 1.0 - RM, h: 1.2, fontFace: F, fontSize: 40, bold: true, color: INK, valign: 'top', margin: 0 }, text: 'Abschnitt' } }, { placeholder: { options: { name: 'body', type: 'body', align: 'left', x: 1.0, y: 4.3, w: W - 1.0 - RM, h: 0.7, fontFace: F, fontSize: 22, color: GREY, valign: 'top', margin: 0 }, text: 'Thema' } }], slideNumber: num });
-    const phPos = (sl, x, y, w, h) => { const o = sl._slideObjects[sl._slideObjects.length - 1]; if (o && o.options) o.options.objectName = `abwPos|${(+x).toFixed(3)}|${(+y).toFixed(3)}|${(+w).toFixed(3)}|${(+h).toFixed(3)}`; };
-    const hasHead = s => !(s.k === 'quote' || (s.k === 'step' && (s.fol === 'zitat' || (s.fol === 'bild' && !s.b.cap) || (layNeu(s.fol) && !tfStr(s.b.head).trim() && !itMin(s.b) && !SOZ[s.b.soz]))) || (s.k === 'image' && !s.b.caption));
-    // Phasenleiste: Phasen der Stunde, die aktuelle farbig
-    const barAdd = (sl, cur, light) => {
-      if (!bar.length) return; const n = bar.length, ov = 0.12, h = PS.ih, y = 7.12 - h; const w = (CW + (n - 1) * ov) / n;
-      // Schriftgröße wie eingestellt, aber so, dass die längste Bezeichnung in ein Feld passt
-      const lmax = Math.max(...bar.map(k => PHASEN[k].label.length)); let fs = n > 8 ? Math.round(PS.pt * 0.77) : PS.pt;
-      while (fs > 8 && lmax * fs * 0.55 / 72 > w - 0.42) fs--;
-      bar.forEach((k, i) => { const on = !!(cur && cur.includes(i)), c = PHASEN[k].c.slice(1).toUpperCase(); sl.addText(PHASEN[k].label, { shape: i ? 'chevron' : 'homePlate', x: X + i * (w - ov), y, w, h, fill: { color: on ? c : light ? 'FFFFFF' : 'EDEFF3' }, fontFace: F, fontSize: fs, bold: true, color: on ? 'FFFFFF' : '6B7280', align: 'center', valign: 'middle', margin: 0, fit: 'shrink' }); });
-    };
-    const pills = (sl, chips) => {
-      let x = W - RM;
-      [...chips].reverse().forEach(c => {
-        // Timer groß: 22 pt statt 13 pt, unten bündig mit den übrigen Pillen
-        const big = !!c.timer; const TS = TM_SIZES[tmSize()]; const ph = big ? TS.h : 0.38;
-        const pill = (t, o = {}) => ({ shape: 'roundRect', rectRadius: ph / 2, x, y: 1.24 - ph, w, h: ph, fill: { color: c.fill || TINT }, fontFace: F, fontSize: big ? TS.pt : 13, bold: true, color: c.color || ACC, align: 'center', valign: 'middle', margin: 0, ...o });
-        const w = big ? ('noch ' + c.timer + ' Min.').length * 0.0079 * TS.pt + 0.5 : c.t.length * 0.105 + 0.46; x -= w;
-        if (c.timer) {
-          // Stapel: unten „Zeit um“, darüber noch 1 … n Min.; jede Minute verschwindet die oberste Angabe (Animation, siehe pptxTiming)
-          sl.addText('Zeit um', pill('Zeit um', { fill: { color: 'B3261E' }, color: 'FFFFFF', objectName: 'abwTimerEnd' }));
-          for (let k = 1; k <= c.timer; k++) sl.addText(`noch ${k} Min.`, pill('', { objectName: 'abwTimerM' + k }));
-          sl.addShape('rect', { x: 0.13, y: 0, w: W - 0.13, h: 0.085, fill: { color: TINT }, line: { color: TINT, width: 0 } });
-          sl.addShape('rect', { x: 0.13, y: 0, w: W - 0.13, h: 0.085, fill: { color: ACC }, line: { color: ACC, width: 0 }, objectName: `abwTimerBar-${c.mode === 'auto' ? 'auto' : 'klick'}-${c.timer}` });
-        } else sl.addText(c.t, pill(c.t));
-        x -= 0.12;
-      });
-      return W - RM - x;
-    };
-    const head = (sl, kick, title, chips = []) => {
-      if (!title) { title = kick; kick = ''; }
-      const cw = chips.length ? pills(sl, chips) + 0.2 : 0;
-      if (kick) sl.addText(String(kick).toUpperCase(), { x: X, y: 0.42, w: CW - cw, h: 0.3, fontFace: F, fontSize: 13, bold: true, color: ACC, charSpacing: 1.5, valign: 'bottom', margin: 0 });
-      if (title) sl.addText(String(title), { placeholder: 'title', align: 'left', x: X, y: 0.74, w: CW - cw, h: 0.56, ...PH.title, fit: 'shrink' }); if (cw) phPos(sl, X, 0.74, CW - cw, 0.56);
-    };
-    const chipsOf = (it, ph, mn, mode) => [it && SOZ[it.soz] ? { t: SOZ[it.soz].label } : null, ...arbOf(it).map(k => ({ t: ARB[k].label })), ph && !bar.length ? { t: PHASEN[ph].label, fill: PHASEN[ph].c.slice(1).toUpperCase(), color: 'FFFFFF' } : null, mn ? { t: mn + ' Min.', ...(mode && mn <= 180 ? { timer: mn, mode } : {}) } : null].filter(Boolean);
-    // Arbeitsauftrag wie auf dem Arbeitsblatt (keine Aufteilung in Sätze), Operator und Anrede fett in der Akzentfarbe, Material- und Zeilenangaben hervorgehoben
-    const HL = { b: ACC, ref: ACC };
-    const stepPlain = it => prLinesRaw(it, m).map(x => plainText(x).length);
-    const needH = (paras, w, fs) => { const cpl = Math.max(6, w * 72 / (fs * 0.48)); const lines = paras.reduce((a, p) => a + Math.max(1, Math.ceil(p / cpl)), 0); return lines * fs * 1.27 / 72 + (paras.length - 1) * fs * 0.45 / 72 + 0.08; };
-    const fitFs = (paras, w, h, list) => list.find(fs => needH(paras, w, fs) <= h) || list[list.length - 1];
-    const stepRuns = (its, fs) => {
-      const out = [];
-      its.forEach((it, ii) => { const roh = prLinesRaw(it, m), st = prLinesOf(it, m); st.forEach((x, i) => {
-        const li = PR_SUB_B.test(roh[i]); if (li) x = prRefs(prSie(inlineHTML(prImp(roh[i].replace(PR_SUB_B, '')))));
-        const r = htmlRuns(x, {}, { ...HL, fs }); r.forEach((z, zi) => { if (li && !zi) z.options.bullet = { characterCode: '2013', indent: Math.round(fs * .9) }; z.options.paraSpaceAfter = Math.round(fs * 0.45); });
-        out.push(...r); if (i < st.length - 1 || ii < its.length - 1) out[out.length - 1].options.breakLine = true;
-      }); });
-      return out.length ? out : [{ text: ' ', options: {} }];
-    };
-    const notesOf = list => list.map(([g, it]) => { const eh = ehLines(it), tips = tipsOf(it), rl = rlpOf(it); const pre = g ? ` (${g})` : '';
-      return [eh.length ? `Erwartung${pre}:\n` + eh.map(x => '– ' + plainText(x)).join('\n') : '', tips.length ? `Gestufte Hilfen${pre}:\n` + tips.map((x, j) => `${j + 1}. ${plainText(x)}`).join('\n') : '', rl.length ? `Standards${pre}: ` + rl.map(id => { const x = rlpInfo(id); return x.own ? x.t : x.code; }).join(', ') : ''].filter(Boolean).join('\n\n'); }).filter(Boolean);
-    const imgIn = async (sl, data, path, bx, by, bw, bh) => { const [iw, ih] = await imgSize(data || path); const k = Math.min(bw / iw, bh / ih); const w = iw * k, h = ih * k; sl.addImage({ ...(data ? { data } : { path }), x: bx + (bw - w) / 2, y: by + (bh - h) / 2, w, h }); };
-    // Von Hand gewählte Schriftgröße (fpx, Folienpixel) begrenzt die Größen, die probiert werden; Ausrichtung wie auf der Folie
-    const groessen = (b, L) => { const p = b && +b.fpx ? Math.round(b.fpx * .6) : 0; return p ? [p, ...[32, 28, 26, 24, 22, 20, 18, 16, 14, 12].filter(x => x < p)] : L; }, AL = { l: 'left', c: 'center', r: 'right' }, al = (b, k) => (b.al && AL[b.al[k]] ? { align: AL[b.al[k]] } : {}), hoehe = b => (b.va === 'o' ? 'top' : 'middle');
-    for (const s of S) {
-      const big = s.k === 'title' || s.k === 'abhead'; const sl = pptx.addSlide({ masterName: s.k === 'abhead' ? 'AB Abschnitt' : big ? 'AB Titel' : hasHead(s) ? 'AB Nur Titel' : 'AB Leer' }); const TX = 1.0, TW2 = W - TX - RM;
-      if (s.k === 'abhead') {
-        sl.addText(s.lab, { shape: 'roundRect', rectRadius: 0.08, x: TX, y: 2.1, w: Math.max(1.6, s.lab.length * 0.2 + 0.6), h: 0.8, fontFace: F, fontSize: 28, bold: true, color: 'FFFFFF', fill: { color: ACC }, align: 'center', valign: 'middle', margin: 0 });
-        sl.addText(plainText(s.title || ''), { placeholder: 'title', align: 'left', x: TX, y: 3.1, w: TW2, h: 1.2, fontFace: F, fontSize: 40, bold: true, color: INK, valign: 'top', margin: 0, fit: 'shrink' });
-        sl.addText(s.topic ? plainText(deQuoteStr(s.topic)) : ' ', { placeholder: 'body', align: 'left', x: TX, y: 4.3, w: TW2, h: 0.7, fontFace: F, fontSize: 22, color: GREY, margin: 0 });
-      } else if (s.k === 'title' && multi) {
-        sl.addText(stTitle(state.sheet), { placeholder: 'title', align: 'left', x: TX, y: 1.7, w: TW2, h: 1.4, fontFace: F, fontSize: 44, bold: true, color: INK, valign: 'middle', margin: 0, fit: 'shrink' });
-        sl.addText(stABs().map((x, i, a) => ({ text: abLabel(x.meta, x.k) + ': ' + plainText(x.meta.title || ''), options: { breakLine: i < a.length - 1 } })), { placeholder: 'body', align: 'left', x: TX, y: 3.25, w: TW2, h: 1.8, fontFace: F, fontSize: 22, color: GREY, valign: 'top', margin: 0 });
-        const c = [m.course, m.school].filter(Boolean).join(' · '); if (c) sl.addText(c, { x: TX, y: 5.35, w: TW2, h: 0.5, fontFace: F, fontSize: 16, color: LIGHT, margin: 0 });
-      } else if (s.k === 'title') {
-        let x = TX; if (m.nr) { sl.addText([{ text: 'AB', options: { fontSize: 13, breakLine: true } }, { text: String(m.nr), options: { fontSize: 34, bold: true } }], { shape: 'roundRect', rectRadius: 0.1, x, y: 1.95, w: 1.2, h: 1.2, fontFace: F, color: 'FFFFFF', fill: { color: ACC }, align: 'center', valign: 'middle', margin: 0 }); x += 1.55; }
-        sl.addText(plainText(m.title || 'Arbeitsblatt'), { placeholder: 'title', align: 'left', x, y: 1.8, w: W - RM - x, h: 1.5, fontFace: F, fontSize: 44, bold: true, color: INK, valign: 'middle', margin: 0, fit: 'shrink' }); phPos(sl, x, 1.8, W - RM - x, 1.5);
-        sl.addText(m.topic ? plainText(deQuoteStr(m.topic)) : ' ', { placeholder: 'body', align: 'left', x, y: 3.35, w: W - RM - x, h: 0.8, fontFace: F, fontSize: 24, color: GREY, valign: 'top', margin: 0 }); phPos(sl, x, 3.35, W - RM - x, 0.8);
-        const c = [m.course, m.school].filter(Boolean).join(' · '); if (c) sl.addText(c, { x, y: 5.35, w: W - RM - x, h: 0.5, fontFace: F, fontSize: 16, color: LIGHT, margin: 0 });
-      } else if (s.k === 'mat') {
-        head(sl, s.tag, plainText(matTitle(s.b) || '') + (s.of > 1 ? `  (${s.part}/${s.of})` : ''));
-        const src = s.part === s.of && s.b.source; const bh = BH - (src ? 0.4 : 0);
-        const L = []; s.lines.forEach((l, i) => { if (i && (l.st || (l.h && !s.lines[i - 1].h))) L.push({ num: '', t: '' }); L.push(l); });
-        const n = L.length, maxC = Math.max(12, ...L.map(l => l.t.length));
-        const fs = Math.max(11, Math.min(26, Math.floor(Math.min((bh - 0.2) * 72 / (n * 1.42), (CW - 0.95) * 72 / (maxC * 0.57)))));
-        const ls = Math.round(fs * 1.42), h = Math.min(bh, n * ls / 72 + 0.15);
-        const opt = { y: Y0 + 0.05, h, valign: 'top', margin: 0, lineSpacing: ls, paraSpaceBefore: 0, paraSpaceAfter: 0 };
-        sl.addText(L.map((l, i) => ({ text: l.num || ' ', options: { breakLine: i < n - 1 } })), { ...opt, x: X, w: 0.62, fontFace: F, fontSize: Math.max(9, Math.round(fs * .72)), color: '9AA0AA', align: 'right' });
-        sl.addText(L.map((l, i) => ({ text: l.t || ' ', options: { breakLine: i < n - 1, ...(l.h ? { bold: true } : {}) } })), { ...opt, x: X + 0.85, w: CW - 0.85, fontFace: FT, fontSize: fs, color: INK, wrap: false });
-        if (src) sl.addText(plainText(s.b.source), { x: X + 0.85, y: BOT - 0.3, w: CW - 0.85, h: 0.3, fontFace: F, fontSize: 11, color: LIGHT, margin: 0 });
-      } else if (s.k === 'tasks') {
-        const multi = s.items.length > 1; const mn = tsMin(s); const sz = tsSoz(s); const BW = multi ? 0.62 : 0, gapR = 0.22, gapS = 0.32, gapC = 0.5, rg = 0.3, HH = 0.68;
-        head(sl, tsKick(s, m), tsHead(s), chipsOf({ soz: sz, arb: tsArb(s) }, s.ph, mn, tsTimer(s)));
-        const metaFs = fs => Math.max(11, Math.round(fs * 0.62));
-        const itemH = (x, w, fs, col) => { const pl = stepPlain(x.it); return needH(pl, w - BW - (pl.length > 1 ? 0.45 : 0), fs) + (tsMeta(x, s, m, col) ? metaFs(fs) * 1.35 / 72 + 0.06 : 0); };
-        const listH = (L, w, fs, col) => L.reduce((a, x) => a + itemH(x, w, fs, col), 0) + Math.max(0, L.length - 1) * gapR;
-        const grid = g => { const n = g.cols.length, nc = n <= 3 ? n : n === 4 ? 2 : 3; return { nc, nr: Math.ceil(n / nc), cw: (CW - (nc - 1) * gapC) / nc }; };
-        const segH = (g, fs) => { if (g.t === 'rows') return listH(g.items, CW, fs); const G = grid(g); let h = 0; for (let r = 0; r < G.nr; r++) h += HH + Math.max(...g.cols.slice(r * G.nc, r * G.nc + G.nc).map(c => listH(c.items, G.cw, fs, c))); return h + (G.nr - 1) * rg; };
-        const total = fs => s.segs.reduce((a, g) => a + segH(g, fs), 0) + (s.segs.length - 1) * gapS;
-        const fs = groessen(ppAnyBlock(s.bid), [36, 32, 30, 28, 26, 24, 22, 20, 18, 16, 14]).find(f => total(f) <= BH - 0.1) || 14;
-        const put = (x, ix, iy, w, col) => {
-          const meta = tsMeta(x, s, m, col); const h = itemH(x, w, fs, col);
-          if (multi) sl.addText(itPh(x.it) === 'ha' ? 'HA' : x.no ? String(x.no) + (x.wx || '') : '•', { shape: 'roundRect', rectRadius: 0.06, x: ix, y: iy + fs * 0.08 / 72, w: 0.4, h: 0.4, fill: { color: ACC }, fontFace: F, fontSize: itPh(x.it) === 'ha' ? 11 : 15, bold: true, color: 'FFFFFF', align: 'center', valign: 'middle', margin: 0 });
-          const runs = stepRuns([x.it], fs); if (meta) { runs[runs.length - 1].options.breakLine = true; runs.push({ text: meta, options: { fontSize: metaFs(fs), color: '6B7280', bold: true, paraSpaceBefore: 2 } }); }
-          sl.addText(runs, { x: ix + BW, y: iy, w: w - BW, h, fontFace: F, fontSize: fs, color: INK, valign: 'top', margin: 0, lineSpacingMultiple: 1.1 });
-          return h;
-        };
-        let y = Y0 + Math.max(0.05, (BH - total(fs)) / 2);
-        s.segs.forEach((g, gi) => {
-          if (gi) y += gapS;
-          if (g.t === 'rows') { g.items.forEach((x, i) => { if (i) y += gapR; y += put(x, X, y, CW); }); return; }
-          const G = grid(g);
-          for (let r = 0; r < G.nr; r++) {
-            const row = g.cols.slice(r * G.nc, r * G.nc + G.nc); const rh = HH + Math.max(...row.map(c => listH(c.items, G.cw, fs, c)));
-            row.forEach((c, i) => {
-              const cx = X + i * (G.cw + gapC);
-              if (i) sl.addShape('line', { x: cx - gapC / 2, y, w: 0, h: rh, line: { color: 'C9CED8', width: 2 } });
-              sl.addText([{ text: c.name, options: { bold: true, color: ACC } }, ...(c.sub ? [{ text: '  –  ' + c.sub, options: { color: GREY } }] : [])], { x: cx, y, w: G.cw, h: 0.44, fontFace: F, fontSize: Math.min(20, Math.max(14, fs - 4)), valign: 'bottom', margin: 0, fit: 'shrink' });
-              sl.addShape('line', { x: cx, y: y + 0.52, w: G.cw, h: 0, line: { color: TINT, width: 2.5 } });
-              let iy = y + HH; c.items.forEach((x, j) => { if (j) iy += gapR; iy += put(x, cx, iy, G.cw, c); });
-            });
-            y += rh + (r < G.nr - 1 ? rg : 0);
-          }
-        });
-        const nt = notesOf(s.items.map(x => [tsLab(x, s, m), x.it])); const phs = s.phs || []; if (phs.length || mn) nt.push([phs.length ? 'Phase: ' + phs.map(k => PHASEN[k].label).join(', ') : '', mn ? 'Zeit: ' + mn + ' Min.' + (tsCols(s) ? ' (Gruppen parallel)' : '') : ''].filter(Boolean).join(' · '));
-        if (nt.length) sl.addNotes(nt.join('\n\n'));
-      } else if (s.k === 'step') {
-        const b = s.b, ph = itPh(b), mn = itMin(b); const yv = s.fol === 'video' ? ytInfo(b) : null; const link = yv ? yv.watch : tfStr(b.link).trim(); const qrW = link ? 3.0 : 0; const nbS = b.fimg && b.fimg.src && (s.fol === 'text' || s.fol === 'frage') ? b.fimg.src : '', nbW = nbS ? (CW - (qrW ? qrW + 0.4 : 0)) * 0.44 : 0; const tw = CW - (qrW ? qrW + 0.4 : 0) - (nbW ? nbW + 0.4 : 0);
-        if (nbS) await imgIn(sl, /^data:/.test(nbS) ? nbS : null, /^data:/.test(nbS) ? null : nbS, X + tw + 0.4, Y0, nbW, BH);
-        const addQR = (y0, h0) => { if (!link) return; const sz = Math.min(2.7, h0 - 0.6); const qy = y0 + (h0 - sz - 0.45) / 2; sl.addImage({ data: QR.dataURL(link, 8), x: X + CW - qrW + (qrW - sz) / 2, y: qy, w: sz, h: sz }); sl.addText([{ text: linkShort(link), options: { hyperlink: { url: link } } }], { x: X + CW - qrW, y: qy + sz + 0.08, w: qrW, h: 0.32, fontFace: F, fontSize: 11, color: ACC, align: 'center', margin: 0, fit: 'shrink' }); };
-        const head1 = tfStr(b.head).trim() ? plainText(b.head) : stepHeadDef(b);
-        if (s.fol === 'video' && yv) {
-          head(sl, '', b.cap ? plainText(b.cap) : 'Video', chipsOf(b, ph, mn, b.timer));
-          sl.addText([{ text: yv.kind === 'ard' ? '▶  Video in der ARD Mediathek öffnen' : '▶  Video auf YouTube öffnen', options: { hyperlink: { url: link }, bold: true, color: ACC } }, { text: (yv.st || yv.en ? `Ausschnitt ${yv.st ? ytFmt(yv.st) : '0:00'}${yv.en ? '–' + ytFmt(yv.en) : ''}` : ''), options: { breakLine: false, color: GREY, fontSize: 18 } }], { x: X, y: Y0 + 0.4, w: tw, h: 1.4, fontFace: F, fontSize: 28, valign: 'middle', margin: 0 });
-          { const A = b.audt ? [[tfStr(b.audA).trim() || 'Fensterseite', b.text], [tfStr(b.audB).trim() || 'Wandseite', b.text2]] : [['', b.text]]; const runs = []; A.filter(([, t]) => tfStr(t).trim()).forEach(([n, t], i) => { if (i) runs.push({ text: '', options: { breakLine: true } }); if (n) runs.push({ text: n + ': ', options: { bold: true, color: ACC } }); runs.push({ text: plainText(t), options: { breakLine: true } }); });
-            if (runs.length) sl.addText(runs, { x: X, y: Y0 + 2.0, w: tw, h: BOT - Y0 - 2.1, fontFace: F, fontSize: 20, valign: 'top', margin: 0, color: '1C1F27' }); }
-          addQR(Y0, BOT - Y0);
-        } else if (s.fol === 'quiz') {
-          const x = s.qz; const open = x.t === 'open'; const O = x.o.map((o, j) => [plainText(o).trim(), j]).filter(([o]) => o);
-          const draw = (z, sol) => { head(z, `Frage ${s.qi + 1} von ${s.qn}${sol ? ' · Lösung' : ''}`, head1, s.qi || sol ? [] : chipsOf(b, ph, mn, b.timer));
-            const q = plainText(x.q).trim(); const fq = q.length < 70 ? 34 : q.length < 140 ? 28 : 24; const hq = Math.min(2.2, needH([q.length], tw, fq) + 0.25);
-            z.addText(q, { x: X, y: Y0 + 0.05, w: tw, h: hq, fontFace: F, fontSize: fq, bold: true, color: INK, valign: 'top', margin: 0 });
-            const y0 = Y0 + hq + 0.3, hh = BOT - y0;
-            if (open) { if (sol && tfStr(x.a).trim()) { z.addText(plainText(x.a).trim(), { x: X, y: y0, w: tw, h: Math.min(hh, 2.6), fontFace: F, fontSize: 26, color: INK, fill: { color: TINT }, valign: 'middle', margin: 16, fit: 'shrink' }); z.addShape('rect', { x: X, y: y0, w: 0.12, h: Math.min(hh, 2.6), fill: { color: ACC } }); } return; }
-            const two = O.length > 2; const cols = two ? 2 : 1, rows = Math.ceil(O.length / cols); const gw = 0.35, gh = 0.25; const cw = (tw - gw * (cols - 1)) / cols, ch = Math.min(1.5, (hh - gh * (rows - 1)) / rows);
-            O.forEach(([o, j], k) => { const cx = X + (k % cols) * (cw + gw), cy = y0 + Math.floor(k / cols) * (ch + gh); const good = sol && j === x.ok, dim = sol && j !== x.ok;
-              z.addShape('roundRect', { x: cx, y: cy, w: cw, h: ch, rectRadius: 0.12, fill: { color: good ? 'E3F4EA' : 'FFFFFF' }, line: { color: good ? '2E7D4F' : 'D4D9E3', width: good ? 2.5 : 1.25 } });
-              z.addText(QZ_L[j], { x: cx + 0.2, y: cy + (ch - 0.62) / 2, w: 0.62, h: 0.62, fontFace: F, fontSize: 22, bold: true, color: 'FFFFFF', align: 'center', valign: 'middle', margin: 0, fill: { color: good ? '2E7D4F' : dim ? 'B7BCC6' : ACC } });
-              z.addText(o + (good ? '  ✓' : ''), { x: cx + 1.0, y: cy, w: cw - 1.2, h: ch, fontFace: F, fontSize: 22, color: dim ? '9AA0AA' : INK, bold: good, valign: 'middle', margin: 0, fit: 'shrink' }); }); };
-          draw(sl, false);
-          const sol = qzSol(x); if (sol) { const s2 = pptx.addSlide({ masterName: 'AB Nur Titel' }); draw(s2, true); s2.addNotes('Lösung: ' + sol); barAdd(s2, s.bi, false); }
-          addQR(Y0, BH);
-        } else if (layNeu(s.fol)) {
-          await layPptx(sl, s, { head, chips: chipsOf(b, ph, mn, b.timer), stepRuns, stepPlain, needH, fitFs, imgIn, groessen, al, hoehe, X, Y0, BH, BOT, tw, F, INK, ACC, TINT, GREY, hatKopf: hasHead(s) }); addQR(Y0, BH);
-        } else if (s.fol === 'titel') {
-          const ht = plainText(b.head || '').trim() || stepHeadDef(b); const tx = plainText(b.text || '').trim();
-          sl.addText(htmlRuns(inlineHTML(tfStr(b.head).trim() ? b.head : ht), {}, { fs: 60 }), { x: X, y: tx ? 1.6 : 2.0, w: tw, h: 1.8, fontFace: F, fontSize: 60, bold: true, color: ACC, align: 'center', ...al(b, 'head'), valign: 'middle', margin: 0, fit: 'shrink' });
-          if (tx) sl.addText(htmlRuns(inlineHTML(b.text), {}, { fs: 24 }), { x: X + 0.4, y: 3.5, w: tw - 0.8, h: 1.2, fontFace: F, fontSize: 24, color: INK, align: 'center', ...al(b, 'text'), valign: 'top', margin: 0, fit: 'shrink' });
-        } else if (s.fol === 'zitat') {
-          sl.addText(htmlRuns(parasHTML(b.quote || ''), { italic: true }, { fs: b.fpx ? Math.round(b.fpx * .6) : 32 }), { x: X + 0.4, y: 1.1, w: tw - 0.8, h: BOT - 1.1 - 0.9, fontFace: FT, fontSize: b.fpx ? Math.round(b.fpx * .6) : 32, color: INK, valign: 'middle', align: 'center', ...al(b, 'quote'), margin: 0, fit: 'shrink' });
-          if (b.author) sl.addText(plainText(b.author), { x: X + 0.4, y: BOT - 0.75, w: tw - 0.8, h: 0.5, fontFace: F, fontSize: 20, color: GREY, align: 'right', margin: 0 });
-          addQR(1.1, BOT - 1.1);
-        } else if (s.fol === 'bild') {
-          const y = b.cap ? Y0 : 0.5; if (b.cap) head(sl, '', plainText(b.cap), chipsOf(b, ph, mn, b.timer));
-          await imgIn(sl, /^data:/.test(b.src) ? b.src : null, /^data:/.test(b.src) ? null : b.src, X, y, tw, BOT - y); addQR(y, BOT - y);
-        } else if (s.fol === 'frage') {
-          head(sl, '', head1, chipsOf(b, ph, mn, b.timer)); const q = plainText(m.frage || '').trim(); const qt = q || 'Stundenfrage noch nicht eingetragen';
-          const fs = qt.length < 60 ? 36 : qt.length < 120 ? 30 : 26; const hq = Math.min(3.2, needH([qt.length], tw - 0.7, fs) + 0.45); const y1 = tfStr(b.text).trim() ? Y0 + 0.15 : Y0 + Math.max(0.15, (BH - hq) / 2);
-          sl.addText(qt, { x: X, y: y1, w: tw, h: hq, fontFace: F, fontSize: fs, bold: true, color: q ? INK : LIGHT, fill: { color: TINT }, valign: 'middle', margin: 18 });
-          sl.addShape('rect', { x: X, y: y1, w: 0.12, h: hq, fill: { color: ACC } });
-          if (tfStr(b.text).trim()) { const y2 = y1 + hq + 0.35; const pl = stepPlain(b); const fs2 = fitFs(pl, tw - 0.5, BOT - y2, [26, 24, 22, 20, 18]); sl.addText(stepRuns([b], fs2), { x: X, y: y2, w: tw, h: BOT - y2, fontFace: F, fontSize: fs2, color: INK, valign: 'top', margin: 0, lineSpacingMultiple: 1.1 }); }
-          addQR(Y0, BH);
-        } else {
-          head(sl, '', head1, chipsOf(b, ph, mn, b.timer)); const xq = b.exit ? stepQs(b) : []; const pl = stepPlain(b).concat(xq.map(q => q.length * 0.8)); const fs = fitFs(pl, tw - (pl.length > 1 ? 0.5 : 0), BH - 0.25, groessen(b, [36, 32, 30, 28, 26, 24, 22, 20, 18]));
-          const runs = stepRuns([b], fs); if (xq.length) { runs[runs.length - 1].options.breakLine = true; xq.forEach((q, i) => runs.push({ text: plainText(q), options: { bullet: { type: 'number', indent: Math.round(fs * 1.1) }, fontSize: Math.round(fs * 0.8), color: GREY, paraSpaceBefore: i ? 0 : Math.round(fs * 0.5), paraSpaceAfter: Math.round(fs * 0.25), ...(i < xq.length - 1 ? { breakLine: true } : {}) } })); }
-          sl.addText(runs, { x: X, y: Y0 + 0.05, w: tw, h: BH - 0.15, fontFace: F, fontSize: fs, color: INK, valign: hoehe(b), margin: 0, lineSpacingMultiple: 1.12, ...al(b, 'text') }); addQR(Y0, BH);
-        }
-        const nt = s.fol === 'quiz' && s.qi ? [] : notesOf([['', b]]); if (s.fol === 'quiz' && qzSol(s.qz)) nt.push('Lösung: ' + qzSol(s.qz)); if (tfStr(b.note).trim() && !(s.fol === 'quiz' && s.qi)) nt.unshift('Was ich tue: ' + plainText(b.note)); if (ph || mn) nt.push([ph ? 'Phase: ' + PHASEN[ph].label : '', mn ? 'Zeit: ' + mn + ' Min.' : ''].filter(Boolean).join(' · '));
-        if (nt.length) sl.addNotes(nt.join('\n\n'));
-      } else if (s.k === 'tafel') {
-        const b = s.b; const cl = tfTpl(b) === 'cluster' && !tfStr(b.center).trim(); head(sl, 'Tafelbild', cl ? '' : plainText(tfStrip(b.title || '')));
-        if (tfRaster(b)) {
-          const rows = b.rows.filter(r => r.some(x => tfStr(x).trim())); const fs = rows.length <= 4 ? 22 : rows.length <= 7 ? 18 : 15;
-          sl.addTable([b.cols.map(c => ({ text: tfStrip(c), options: { bold: true, color: ACC, fill: { color: TINT }, align: 'center' } })), ...rows.map(r => b.cols.map((_, i) => ({ text: tfStrip(r[i] || '') })))], { x: X, y: Y0 + 0.1, w: CW, fontFace: F, fontSize: fs, color: INK, border: { type: 'solid', pt: 1, color: ACC }, valign: 'middle', margin: 0.08, autoPage: false });
-        } else { const im = await tfImage(b); await imgIn(sl, im.data, null, X, Y0, CW, BH); }
-        if ((b.onSheet || 'luecke') === 'luecke') sl.addNotes('Auf dem Arbeitsblatt steht dieses Tafelbild als Lückentafelbild.');
-      } else if (s.k === 'info') {
-        head(sl, s.b.kind || 'Info', plainText(s.b.title || ''));
-        const ilen = plainText(s.b.text || '').length, ipar = String(s.b.text || '').split(/\n\s*\n/).length;
-        sl.addText(htmlRuns(parasHTML(s.b.text || ''), {}, { b: ACC }), { x: X, y: Y0 + 0.1, w: CW, h: Math.min(BH - 0.3, 0.55 + Math.ceil(ilen / 78) * 0.46 + ipar * 0.18), fontFace: F, fontSize: 24, color: INK, fill: { color: TINT }, valign: 'top', margin: 14, paraSpaceAfter: 8 });
-        sl.addShape('rect', { x: X, y: Y0 + 0.1, w: 0.1, h: Math.min(BH - 0.3, 0.55 + Math.ceil(ilen / 78) * 0.46 + ipar * 0.18), fill: { color: ACC } });
-      } else if (s.k === 'quote') {
-        sl.addText(htmlRuns(parasHTML(s.b.text || ''), { italic: true }), { x: X + 0.6, y: 1.1, w: CW - 1.2, h: BOT - 1.1 - 0.9, fontFace: FT, fontSize: 32, color: INK, valign: 'middle', align: 'center', margin: 0, fit: 'shrink' });
-        if (s.b.author) sl.addText(plainText(s.b.author), { x: X + 0.6, y: BOT - 0.75, w: CW - 1.2, h: 0.5, fontFace: F, fontSize: 20, color: GREY, align: 'right', margin: 0 });
-      } else if (s.k === 'image') {
-        const y = s.b.caption ? Y0 : 0.5; if (s.b.caption) head(sl, '', plainText(s.b.caption));
-        const src = bubOn(s.b) ? await bubCompositeURL(s.b) : s.b.src; await imgIn(sl, /^data:/.test(src) ? src : null, /^data:/.test(src) ? null : src, X, y, CW, BOT - y - (s.b.source ? 0.4 : 0));
-        if (s.b.source) sl.addText(plainText(s.b.source), { x: X, y: BOT - 0.3, w: CW, h: 0.3, fontFace: F, fontSize: 11, color: LIGHT, margin: 0 });
-      } else if (s.k === 'table') {
-        const b = s.b; head(sl, 'Tabelle', plainText(b.title || ''));
-        const hasH = b.cols.some(c => String(c).trim()); const R = (b.rows || []).length; const fs = R <= 5 ? 18 : R <= 9 ? 15 : 12;
-        const data = [...(hasH ? [b.cols.map(c => ({ text: plainText(prCk(c)), options: { bold: true, color: ACC, fill: { color: TINT } } }))] : []), ...(b.rows || []).map(r => b.cols.map((_, i) => ({ text: plainText(prCk(r[i])) })))];
-        sl.addTable(data, { x: X, y: Y0 + 0.1, w: CW, fontFace: F, fontSize: fs, color: INK, border: { type: 'solid', pt: 1, color: 'B7BCC6' }, valign: 'middle', margin: 0.08, rowH: Math.min(0.9, (BH - 0.3) / Math.max(1, data.length)), autoPage: false });
-      } else if (s.k === 'phr') {
-        head(sl, '', plainText(s.b.title || 'Formulierungshilfen'));
-        const gs = phrGroups(s.b); const cols = gs.length > 1 ? 2 : 1; const w = (CW - (cols - 1) * 0.4) / cols; const per = Math.ceil(gs.length / cols);
-        for (let c = 0; c < cols; c++) { const part = gs.slice(c * per, c * per + per); const runs = []; part.forEach(g => { if (g.head) runs.push({ text: plainText(g.head), options: { bold: true, color: ACC, breakLine: true } }); g.lines.forEach(l => runs.push({ text: plainText(l), options: { bullet: true, breakLine: true } })); }); if (runs.length) { delete runs[runs.length - 1].options.breakLine; sl.addText(runs, { x: X + c * (w + 0.4), y: Y0 + 0.1, w, h: BH - 0.2, fontFace: F, fontSize: 18, color: INK, valign: 'top', margin: 0, paraSpaceAfter: 4, fit: 'shrink' }); } }
-      } else if (s.k === 'match') {
-        const M = s.M; head(sl, s.b.sort ? 'Sortieren' : 'Zuordnen', plainText(s.b.title || ''));
-        const list = (arr, lab, key) => arr.map((x, i) => [{ text: lab(i) + '   ', options: { bold: true, color: ACC } }, { text: plainText(x[key]), options: { breakLine: i < arr.length - 1 } }]).flat();
-        const fs = Math.max(14, Math.min(24, Math.floor((BH - 0.3) * 72 / (Math.max(M.left.length, M.right.length, 1) * 1.6))));
-        if (M.left.length) sl.addText(list(M.left, i => String(i + 1), 'a'), { x: X, y: Y0 + 0.1, w: CW / 2 - 0.3, h: BH - 0.2, fontFace: F, fontSize: fs, color: INK, valign: 'top', margin: 0, paraSpaceAfter: 8 });
-        if (M.right.length) sl.addText(list(M.right, i => String.fromCharCode(65 + i), 'b'), { x: X + CW / 2 + 0.3, y: Y0 + 0.1, w: CW / 2 - 0.3, h: BH - 0.2, fontFace: F, fontSize: fs, color: INK, valign: 'top', margin: 0, paraSpaceAfter: 8 });
-      } else if (s.k === 'qr') {
-        head(sl, '', 'Digitale Fassung');
-        sl.addImage({ data: QR.dataURL(s.link, 10), x: (W - 3.5) / 2, y: 1.65, w: 3.5, h: 3.5 });
-        sl.addText([{ text: s.link, options: { hyperlink: { url: s.link } } }], { x: X, y: 5.3, w: CW, h: 0.45, fontFace: F, fontSize: 16, color: ACC, align: 'center', margin: 0 });
-      }
-      barAdd(sl, s.bi, big);
-    }
-    // PptxGenJS schreibt bei Absätzen mit mehreren Läufen weitere <a:pPr> hinter die Läufe; PowerPoint verlangt sie nur am Absatzanfang
-    let blob = await pptx.write({ outputType: 'blob' });
-    try {
-      await loadScript(LIBS.zip); const z = await window.JSZip.loadAsync(blob); let fixed = 0;
-      for (const n of Object.keys(z.files).filter(f => /^ppt\/slides\/slide\d+\.xml$/.test(f))) { const x = await z.file(n).async('string'); const y = pptxPos(pptxTiming(x.replace(/(<\/a:r>)<a:pPr\b[^>]*?(?:\/>|>[\s\S]*?<\/a:pPr>)/g, '$1'))); if (y !== x) { z.file(n, y); fixed++; } }
-      if (fixed) blob = await z.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', compression: 'DEFLATE' });
-    } catch (err) { console.warn('PowerPoint-Nachbearbeitung übersprungen', err); }
-    overlay(''); await deliver((state.sheet.abs ? 'Stunde_' + slug(stTitle(state.sheet)) : fileBase()) + '_Praesentation.pptx', blob);
-  } catch (err) {
-    console.error(err); overlay('');
-    toast('Die PowerPoint-Datei ließ sich nicht erstellen. Dafür braucht es eine Internetverbindung; „Präsentieren“ geht auch ohne.');
-  } finally { busy = false; overlay(''); }
-}
 // Piktogramm als SVG (32 × 24); c = Farbe, bg = Papierfarbe für die Trennkante
 function sozSVG(kind, c, bg) {
   const P = (x, hy, r, by, w, h, halo) => `<circle cx="${x}" cy="${hy}" r="${r}"${halo}/><path d="M${x - w} ${by} a${w} ${h} 0 0 1 ${2 * w} 0 z"${halo}/>`;
@@ -11447,6 +11138,308 @@ function proUI(X) {
       return false;
     },
     destroy: () => { clearTimeout(rT); clearTimeout(zT); document.removeEventListener('fullscreenchange', vb); } };
+}
+/* ===================== Folien ausgeben: PowerPoint und PDF =====================
+   Beide Wege gehen von denselben fertig gesetzten Folien aus (fxSeiten: 1600 × 900 Pixel, unsichtbar neben der App).
+   PowerPoint: Jeder Text, Kasten, jedes Bild und jede Tabelle wird dort als eigenes, bearbeitbares Objekt an dieselbe Stelle gesetzt.
+   So sieht jede Folienart aus wie im LehrWerk, auch solche, die es noch gar nicht gibt. PDF: Bild der Folie mit durchsuchbarem Text und Links. */
+const FX = { F: 'Arial', S: 'Georgia', M: 'Courier New', k: 13.333 / 1600, pt: .6, W: 13.333, H: 7.5 };
+const fxR = (v, n = 3) => +(+v).toFixed(n);
+// Farbe → { h: 'RRGGBB', a }; deckt halbe Deckkraft (a0) gegen Weiß ab, damit nichts durchscheint
+function fxFarbe(c, a0 = 1) { c = String(c || '').replace(/color\(srgb ([\d.e-]+) ([\d.e-]+) ([\d.e-]+)/g, (m0, r, g, b) => `rgba(${[r, g, b].map(v => Math.round(Math.max(0, Math.min(1, +v)) * 255)).join(' ')}`); const m = c.match(/rgba?\(\s*([\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)(?:[ ,/]+([\d.%]+))?/); if (!m) return { h: '1C1F27', a: 0 }; let a = m[4] == null ? 1 : /%/.test(m[4]) ? parseFloat(m[4]) / 100 : +m[4]; a *= a0; const x = a >= .02 ? a : 0, z = v => Math.round(+v * x + 255 * (1 - x)).toString(16).padStart(2, '0'); return { h: (z(m[1]) + z(m[2]) + z(m[3])).toUpperCase(), a: x }; }
+const fxFam = cs => { const f = cs.fontFamily.split(',')[0].replace(/["']/g, '').trim().toLowerCase(); return /mono|courier/.test(f) ? FX.M : /literata|georgia|times|serif|garamond|bitter|lora/.test(f) && !/sans/.test(f) ? FX.S : FX.F; };
+// Wie viel breiter läuft die Schrift in PowerPoint? Dann wird sie entsprechend kleiner, damit keine Zeile umbricht
+const FX_Q = new Map(), FX_BR = { Arial: [43.6, 46.4], Georgia: [42.8, 47.6], 'Courier New': [57, 57] }; // Breite der Musterzeile in Geviert, falls die Schrift hier fehlt
+function fxDa(g, st, fam) { return ['monospace', 'serif'].every(f => { g.font = st + f; const a = g.measureText('mmmWWWiiilll1').width; g.font = st + `"${fam}", ${f}`; return Math.abs(g.measureText('mmmWWWiiilll1').width - a) > .5; }); }
+function fxEng(cs, fam) { const key = [cs.fontFamily, cs.fontWeight, cs.fontStyle, fam].join('|'); if (!FX_Q.has(key)) { const g = document.createElement('canvas').getContext('2d'), t = 'Beschreiben Sie, wie die Nachbarn auf die Schließung reagieren. Zeile 12–18, „Nähe“ und Distanz', st = `${cs.fontStyle} ${cs.fontWeight} 50px `; g.font = st + cs.fontFamily; const a = g.measureText(t).width; const da = fxDa(g, st, fam); g.font = st + `"${fam}"`; const b = da ? g.measureText(t).width : FX_BR[fam][+cs.fontWeight >= 600 ? 1 : 0] * 50; FX_Q.set(key, Math.max(.84, Math.min(1, a / b))); } return FX_Q.get(key); }
+/* ---------- Folien setzen ---------- */
+async function fxSeiten({ loes = true, nur = null } = {}) {
+  const S = presSlides(true), bar = S.bar || [], P = state.sheet, m = P.meta, foot = P.abs ? stTitle(P) : [m.nr ? 'AB ' + m.nr : '', plainText(m.title || '')].filter(Boolean).join(' · '), host = document.createElement('div'), L = []; host.className = 'fx-host'; setAccent(host, m); document.body.append(host);
+  S.forEach(s => {
+    if (nur && !nur.has(ppKey(s))) return; const quiz = s.k === 'step' && s.fol === 'quiz';
+    (quiz && loes && qzSol(s.qz) ? [0, 1] : [0]).forEach(sol => {
+      const w = document.createElement('div'); w.className = 'fx-w'; w.innerHTML = `<div class="pr-slide pr-k-${s.k}${bar.length ? ' has-bar' : ''}"><div class="pr-accent"></div>${presSlideHTML(s, bar)}${presBarHTML(bar, s.bi)}<div class="pr-foot"><span>${esc(foot)}${s.ab && s.k !== 'abhead' ? ' · ' + esc(s.ab) : ''}</span><span>${L.length + 1}</span></div></div>`;
+      const sl = w.firstChild; if (s.acc) { sl.style.setProperty('--acc', s.acc.c); sl.style.setProperty('--acc-tint', s.acc.t); } if (quiz && !sol) sl.querySelectorAll('[data-st]').forEach(e => e.classList.add('tf-hid')); if (sol) { const k = sl.querySelector('.pr-kick'); if (k) k.append(' · Lösung'); }
+      host.append(w); L.push({ s, sol: !!sol, el: sl });
+    });
+  });
+  try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch {} await Promise.race([Promise.all([...host.querySelectorAll('img')].map(i => (i.decode ? i.decode().catch(() => {}) : 0))), wait(6000)]);
+  L.forEach(x => { try { prFit(x.el, x.s); tfDraw(x.el); phbFit(x.el); bubScan(x.el); } catch (err) { console.warn(err); } }); return { host, L, bar, foot };
+}
+/* ---------- Text eines Elements als Absätze ---------- */
+const FX_INL = new Set(['B', 'STRONG', 'I', 'EM', 'U', 'SPAN', 'MARK', 'BR', 'SUP', 'SUB', 'FONT', 'SMALL', 'A', 'INS', 'WBR']);
+const fxCS = e => getComputedStyle(e), fxWeg = cs => cs.display === 'none' || cs.visibility === 'hidden';
+const fxRand = cs => ['Top', 'Right', 'Bottom', 'Left'].map(s => { const w = parseFloat(cs['border' + s + 'Width']) || 0, c = fxFarbe(cs['border' + s + 'Color']); return w >= .5 && !/none|hidden/.test(cs['border' + s + 'Style']) && c.a ? { w, c: c.h, da: cs['border' + s + 'Style'] === 'dashed' } : null; });
+const fxGrund = cs => { const c = fxFarbe(cs.backgroundColor); return c.a ? c : /gradient/.test(cs.backgroundImage) ? (x => (x && x.a ? x : null))(fxFarbe((cs.backgroundImage.match(/rgba?\([^)]*\)/g) || []).pop())) : null; };
+const fxKasten = e => { const cs = fxCS(e); return !!fxGrund(cs) || fxRand(cs).some(Boolean); };
+const fxInline = e => FX_INL.has(e.tagName) && (/^inline$/.test(fxCS(e).display) || e.tagName === 'BR' || e.classList.contains('gap'));
+// Nur Text darin (Absätze, Listen, Auszeichnungen)? Dann wird daraus ein einziges Textfeld
+function fxNurText(e) {
+  if (!e.textContent.trim() || e.querySelector('img,svg,table,canvas')) return false; const cs = fxCS(e), reihe = /flex|grid/.test(cs.display); if (reihe && !/column/.test(cs.flexDirection)) { const K = [...e.children].map(c => c.getBoundingClientRect()).filter(r => r.width), px = parseFloat(cs.fontSize); if (K.some((r, i) => i && r.left - K[i - 1].right > 2.6 * px)) return false; }
+  const ok = (n, tief) => [...n.children].every(c => { const s = fxCS(c); if (fxWeg(s) || c.classList.contains('pr-mk')) return true; if (fxInline(c)) return ok(c, 1); if (reihe && !tief && FX_INL.has(c.tagName) && !fxKasten(c)) return ok(c, 1); return /^(P|DIV|UL|OL|LI)$/.test(c.tagName) && !(reihe && !tief) && /^(block|list-item|flow-root)$/.test(s.display) && s.position !== 'absolute' && s.float === 'none' && !fxKasten(c) && ok(c, 1); }); return ok(e, 0);
+}
+function fxAbsaetze(e, a0 = 1) {
+  const P = []; let cur = null; const E = fxCS(e), reihe = /flex|grid/.test(E.display), spalte = /flex/.test(E.display) && /column/.test(E.flexDirection), neu = o => { cur = { runs: [], ...o }; P.push(cur); }, zu = () => { cur = null; };
+  // Nebeneinander stehende Teile (1  Metapher): der Abstand wird zu Leerzeichen
+  const luecke = (n, links, o) => { if (!reihe || n !== e || spalte || !cur || !cur.runs.length || cur.right == null) return; const px = parseFloat(E.fontSize), a = Math.max(1, Math.round((links - cur.right) / (px * .278))); lauf('\u00a0'.repeat(Math.min(12, a)), n, null, o); };
+  const lauf = (t, n, rect, o) => {
+    const cs = fxCS(n), px = parseFloat(cs.fontSize), fam = fxFam(cs), lh = parseFloat(cs.lineHeight) || px * 1.25; if (cs.textTransform === 'uppercase') t = t.toUpperCase(); if (!cur) neu(o); const c = fxFarbe(cs.color, a0); let hl = null, ul = /underline/.test(cs.textDecorationLine);
+    for (let x = n; x && x !== e; x = x.parentElement) { const s = fxCS(x), g = fxInline(x) ? fxFarbe(s.backgroundColor) : null; if (!hl && g && g.a) hl = g.h; if (/underline/.test(s.textDecorationLine)) ul = true; }
+    cur.runs.push({ t, px, z: px * fxEng(cs, fam), fam, b: +cs.fontWeight >= 600, i: cs.fontStyle === 'italic', u: ul, c: c.h, hl, sp: parseFloat(cs.letterSpacing) || 0, lh }); if (!cur.al) cur.al = cs.textAlign;
+    if (rect && rect.height) { const mitte = ((rect.zeile || rect.height) - lh) / 2; cur.top = Math.min(cur.top ?? 1e9, rect.top + mitte); cur.bot = Math.max(cur.bot ?? -1e9, rect.bottom - mitte); cur.left = Math.min(cur.left ?? 1e9, rect.left); cur.right = Math.max(cur.right ?? -1e9, rect.right); cur.zl = Math.max(cur.zl || 1, Math.round((cur.bot - cur.top) / lh)); }
+  };
+  const geh = (n, o) => { for (const c of n.childNodes) {
+    if (c.nodeType === 3) { const pre = /pre/.test(fxCS(n).whiteSpace); let t = pre ? c.nodeValue : c.nodeValue.replace(/[^\S\u00a0]+/g, ' '); if (!t.trim() && (!cur || !cur.runs.length)) continue; if (!t) continue; if (pre && /\n/.test(t)) { t.split('\n').forEach((z, i) => { if (i) zu(); if (z) lauf(z, n, null, o); }); continue; } const r = document.createRange(); r.selectNodeContents(c); const q = r.getBoundingClientRect(), z1 = r.getClientRects()[0], R = { top: q.top, bottom: q.bottom, left: q.left, right: q.right, height: q.height, zeile: z1 ? z1.height : 0 }; luecke(n, R.left, o); lauf(t, n, R, o); continue; }
+    if (c.nodeType !== 1) continue; const cs = fxCS(c); if (fxWeg(cs)) continue; if (c.tagName === 'BR') { if (!cur) neu(o); zu(); continue; } if (c.classList.contains('pr-mk')) { o.mk = c.textContent.trim(); o.mkL = c.getBoundingClientRect().left; continue; } if (c.classList.contains('gap')) { lauf('________', c.parentElement, c.getBoundingClientRect(), o); continue; }
+    if (fxInline(c) || reihe && n === e) { const v = (fxCS(c).getPropertyValue('content'), getComputedStyle(c, '::before').content || '').match(/^"(.*)"$/); if (reihe && n === e && spalte) zu(); else luecke(n, c.getBoundingClientRect().left, o, c); if (v && v[1]) lauf(v[1], c, null, o); geh(c, o); continue; }
+    zu(); const q = { ...o }; delete q.mk;
+    if (c.tagName === 'LI') { const v = (getComputedStyle(c, '::before').content || '').match(/^"(.+)"$/), r = c.getBoundingClientRect(); q.li = v ? v[1] : cs.listStyleType === 'none' ? '' : /decimal|alpha/.test(cs.listStyleType) ? '#' : '•'; q.nr = [...c.parentElement.children].indexOf(c) + 1; q.mkL = v ? r.left : null; }
+    geh(c, q); zu(); } };
+  geh(e, {}); P.forEach(p => { while (p.runs.length && !p.runs[0].t.trim() && p.runs.length > 1) p.runs.shift(); if (p.runs[0]) p.runs[0].t = p.runs[0].t.replace(/^[ ]+/, ''); const l = p.runs[p.runs.length - 1]; if (l) l.t = l.t.replace(/[ ]+$/, ''); }); return P;
+}
+// Absätze → Läufe für PptxGenJS. links = linker Rand des Textfelds in Pixeln
+function fxLaeufe(P, links, C = FX) {
+  const O = []; P.forEach((p, pi) => {
+    if (!p.runs.length) p.runs.push({ t: ' ', px: (P[pi - 1] || P[pi + 1] || { runs: [{ px: 30 }] }).runs[0].px, z: 30, fam: FX.F, c: '1C1F27', lh: 40 }); const vor = P[pi - 1], r0 = p.runs.reduce((a, r) => (r.px > a.px ? r : a), p.runs[0]), nat = r0.fam === FX.S ? 1.136 : 1.149, ab = { align: { center: 'center', right: 'right', end: 'right' }[p.al] || 'left', ...(P.length === 1 && (p.zl || 1) === 1 ? {} : { lineSpacingMultiple: fxR(Math.max(.8, Math.min(1.7, r0.lh / r0.z / nat)), 2) }) };
+    const gap = vor && p.top != null && vor.bot != null ? p.top - vor.bot : 0; if (gap > 1.5) ab.paraSpaceBefore = fxR(gap * FX.pt, 1);
+    if (p.li || p.mk) { const ein = Math.max(10, (p.left ?? links + 40) - links), hang = p.mkL != null ? Math.max(8, (p.left ?? 0) - p.mkL) : r0.px * .95, stufe = Math.max(0, Math.round(ein / hang) - 1), ind = fxR(ein / (stufe + 1) * FX.pt, 1), mk = (p.mk || '').match(/^(\d{1,2}|[a-z])([.)])$/i), num = mk ? { type: 'number', style: (/\d/.test(mk[1]) ? 'arabic' : 'alphaLc') + (mk[2] === ')' ? 'ParenR' : /\d/.test(mk[1]) ? 'DbPeriod' : 'Period'), numberStartAt: /\d/.test(mk[1]) ? +mk[1] : mk[1].toLowerCase().charCodeAt(0) - 96 } : p.li === '#' ? { type: 'number', style: 'arabicPeriod', numberStartAt: p.nr } : { characterCode: (p.li || '•').charCodeAt(0).toString(16).padStart(4, '0') }; ab.bullet = { ...num, indent: ind }; if (stufe) ab.indentLevel = stufe; }
+    p.runs.forEach((r, ri) => O.push({ text: r.t, options: { lang: C.lang, ...(ri ? { align: ab.align } : ab), fontFace: r.fam, fontSize: Math.max(6, fxR(r.z * FX.pt, 1)), color: r.c, bold: !!r.b, italic: !!r.i, ...(r.u ? { underline: { style: 'sng' } } : {}), ...(r.hl ? { highlight: r.hl } : {}), ...(r.sp > .3 ? { charSpacing: fxR(r.sp * FX.pt, 1) } : {}), ...(ri === p.runs.length - 1 && pi < P.length - 1 ? { breakLine: true } : {}) } }));
+  }); return O;
+}
+/* ---------- Bilder ---------- */
+const fxCanvas = (img, w, h, z = 3) => { const c = document.createElement('canvas'); c.width = Math.max(2, Math.round(w * z)); c.height = Math.max(2, Math.round(h * z)); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); return c.toDataURL('image/png'); };
+async function fxSvgBild(e, st = null) {
+  const r = e.getBoundingClientRect(); if (r.width < 1 || r.height < 1) return null; const rand = 6, k = e.cloneNode(true), A = [e, ...e.querySelectorAll('*')], B = [k, ...k.querySelectorAll('*')]; k.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); k.setAttribute('width', r.width); k.setAttribute('height', r.height); k.removeAttribute('class');
+  A.forEach((n, i) => { const cs = fxCS(n), z = B[i]; ['fill', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin', 'stroke-dasharray', 'opacity', 'font-size', 'font-weight', 'font-family', 'text-anchor', 'vector-effect'].forEach(p => { const v = cs.getPropertyValue(p); if (v && i) z.style.setProperty(p, v); }); if (i && cs.vectorEffect === 'non-scaling-stroke') z.style.strokeWidth = (parseFloat(cs.strokeWidth) || 1) * 3 + 'px'; // der Strich wird sonst mit der dreifachen Auflösung dünner
+    if (st != null && i && n.dataset && n.dataset.st != null && +n.dataset.st !== st) z.style.display = 'none'; if (st != null && st < 0 && i && n.dataset && n.dataset.st != null) z.style.display = 'none'; if (st != null && st >= 0 && i && !n.closest('[data-st]') && !n.querySelector('[data-st]') && !/^(defs|marker)$/.test(n.tagName) && !n.closest('defs')) z.style.display = 'none'; if (!i) z.style.cssText = `color:${cs.color};fill:${cs.fill};stroke:${cs.stroke};stroke-width:${cs.strokeWidth};stroke-linecap:${cs.strokeLinecap};stroke-linejoin:${cs.strokeLinejoin};overflow:visible`; });
+  const huelle = `<svg xmlns="http://www.w3.org/2000/svg" width="${r.width + 2 * rand}" height="${r.height + 2 * rand}"><g transform="translate(${rand} ${rand})">${new XMLSerializer().serializeToString(k)}</g></svg>`;
+  try { const im = await loadImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(huelle)); return { data: fxCanvas(im, r.width + 2 * rand, r.height + 2 * rand), r: { left: r.left - rand, top: r.top - rand, width: r.width + 2 * rand, height: r.height + 2 * rand } }; } catch { return null; }
+}
+// Eckenradien [oben links, oben rechts, unten rechts, unten links]: eigene und die der runden Hülle, an der das Element anliegt (Kopf eines Chatfensters)
+function fxEcken(e, r, rad, root) {
+  const K = rad.length === 1 ? [rad[0], rad[0], rad[0], rad[0]] : [rad[0], rad[1], rad[3], rad[2]];
+  for (let p = e.parentElement; p && p !== root; p = p.parentElement) { const s = fxCS(p), R = parseFloat(s.borderTopLeftRadius) || 0; if (!R || !/hidden|clip/.test(s.overflowX)) continue; const q = p.getBoundingClientRect(), b = parseFloat(s.borderTopWidth) || 0, i = Math.max(0, R - b), l = Math.abs(r.left - q.left - b) < 2, o = Math.abs(r.top - q.top - b) < 2, re = Math.abs(q.right - b - r.right) < 2, u = Math.abs(q.bottom - b - r.bottom) < 2; [l && o, re && o, re && u, l && u].forEach((an, j) => { if (an) K[j] = Math.max(K[j], i); }); break; }
+  return K;
+}
+// Kasten mit verschiedenen Ecken (Sprechblase im Chat) als Form mit eigenem Umriss
+function fxUmriss(w, h, K) {
+  const [a, b, c, d] = K.map(v => Math.min(v, w / 2, h / 2)), f = .4477, P = (x, y, z) => ({ x: fxR(x, 4), y: fxR(y, 4), ...z }), bo = (x, y, x1, y1, x2, y2) => P(x, y, { curve: { type: 'cubic', x1: fxR(x1, 4), y1: fxR(y1, 4), x2: fxR(x2, 4), y2: fxR(y2, 4) } }), O = [P(a, 0, { moveTo: true }), P(w - b, 0)];
+  if (b) O.push(bo(w, b, w - b * f, 0, w, b * f)); O.push(P(w, h - c)); if (c) O.push(bo(w - c, h, w, h - c * f, w - c * f, h)); O.push(P(d, h)); if (d) O.push(bo(0, h - d, d * f, h, 0, h - d * f)); O.push(P(0, a)); if (a) O.push(bo(a, 0, 0, a * f, a * f, 0)); O.push({ close: true }); return O;
+}
+/* ---------- Eine Folie in Objekte zerlegen ---------- */
+async function fxFolie(sl, X, C) {
+  const { s, el: root } = X, R0 = root.getBoundingClientRect(), k = FX.k, bx = r => ({ x: fxR((r.left - R0.left) * k), y: fxR((r.top - R0.top) * k), w: fxR(Math.max(.01, r.width * k)), h: fxR(Math.max(.01, r.height * k)) }), an = []; let nr = 0;
+  const name = (e, p) => { const st = e && e.closest('[data-st]:not(.tf-hid)'); const nm = 'fx' + C.n + 'x' + (++nr); if (st && !X.sol && s.fol !== 'quiz') an.push({ n: +st.dataset.st, nm, ...(p != null ? { p } : {}) }); return nm; };
+  // Textfeld. o: { shape-Angaben, valign, ph (Platzhalter), rand: Innenabstände in Pixeln [l, r, u, o] }
+  const text = (e, r, P, o = {}) => {
+    P = P || fxAbsaetze(e, o.a); if (!P.length || !P.some(p => p.runs.some(z => z.t.trim()))) return false; const q = bx(r), M = o.rand || [0, 0, 0, 0], ein = P.length === 1 && (P[0].zl || 1) === 1, tw = ein && P[0].right != null ? P[0].right - P[0].left : 0, frei = r.width - M[0] - M[1] - tw, eng = ein && frei < 14; let nm;
+    const st = P.map((p, i) => { const n = p.st; return n; }); void st; if (e && !e.closest('[data-st]') && e.querySelector('[data-st]') && !X.sol && s.fol !== 'quiz') { nm = 'fx' + C.n + 'x' + (++nr); fxStAbs(e).forEach((n, i) => { if (n != null) an.push({ n, nm, p: i }); }); } else nm = name(e);
+    // Einzeilig: genau in der Mitte der Zeile. Mehrzeilig: PowerPoint legt den Durchschuss ganz über die Zeile, der Browser halb darüber
+    let va = o.valign || 'top'; if (ein && !o.shape && !o.ph && P[0].left > r.left + 3 && !/center|right|end/.test(P[0].al)) { const d = P[0].left - r.left; q.x = fxR(q.x + d * k); q.w = fxR(Math.max(.1, q.w - d * k)); } // neben einer Nummer
+    if (ein && va === 'top' && !o.shape && P[0].runs[0] && r.height < P[0].runs[0].lh * 1.8) va = 'middle'; else if (!ein && P[0].runs[0]) { const r0 = P[0].runs[0], d = (r0.lh - r0.z * 1.149) / 2; if (!o.shape) q.y = fxR(q.y - d * k); else if (va === 'middle') M[2] += d; else M[3] = Math.max(0, M[3] - d); }
+    const lk = o.url ? { hyperlink: { url: o.url } } : null, L = fxLaeufe(P, r.left + M[0]); if (lk) L.forEach(z => { z.options.hyperlink = { ...lk.hyperlink }; });
+    if (!o.shape && eng && !o.ph) { const zu = 40 * k, al = L[0].options.align; q.w += zu; if (al === 'center') q.x -= zu / 2; else if (al === 'right') q.x -= zu; }
+    sl.addText(L, { ...(o.shape || {}), ...q, margin: M.map(z => fxR(z * FX.pt, 1)), valign: va, wrap: !(eng && !o.ph), fit: 'none', isTextBox: !o.shape, objectName: nm, ...(o.ph ? { placeholder: o.ph } : {}) });
+    if (o.ph) { sl._slideObjects[sl._slideObjects.length - 1].options.objectName = nm; C.phPos(sl, q.x, q.y, q.w, q.h, nm, va); } return true;
+  };
+  const kasten = (e, cs, r, a, mitText) => {
+    const g = fxGrund(cs), B = fxRand(cs), rad = [cs.borderTopLeftRadius, cs.borderTopRightRadius, cs.borderBottomLeftRadius, cs.borderBottomRightRadius].map(v => (/%/.test(v) ? parseFloat(v) / 100 * Math.min(r.width, r.height) : parseFloat(v) || 0)), kl = fxEcken(e, r, rad, root), rr = Math.min(...kl, Math.min(r.width, r.height) / 2), schief = Math.max(...kl) - rr > 2, rundum = B.every(Boolean) && B.every(b => b.w === B[0].w && b.c === B[0].c), ri = rundum ? B[0].w / 2 : 0, q = bx({ left: r.left + ri, top: r.top + ri, width: r.width - 2 * ri, height: r.height - 2 * ri }), f = c => (a < 1 ? fxFarbe('rgb(' + [0, 2, 4].map(i => parseInt(c.slice(i, i + 2), 16)).join(',') + ')', a).h : c);
+    const sh = { shape: schief ? 'custGeom' : rr > 1 ? 'roundRect' : 'rect', ...(schief ? { points: fxUmriss(q.w, q.h, kl.map(v => Math.max(0, v - ri) * k)) } : rr > 1 ? { rectRadius: fxR(Math.max(1, rr - ri) * k) } : {}), ...(g ? { fill: { color: f(g.h) } } : {}), ...(rundum ? { line: { color: f(B[0].c), width: fxR(B[0].w * FX.pt, 2), ...(B[0].da ? { dashType: 'dash' } : {}) } } : {}) }, seiten = () => { if (!rundum) B.forEach((b, i) => { if (!b) return; const z = { left: r.left, top: r.top, width: r.width, height: r.height }; if (i === 0) z.height = b.w; if (i === 2) { z.top += r.height - b.w; z.height = b.w; } if (i === 3) z.width = b.w; if (i === 1) { z.left += r.width - b.w; z.width = b.w; } sl.addShape('rect', { ...bx(z), fill: { color: f(b.c) }, line: { color: f(b.c), width: 0 }, objectName: name(e) }); }); };
+    if (mitText) return { sh, seiten }; if (g || rundum) sl.addShape(sh.shape, { ...q, ...(sh.points ? { points: sh.points } : {}), ...(sh.rectRadius ? { rectRadius: sh.rectRadius } : {}), ...(sh.fill ? { fill: sh.fill } : {}), ...(sh.line ? { line: sh.line } : {}), objectName: name(e) }); seiten(); return null;
+  };
+  const bild = async (e, a) => {
+    let src = e.currentSrc || e.src; const r = e.getBoundingClientRect(), cs = fxCS(e); if (!src || r.width < 1) return; const nw = e.naturalWidth || r.width, nh = e.naturalHeight || r.height, pad = [cs.paddingLeft, cs.paddingRight, cs.paddingTop, cs.paddingBottom].map(v => parseFloat(v) || 0); let z = { left: r.left + pad[0], top: r.top + pad[2], width: r.width - pad[0] - pad[1], height: r.height - pad[2] - pad[3] };
+    if (/contain|scale-down/.test(cs.objectFit)) { const f = Math.min(z.width / nw, z.height / nh); z = { left: z.left + (z.width - nw * f) / 2, top: z.top + (z.height - nh * f) / 2, width: nw * f, height: nh * f }; } if (/^data:image\/svg/.test(src)) { try { src = fxCanvas(e, z.width, z.height, 4); } catch { return; } }
+    const link = e.closest('.pr-st-qr,.pr-yt-qr') && X.link, nm = name(e), rd = Math.max(...fxEcken(e, r, [cs.borderTopLeftRadius].map(v => (/%/.test(v) ? parseFloat(v) / 100 * Math.min(r.width, r.height) : parseFloat(v) || 0)), root)); if (rd > 1 && Math.abs(z.width - r.width) < 3 && Math.abs(z.height - r.height) < 3) C.rund(nm, Math.min(50000, Math.round(rd / Math.min(z.width, z.height) * 1e5))); sl.addImage({ ...(/^data:/.test(src) ? { data: src } : { path: src }), ...bx(z), altText: e.alt || 'Bild', objectName: nm, ...(a < 1 ? { transparency: Math.round((1 - a) * 100) } : {}), ...(link ? { hyperlink: { url: esc(X.link) } } : {}) });
+  };
+  // Tabelle; bei „Schritt für Schritt“ je Schritt eine eigene, damit die Zeilen nacheinander erscheinen können
+  const tabelle = (reihen, r, sp, hoehen, e, Z) => {
+    const st = Z.map(z => { const q = !X.sol && z.closest('[data-st]:not(.tf-hid)'); return q && e.contains(q) ? +q.dataset.st : null; }), T = []; st.forEach((n, i) => { const l = T[T.length - 1]; if (l && l.n === n) l.b = i + 1; else T.push({ n, a: i, b: i + 1 }); }); let y = r.top;
+    T.forEach(({ n, a, b }) => { const H = hoehen.slice(a, b), h = H.reduce((x, z) => x + z, 0), nm = n == null ? name(e) : 'fx' + C.n + 'x' + (++nr); sl.addTable(reihen.slice(a, b), { ...bx({ left: r.left, top: y, width: r.width, height: h }), colW: sp.map(w => fxR(w * k)), rowH: H.map(z => fxR(z * k)), autoPage: false, objectName: nm }); if (n != null) an.push({ n, nm }); y += h; });
+  };
+  const zelle = (c, a, rand) => { const cs = fxCS(c), g = fxGrund(cs), P = fxAbsaetze(c, a), r = c.getBoundingClientRect(), pl = parseFloat(cs.paddingLeft) || 0, ein = P.length === 1 && (P[0].zl || 1) === 1 && P[0].runs[0], B = rand || fxRand(cs).map(b => (b ? { type: 'solid', pt: fxR(b.w * FX.pt, 2), color: b.c } : { type: 'none' })); return { text: P.length ? fxLaeufe(P, r.left + pl) : '', options: { ...(g ? { fill: { color: g.h } } : {}), border: B, margin: [cs.paddingTop, cs.paddingRight, cs.paddingBottom, cs.paddingLeft].map((v, i) => fxR(((parseFloat(v) || 0) + (i || !ein ? 0 : Math.max(0, (P[0].runs[0].lh - P[0].runs[0].z * 1.149) / 2))) * k)), valign: { middle: 'middle', bottom: 'bottom' }[cs.verticalAlign] || 'top', fontSize: P.length ? undefined : 12, ...(c.colSpan > 1 ? { colspan: c.colSpan } : {}) } }; };
+  const geh = async (e, a) => {
+    const cs = fxCS(e); if (fxWeg(cs) || e.matches('.pr-accent,.pr-phb,.pr-foot,.pr-pops,.pr-tbar')) return; a *= parseFloat(cs.opacity); if (isNaN(a) || a < .03) return; const r = e.getBoundingClientRect(), T = e.tagName; if (r.width < .5 && r.height < .5) return;
+    if (T === 'IMG') return bild(e, a); if (T === 'svg' || T === 'SVG') { const S = X.sol ? [] : [...new Set([...e.querySelectorAll('[data-st]:not(.tf-hid)')].map(n => +n.dataset.st))].sort((x, y) => x - y); if (S.length) { const N = [...e.querySelectorAll('*')].some(n => !n.closest('[data-st]') && !n.querySelector('[data-st]') && !n.closest('defs')); for (const n of N ? [-1, ...S] : S) { const b = await fxSvgBild(e, n), nm = 'fx' + C.n + 'x' + (++nr); if (!b) continue; sl.addImage({ data: b.data, ...bx(b.r), altText: '', objectName: nm }); if (n >= 0) an.push({ n, nm }); } return; } const b = await fxSvgBild(e); if (b) sl.addImage({ data: b.data, ...bx(b.r), altText: '', objectName: name(e) }); return; }
+    if (T === 'TABLE') { const R = [...e.rows]; if (!R.length) return; const breit = R.reduce((x, y) => (y.cells.length > x.cells.length ? y : x), R[0]); return tabelle(R.map(z => [...z.cells].map(c => zelle(c, a))), r, [...breit.cells].map(c => c.getBoundingClientRect().width), R.map(z => z.getBoundingClientRect().height), e, R.map(z => (z.dataset.st != null ? z : z.cells[0] || z))); }
+    if (e.matches('.tf-raster .tf-grid')) { const n = Math.max(1, parseInt(cs.getPropertyValue('--n')) || 2), Z = [...e.children], R = []; for (let i = 0; i < Z.length; i += n) R.push(Z.slice(i, i + n)); return tabelle(R.map(z => z.map(c => zelle(c, a))), r, R[0].map(c => c.getBoundingClientRect().width), R.map(z => z[0].getBoundingClientRect().height), e, R.map(z => z[0])); }
+    if (e.matches('.tf-sk-line')) { sl.addShape('line', { x: fxR((r.left - R0.left) * k), y: fxR((r.top + r.height / 2 - R0.top) * k), w: fxR(r.width * k), h: 0, line: { color: fxFarbe(cs.backgroundColor).h, width: 2.5, beginArrowType: 'triangle', endArrowType: 'triangle' }, objectName: name(e) }); return; }
+    if (e.matches('.pr-chip.pr-timer')) return C.timer(sl, bx(r), +e.dataset.min || 0, e.dataset.auto ? 'auto' : 'klick', fxFarbe(cs.backgroundColor).h, fxFarbe(cs.color).h, fxR(parseFloat(cs.fontSize) * FX.pt * .92, 1));
+    if (e.matches('.pr-lines')) { // Material: Zeilen wie auf dem Blatt, daneben die Nummern; fester Zeilenabstand hält beides auf einer Höhe
+      const Z = [...e.querySelectorAll('.pr-lt')], N = [...e.querySelectorAll('.pr-ln')]; if (!Z.length) return; const q = Z.map(z => z.getBoundingClientRect()), ab = q.length > 1 ? Math.min(...q.slice(1).map((z, i) => z.top - q[i].top).filter(d => d > 4)) : q[0].height, z0 = fxCS(Z[0]), px = parseFloat(z0.fontSize) * fxEng(z0, FX.S), feld = (L, al, o) => L.map((z, i) => { const c = fxCS(z); return { text: z.textContent || ' ', options: { align: al, lineSpacing: fxR(ab * FX.pt, 1), fontFace: o.f, fontSize: fxR(o.s * FX.pt, 1), color: fxFarbe(c.color).h, bold: +c.fontWeight >= 600, ...(i && q[i].top - q[i - 1].top - ab > 2 ? { paraSpaceBefore: fxR((q[i].top - q[i - 1].top - ab) * FX.pt, 1) } : {}), ...(i < L.length - 1 ? { breakLine: true } : {}) } }; });
+      const nl = Math.min(...N.map(n => n.getBoundingClientRect().left)), nrR = Math.max(...N.map(n => n.getBoundingClientRect().right)), h = q[q.length - 1].bottom - q[0].top; if (N.some(n => n.textContent.trim())) sl.addText(feld(N, 'right', { f: FX.F, s: parseFloat(fxCS(N[0]).fontSize) }), { ...bx({ left: nl - 30, top: q[0].top, width: nrR - nl + 32, height: h }), margin: 0, valign: 'top', wrap: false, objectName: name(e) });
+      sl.addText(feld(Z, 'left', { f: FX.S, s: px }), { ...bx({ left: q[0].left, top: q[0].top, width: q[0].width, height: h }), margin: 0, valign: 'top', wrap: false, objectName: name(e) }); return; }
+    if (e.matches('.pr-yt')) { const v = X.link; kasten(e, cs, r, a); const g = e.querySelector('.pr-yt-go svg'), t = e.querySelector('.pr-yt-t'), b = g && await fxSvgBild(g); if (b) sl.addImage({ data: b.data, ...bx(b.r), altText: 'Video im Browser öffnen', hyperlink: { url: esc(v), tooltip: 'Video im Browser öffnen' }, objectName: name(e) }); if (t) text(t, t.getBoundingClientRect(), null, { a }); const w = e.querySelector('.pr-yt-qr'); if (w) await geh(w, a); return; }
+    const box = !!fxGrund(cs) || fxRand(cs).some(Boolean), pad = ['Left', 'Right', 'Bottom', 'Top'].map(z => (parseFloat(cs['padding' + z]) || 0) + (parseFloat(cs['border' + z + 'Width']) || 0));
+    if (e.classList.contains('pr-ttl')) { text(e, { left: r.left, top: r.top, width: r.width, height: r.height }, null, { ph: C.titel ? 'title' : null, valign: 'middle', a }); return; }
+    if (fxNurText(e)) {
+      const mitte = /flex|grid/.test(cs.display) && /center/.test(cs.alignItems) || Math.abs(pad[2] - pad[3]) < 3; if (box) { const z = kasten(e, cs, r, a, true); const P = fxAbsaetze(e, a); if (/flex|grid/.test(cs.display) && /center/.test(cs.justifyItems + cs.justifyContent + cs.placeItems)) P.forEach(p => { p.al = 'center'; }); if (z.sh.fill || z.sh.line) text(e, r, P, { shape: z.sh, valign: mitte ? 'middle' : 'top', rand: pad, a }); else text(e, r, P, { rand: pad, a }); z.seiten(); return; }
+      // Der Haupttext einer Folie bekommt den ganzen Platz und bleibt auch nach Änderungen in der Mitte
+      const body = e.classList.contains('pr-fit') && e.closest('.pr-body'), ph = X.ph && X.ph(e); if (body || e.classList.contains('pr-sp') && ph) { const B = body ? body.getBoundingClientRect() : r; text(e, { left: r.left, top: body ? B.top : r.top, width: r.width, height: body ? B.height : Math.max(r.height, root.querySelector('.pr-body').getBoundingClientRect().bottom - r.top) }, null, { ph, valign: body && !body.classList.contains('va-o') ? 'middle' : 'top', a }); return; }
+      text(e, { left: r.left + pad[0], top: r.top + pad[3], width: r.width - pad[0] - pad[1], height: r.height - pad[2] - pad[3] }, null, { ph, a, url: e.closest('.pr-st-qr,.pr-yt-qr,.pr-qrb') ? X.link : null }); return;
+    }
+    // Pille mit Symbol: ein Kasten mit Text und dem Symbol davor
+    const K = [...e.childNodes].filter(n => n.nodeType === 1 || n.nodeValue && n.nodeValue.trim()); if (box && K.length > 1 && K.every(n => n.nodeType === 3 || /^(IMG|svg)$/.test(n.tagName)) && K.some(n => n.nodeType === 3)) { const z = kasten(e, cs, r, a, true), tn = K.find(n => n.nodeType === 3), q = document.createRange(); q.selectNodeContents(tn); const t = q.getBoundingClientRect(); text(e, r, fxAbsaetze(e, a), { shape: z.sh, valign: 'middle', rand: [t.left - r.left, 0, 0, 0], a }); z.seiten(); for (const n of K) if (n.nodeType === 1) await geh(n, a); return; }
+    if (box && !(X.ohneLinie && e.classList.contains('pr-top'))) kasten(e, cs, r, a);
+    for (const n of e.childNodes) { if (n.nodeType === 1) await geh(n, a); else if (n.nodeType === 3 && n.nodeValue.trim()) { const q = document.createRange(); q.selectNodeContents(n); const t = q.getBoundingClientRect(), w = document.createElement('span'); w.textContent = n.nodeValue; n.replaceWith(w); text(w, { left: t.left, top: t.top, width: t.width, height: t.height }, null, { a }); w.replaceWith(n); } }
+  };
+  for (const c of [...root.children]) await geh(c, 1); return an;
+}
+// Schrittnummer (data-st) je Absatz eines Textfelds, in derselben Reihenfolge wie fxAbsaetze
+function fxStAbs(e) { const O = []; const alt = [...e.querySelectorAll('p,li')].filter(n => !n.querySelector('p,li') && n.textContent.trim()); alt.forEach(n => { const st = n.closest('[data-st]'), v = st && e.contains(st) ? +st.dataset.st : null; fxAbsaetze(n).forEach(() => O.push(v)); }); return O; }
+/* ---------- PowerPoint ---------- */
+// Platzhalter mit eigener Lage: PptxGenJS übernimmt immer die Lage der Masterfolie, hier kommt die der Folie zurück
+function fxLage(xml, L) { L.forEach(({ nm, x, y, w, h, va, rund }) => { if (rund) { xml = xml.replace(new RegExp(`(name="${nm}"(?:(?!</p:pic>)[\\s\\S])*?)<a:prstGeom prst="rect">[\\s\\S]*?</a:prstGeom>`), `$1<a:prstGeom prst="roundRect"><a:avLst><a:gd name="adj" fmla="val ${rund}"/></a:avLst></a:prstGeom>`); return; } const E = v => Math.round(v * 914400); xml = xml.replace(new RegExp(`<p:sp>(?:(?!</p:sp>)[\\s\\S])*?name="${nm}"[\\s\\S]*?</p:sp>`), sp0 => { const sp = sp0.replace(/ anchor="\w+"/, ` anchor="${{ middle: 'ctr', bottom: 'b' }[va] || 't'}"`); return (/<a:off /.test(sp) ? sp.replace(/<a:off x="-?\d+" y="-?\d+"\/>/, `<a:off x="${E(x)}" y="${E(y)}"/>`).replace(/<a:ext cx="\d+" cy="\d+"\/>/, `<a:ext cx="${E(w)}" cy="${E(h)}"/>`) : sp.replace(/<p:spPr>|<p:spPr\/>/, m0 => `<p:spPr><a:xfrm><a:off x="${E(x)}" y="${E(y)}"/><a:ext cx="${E(w)}" cy="${E(h)}"/></a:xfrm>` + (m0.endsWith('/>') ? '</p:spPr>' : ''))); }); }); return xml; }
+// Animationen: Timer (läuft minutenweise herunter) und „Schritt für Schritt“ (jeder Klick zeigt den nächsten Teil)
+function fxTiming(xml, an) {
+  if (/<p:timing>/.test(xml)) return xml; const id = nm => (xml.match(new RegExp(`<p:cNvPr id="(\\d+)" name="${nm}"`)) || [])[1], bar = /<p:cNvPr id="(\d+)" name="abwTimerBar-(klick|auto)-(\d+)"/.exec(xml); let n = 2; const nid = () => ++n, bld = new Map(), klicks = [];
+  const weg = (spid, delay) => `<p:set><p:cBhvr><p:cTn id="${nid()}" dur="1" fill="hold"><p:stCondLst><p:cond delay="${delay}"/></p:stCondLst></p:cTn><p:tgtEl><p:spTgt spid="${spid}"/></p:tgtEl><p:attrNameLst><p:attrName>style.visibility</p:attrName></p:attrNameLst></p:cBhvr><p:to><p:strVal val="hidden"/></p:to></p:set>`;
+  const klick = (inhalt, auto) => { const a = nid(), b = nid(); return `<p:par><p:cTn id="${a}" fill="hold"><p:stCondLst>${auto ? '<p:cond delay="indefinite"/><p:cond evt="onBegin" delay="0"><p:tn val="2"/></p:cond>' : '<p:cond delay="indefinite"/>'}</p:stCondLst><p:childTnLst><p:par><p:cTn id="${b}" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst>${inhalt()}</p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par>`; };
+  if (bar) { const auto = bar[2] === 'auto', N = +bar[3], ms = N * 60000, ids = {}; xml.replace(/<p:cNvPr id="(\d+)" name="abwTimerM(\d+)"/g, (a, i, k) => { ids[k] = i; return a; });
+    klicks.push(klick(() => { let t = `<p:par><p:cTn id="${nid()}" presetID="22" presetClass="exit" presetSubtype="2" fill="hold" grpId="0" nodeType="${auto ? 'withEffect' : 'clickEffect'}"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst><p:animEffect transition="out" filter="wipe(left)"><p:cBhvr><p:cTn id="${nid()}" dur="${ms}"/><p:tgtEl><p:spTgt spid="${bar[1]}"/></p:tgtEl></p:cBhvr></p:animEffect>${weg(bar[1], ms - 1)}</p:childTnLst></p:cTn></p:par>`; for (let k = N; k >= 1; k--) if (ids[k]) t += `<p:par><p:cTn id="${nid()}" presetID="1" presetClass="exit" presetSubtype="0" fill="hold" grpId="0" nodeType="withEffect"><p:stCondLst><p:cond delay="${(N - k + 1) * 60000}"/></p:stCondLst><p:childTnLst>${weg(ids[k], 0)}</p:childTnLst></p:cTn></p:par>`; return t; }, auto));
+    [bar[1], ...Object.values(ids)].forEach(i => bld.set(i, 'animBg="1"')); }
+  [...new Set(an.map(x => x.n))].sort((a, b) => a - b).forEach(st => { const T = an.filter(x => x.n === st).map(x => ({ ...x, id: id(x.nm) })).filter(x => x.id); if (!T.length) return; klicks.push(klick(() => T.map((x, i) => `<p:par><p:cTn id="${nid()}" presetID="1" presetClass="entr" presetSubtype="0" fill="hold"${new RegExp(`<p:sp><p:nvSpPr><p:cNvPr id="${x.id}"`).test(xml) ? ' grpId="0"' : ''} nodeType="${i ? 'withEffect' : 'clickEffect'}"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst><p:set><p:cBhvr><p:cTn id="${nid()}" dur="1" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst></p:cTn><p:tgtEl><p:spTgt spid="${x.id}">${x.p != null ? `<p:txEl><p:pRg st="${x.p}" end="${x.p}"/></p:txEl>` : ''}</p:spTgt></p:tgtEl><p:attrNameLst><p:attrName>style.visibility</p:attrName></p:attrNameLst></p:cBhvr><p:to><p:strVal val="visible"/></p:to></p:set></p:childTnLst></p:cTn></p:par>`).join(''))); T.forEach(x => { if (new RegExp(`<p:sp><p:nvSpPr><p:cNvPr id="${x.id}"`).test(xml)) bld.set(x.id, x.p != null ? 'build="p"' : 'animBg="1"'); }); });
+  if (!klicks.length) return xml; const t = `<p:timing><p:tnLst><p:par><p:cTn id="1" dur="indefinite" restart="never" nodeType="tmRoot"><p:childTnLst><p:seq concurrent="1" nextAc="seek"><p:cTn id="2" dur="indefinite" nodeType="mainSeq"><p:childTnLst>${klicks.join('')}</p:childTnLst></p:cTn><p:prevCondLst><p:cond evt="onPrev" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:prevCondLst><p:nextCondLst><p:cond evt="onNext" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:nextCondLst></p:seq></p:childTnLst></p:cTn></p:par></p:tnLst>${bld.size ? `<p:bldLst>${[...bld].map(([i, a]) => `<p:bldP spid="${i}" grpId="0" ${a}/>`).join('')}</p:bldLst>` : ''}</p:timing>`;
+  return /<\/p:clrMapOvr>/.test(xml) ? xml.replace('</p:clrMapOvr>', '</p:clrMapOvr>' + t) : xml.replace('</p:cSld>', '</p:cSld>' + t);
+}
+// Notizen unter der Folie: Impuls, was ich tue, Erwartung, Hilfen, Lösung, Phase und Zeit
+function fxNotizen({ s, sol }) {
+  const m = state.sheet.meta, L = [], T = x => plainText(tfStr(x)).trim(), von = (g, it) => { const eh = ehLines(it), tips = tipsOf(it), rl = rlpOf(it), p = g ? ` (${g})` : ''; if (eh.length) L.push(`Erwartung${p}:\n` + eh.map(x => '– ' + plainText(x)).join('\n')); if (tips.length) L.push(`Gestufte Hilfen${p}:\n` + tips.map((x, j) => `${j + 1}. ${plainText(x)}`).join('\n')); if (rl.length) L.push(`Standards${p}: ` + rl.map(id => { const x = rlpInfo(id); return x.own ? x.t : x.code; }).join(', ')); };
+  const imp = slImp(null, s); if (imp && !sol) L.push(imp); let ph = [], mn = 0, par = '';
+  if (s.k === 'tasks') { s.items.forEach(x => von(tsLab(x, s, m), x.it)); ph = s.phs || []; mn = tsMin(s); par = tsCols(s) ? ' (Gruppen parallel)' : ''; }
+  else if (s.k === 'step') { const b = s.b, spaeter = s.fol === 'quiz' && (s.qi || sol); if (!spaeter) { if (T(b.note)) L.push('Was ich tue: ' + T(b.note)); von('', b); if (itPh(b)) ph = [itPh(b)]; mn = itMin(b); } if (s.fol === 'quiz' && qzSol(s.qz)) L.push('Lösung: ' + qzSol(s.qz)); }
+  else if (s.k === 'table') { const R = []; (s.b.rows || []).forEach((r, ri) => s.b.cols.forEach((c, i) => { const eh = tbEh(s.b, ri, i); if (eh.length) R.push(`– ${[T(r[0]), T(c)].filter(Boolean).join(', ')}: ${eh.map(x => plainText(x)).join('; ')}`); })); if (R.length) L.push('Erwartung:\n' + R.join('\n')); }
+  if (ph.length || mn) L.push([ph.length ? 'Phase: ' + ph.map(k => PHASEN[k].label).join(', ') : '', mn ? `Zeit: ${mn} Min.${par}` : ''].filter(Boolean).join(' · ')); return L.join('\n\n');
+}
+// Farbwelt der Datei: Kursfarbe zuerst, dazu die Schriftfarben der Folien
+const fxDesign = (x, ACC, TINT, INK) => { const F = { dk1: INK, lt1: 'FFFFFF', dk2: '3A3F4A', lt2: TINT, accent1: ACC, accent2: '1E7A46', accent3: 'C0392B', accent4: 'B9540E', accent5: '7B3FA0', accent6: '2456B8', hlink: ACC, folHlink: '7B3FA0' }; return Object.entries(F).reduce((t, [n, c]) => t.replace(new RegExp(`<a:${n}>[\\s\\S]*?</a:${n}>`), `<a:${n}><a:srgbClr val="${c}"/></a:${n}>`), x).replace(/<a:clrScheme name="[^"]*"/, '<a:clrScheme name="LehrWerk"').replace(/<a:theme ([^>]*)name="[^"]*"/, '<a:theme $1name="LehrWerk"'); };
+const fxName = (P = state.sheet) => (P.abs ? 'Stunde_' + slug(stTitle(P)) : fileBase()) + '_Praesentation';
+// Bild mit Sprechblasen als ein Bild
+async function fxBlasen({ s, el }) { const st = s.k === 'image' && bubOn(s.b) && el.querySelector('.bub-st'); if (!st) return; const im = document.createElement('img'), r = st.getBoundingClientRect(); im.src = await bubCompositeURL(s.b); im.alt = plainText(s.b.caption || 'Bild mit Sprechblasen'); im.style.cssText = `width:${r.width}px;height:${r.height}px;object-fit:contain`; try { await im.decode(); } catch {} st.replaceWith(im); }
+async function exportPPTX(o = {}) {
+  if (busy) return; busy = true; overlay('PowerPoint wird erstellt …'); let F = null;
+  try {
+    F = await fxSeiten({ loes: o.loes !== false, nur: o.nur }); const { L, bar, foot } = F; if (!L.length) { overlay(''); toast('Es ist keine Folie ausgewählt.'); return; }
+    await Promise.all([loadScript(LIBS.pptx), loadScript(LIBS.zip)]); if (!window.PptxGenJS) throw new Error('PptxGenJS fehlt'); const P = state.sheet, m = P.meta, A = pageAcc(m), hex = (x, d) => (/^#[0-9a-f]{6}$/i.test(x || '') ? x.slice(1).toUpperCase() : d), ACC = hex(A.c, '1F4FA0'), TINT = hex(A.t, 'E9EEF8'), INK = '1C1F27', GREY = '5A606E', LIGHT = '8A909C', { W, k } = FX, X = 104 * k, CW = W - X - 84 * k, PS = phSize(m), unten = bar.length ? 900 - PS.h - 74 : 830;
+    const pptx = new window.PptxGenJS(); pptx.layout = 'LAYOUT_WIDE'; pptx.title = plainText(P.abs ? stTitle(P) : m.title || 'Arbeitsblatt'); pptx.subject = plainText(m.topic || ''); pptx.company = esc(m.school || ''); pptx.author = m.course || ''; pptx.lang = 'de-DE'; pptx.theme = { headFontFace: FX.F, bodyFontFace: FX.F };
+    // Layouts für neue Folien in PowerPoint (Start → Neue Folie): dieselbe Einteilung, Farben und Schriften wie im LehrWerk
+    const rand = (b = 16) => ({ rect: { x: 0, y: 0, w: b * k, h: 7.5, fill: { color: ACC } } }), linie = y => ({ rect: { x: X, y: y * k, w: CW, h: 3 * k, fill: { color: TINT } } }), fuss = { text: { text: foot, options: { x: X, y: 858 * k, w: 9, h: .24, fontFace: FX.F, fontSize: 9.5, color: LIGHT, margin: 0, valign: 'middle' } } }, nr = { x: W - 84 * k - .6, y: 861 * k, w: .6, h: .24, fontFace: FX.F, fontSize: 9.5, color: LIGHT, align: 'right', margin: 0 };
+    const LY = o0 => { const x = L.map(z => z.el.querySelector('.pr-top')).find(t => t && !!t.querySelector('.pr-kick') === o0 && t.querySelector('.pr-ttl').textContent.trim() && !t.querySelector('.pr-timer')); return x ? x.getBoundingClientRect().bottom - x.closest('.pr-slide').getBoundingClientRect().top - 3 : o0 ? 161 : 128; }, ly = LY(false), lyK = LY(true);
+    const ph = (name, type, x, y, w, h, z, t) => ({ placeholder: { options: { name, type, x, y: y * k, w, h: h * k, fontFace: FX.F, align: 'left', margin: 0, valign: 'top', color: INK, ...z }, text: t } }), T = y => ph('title', 'title', X, y, CW, 56, { fontSize: 28, bold: true, valign: 'middle' }, 'Überschrift'), halb = (CW - .6) / 2, B = (n, x, y, w) => ph(n, 'body', x, y, w, unten - y, { fontSize: 28, valign: 'middle' }, 'Text'), kick = ph('kick', 'body', X, 52, CW, 30, { fontSize: 13, bold: true, color: ACC, charSpacing: 1.3 }, 'DACHZEILE');
+    const M = (title, objects, bg = 'FFFFFF') => pptx.defineSlideMaster({ title, background: { color: bg }, objects: [...objects, fuss], slideNumber: { ...nr } });
+    M('Titelfolie', [rand(40), ph('title', 'title', 124 * k, 330, W - 210 * k, 110, { fontSize: 48, bold: true, valign: 'middle' }, 'Titel'), ph('body', 'body', 124 * k, 460, W - 210 * k, 70, { fontSize: 24, color: GREY }, 'Thema')], TINT); M('Zwischentitel', [rand(), ph('title', 'title', X, 330, CW, 130, { fontSize: 60, bold: true, align: 'center', valign: 'middle', color: ACC }, 'Neuer Abschnitt'), ph('body', 'body', X, 480, CW, 90, { fontSize: 24, align: 'center' }, 'Untertitel')]);
+    M('Überschrift und Text', [rand(), linie(ly), T(54), B('body', X, 165, CW)]); M('Zwei Spalten', [rand(), linie(ly), T(54), B('links', X, 165, halb), B('rechts', X + halb + .6, 165, halb)]); M('Nur Überschrift', [rand(), linie(ly), T(54)]); M('Dachzeile und Überschrift', [rand(), linie(lyK), kick, T(86)]); M('Überschrift ohne Linie', [rand(), T(54)]); M('Leer', [rand()]);
+    const anim = [], lagen = [], lang = { en: 'en-GB', fr: 'fr-FR', es: 'es-ES' }[fachLang()] || 'de-DE'; let i = 0; FX.lang = lang;
+    for (const x of L) {
+      overlay(`PowerPoint wird erstellt … ${++i} von ${L.length}`); const { s, el: e } = x, gross = s.k === 'title' || s.k === 'abhead', kopf = e.querySelector('.pr-ttl'), hatK = !!e.querySelector('.pr-kick'), haupt = e.querySelector('.pr-fit.pr-task'), spalten = e.querySelectorAll('.pr-zwei:not(.pr-vgl)>.pr-sp'), titel = kopf && kopf.textContent.trim(), eins = titel && !hatK && haupt && !spalten.length && !e.querySelector('.pr-zwei') && fxNurText(haupt);
+      const tp = e.querySelector('.pr-top'), tpy = tp ? tp.getBoundingClientRect().bottom - e.getBoundingClientRect().top - 3 : 0, schief = titel && Math.abs(tpy - (hatK ? lyK : ly)) > 3; x.ohneLinie = titel && !schief; const master = gross ? 'Titelfolie' : e.querySelector('.pr-zw-h') ? 'Zwischentitel' : !titel ? 'Leer' : schief ? 'Überschrift ohne Linie' : hatK ? 'Dachzeile und Überschrift' : spalten.length === 2 ? 'Zwei Spalten' : eins ? 'Überschrift und Text' : 'Nur Überschrift', sl = pptx.addSlide({ masterName: master }), meine = []; lagen.push(meine);
+      x.link = fxLinkOf(x); const frei = new Set(['title', 'body', 'links', 'rechts', 'kick']), nimm = n => (frei.delete(n) ? n : null);
+      x.ph = z => (z === haupt && eins ? nimm('body') : spalten.length === 2 && z === spalten[0] ? nimm('links') : spalten.length === 2 && z === spalten[1] ? nimm('rechts') : z.matches('.pr-h1,.pr-zw-h') ? nimm('title') : z.matches('.pr-sub,.pr-zw-t') ? nimm('body') : z.matches('.pr-kick') ? nimm('kick') : null);
+      if (s.acc) { const f = c => hex(c, ACC); if (gross) sl.background = { color: f(s.acc.t) }; sl.addShape('rect', { x: 0, y: 0, w: (gross ? 40 : 16) * k, h: 7.5, fill: { color: f(s.acc.c) }, line: { color: f(s.acc.c), width: 0 } }); }
+      const C = { n: i, lang, titel: !!titel, rund: (nm, rund) => meine.push({ nm, rund }), phPos: (_, px, py, w, h, nm, va) => meine.push({ nm, x: px, y: py, w, h, va }), timer: (z, q, mn, mode, fill, color, fs) => { const pill = { shape: 'roundRect', rectRadius: fxR(q.h / 2), ...q, fontFace: FX.F, fontSize: fs, bold: true, align: 'center', valign: 'middle', margin: 0 }; if (!mn || mn > 180) { z.addText(`${mn} Min.`, { ...pill, fill: { color: fill }, color }); return; } z.addText('Zeit um', { ...pill, fill: { color: 'B3261E' }, color: 'FFFFFF', objectName: 'abwTimerEnd' }); for (let j = 1; j <= mn; j++) z.addText(`${j} Min.`, { ...pill, fill: { color: fill }, color, objectName: 'abwTimerM' + j }); [[TINT, 'abwTimerBahn'], [ACC, `abwTimerBar-${mode}-${mn}`]].forEach(([c, nm]) => z.addShape('rect', { x: 16 * k, y: 0, w: W - 16 * k, h: 16 * k, fill: { color: c }, line: { color: c, width: 0 }, objectName: nm })); } };
+      await fxBlasen(x);
+      anim.push(await fxFolie(sl, x, C));
+      // Phasenleiste
+      if (bar.length) { const R0 = e.getBoundingClientRect(); e.querySelectorAll('.pr-phb span').forEach((z, j) => { const r = z.getBoundingClientRect(), cs = fxCS(z); sl.addText(z.textContent, { shape: j ? 'chevron' : 'homePlate', x: fxR((r.left - R0.left) * k), y: fxR((r.top - R0.top) * k), w: fxR(r.width * k), h: fxR(r.height * k), fill: { color: fxFarbe(cs.backgroundColor).h }, fontFace: FX.F, fontSize: fxR(parseFloat(cs.fontSize) * FX.pt * .95, 1), bold: true, color: fxFarbe(cs.color).h, align: 'center', valign: 'middle', margin: 0 }); }); }
+      if (s.ab && s.k !== 'abhead') { const g = document.createElement('canvas').getContext('2d'); g.font = '95px Arial, Liberation Sans, Helvetica, sans-serif'; sl.addText('· ' + s.ab, { x: fxR(X + (g.measureText(foot + ' ').width / 10) / 72), y: fxR(858 * k), w: 3, h: .24, fontFace: FX.F, fontSize: 9.5, color: LIGHT, margin: 0, valign: 'middle', isTextBox: true }); }
+      if (o.notizen !== false) { const n = fxNotizen(x); if (n) sl.addNotes(n); }
+    }
+    overlay('PowerPoint wird gespeichert …'); let blob = await pptx.write({ outputType: 'blob' });
+    // Nachbearbeiten: doppelte Absatzangaben von PptxGenJS, Lage der Platzhalter, Animationen, verständliche Namen, keine leeren Ordner im Paket
+    // Farben und Schrift kommen aus dem Design der Datei: Wer in PowerPoint das Design wechselt, färbt alles auf einmal um
+    const farben = x => [[ACC, 'accent1'], [TINT, 'bg2'], [INK, 'tx1']].reduce((t, [c, n]) => t.replace(new RegExp(`(<a:highlight>)?<a:srgbClr val="${c}"/>`, 'g'), (m0, h) => (h ? m0 : `<a:schemeClr val="${n}"/>`)), x).replace(/<a:ea typeface="[^"]*"[^>]*\/><a:cs typeface="[^"]*"[^>]*\/>/g, '').replace(/<a:latin typeface="Arial"[^>]*\/>/g, '<a:latin typeface="+mn-lt"/>').replace(/<p:sp>(?:(?!<\/p:sp>)[\s\S])*?type="title"[\s\S]*?<\/p:sp>/g, t => t.replace(/\+mn-lt/g, '+mj-lt')).replace(/lang="en-US"/g, `lang="${lang}"`).replace(/<a:spcBef><a:spcPct val="20000"\/><\/a:spcBef>/g, '<a:spcBef><a:spcPts val="0"/></a:spcBef>'); // Abstände stehen an jedem Absatz selbst
+    const punkte = (x, c) => x.replace(/(<a:buSzPct val="100000"\/>(?:<a:buChar char="(?:&#x2013;|–)"|<a:buFont[^>]*\/><a:buAutoNum type="(?:alpha\w+|arabicParenR|arabicDbPeriod)"))/g, `<a:buClr><a:srgbClr val="${c}"/></a:buClr>$1`).replace(/"arabicDbPeriod"/g, '"arabicPeriod"'); // DbPeriod ist nur das Merkmal „Nummer in Kursfarbe“
+    const z = await window.JSZip.loadAsync(blob), neu = new window.JSZip(); for (const n of Object.keys(z.files)) { const f = z.files[n]; if (f.dir) continue; const q = n.match(/^ppt\/slides\/slide(\d+)\.xml$/); if (/^ppt\/theme\/theme\d+\.xml$/.test(n)) { neu.file(n, fxDesign(await f.async('string'), ACC, TINT, INK), { createFolders: false }); continue; } if (/^ppt\/slide(Layouts|Masters)\/slide(Layout|Master)\d+\.xml$/.test(n)) { neu.file(n, farben(await f.async('string')), { createFolders: false }); continue; } if (!q) { neu.file(n, await f.async('uint8array'), { createFolders: false }); continue; }
+      const j = +q[1] - 1; let x = (await f.async('string')).replace(/(<\/a:r>)<a:pPr\b[^>]*?(?:\/>|>[\s\S]*?<\/a:pPr>)/g, '$1'); let id = 0; x = x.replace(/<p:cNvPr id="\d+"/g, () => `<p:cNvPr id="${++id}"`); /* PptxGenJS vergibt Nummern doppelt */ x = fxTiming(fxLage(x, lagen[j] || []), anim[j] || []); let c = 0; x = x.replace(/name="(?:fx\d+x\d+|abwTimer\w*(?:-\w+-\d+)?)"/g, () => `name="Element ${++c}"`); neu.file(n, farben(punkte(x, L[j] && L[j].s.acc ? hex(L[j].s.acc.c, ACC) : ACC)), { createFolders: false }); }
+    blob = await neu.generateAsync({ type: 'blob', mimeType: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', compression: 'DEFLATE' }); overlay(''); await deliver(fxName() + '.pptx', blob);
+  } catch (err) { console.error(err); overlay(''); toast('Die PowerPoint-Datei ließ sich nicht erstellen. Dafür braucht es eine Internetverbindung; „Präsentieren“ geht auch ohne.'); }
+  finally { if (F) F.host.remove(); busy = false; overlay(''); }
+}
+/* ===================== Folien als PDF, Auswahl beim Ausgeben =====================
+   Jede Folie wird als scharfes Bild gesetzt, darüber liegt unsichtbar der Text (durchsuchbar, kopierbar) und die Links.
+   Wie in PowerPoint: eine Folie je Seite oder Handzettel mit 2, 3 (mit Schreiblinien) oder 6 Folien, dazu Notizenseiten für einen selbst. */
+const LS_FXO = 'abw.folienout', FX_LAY = {
+  1: ['1 Folie', 'im Querformat', '<rect x="3" y="7" width="26" height="15" rx="1"/>'], 2: ['2 Folien', 'auf einem A4-Blatt', '<rect x="7" y="2.5" width="18" height="24" rx="1"/><path d="M10 6h12v7H10zM10 16h12v7H10z"/>'],
+  3: ['3 mit Linien', 'zum Mitschreiben', '<rect x="7" y="2.5" width="18" height="24" rx="1"/><path d="M9.5 5.5H16v4.5H9.5zM9.5 12.3H16v4.5H9.5zM9.5 19H16v4.5H9.5z"/><path d="M18 6.5h4.5M18 9h4.5M18 13.3h4.5M18 15.8h4.5M18 20h4.5M18 22.5h4.5" stroke-width="1"/>'],
+  6: ['6 Folien', 'als Übersicht', '<rect x="7" y="2.5" width="18" height="24" rx="1"/><path d="M9 6h6.3v4.5H9zM16.7 6H23v4.5h-6.3zM9 12.5h6.3V17H9zM16.7 12.5H23V17h-6.3zM9 19h6.3v4.5H9zM16.7 19H23v4.5h-6.3z"/>'],
+  n: ['Mit Notizen', 'nur für dich', '<rect x="7" y="2.5" width="18" height="24" rx="1"/><path d="M10 5.5h12v7H10z"/><path d="M10 16h12M10 19h12M10 22h8" stroke-width="1"/>'] };
+const fxOpt = () => { const o = lsGet(LS_FXO) || {}; return { fmt: o.fmt === 'pdf' ? 'pdf' : 'pptx', blatt: FX_LAY[o.blatt] ? String(o.blatt) : '1', loes: o.loes !== false, notizen: o.notizen !== false }; }, fxOptSet = z => lsSet(LS_FXO, { ...fxOpt(), ...z });
+const fxQuiz = S => S.filter(s => s.k === 'step' && s.fol === 'quiz' && qzSol(s.qz)).length;
+const fxZahl = nur => { const S = presSlides(true).filter(s => !nur || nur.has(ppKey(s))), q = fxOpt().loes ? fxQuiz(S) : 0; return S.length + q; };
+// Fenster „Ausgeben“ gleich bei den Folien öffnen; nur = nur die links ausgewählten
+function openFolienOut(nur = false) { if (state.out !== 'pres') outApply({ ...outState(), out: 'pres' }); openOut(); const d = state.dlg; if (!d) return; d.fxNur = nur && state.area === 'pres' && ppAusw().length ? 'wahl' : 'alle'; d.fxEins = nur; d.direkt = true; renderDlg(); }
+function fxDlgHTML(d) {
+  const o = fxOpt(), W = state.area === 'pres' && PP.S.length ? ppAusw() : [], wahl = W.length > 1 || d.fxEins && W.length, S = presSlides(true), quiz = fxQuiz(S), pdf = d.fmt === 'pdf', nur = wahl && d.fxNur === 'wahl';
+  const seg = (f, L, cur) => `<div class="seg sm" role="group">${L.map(([v, t]) => `<button type="button" data-act="out-set" data-f="${f}" data-v="${v}" aria-pressed="${cur === v}">${t}</button>`).join('')}</div>`, ck = (k, t, z) => `<label class="chk"><input type="checkbox" data-fxo="${k}"${o[k] ? ' checked' : ''}><span>${t}${z ? `<small>${z}</small>` : ''}</span></label>`;
+  return `${pdf ? `<div class="f"><span>Auf einer Seite</span><div class="fx-lays" role="group" aria-label="Folien auf einer Seite">${Object.entries(FX_LAY).sort((a, b) => (a[0] === 'n') - (b[0] === 'n')).map(([k, [t, u, ic]]) => `<button type="button" class="fx-lay" data-act="out-set" data-f="fxblatt" data-v="${k}" aria-pressed="${o.blatt === k}"><svg viewBox="0 0 32 29" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true">${ic}</svg><b>${t}</b><span>${u}</span></button>`).join('')}</div></div>` : ''}
+    ${wahl ? `<div class="f"><span>Folien</span>${seg('fxnur', [['alle', 'Alle'], ['wahl', W.length === 1 ? 'Nur diese Folie' : `Nur die ${W.length} ausgewählten`]], nur ? 'wahl' : 'alle')}</div>` : ''}
+    <div class="chks fx-chks">${quiz ? ck('loes', 'Lösungen im Quiz dazu', 'nach jeder Frage eine eigene Folie') : ''}${pdf ? '' : ck('notizen', 'Meine Notizen mitgeben', 'Notizen, Erwartungen, Hilfen und Zeiten stehen unter den Folien, beim Präsentieren nur für dich')}</div>
+    ${nur ? '' : `<details class="fx-pick"${d.fxAuf ? ' open' : ''}><summary>Folien an- und abwählen</summary>${presPickHTML()}</details>`}
+    <p class="fx-info"><b id="fx-n">${fxZahl(nur ? new Set(W.map(i => ppKey(PP.S[i]))) : null)}</b> <span id="fx-w">${fxZahl(nur ? new Set(W.map(i => ppKey(PP.S[i]))) : null) === 1 ? 'Folie' : 'Folien'}</span> · ${pdf ? (o.blatt === 'n' ? 'je Folie eine Seite mit deinen Notizen, Erwartungen und Hilfen. Nicht an die Klasse geben.' : o.blatt === '1' ? 'sieht überall gleich aus, Text lässt sich suchen, Links gehen.' : 'zum Drucken als Handzettel.') : 'Texte, Kästen und Tabellen lassen sich in PowerPoint ändern. Timer und „Schritt für Schritt“ laufen mit.'}</p>`;
+}
+document.addEventListener('change', e => { const t = e.target; if (!t || !t.dataset || !t.dataset.fxo) return; fxOptSet({ [t.dataset.fxo]: t.checked }); renderDlg(); });
+document.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('fx-pick') && state.dlg) state.dlg.fxAuf = e.target.open; }, true);
+async function fxAusgeben(d) { const o = fxOpt(), nur = d.fxNur === 'wahl' && state.area === 'pres' ? new Set(ppAusw().map(i => ppKey(PP.S[i]))) : null; fxOptSet({ fmt: d.fmt === 'pdf' ? 'pdf' : 'pptx' }); if (d.fmt === 'pdf') await exportFolienPDF({ ...o, nur }); else await exportPPTX({ ...o, nur }); }
+/* ---------- Folie als Bild ---------- */
+// Bild genau über ein Element legen (gleiche Ebene, ohne das Layout zu verschieben)
+function fxUeber(e, r, src, vor) { const im = document.createElement('img'), z = fxCS(e).zIndex; im.src = src; im.alt = ''; im.style.cssText = `position:absolute;left:0;top:0;width:${r.width}px;height:${r.height}px;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;object-fit:fill;transform:none;z-index:${z}`; if (vor) e.before(im); else e.after(im); const q = im.getBoundingClientRect(); im.style.left = r.left - q.left + 'px'; im.style.top = r.top - q.top + 'px'; return im; }
+// Was html2canvas nicht kann (SVG mit CSS-Farben, object-fit, clip-path, color-mix), vorher durch Gleichwertiges ersetzen
+async function fxFlach(el) {
+  for (const e of [...el.querySelectorAll('svg')]) { const b = await fxSvgBild(e); if (b) { fxUeber(e, b.r, b.data); e.style.visibility = 'hidden'; } }
+  for (const e of [...el.querySelectorAll('img')]) { const cs = fxCS(e); if (!/contain|cover|scale-down/.test(cs.objectFit) || !e.naturalWidth) continue; const r = e.getBoundingClientRect(), P = ['Left', 'Right', 'Top', 'Bottom'].map(s => parseFloat(cs['padding' + s]) || 0), w = r.width - P[0] - P[1], h = r.height - P[2] - P[3], f = (/cover/.test(cs.objectFit) ? Math.max : Math.min)(w / e.naturalWidth, h / e.naturalHeight), W = e.naturalWidth * f, H = e.naturalHeight * f; if (Math.abs(W - w) < 1.5 && Math.abs(H - h) < 1.5 || /cover/.test(cs.objectFit)) continue; fxUeber(e, { left: r.left + P[0] + (w - W) / 2, top: r.top + P[2] + (h - H) / 2, width: W, height: H }, e.currentSrc || e.src); e.style.visibility = 'hidden'; }
+  for (const e of [...el.querySelectorAll('.pr-phb span')]) { const cs = fxCS(e), r = e.getBoundingClientRect(), f = fxFarbe(cs.backgroundColor), m = String(cs.backgroundColor).match(/[\d.]+/g) || [], a = m.length > 3 ? +m[3] : 1, d = e.classList.contains('first') ? 0 : 24, w = r.width, h = r.height; if (!f.a) continue; const c = document.createElement('canvas'); c.width = Math.ceil(w * 2); c.height = Math.ceil(h * 2); const g = c.getContext('2d'); g.scale(2, 2); g.globalAlpha = a; g.fillStyle = `rgb(${m.slice(0, 3).join(',')})`; g.beginPath(); [[0, 0], [w - 24, 0], [w, h / 2], [w - 24, h], [0, h], [d, h / 2]].forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.fill(); fxUeber(e, r, c.toDataURL('image/png'), true); e.style.cssText += ';background:none;clip-path:none;position:relative;z-index:1'; }
+  // Tabellen: gemeinsame Linien nur einmal zeichnen
+  el.querySelectorAll('table').forEach(t => { if (fxCS(t).borderCollapse !== 'collapse') return; [...t.rows].forEach((z, i) => [...z.cells].forEach((c, j) => { if (z.cells[j + 1]) c.style.borderRightColor = 'transparent'; if (t.rows[i + 1]) c.style.borderBottomColor = 'transparent'; })); });
+  const P = ['color', 'backgroundColor', 'borderTopColor', 'borderRightColor', 'borderBottomColor', 'borderLeftColor', 'textDecorationColor', 'outlineColor', 'caretColor', 'columnRuleColor', 'webkitTextStrokeColor', 'webkitTextFillColor'];
+  for (const e of [el, ...el.querySelectorAll('*')]) { const cs = fxCS(e); P.forEach(p => { const v = cs[p]; if (/^color\(/.test(v || '')) e.style[p] = fxRgb(v); }); ['boxShadow', 'textShadow', 'backgroundImage'].forEach(p => { const v = cs[p]; if (/color\(/.test(v || '')) e.style[p] = p === 'backgroundImage' ? v.replace(/color\([^)]*\)/g, fxRgb) : 'none'; }); }
+}
+const fxRgb = v => String(v).replace(/color\(srgb ([\d.e-]+) ([\d.e-]+) ([\d.e-]+)(?: \/ ([\d.e-]+))?\)/, (m0, r, g, b, a) => `rgba(${[r, g, b].map(z => Math.round(Math.max(0, Math.min(1, +z)) * 255)).join(', ')}, ${a == null ? 1 : a})`);
+async function fxFoto(w, scale) {
+  w.setAttribute('data-x', '1'); const weg = new Set(['app', 'vw', 'measure-host', 'dlg-root', 'tip-root', 'ovl']);
+  try {
+    return await window.html2canvas(w, { scale, backgroundColor: '#ffffff', useCORS: true, logging: false, x: 0, y: 0, width: 1600, height: 900, scrollX: 0, scrollY: 0, windowWidth: 1700, windowHeight: 1000, ignoreElements: e => weg.has(e.id) || e.classList.contains('fx-w') && e !== w && !e.hasAttribute('data-x'),
+      onclone: async doc => { const c = doc.querySelector('[data-x="1"]'), h = c.parentElement; h.style.cssText += ';position:absolute;left:0;top:0'; doc.documentElement.style.padding = '0'; doc.body.style.padding = '0'; doc.body.style.margin = '0'; await fontsIn(doc); } });
+  } finally { w.removeAttribute('data-x'); }
+}
+/* ---------- Unsichtbarer Text und Links ---------- */
+const FX_WIN = '€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ', fxWin = t => String(t).replace(/[\u2192\u279c]/g, '->').replace(/[\u202f\u2009\u2007]/g, '\u00a0').replace(/[\u2010\u2011\u2212]/g, '-').replace(/\u00ad|\u200b|\ufe0f/g, '').replace(/[^\x20-\x7e\u00a0-\u00ff]/gu, c => (FX_WIN.includes(c) ? c : ''));
+function fxTextLage(el) {
+  const R0 = el.getBoundingClientRect(), O = [], W = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; const r = document.createRange();
+  while ((n = W.nextNode())) { if (!n.nodeValue.trim()) continue; const cs = fxCS(n.parentElement); if (cs.visibility === 'hidden' || cs.display === 'none' || +cs.opacity === 0) continue; const px = parseFloat(cs.fontSize), gross = cs.textTransform === 'uppercase'; let z = null;
+    for (const m of n.nodeValue.matchAll(/\S+\s*/g)) { r.setStart(n, m.index); r.setEnd(n, m.index + m[0].trimEnd().length); const q = r.getClientRects(); if (!q.length) continue; const a = q[0], l = q[q.length - 1]; if (z && Math.abs(z.top - a.top) < 3) { z.t += ' ' + m[0].trim(); z.right = l.right; } else { z = { t: m[0].trim(), left: a.left, top: a.top, bottom: a.bottom, right: a.right, px }; O.push(z); } if (gross) z.t = z.t.toUpperCase(); } }
+  return O.map(z => ({ t: fxWin(z.t), x: z.left - R0.left, y: (z.top + z.bottom) / 2 - R0.top + z.px * .35, w: z.right - z.left, px: z.px })).filter(z => z.t.trim() && z.w > 1);
+}
+const fxLinkOf = x => { const { s } = x, yv = s.k === 'step' && s.fol === 'video' ? ytInfo(s.b) : null; return yv ? yv.watch : s.k === 'qr' ? s.link : s.k === 'step' ? tfStr(s.b.link).trim() : ''; };
+const fxTitel = (x, i) => { const t = x.el.querySelector('.pr-ttl,.pr-h1,.pr-zw-h'), k = x.el.querySelector('.pr-kick'); const a = t ? t.textContent.trim() : '', b = k ? k.textContent.trim() : ''; return `${i + 1}  ${[a, b && b !== a ? b : ''].filter(Boolean).join(' · ') || plainText(x.el.querySelector('.pr-body') ? x.el.querySelector('.pr-body').textContent : '').replace(/\s+/g, ' ').trim().slice(0, 50) || 'Folie'}`; };
+/* ---------- PDF ---------- */
+async function exportFolienPDF(o = {}) {
+  if (busy) return; busy = true; overlay('PDF wird vorbereitet …'); let F = null; const art = FX_LAY[o.blatt] ? String(o.blatt) : '1';
+  try {
+    F = await fxSeiten({ loes: o.loes !== false, nur: o.nur }); const { L, foot } = F; if (!L.length) { overlay(''); toast('Es ist keine Folie ausgewählt.'); return; }
+    await Promise.all([loadScript(LIBS.h2c), loadScript(LIBS.pdf)]); const { jsPDF } = window.jspdf, P = state.sheet, quer = art === '1', FW = 338.667, FH = 190.5, pdf = new jsPDF(quer ? { unit: 'mm', format: [FH, FW], orientation: 'landscape', compress: true } : { unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
+    // Lage der Folien auf der Seite: [x, y, Breite]
+    const plan = { 1: [[0, 0, FW]], 2: [[15, 24, 180], [15, 152, 180]], 3: [[15, 24, 88], [15, 110, 88], [15, 196, 88]], 6: [[15, 24, 87], [108, 24, 87], [15, 110, 87], [108, 110, 87], [15, 196, 87], [108, 196, 87]], n: [[15, 24, 180]] }[art], je = plan.length, scale = { 1: 2, 2: 1.5, 3: .85, 6: .85, n: 1.5 }[art];
+    const grau = () => pdf.setTextColor(110, 116, 128), kopf = () => { if (quer) return; pdf.setFont('helvetica', 'normal').setFontSize(9); grau(); pdf.text(fxWin(foot), 15, 14); const d = [P.meta.course, art === 'n' ? 'Notizen, nur für dich' : ''].filter(Boolean).join(' · '); if (d) pdf.text(fxWin(d), 195, 14, { align: 'right' }); pdf.setDrawColor(205, 209, 217).setLineWidth(.2).line(15, 17, 195, 17); };
+    for (let i = 0; i < L.length; i++) {
+      overlay(`PDF wird erstellt … ${i + 1} von ${L.length}`); const x = L[i], [fx, fy, fw] = plan[i % je], k = fw / 1600, fh = 900 * k; if (i && !(i % je)) pdf.addPage(quer ? [FH, FW] : 'a4', quer ? 'landscape' : 'portrait'); if (!(i % je)) kopf(); if (quer) pdf.outline.add(null, fxTitel(x, i), { pageNumber: i + 1 });
+      await fxBlasen(x); const T = fxTextLage(x.el), url = fxLinkOf(x), Q = url ? [...x.el.querySelectorAll('.pr-st-qr,.pr-yt,.pr-qrb')].filter((n, j, A) => !A.some(m => m !== n && m.contains(n))).map(n => { const r = n.getBoundingClientRect(), R0 = x.el.getBoundingClientRect(); return [r.left - R0.left, r.top - R0.top, r.width, r.height]; }) : [], notiz = art === 'n' ? fxNotizen(x) : '';
+      await fxFlach(x.el); const c = await fxFoto(x.el.parentElement, scale); pdf.addImage(c.toDataURL('image/jpeg', .93), 'JPEG', fx, fy, fw, fh, undefined, 'FAST'); c.width = c.height = 1; if (!quer) pdf.setDrawColor(190, 195, 205).setLineWidth(.25).rect(fx, fy, fw, fh);
+      pdf.setFont('helvetica', 'normal'); T.forEach(z => { pdf.setFontSize(Math.max(1, z.px * k / .352778)); const b = pdf.getTextWidth(z.t); pdf.text(z.t, fx + z.x * k, fy + z.y * k, { renderingMode: 'invisible', ...(b ? { horizontalScale: Math.max(.5, Math.min(2, z.w * k / b)) } : {}) }); }); pdf.internal.write('0 Tr 100 Tz'); Q.forEach(([a, b, w, h]) => pdf.link(fx + a * k, fy + b * k, w * k, h * k, { url }));
+      if (art === '3') { pdf.setDrawColor(190, 195, 205).setLineWidth(.2); for (let y = fy + 7; y <= fy + fh + 14; y += 9) pdf.line(fx + fw + 8, y, 195, y); }
+      if (art === 'n') fxNotizBlatt(pdf, notiz, fy + fh + 11, kopf);
+    }
+    if (!quer) { const n = pdf.getNumberOfPages(); for (let i = 1; i <= n; i++) { pdf.setPage(i).setFont('helvetica', 'normal').setFontSize(9); grau(); pdf.text(`${i} / ${n}`, 195, 289, { align: 'right' }); } }
+    pdf.setProperties({ title: plainText(P.abs ? stTitle(P) : P.meta.title || 'Präsentation'), subject: plainText(P.meta.topic || ''), creator: 'LehrWerk' }); pdf.setLanguage({ en: 'en-GB', fr: 'fr-FR', es: 'es-ES' }[fachLang()] || 'de-DE'); if (quer) pdf.setDisplayMode('fullpage', 'single'); overlay('');
+    await deliver(fxName() + { 1: '', 2: '_2-pro-Blatt', 3: '_mit-Linien', 6: '_6-pro-Blatt', n: '_Notizen' }[art] + '.pdf', pdf.output('blob'));
+  } catch (err) { console.error(err); overlay(''); toast('Das PDF ließ sich nicht erstellen. Bitte erneut versuchen.'); }
+  finally { if (F) F.host.remove(); busy = false; overlay(''); }
+}
+// Notizen unter der Folie; Zwischentitel („Erwartung:“) fett, bei Bedarf auf einer weiteren Seite
+function fxNotizBlatt(pdf, t, y, kopf) {
+  const Z = String(t || '').split('\n'), neu = () => { pdf.addPage('a4', 'portrait'); kopf(); y = 28; pdf.setFontSize(11.5).setTextColor(28, 31, 39); }; pdf.setFontSize(11.5).setTextColor(28, 31, 39); if (!String(t || '').trim()) return;
+  Z.forEach(z => { if (!z.trim()) { y += 3; return; } const m = z.match(/^([^:]{2,60}:)(?:\s+|$)(.*)$/), fett = m && /^(Erwartung|Gestufte Hilfen|Standards|Was ich tue|Lösung|Phase|Zeit|Impuls)/.test(m[1]); let ein = 0;
+    if (fett) { pdf.setFont('helvetica', 'bold'); if (y > 278) neu(); pdf.setFont('helvetica', 'bold').text(fxWin(m[1]), 15, y); if (!m[2]) { y += 5.6; pdf.setFont('helvetica', 'normal'); return; } ein = pdf.getTextWidth(fxWin(m[1])) + 1.6; } pdf.setFont('helvetica', 'normal'); const txt = fxWin(fett ? m[2] : z), punkt = /^(–|\d+\.) /.exec(txt), hang = punkt ? 5 : 0;
+    if (punkt) { if (y > 278) neu(); pdf.text(punkt[1], 15, y); } const W = (punkt ? txt.slice(punkt[0].length) : txt).split(/ +/); let l = '', erst = true; const aus = () => { if (y > 280) neu(); pdf.text(l, 15 + hang + (erst ? ein : 0), y); y += 5.6; erst = false; l = ''; }; W.forEach(w => { if (l && pdf.getTextWidth(l + ' ' + w) > 180 - hang - (erst ? ein : 0)) aus(); l = l ? l + ' ' + w : w; }); if (l) aus(); });
 }
 /* ================= QR-Code (eigener Kodierer: Byte-Modus, Fehlerkorrektur M, Version 1–15) ================= */
 const QR = (() => {
@@ -12861,7 +12854,7 @@ function renderOut() {
   }
   if (state.out === 'vp') h += '<button class="btn sm" type="button" data-pv="vp-docx">Als Word speichern</button><button class="btn sm" type="button" data-pv="st-out">Ganze Stunde ausgeben</button>';
   if (state.out === 'blatt') h += '<button class="btn sm dz-btn" type="button" data-pv="dz-page" title="Design, Farbe, Papier und Abstände"><svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2.5a7.5 7.5 0 1 0 0 15c1 0 1.5-.7 1.5-1.4 0-.9-.8-1.2-.8-2 0-.8.6-1.3 1.4-1.3h1.6a3.8 3.8 0 0 0 3.8-3.8C17.5 5.5 14.2 2.5 10 2.5Z"/><circle cx="6.5" cy="9" r="1"/><circle cx="9" cy="6" r="1"/><circle cx="12.8" cy="6.6" r="1"/></svg>Aussehen</button>';
-  if (state.out === 'pres') h += ppOn() ? ppRibbonHTML() : '<button class="btn sm primary" type="button" data-pv="pres">Präsentieren</button><button class="btn sm" type="button" data-pv="pptx">PowerPoint</button>';
+  if (state.out === 'pres') h += ppOn() ? ppRibbonHTML() : '<button class="btn sm primary" type="button" data-pv="pres">Präsentieren</button><button class="btn sm" type="button" data-pv="pptx">PowerPoint oder PDF</button>';
   if (state.out === 'a3') h += segHTML('a3p', [['a3', 'A3'], ['a4x2', '2 × A4 zum Kleben']], state.a3p || 'a3', 'Papier');
   if (state.out === 'tafel') { h += segHTML('fassung', [['lehrer', 'Vollständig'], ['schueler', 'Lückenfassung']], state.fassung, 'Fassung'); if (nTf) h += '<button class="btn sm" type="button" data-pv="tfbeam">Am Beamer zeigen</button>'; }
   $('#pv-opts').innerHTML = h;
@@ -15558,7 +15551,7 @@ function onClick(e) {
     case 'pres-go': openPres(0); return;
     case 'fotos': fotoManager(); return;
     case 'pres-mode': setPresMode(a.dataset.v); renderEditor(); return;
-    case 'pres-pptx': exportPPTX(); return;
+    case 'pres-pptx': openFolienOut(); return;
     case 'vp-docx-ed': exportVP(); return;
     case 'pr-pick': presPickSet(a.dataset.v); return;
     case 'ph-size': phSizeSet(a.dataset.v); return;
@@ -17730,16 +17723,19 @@ function cupWiggleMaybe(tries = 0) {
 setTimeout(() => cupWiggleMaybe(), 25000);
 document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('.hd-coffee, .donate .donate-b'); if (!a) return; e.preventDefault(); e.stopPropagation(); donateOpen(); }, true);
 const donateHTML = (lead = 'Gefällt dir das LehrWerk?') => `<div class="donate"><span>${lead} Mit einem Kaffee unterstützt du die Weiterentwicklung.</span><a class="btn donate-b" href="${DONATE_URL}" target="_blank" rel="noopener noreferrer">${CUP_SVG}Einen Kaffee spendieren</a></div>`;
+// Die Tour wechselt selbst zwischen Arbeitsblatt und Präsentation; am Ende steht man wieder dort, wo man war
+const tourBlatt = () => { if ((state.area || 'blatt') !== 'blatt') setArea('blatt'); };
 const TOUR = [
   { t: 'Willkommen beim LehrWerk', d: () => 'Links baust du die Stunde aus Bausteinen, rechts entsteht das fertige Arbeitsblatt. Ein altes Blatt baut es dir nach (noch Beta): ' + (isPhone() ? 'Tipp oben auf den Ordner, dann „Vorhandenes Blatt verwandeln“.' : 'Zieh die Word-Datei, das PDF oder ein Foto einfach auf die Seite.') },
   { sel: '#cr-kl', t: 'Deine Klassen und Fächer', d: 'Hier wechselst du die Klasse und legst neue an. Jede hat eigene Stunden, Farbe und Anrede (du oder Sie). Das Fach wechselst du mit der roten Randnotiz neben „LehrWerk“.' },
   { sel: () => { const b = document.getElementById('btn-rlp'); return b && b.getClientRects().length ? '#btn-rlp' : '#btn-mmore'; }, t: 'Der Rahmenlehrplan ist eingebaut', d: () => '„RLP“ öffnet den Berliner Rahmenlehrplan passend zur Klasse, ohne Hochladen und mit Suche. In Deutsch sind Klasse 1–10 und die Oberstufe dabei.' + (isPhone() ? ' Auf dem Handy liegt er hinter den drei Punkten.' : '') },
-  { sel: '#editor .qbar', prep: () => { if ((state.area || 'blatt') !== 'blatt') setArea('blatt'); }, t: 'Bausteine einfügen', d: 'Material, Aufgaben, Infokasten und mehr: Ein Klick fügt den Baustein ein, „+ Baustein“ zeigt alle mit Suche. Darüber schaltest du zwischen Arbeitsblatt und Präsentation um.' },
-  { sel: '#preview-scroll', t: 'Direkt auf dem Blatt schreiben', d: () => isNarrow() ? 'Auf dem Handy schreibst du in den Karten und siehst das Ergebnis in der Vorschau. Am Rechner und Tablet geht es auch direkt auf dem Blatt: Doppelklick auf einen Text.' : 'Alle Texte schreibst du hier: Ein Klick wählt einen Baustein aus, ein Doppelklick schreibt, Esc beendet das Schreiben. Links stehen die Einstellungen dazu, etwa Operator, Sozialform, Rakete und Quelle.' },
-  { sel: '#preview-scroll', t: 'Bausteine verschieben', d: () => isNarrow() ? 'Auf dem Handy verschiebst du Bausteine über ⋯ an der Karte, am Rechner ziehst du sie mit der Maus.' : 'Zieh einen Baustein an die neue Stelle, die anderen machen Platz. In der kleinen Leiste daneben gestaltest, verdoppelst oder löschst du ihn.' },
-  { sel: '#preview-scroll', t: 'Wörter und Phrasen erklären', d: () => isNarrow() ? 'Markier in der Materialkarte ein Wort oder eine Phrase und tipp auf „Erklären“. Die Fußnote entsteht von selbst.' : 'Doppelklick auf ein Wort im Material, dann „Erklären“ in der Leiste darüber. Für eine Phrase markierst du die Wörter vorher. Die Fußnote entsteht von selbst. Ein Klick auf eine Zeilennummer ergibt eine Zeilenangabe.' },
-  { sel: () => getComputedStyle(document.getElementById('mbar')).display !== 'none' ? '#mbar [data-mb="out"]' : '#btn-out', t: 'Ausgeben und Präsentieren', d: 'PDF, Word oder Drucken, als Schüler- oder Lehrerfassung. „Präsentieren“ zeigt die Folien, mit zwei Bildschirmen auch mit Referentenansicht.' },
-  { sel: '#btn-stunden', t: 'Meine Stunden', d: () => 'Alles wird von selbst gespeichert. Hier liegen deine Stunden, die Startseite und die geteilten Stunden aus dem Kollegium.' + (isBasis() ? '' : ' Über „Teilen“ gibst du eigene weiter, der Kalender am Ordner plant eine ganze Reihe mit Terminen.') },
+  { sel: '#editor .qbar', prep: tourBlatt, t: 'Bausteine einfügen', d: 'Material, Aufgaben, Infokasten und mehr: Ein Klick fügt den Baustein ein, „+ Baustein“ zeigt alle mit Suche. Darüber schaltest du zwischen Arbeitsblatt und Präsentation um.' },
+  { sel: '#preview-scroll', prep: tourBlatt, t: 'Direkt auf dem Blatt arbeiten', d: () => isNarrow() ? 'Auf dem Handy schreibst du in den Karten, verschiebst sie über ⋯ und siehst das Ergebnis in der Vorschau. Am Rechner und am Tablet geht beides direkt auf dem Blatt.' : 'Ein Klick wählt einen Baustein aus, ein Doppelklick schreibt, Esc beendet. Ziehst du ihn an eine andere Stelle, machen die anderen Platz. Links stehen die Einstellungen dazu, etwa Operator, Sozialform und Rakete.' },
+  { sel: '#preview-scroll', prep: tourBlatt, t: 'Wörter und Phrasen erklären', d: () => isNarrow() ? 'Markier in der Materialkarte ein Wort oder eine Phrase und tipp auf „Erklären“. Die Fußnote entsteht von selbst.' : 'Doppelklick auf ein Wort im Material, dann „Erklären“ in der Leiste darüber. Für eine Phrase markierst du die Wörter vorher. Die Fußnote entsteht von selbst. Ein Klick auf eine Zeilennummer ergibt eine Zeilenangabe.' },
+  { sel: () => ppOn() ? '#pp-strip' : '#editor .area-b[data-v="pres"]', prep: () => setArea('pres'), t: 'Die Präsentation entsteht mit', d: () => ppOn() ? 'Titel, Aufgaben und Unterrichtsschritte werden von selbst zu Folien. Material, Bilder und anderes kommen dazu, wenn du an der Karte „Auf die Folie“ wählst. Eigene Folien ziehst du hier an die richtige Stelle.' : 'Titel, Aufgaben und Unterrichtsschritte werden von selbst zu Folien. Darunter stehen sie der Reihe nach, mit Phase und Zeit. „+ Zwischenfolie“ fügt eine eigene ein.' },
+  { sel: () => ppOn() ? '.pp-big' : '#editor .fm-top', prep: () => setArea('pres'), t: 'Folien bearbeiten wie in PowerPoint', d: () => ppOn() ? 'Doppelklick auf einen Text, und du schreibst direkt auf der Folie. Darüber stehen Layout, Bild und Zeit, links „+ Neue Folie“. Folien mit Ketten-Zeichen stehen auch auf dem Arbeitsblatt und ändern sich dort mit.' : 'Am Rechner und am Tablet schreibst du direkt auf der Folie, mit Layouts, Farben und Tabellen. Auf dem Handy bearbeitest du die Karten und siehst die Folien in der Vorschau.' },
+  { sel: () => getComputedStyle(document.getElementById('mbar')).display !== 'none' ? '#mbar [data-mb="out"]' : '#btn-out', mit: '#btn-pres', prep: () => setArea('pres'), t: 'Präsentieren und ausgeben', d: '„Präsentieren“ zeigt die Folien, mit zwei Bildschirmen auch mit Referentenansicht. „Ausgeben“ macht aus dem Blatt PDF, Word oder einen Ausdruck, aus den Folien PowerPoint oder PDF, auch als Handzettel zum Mitschreiben.' },
+  { sel: '#btn-stunden', prep: tourBlatt, t: 'Meine Stunden', d: () => 'Alles wird von selbst gespeichert. Hier liegen deine Stunden, die Startseite und die geteilten Stunden aus dem Kollegium.' + (isBasis() ? '' : ' Über „Teilen“ gibst du eigene weiter, der Kalender am Ordner plant eine ganze Reihe mit Terminen.') },
   { sel: '#btn-mmore', t: 'Fertig!', d: () => 'Hinter den drei Punkten stehen „Hilfe und häufige Fragen“' + (isBasis() ? '' : ' und das Lehrerzimmer, das Forum fürs Kollegium') + '. In der Hilfe kannst du diese Tour jederzeit noch einmal starten. Viel Freude beim Bauen!' }
 ];
 const tour = { i: -1 };
@@ -17750,14 +17746,14 @@ function tourMaybe(tries = 0) {
   if (!uiReady || hmS.open || state.dlg || state.needSetup || state.libOpen || [...document.querySelectorAll('.rlpv')].some(x => x.offsetParent || x.getClientRects().length)) { if (tries < 400) setTimeout(() => tourMaybe(tries + 1), 1500); return; }
   tourStart();
 }
-function tourStart() { showTip(-1); lsSet(LS_TIPS, 1); if (hmS.open) homeClose(); if (isNarrow()) setView('edit'); tour.i = 0; tourShow(); }
-function tourEnd() { tour.i = -1; lsSet(LS_TOUR, 1); const r = $('#tour-root'); if (r) r.innerHTML = ''; document.body.classList.remove('tour-on'); }
+function tourStart() { showTip(-1); lsSet(LS_TIPS, 1); if (hmS.open) homeClose(); if (isNarrow()) setView('edit'); tour.von = state.area; tour.i = 0; tourShow(); }
+function tourEnd() { tour.i = -1; if (tour.von && tour.von !== state.area) setArea(tour.von); lsSet(LS_TOUR, 1); const r = $('#tour-root'); if (r) r.innerHTML = ''; document.body.classList.remove('tour-on'); }
 function tourShow() {
   const r = $('#tour-root'); const st = TOUR[tour.i]; if (!st) return tourEnd();
-  if (st.prep) try { st.prep(); } catch {}
+  if (st.prep) try { const a = state.area, i = tour.i; st.prep(); if (a !== state.area) setTimeout(() => { if (tour.i === i) tourShow(); }, 350); } catch {}
   const sel = typeof st.sel === 'function' ? st.sel() : st.sel; const el = sel ? [...document.querySelectorAll(sel)].find(x => { const b = x.getBoundingClientRect(); return b.width > 4 && b.height > 4; }) : null;
   if (el && el.scrollIntoView) { const b0 = el.getBoundingClientRect(); if (b0.top < 0 || b0.bottom > innerHeight) el.scrollIntoView({ block: 'center' }); }
-  const b = el ? el.getBoundingClientRect() : null; const pad = 6;
+  let b = el ? el.getBoundingClientRect() : null; const pad = 6; const e2 = b && st.mit && document.querySelector(st.mit), b2 = e2 && e2.getBoundingClientRect(); if (b2 && b2.width > 4 && Math.abs(b2.top - b.top) < 12) b = new DOMRect(Math.min(b.left, b2.left), Math.min(b.top, b2.top), Math.max(b.right, b2.right) - Math.min(b.left, b2.left), Math.max(b.bottom, b2.bottom) - Math.min(b.top, b2.top)); // zwei Knöpfe nebeneinander
   const spot = b ? `<div class="tour-spot" style="left:${b.left - pad}px;top:${b.top - pad}px;width:${b.width + 2 * pad}px;height:${Math.min(b.height, innerHeight - 20) + 2 * pad}px"></div>` : '<div class="tour-dim"></div>';
   const n = TOUR.length; const last = tour.i === n - 1;
   r.innerHTML = `${spot}<div class="tour-card${b ? '' : ' mid'}" role="dialog" aria-modal="true" aria-labelledby="tour-t"><div class="tour-top"><span>${tour.i + 1} / ${n}</span><button type="button" class="link" data-tour="end">${last ? 'Schließen' : 'Tour beenden'}</button></div>
@@ -19633,7 +19629,13 @@ const HELP = [
     ['Tabellen', 'Tab geht ins nächste Feld und legt am Ende eine Zeile an. Die Balken mit + ergänzen Zeilen und Spalten. Tabellen aus Word oder Excel fügst du mit Strg+V ein.'],
     ['Schritt für Schritt', 'Rechts unter „Aussehen“ oder in der kleinen Leiste beim Schreiben. Beim Präsentieren kommt dann mit jedem „Weiter“ der nächste Teil.'],
     ['Notizen und Impuls', 'Das gelbe Feld unter der Folie. Du siehst es in der Referentenansicht und auf dem iPad, die Klasse nie.'],
-    ['Weitere Befehle', 'Rechtsklick auf eine Folie links. PowerPoint-Datei, Zeitplan und Folienauswahl stehen über der Folie unter „Mehr“.']]],
+    ['Weitere Befehle', 'Rechtsklick auf eine Folie links. Zeitplan und Folienauswahl stehen über der Folie unter „Mehr“.']]],
+  ['Folien ausgeben', [
+    ['PowerPoint oder PDF', 'Oben „Ausgeben“ oder über der Folie „Mehr“ → „Als PowerPoint oder PDF …“. Nur einzelne Folien: links mit Strg auswählen, Rechtsklick, „Folien ausgeben …“.'],
+    ['Was kann ich in PowerPoint ändern?', 'Alles: Texte, Kästen, Tabellen und Bilder sind einzelne Objekte, Überschriften stehen in den Platzhaltern. Wechselst du unter „Entwurf“ die Farben, färbt sich alles mit. Neue Folien bekommen über „Start“ → „Neue Folie“ dieselben Layouts. Timer und „Schritt für Schritt“ laufen als Animation.'],
+    ['Warum sieht die Schrift in PowerPoint etwas anders aus?', 'Die Datei nimmt Arial und Georgia, weil sie auf jedem Schulrechner da sind. Soll es genau so aussehen wie im LehrWerk, nimm das PDF.'],
+    ['PDF', 'Eine Folie je Seite oder Handzettel: 2 Folien, 3 mit Linien zum Mitschreiben oder 6 auf einem A4-Blatt. „Mit Notizen“ setzt deine Notizen, Erwartungen und Hilfen unter jede Folie und ist nur für dich gedacht.'],
+    ['Notizen in der PowerPoint', 'Ist „Meine Notizen mitgeben“ an, stehen auch Erwartungen und Lösungen in der Datei. Gibst du sie an die Klasse weiter, nimm den Haken heraus.']]],
   ['Präsentieren', [
     ['Leiste', 'Bewegst du die Maus, erscheinen unten die Leiste und oben rechts die Knöpfe. Ruht die Maus, ist nur die Folie zu sehen. „Weiter“ liegt unten rechts, darunter steht, was als Nächstes kommt.'],
     ['Zeigen und schreiben', 'Maustaste auf der Folie halten zeigt einen roten Punkt. Mit „Stift“ und „Marker“ schreibst du direkt auf die Folie, „Zeigen“ legt den Stift wieder weg.'],
@@ -19764,7 +19766,7 @@ function outApply(o) {
   if ((state.sheet.meta.paper || 'a4') !== o.paper) { state.sheet.meta.paper = o.paper; changed(true); }
   clearTimeout(renderTimer); renderPreview();
 }
-const OUT_FMTS = { blatt: ['pdf', 'docx', 'print', 'digital', 'pptx'], vp: ['docx'], pres: ['pptx'] };
+const OUT_FMTS = { blatt: ['pdf', 'docx', 'print', 'digital', 'pptx'], vp: ['docx'], pres: ['pptx', 'pdf'] };
 const fmtOk = (v, out) => (OUT_FMTS[out] || ['pdf', 'print']).includes(v) && (v !== 'print' || canPrint);
 const fmtFirst = out => (OUT_FMTS[out] || ['pdf']).find(v => fmtOk(v, out)) || 'pdf';
 function openOut() {
@@ -19773,7 +19775,7 @@ function openOut() {
   closeGloss(); closeZl(); closeMenu();
   clearTimeout(renderTimer); renderPreview();
   const f = lsGet(LS_OUTFMT); const fmt = ['pdf', 'docx', 'print', 'digital'].includes(f) && (f !== 'print' || canPrint) ? f : 'pdf';
-  state.dlg = { mode: 'out', orig: outState(), fmt: fmtOk(fmt, state.out) ? fmt : fmtFirst(state.out) };
+  state.dlg = { mode: 'out', orig: outState(), fmt: state.out === 'pres' ? fxOpt().fmt : fmtOk(fmt, state.out) ? fmt : fmtFirst(state.out) };
   renderDlg();
 }
 // Hinweise vor dem Ausgeben (nichts davon hält auf, es ist nur zum Draufschauen)
@@ -19812,11 +19814,12 @@ function outChecks() {
 function outHTML() {
   const d = state.dlg, sh = state.sheet; const nT = tipCards().length, nK = (sh.cards || []).length, SB = stBlocks(), nTf = SB.filter(x => x.type === 'tafel').length, nA3 = SB.filter(x => x.type === 'a3' && a3Fmt(x) === 'a3').length, nA4 = SB.filter(x => x.type === 'a3' && a3Fmt(x) === 'a4').length, nE = exitSteps().length;
   const seg = (f, opts, cur) => `<div class="seg sm" role="group">${opts.map(([v, t, dis]) => `<button type="button" data-act="out-set" data-f="${f}" data-v="${v}" aria-pressed="${cur === v}"${dis ? ' disabled' : ''}>${t}</button>`).join('')}</div>`;
-  const fmts = [['pdf', 'PDF', 'zum Drucken und Teilen', '<path d="M5 2.5h6.5l3 3V17.5H5z"/><path d="M11.5 2.5v3h3"/><path d="M7.5 11h5M7.5 14h3.5"/>'],
+  const fmts = [['pdf', 'PDF', state.out === 'pres' ? 'zum Zeigen, Drucken und Teilen' : 'zum Drucken und Teilen', '<path d="M5 2.5h6.5l3 3V17.5H5z"/><path d="M11.5 2.5v3h3"/><path d="M7.5 11h5M7.5 14h3.5"/>'],
     ['docx', 'Word', state.out === 'blatt' || state.out === 'vp' ? 'zum Weiterbearbeiten' : 'für das Arbeitsblatt', '<path d="M5 2.5h6.5l3 3V17.5H5z"/><path d="M11.5 2.5v3h3"/><path d="m7 9.5 1.2 5 1.8-3.8 1.8 3.8 1.2-5"/>'],
     ...(canPrint ? [['print', 'Drucken', 'direkt an den Drucker', '<path d="M6 7V2.5h8V7"/><rect x="3" y="7" width="14" height="6.5" rx="1.2"/><path d="M6 11.5h8v6H6z"/>']] : []),
     ...(isBasis() && d.fmt !== 'digital' ? [] : [['digital', 'Digital', state.out === 'blatt' ? 'zum Ausfüllen am Tablet, mit QR-Code' : 'nur fürs Arbeitsblatt', '<rect x="4" y="2.5" width="12" height="15" rx="1.8"/><path d="M7.5 7h5M7.5 10h3"/><path d="m8 13.2 1.3 1.3 2.7-2.7"/>']]),
-    ['pptx', 'PowerPoint', state.out === 'blatt' || state.out === 'pres' ? 'Folien der Stunde, bearbeitbar' : 'für Blatt und Präsentation', '<rect x="2.5" y="3.5" width="15" height="10" rx="1.2"/><path d="M10 13.5v3M7 17.5h6"/><path d="M6 7h4M6 10h7"/>']];
+    ['pptx', 'PowerPoint', state.out === 'blatt' || state.out === 'pres' ? 'Folien der Stunde, bearbeitbar' : 'für Blatt und Präsentation', '<rect x="2.5" y="3.5" width="15" height="10" rx="1.2"/><path d="M10 13.5v3M7 17.5h6"/><path d="M6 7h4M6 10h7"/>']]
+    .filter(x => state.out !== 'pres' || OUT_FMTS.pres.includes(x[0])).sort((a, b) => (state.out === 'pres' ? OUT_FMTS.pres.indexOf(a[0]) - OUT_FMTS.pres.indexOf(b[0]) : 0)); const folien = state.out === 'pres' || d.fmt === 'pptx' && state.out === 'blatt';
   const pages = document.querySelectorAll('#pages .pout').length;
   const checks = outChecks();
   const go = { pdf: 'PDF erstellen', docx: 'Word-Datei erstellen', print: 'Drucken', digital: 'Weiter zur digitalen Fassung', pptx: 'PowerPoint erstellen' }[d.fmt];
@@ -19826,13 +19829,14 @@ function outHTML() {
     ${W.map(([g, L]) => `<small class="ow-g">${g}</small>${L.map(([k, l, n, always]) => `<button type="button" class="ow" data-act="out-set" data-f="out" data-v="${k}" aria-pressed="${!d.whole && state.out === k}"${!always && !n ? ' disabled title="Noch nichts angelegt"' : ''}><b>${l}</b>${n ? `<em>${n}</em>` : ''}</button>`).join('')}`).join('')}${isBasis() ? '' : '<small class="ow-g">Planung</small><button type="button" class="ow" data-act="out-vp"><b>Verlaufsplan</b><small>Word oder PDF</small></button>'}</nav>`;
   if (d.whole) { const A = stABs(); const WO = wholeOpts(); const P2 = state.sheet;
     const abBl = x => (P2.abs && x.k !== (P2.abActive || 0) ? (P2.abs[x.k] || {}).blocks : P2.blocks) || [];
-    const L = ['PowerPoint mit allen Folien', ...A.map(x => { const eh = abHasEH(abBl(x)); return `${esc(abLabel(x.meta, x.k))}: Arbeitsblatt als PDF${eh ? ', Lehrerfassung und Erwartungshorizont' : ''}${WO.word ? ', Word' : ''}${WO.dig ? ', digitale Fassung' : ''}`; }),
+    const L = ['PowerPoint mit allen Folien' + (WO.fpdf ? ', dazu als PDF' : ''), ...A.map(x => { const eh = abHasEH(abBl(x)); return `${esc(abLabel(x.meta, x.k))}: Arbeitsblatt als PDF${eh ? ', Lehrerfassung und Erwartungshorizont' : ''}${WO.word ? ', Word' : ''}${WO.dig ? ', digitale Fassung' : ''}`; }),
       ...(WO.extra ? [tipCards().length ? 'Tippkarten' : '', nTf ? 'Tafelbild, vollständig und als Lückenfassung' : '', nK ? 'Tafelkarten' : '', nA4 ? 'A4-Vorlagen' : '', nA3 ? 'A3-Vorlagen in A3 und auf 2 × A4' : '', nE ? 'Exit-Tickets' : '', 'Inhaltsliste'] : [])].filter(Boolean); const hasX = tipCards().length || nTf || nK || nA4 || nA3 || nE;
     return `<h2 id="dlg-t">Ausgeben</h2><div class="out-2">${what}<div class="out-how"><div class="out-whole"><b>Ganze Stunde als Ordner</b><p>${window.abw ? 'Du wählst einen Ort, der Ordner wird dort angelegt.' : 'Der Ordner kommt als ZIP-Datei.'} Die Dateien sind durchnummeriert:</p><ul>${L.map(x => `<li>${x}</li>`).join('')}</ul>
       <p class="ow-note">Standardmäßig nur Arbeitsblätter und Präsentation. Lehrerfassung und Erwartungshorizont kommen nur mit, wenn im Arbeitsblatt Erwartungen oder Lösungen stehen.</p>
-      <div class="chks"><label class="chk"><input type="checkbox" data-whole="word"${WO.word ? ' checked' : ''}>Auch Word-Dateien zum Weiterbearbeiten</label><label class="chk"><input type="checkbox" data-whole="dig"${WO.dig ? ' checked' : ''}>Auch die digitale Fassung zum Ausfüllen</label>${hasX ? `<label class="chk"><input type="checkbox" data-whole="extra"${WO.extra ? ' checked' : ''}>Auch Zusatzmaterial: ${[tipCards().length ? 'Tippkarten' : '', nTf ? 'Tafelbild' : '', nK ? 'Tafelkarten' : '', nA4 || nA3 ? 'Druckvorlagen' : '', nE ? 'Exit-Tickets' : ''].filter(Boolean).join(', ')}</label>` : ''}</div></div>
+      <div class="chks"><label class="chk"><input type="checkbox" data-whole="word"${WO.word ? ' checked' : ''}>Auch Word-Dateien zum Weiterbearbeiten</label><label class="chk"><input type="checkbox" data-whole="dig"${WO.dig ? ' checked' : ''}>Auch die digitale Fassung zum Ausfüllen</label><label class="chk"><input type="checkbox" data-whole="fpdf"${WO.fpdf ? ' checked' : ''}>Auch die Folien als PDF</label>${hasX ? `<label class="chk"><input type="checkbox" data-whole="extra"${WO.extra ? ' checked' : ''}>Auch Zusatzmaterial: ${[tipCards().length ? 'Tippkarten' : '', nTf ? 'Tafelbild' : '', nK ? 'Tafelkarten' : '', nA4 || nA3 ? 'Druckvorlagen' : '', nE ? 'Exit-Tickets' : ''].filter(Boolean).join(', ')}</label>` : ''}</div></div>
       <div class="row"><button class="btn primary" type="button" data-act="out-stunde">Ordner erstellen</button><button class="btn" type="button" data-act="dlg-close">Abbrechen</button></div></div></div>`; }
-  return `<h2 id="dlg-t">Ausgeben</h2><div class="out-2">${what}<div class="out-how">
+  const direkt = d.direkt && state.out === 'pres';
+  return `<h2 id="dlg-t">${direkt ? 'Folien ausgeben' : 'Ausgeben'}</h2><div class="${direkt ? 'out-1' : 'out-2'}">${direkt ? '' : what}<div class="out-how">
     <div class="out-g">
     <div class="f"><span>Als</span><div class="out-fmts">${fmts.map(([v, t, sub, ic]) => `<button type="button" class="out-fmt" data-act="out-set" data-f="fmt" data-v="${v}" aria-pressed="${d.fmt === v}"${fmtOk(v, state.out) ? '' : ' disabled'}><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg><b>${t}</b><span>${sub}</span></button>`).join('')}</div></div>
     ${state.out === 'blatt' ? `<div class="f"><span>Fassung</span>${seg('fassung', [['schueler', 'Schülerfassung'], ['lehrer', 'Lehrerfassung']], state.fassung)}</div>
@@ -19841,17 +19845,17 @@ function outHTML() {
       <div class="f"><span>Papier</span>${seg('paper', [['a4', 'A4'], ['a4q', 'A4 quer'], ['buch', 'A5 als Buch'], ['a5x2', 'A5 doppelt']], sh.meta.paper || 'a4')}</div>` : ''}
     ${state.out === 'a3' ? `<div class="f"><span>Papier</span>${seg('a3p', [['a3', 'A3'], ['a4x2', '2 × A4 zum Kleben']], state.a3p || 'a3')}</div>` : ''}
     ${state.out === 'tafel' ? `<div class="f"><span>Fassung</span>${seg('fassung', [['lehrer', 'Vollständig'], ['schueler', 'Lückenfassung']], state.fassung)}</div>` : ''}</div>
-    ${d.fmt === 'pptx' && (state.out === 'blatt' || state.out === 'pres') ? presPickHTML() : ''}
-    ${state.out === 'vp' || state.out === 'pres' ? '' : `<div class="out-chk"><div class="out-chk-h">${checks.some(c => c.k === 'warn') ? 'Bitte kurz prüfen' : 'Alles bereit'}<span>${pages} ${state.out === 'karten' ? (pages === 1 ? 'Blatt' : 'Blätter') : (pages === 1 ? 'Seite' : 'Seiten')}</span></div>
+    ${folien ? fxDlgHTML(d) : ''}
+    ${state.out === 'vp' || folien ? '' : `<div class="out-chk"><div class="out-chk-h">${checks.some(c => c.k === 'warn') ? 'Bitte kurz prüfen' : 'Alles bereit'}<span>${pages} ${state.out === 'karten' ? (pages === 1 ? 'Blatt' : 'Blätter') : (pages === 1 ? 'Seite' : 'Seiten')}</span></div>
       ${checks.length ? `<ul>${checks.map(c => `<li class="${c.k}">${esc(c.t)}</li>`).join('')}</ul>` : '<p class="out-ok">Keine Auffälligkeiten gefunden.</p>'}</div>`}
-    <div class="row"><button class="btn primary" type="button" data-act="out-go">${go}</button>${d.fmt === 'pptx' && (state.out === 'blatt' || state.out === 'pres') ? '<button class="btn" type="button" data-act="out-pres">Im Browser präsentieren</button>' : ''}<button class="btn" type="button" data-act="dlg-close">Abbrechen</button>${state.out === 'blatt' && state.fassung === 'lehrer' ? '<button class="link" type="button" data-act="out-eh" style="margin-left:auto">Erwartungshorizont (.md)</button>' : ''}</div></div></div>`;
+    <div class="row"><button class="btn primary" type="button" data-act="out-go">${go}</button>${folien && !direkt ? '<button class="btn" type="button" data-act="out-pres">Im Browser präsentieren</button>' : ''}<button class="btn" type="button" data-act="dlg-close">Abbrechen</button>${state.out === 'blatt' && state.fassung === 'lehrer' ? '<button class="link" type="button" data-act="out-eh" style="margin-left:auto">Erwartungshorizont (.md)</button>' : ''}</div></div></div>`;
 }
 async function outGo() {
-  const d = state.dlg; if (!d) return; d.done = true; lsSet(LS_OUTFMT, d.fmt);
+  const d = state.dlg; if (!d) return; d.done = true; if (state.out !== 'pres') lsSet(LS_OUTFMT, d.fmt);
   const fmt = d.fmt; state.dlg = null; renderDlg(); renderOut();
   if (fmt === 'digital') { openDg(); return; }
   if (state.out === 'vp') { await exportVP(); return; }
-  if (fmt === 'pptx') { await exportPPTX(); return; }
+  if (fmt === 'pptx' || state.out === 'pres') { await fxAusgeben(d); return; }
   if (fmt === 'docx') await exportDOCX(); else if (fmt === 'print') doPrint(); else await exportPDF();
 }
 
@@ -19962,7 +19966,7 @@ function renderDlg() {
   if (d.mode === 'conflict') { r.querySelector('.dlg-scrim').removeAttribute('data-act'); return; }
   if (d.mode === 'klassen') { r.querySelector('.dlg').classList.add('dlg-kl'); if (d.setup) r.querySelector('.dlg-scrim').removeAttribute('data-act'); const f = r.querySelector(d.setup ? '#kl-school' : '[data-kf="label"]'); if (f && d.setup) f.focus(); return; }
   if (d.mode === 'new') { r.querySelector('.dlg').classList.add('dlg-new'); const f = r.querySelector('#nw-title'); if (f && !d.focused) { d.focused = true; f.focus(); } return; }
-  if (d.mode === 'out') { r.querySelector('.dlg').classList.add('dlg-out'); const g = r.querySelector('[data-act="out-go"]'); if (g) g.focus(); return; }
+  if (d.mode === 'out') { r.querySelector('.dlg').classList.add('dlg-out'); r.querySelector('.dlg').classList.toggle('dlg-direkt', !!r.querySelector('.out-1')); const g = r.querySelector('[data-act="out-go"]'); if (g) g.focus(); return; }
   const f = r.querySelector(d.mode === 'login' && !d.email ? '#dlg-email' : '#dlg-pw'); if (f) f.focus();
 }
 function dlgMsg(err, info) {
@@ -20068,9 +20072,9 @@ async function onDlgClick(e) {
   if (state.dlg.mode === 'out') {
     if (act === 'out-set') {
       const f = a.dataset.f, v = a.dataset.v; const o = outState();
-      if (f === 'fmt') state.dlg.fmt = v;
+      if (f === 'fmt') state.dlg.fmt = v; else if (f === 'fxblatt') fxOptSet({ blatt: v }); else if (f === 'fxnur') state.dlg.fxNur = v;
       else if (f === 'whole') state.dlg.whole = true;
-      else { if (f === 'out') state.dlg.whole = false; o[f] = v; if (f === 'out' && !fmtOk(state.dlg.fmt, v)) state.dlg.fmt = fmtFirst(v); if (f === 'fassung' && v === 'lehrer') state.sheet.blocks.forEach(x => { if (x.type === 'tasks') x.items.forEach((_, i) => state.taskOpen.add(taskKey(x.id, i, 'eh'))); }); outApply(o); renderOut(); }
+      else { if (f === 'out') state.dlg.whole = false; o[f] = v; if (f === 'out' && (v === 'pres' || !fmtOk(state.dlg.fmt, v))) state.dlg.fmt = v === 'pres' ? fxOpt().fmt : fmtFirst(v); if (f === 'fassung' && v === 'lehrer') state.sheet.blocks.forEach(x => { if (x.type === 'tasks') x.items.forEach((_, i) => state.taskOpen.add(taskKey(x.id, i, 'eh'))); }); outApply(o); renderOut(); }
       renderDlg(); return;
     }
     if (act === 'out-go') { outGo(); return; }
@@ -20125,7 +20129,7 @@ let CAPTURE = null, stundeRun = false;
 // Ganze Stunde: standardmäßig nur Arbeitsblätter und Präsentation; Lehrerfassung und Erwartungshorizont nur, wenn im AB etwas drinsteht;
 // Word, digitale Fassung und Zusatzmaterial (Tippkarten, Tafel, Druckvorlagen, Exit-Tickets, Inhaltsliste) nur auf Wunsch
 const LS_WHOLE = 'abw.whole';
-const wholeOpts = () => { const o = lsGet(LS_WHOLE) || {}; return { word: !!o.word, dig: !!o.dig, extra: !!o.extra }; };
+const wholeOpts = () => { const o = lsGet(LS_WHOLE) || {}; return { word: !!o.word, dig: !!o.dig, fpdf: !!o.fpdf, extra: !!o.extra }; };
 const ehFilled = v => Array.isArray(v) ? v.some(ehFilled) : v && typeof v === 'object' ? Object.values(v).some(ehFilled) : !!String(v == null ? '' : v).trim();
 function abHasEH(blocks) {
   return (blocks || []).some(b => (b.type === 'tasks' && (b.items || []).some(it => ehLines(it).length || /^\s*[☑☒]/m.test(it.text || '')))
@@ -20164,6 +20168,7 @@ async function exportStunde() {
     }
     show('blatt', 'schueler');
     overlay('Präsentation …'); { const r = await capture(() => exportPPTX()); if (r) add(`${stem}_Praesentation.pptx`, r.blob, 'Präsentation (PowerPoint)'); else notes.push('Die PowerPoint-Datei fehlt: Dafür braucht der Browser Internet.'); }
+    if (WO.fpdf) { const r = await capture(() => exportFolienPDF()); if (r) add(`${stem}_Praesentation.pdf`, r.blob, 'Präsentation (PDF)'); else notes.push('Das PDF der Folien ließ sich nicht erstellen.'); }
     const title = stTitle(P); const folder = slug(title) ? (P.abs ? 'Stunde_' : (stNr(P) ? 'AB' + slug(String(stNr(P))) + '_' : '')) + slug(title) : 'Stunde';
     const inhalt = [`Stunde: ${title}`, [P.meta.course, P.meta.school].filter(Boolean).join(' · '), `Zusammengestellt mit dem LehrWerk am ${new Date().toLocaleDateString('de-DE')}`, '', 'Inhalt:', ...files.map(f => `${f.name}  –  ${f.what}`), ...(notes.length ? ['', 'Hinweise:', ...notes] : [])].join('\r\n');
     if (WO.extra) files.push({ name: '00_Inhalt.txt', blob: new Blob([inhalt], { type: 'text/plain' }) }); else if (notes.length) setTimeout(() => toast(notes.join(' ')), 1500);
@@ -24784,7 +24789,7 @@ function boot() {
     if (k === 'vp') { openVP(); return; }
     if (k === 'vp-docx') { exportVP(); return; }
     if (k === 'st-out') { openOut(); if (state.dlg) { state.dlg.whole = true; renderDlg(); } return; }
-    if (k === 'pptx') { exportPPTX(); return; }
+    if (k === 'pptx') { openFolienOut(); return; }
     if (k === 'fassung') { state.fassung = v; if (v === 'lehrer') state.sheet.blocks.forEach(x => { if (x.type === 'tasks') x.items.forEach((_, i) => state.taskOpen.add(taskKey(x.id, i, 'eh'))); }); renderEditor(); }
     if (k === 'grp') state.grp = v;
     if (k === 'lvl') state.lvl = v;

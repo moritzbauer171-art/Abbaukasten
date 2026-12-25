@@ -155,7 +155,7 @@ function boot() {
     if (k === 'vp') { openVP(); return; }
     if (k === 'vp-docx') { exportVP(); return; }
     if (k === 'st-out') { openOut(); if (state.dlg) { state.dlg.whole = true; renderDlg(); } return; }
-    if (k === 'pptx') { exportPPTX(); return; }
+    if (k === 'pptx') { openFolienOut(); return; }
     if (k === 'fassung') { state.fassung = v; if (v === 'lehrer') state.sheet.blocks.forEach(x => { if (x.type === 'tasks') x.items.forEach((_, i) => state.taskOpen.add(taskKey(x.id, i, 'eh'))); }); renderEditor(); }
     if (k === 'grp') state.grp = v;
     if (k === 'lvl') state.lvl = v;

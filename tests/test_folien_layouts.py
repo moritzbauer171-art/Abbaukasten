@@ -115,7 +115,8 @@ def test_praesentieren_und_powerpoint(lw):
     for _ in range(4): w()
     assert hid() == 0; w(); assert pg.evaluate("parseFloat(getComputedStyle(document.querySelector('.pr-stage>.pr-slide .pr-fit')).fontSize)") == 40; w(); assert hid() == 1 and 'Bäckerei' in pg.locator(S).inner_text(); w(); w(); assert hid() == 1 and pg.locator(S + ' tr').count() == 3; pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
     pg.click('.pp-mehrb')
-    with pg.expect_download(timeout=60000) as d: pg.locator('#pp-menu button', has_text='PowerPoint').click()
+    pg.locator('#pp-menu button', has_text='PowerPoint').click(); pg.wait_for_timeout(300); assert pg.locator('[data-f="fmt"][data-v="pptx"]').get_attribute('aria-pressed') == 'true'
+    with pg.expect_download(timeout=60000) as d: pg.click('[data-act="out-go"]')
     f = OUT / 'layouts.pptx'; d.value.save_as(str(f)); z = zipfile.ZipFile(f); X = [z.read(f'ppt/slides/slide{i}.xml').decode() for i in range(2, 7)]; assert not any(re.search(r'\{[czh]', x) for x in X)
     assert 'C0392B' in X[0] and 'buChar' in X[0] and 'algn="r"' in X[0] and 'FFE680' in X[0]; assert 'Contra' in X[1]; assert 'sz="2400"' in X[2] and '<p:pic>' in X[2]; assert X[3].count('<p:pic>') == 2 and 'Bäckerei' in X[3]; assert X[4].count('<a:tr ') == 3 and 'C0392B' in X[4]
 

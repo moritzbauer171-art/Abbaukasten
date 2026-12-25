@@ -178,7 +178,7 @@ function onClick(e) {
     case 'pres-go': openPres(0); return;
     case 'fotos': fotoManager(); return;
     case 'pres-mode': setPresMode(a.dataset.v); renderEditor(); return;
-    case 'pres-pptx': exportPPTX(); return;
+    case 'pres-pptx': openFolienOut(); return;
     case 'vp-docx-ed': exportVP(); return;
     case 'pr-pick': presPickSet(a.dataset.v); return;
     case 'ph-size': phSizeSet(a.dataset.v); return;

@@ -148,7 +148,7 @@ function ppMenu(L, x, y) {
 function ppMehr(a) {
   const pm = presModeOf(state.sheet.klasse), cur = (state.prefs && state.prefs.trans) || 'none', r = a.getBoundingClientRect();
   ppMenu([{ l: 'Von vorn präsentieren', kb: 'F5', f: () => openPres(0) }, { l: 'Beim Präsentieren: nur die Folie', an: pm !== 'tafel', f: () => { setPresMode('folien'); } }, { l: 'Beim Präsentieren: Folie mit Timer', an: pm === 'tafel', f: () => { setPresMode('tafel'); } }, '|',
-    { l: 'Zeitplan und Folienauswahl', f: () => ppAct('pp-list', a) }, { l: 'Als PowerPoint-Datei', f: () => exportPPTX() }, { l: 'Einstellungen der Folien', f: () => openSettings('pres') },
+    { l: 'Zeitplan und Folienauswahl', f: () => ppAct('pp-list', a) }, { l: 'Als PowerPoint oder PDF …', f: () => openFolienOut() }, { l: 'Einstellungen der Folien', f: () => openSettings('pres') },
     ...(ADM.is ? ['|', ...Object.entries(PR_VT).map(([k, l]) => ({ l: 'Übergang: ' + l, an: cur === k, f: () => ppAct('pp-trans', { dataset: { v: k } }) }))] : [])], r.right - 270, r.bottom + 6);
 }
 function ppRefresh(scroll) { feAus(); renderEditor(); clearTimeout(renderTimer); renderPreview(); ppPanelRender(true); if (scroll) ppAfterStrip(); }

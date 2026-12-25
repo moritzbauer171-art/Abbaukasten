@@ -505,7 +505,13 @@ const HELP = [
     ['Tabellen', 'Tab geht ins nächste Feld und legt am Ende eine Zeile an. Die Balken mit + ergänzen Zeilen und Spalten. Tabellen aus Word oder Excel fügst du mit Strg+V ein.'],
     ['Schritt für Schritt', 'Rechts unter „Aussehen“ oder in der kleinen Leiste beim Schreiben. Beim Präsentieren kommt dann mit jedem „Weiter“ der nächste Teil.'],
     ['Notizen und Impuls', 'Das gelbe Feld unter der Folie. Du siehst es in der Referentenansicht und auf dem iPad, die Klasse nie.'],
-    ['Weitere Befehle', 'Rechtsklick auf eine Folie links. PowerPoint-Datei, Zeitplan und Folienauswahl stehen über der Folie unter „Mehr“.']]],
+    ['Weitere Befehle', 'Rechtsklick auf eine Folie links. Zeitplan und Folienauswahl stehen über der Folie unter „Mehr“.']]],
+  ['Folien ausgeben', [
+    ['PowerPoint oder PDF', 'Oben „Ausgeben“ oder über der Folie „Mehr“ → „Als PowerPoint oder PDF …“. Nur einzelne Folien: links mit Strg auswählen, Rechtsklick, „Folien ausgeben …“.'],
+    ['Was kann ich in PowerPoint ändern?', 'Alles: Texte, Kästen, Tabellen und Bilder sind einzelne Objekte, Überschriften stehen in den Platzhaltern. Wechselst du unter „Entwurf“ die Farben, färbt sich alles mit. Neue Folien bekommen über „Start“ → „Neue Folie“ dieselben Layouts. Timer und „Schritt für Schritt“ laufen als Animation.'],
+    ['Warum sieht die Schrift in PowerPoint etwas anders aus?', 'Die Datei nimmt Arial und Georgia, weil sie auf jedem Schulrechner da sind. Soll es genau so aussehen wie im LehrWerk, nimm das PDF.'],
+    ['PDF', 'Eine Folie je Seite oder Handzettel: 2 Folien, 3 mit Linien zum Mitschreiben oder 6 auf einem A4-Blatt. „Mit Notizen“ setzt deine Notizen, Erwartungen und Hilfen unter jede Folie und ist nur für dich gedacht.'],
+    ['Notizen in der PowerPoint', 'Ist „Meine Notizen mitgeben“ an, stehen auch Erwartungen und Lösungen in der Datei. Gibst du sie an die Klasse weiter, nimm den Haken heraus.']]],
   ['Präsentieren', [
     ['Leiste', 'Bewegst du die Maus, erscheinen unten die Leiste und oben rechts die Knöpfe. Ruht die Maus, ist nur die Folie zu sehen. „Weiter“ liegt unten rechts, darunter steht, was als Nächstes kommt.'],
     ['Zeigen und schreiben', 'Maustaste auf der Folie halten zeigt einen roten Punkt. Mit „Stift“ und „Marker“ schreibst du direkt auf die Folie, „Zeigen“ legt den Stift wieder weg.'],

@@ -85,7 +85,12 @@ function layWechsel(b, v) {
 const alK = (b, k) => (b && b.al && /^[lcr]$/.test(b.al[k] || '') ? ' al-' + b.al[k] : ''), vaK = b => (b && b.va === 'o' ? ' va-o' : '');
 // Größte Schrift einer Folie in Folienpixeln (1600 breit): von Hand gewählt (fpx) oder so groß wie möglich
 function prMax(s) { const m = PR_MAX[s.k]; if (!m) return 0; const b = s.k === 'tasks' ? ppAnyBlock(s.bid) : s.b, v = b && +b.fpx; return v >= 12 && v <= 200 ? v : s.k === 'step' && s.fol === 'tab' ? 40 : m; }
-function prFit(sl, s) { const f = sl.querySelector('.pr-fit'), body = sl.querySelector('.pr-body'), m = f && body && s ? prMax(s) : 0; if (m) fitUp(f, body, m); }
+// Lange Überschriften: erst kleiner, dann zwei Zeilen, statt mit „…“ abzuschneiden
+function prTtlFit(sl) {
+  const t = sl.querySelector('.pr-ttl'); if (!t) return; t.style.fontSize = ''; t.classList.remove('zwei'); const w = t.clientWidth; if (!w || t.scrollWidth <= w + 1) return; let z = parseFloat(getComputedStyle(t).fontSize); const f = w / t.scrollWidth * .985; if (f >= .72) { t.style.fontSize = (z * f).toFixed(1) + 'px'; return; }
+  t.classList.add('zwei'); for (z *= .76; z >= 22; z -= 2) { t.style.fontSize = z.toFixed(1) + 'px'; if (t.offsetHeight <= z * 1.12 * 2.3) break; }
+}
+function prFit(sl, s) { prTtlFit(sl); const f = sl.querySelector('.pr-fit'), body = sl.querySelector('.pr-body'), m = f && body && s ? prMax(s) : 0; if (m) fitUp(f, body, m); }
 function layHTML(s, { chips, qr, hq, pops }) {
   const b = s.b, m = state.sheet.meta, f = s.fol, ed = !!s.ed, H = tfStr(b.head).trim(), top = H || ed || chips ? presHead('', H ? inlineHTML(b.head) : '', chips) : '', nk = { n: 0 };
   const tx = k => { const o = { text: tfStr(b[k]) }; const L = prLinesRaw(o, m), liste = L.length > 1 && L.some(x => PR_SUB_B.test(x) || PR_SUB_N.test(x)); return b.stufig ? prStufig(o, m, nk) : (f === 'zwei' || f === 'vgl') && !liste ? prLinesOf(o, m).map(x => `<p>${x}</p>`).join('') : prTaskHTML(o, m); }, st = () => (b.stufig && nk.n++ ? ` data-st="${nk.n - 1}"` : '');
@@ -127,24 +132,4 @@ function layRow(b, fol) {
   if (fol === 'tab') return layTabVoll(b) ? 'Tabelle auf der Folie' + (tfStr(b.head).trim() ? `: ${plainText(b.head).trim()}` : '') : '';
   const satz = x => layZ(x).map(z => plainText(z.replace(PR_SUB_B, '')).trim()).reduce((a, z) => (!a ? z : a + (/[.!?:;,…“"]$/.test(a) ? ' ' : ', ') + z), '');
   return (fol === 'vgl' ? [[b.sa, b.text], [b.sb, b.text2]].map(([h, x]) => [plainText(tfStr(h)).trim(), satz(x)].filter(Boolean).join(': ')) : [satz(b.text), satz(b.text2)]).filter(Boolean).join(' / ');
-}
-/* ---------- PowerPoint: dieselben Layouts als bearbeitbare Textfelder, Bilder und Tabellen ---------- */
-async function layPptx(sl, s, o) {
-  const b = s.b, f = s.fol, { X, BOT, tw, F, INK, ACC, TINT, GREY } = o, H = plainText(tfStr(b.head)).trim(); if (H || o.chips.length) o.head(sl, '', H, o.chips); const Y = o.hatKopf ? o.Y0 : 0.6, h = BOT - Y, pic = (src, x, y, w, hh) => o.imgIn(sl, /^data:/.test(src) ? src : null, /^data:/.test(src) ? null : src, x, y, w, hh);
-  const text = (t, k, x, y, w, hh, fs, va) => { const it = { text: tfStr(t) }; if (!it.text.trim()) return; sl.addText(o.stepRuns([it], fs), { x, y, w, h: hh, fontFace: F, fontSize: fs, color: INK, valign: va, margin: 0, lineSpacingMultiple: 1.12, ...o.al(b, k) }); };
-  if (f === 'zwei' || f === 'vgl') {
-    const g = 0.6, w = (tw - g) / 2, kp = f === 'vgl' ? 0.62 : 0, P = [b.text, b.text2].map(t => (tfStr(t).trim() ? o.stepPlain({ text: tfStr(t) }) : [])), L = o.groessen(b, [32, 30, 28, 26, 24, 22, 20, 18, 16, 14]), fs = L.find(z => P.every(p => !p.length || o.needH(p, w - 0.2, z) <= h - kp - 0.35)) || 14, hh = Math.max(...P.map(p => (p.length ? o.needH(p, w - 0.2, fs) : 0))) + kp + 0.3, y = b.va === 'o' ? Y + 0.05 : Y + Math.max(0.05, (h - hh) / 2);
-    [['sa', 'text', b.sa, b.text], ['sb', 'text2', b.sb, b.text2]].forEach(([kk, kt, kopf, t], i) => { const x = X + i * (w + g); if (kp && tfStr(kopf).trim()) sl.addShape('roundRect', { x, y, w, h: 0.52, rectRadius: 0.06, fill: { color: TINT }, line: { color: TINT, width: 0 } }); if (kp && tfStr(kopf).trim()) sl.addText(htmlRuns(inlineHTML(kopf), {}, { fs: Math.min(24, fs) }), { x: x + 0.14, y, w: w - 0.28, h: 0.52, fontFace: F, fontSize: Math.min(24, fs), bold: true, color: ACC, valign: 'middle', margin: 0, ...o.al(b, kk) }); text(t, kt, x + (kp ? 0.14 : 0), y + kp + (kp ? 0.1 : 0), w - 0.1, BOT - y - kp - 0.15, fs, 'top'); }); return;
-  }
-  if (f === 'tb' || f === 'gb') {
-    const x0 = b.fimg && b.fimg.src ? b.fimg : null, hatT = !!tfStr(b.text).trim(), g = 0.45, bw = !x0 ? 0 : !hatT ? tw : (tw - g) * (f === 'gb' ? 0.66 : 0.44), w = tw - (x0 ? bw + g : 0), li = x0 && (x0.pos || (f === 'gb' ? 'l' : 'r')) === 'l'; if (x0) await pic(x0.src, hatT && !li ? X + w + g : X, Y, bw, h);
-    if (hatT) { const p = o.stepPlain({ text: b.text }), fs = o.fitFs(p, w - 0.1, h - 0.2, o.groessen(b, [32, 30, 28, 26, 24, 22, 20, 18, 16, 14])); text(b.text, 'text', li ? X + bw + g : X, Y, w, h, fs, o.hoehe(b)); } return;
-  }
-  if (f === 'bilder') {
-    const L = layBl(b).slice(0, LAY_MAXB), n = L.length, c = n < 4 ? n : n === 4 ? 2 : 3, z = Math.ceil(n / c), g = 0.3, w = (tw - (c - 1) * g) / c, hh = (h - (z - 1) * g) / z;
-    for (let i = 0; i < n; i++) { const x = X + (i % c) * (w + g), y = Y + Math.floor(i / c) * (hh + g), u = plainText(L[i].cap || '').trim(); await pic(L[i].src, x, y, w, hh - (u ? 0.42 : 0)); if (u) sl.addText(u, { x, y: y + hh - 0.38, w, h: 0.36, fontFace: F, fontSize: 14, color: GREY, align: 'center', valign: 'middle', margin: 0, fit: 'shrink' }); } return;
-  }
-  const T = layTab(b), kopf = T.cols.some(x => x.trim()), R = T.rows.length + (kopf ? 1 : 0), mx = Math.max(...T.rows.flat().map(x => plainText(x).length), 1), fs = o.groessen(b, [R <= 5 && mx < 60 ? 22 : R <= 8 && mx < 110 ? 18 : R <= 11 ? 15 : 12])[0], zelle = (x, i, opt) => { const r = htmlRuns(inlineHTML(prCk(x)).replace(/\n/g, '<br>'), {}, { fs }); return { text: r, options: { ...o.al(b, 'tab' + i), ...opt } }; };
-  const rh = Math.min(0.9, (h - 0.3) / R);
-  sl.addTable([...(kopf ? [T.cols.map((x, i) => zelle(x, i, { bold: true, color: ACC, fill: { color: TINT } }))] : []), ...T.rows.map(r => r.map((x, i) => zelle(x, i, {})))], { x: X, y: b.va === 'o' ? Y + 0.1 : Y + Math.max(0.1, (h - R * rh) / 2), w: tw, fontFace: F, fontSize: fs, color: INK, border: { type: 'solid', pt: 1, color: 'B7BCC6' }, valign: 'middle', margin: 0.08, rowH: rh, autoPage: false });
 }

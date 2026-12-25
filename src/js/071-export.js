@@ -10,7 +10,7 @@ let CAPTURE = null, stundeRun = false;
 // Ganze Stunde: standardmäßig nur Arbeitsblätter und Präsentation; Lehrerfassung und Erwartungshorizont nur, wenn im AB etwas drinsteht;
 // Word, digitale Fassung und Zusatzmaterial (Tippkarten, Tafel, Druckvorlagen, Exit-Tickets, Inhaltsliste) nur auf Wunsch
 const LS_WHOLE = 'abw.whole';
-const wholeOpts = () => { const o = lsGet(LS_WHOLE) || {}; return { word: !!o.word, dig: !!o.dig, extra: !!o.extra }; };
+const wholeOpts = () => { const o = lsGet(LS_WHOLE) || {}; return { word: !!o.word, dig: !!o.dig, fpdf: !!o.fpdf, extra: !!o.extra }; };
 const ehFilled = v => Array.isArray(v) ? v.some(ehFilled) : v && typeof v === 'object' ? Object.values(v).some(ehFilled) : !!String(v == null ? '' : v).trim();
 function abHasEH(blocks) {
   return (blocks || []).some(b => (b.type === 'tasks' && (b.items || []).some(it => ehLines(it).length || /^\s*[☑☒]/m.test(it.text || '')))
@@ -49,6 +49,7 @@ async function exportStunde() {
     }
     show('blatt', 'schueler');
     overlay('Präsentation …'); { const r = await capture(() => exportPPTX()); if (r) add(`${stem}_Praesentation.pptx`, r.blob, 'Präsentation (PowerPoint)'); else notes.push('Die PowerPoint-Datei fehlt: Dafür braucht der Browser Internet.'); }
+    if (WO.fpdf) { const r = await capture(() => exportFolienPDF()); if (r) add(`${stem}_Praesentation.pdf`, r.blob, 'Präsentation (PDF)'); else notes.push('Das PDF der Folien ließ sich nicht erstellen.'); }
     const title = stTitle(P); const folder = slug(title) ? (P.abs ? 'Stunde_' : (stNr(P) ? 'AB' + slug(String(stNr(P))) + '_' : '')) + slug(title) : 'Stunde';
     const inhalt = [`Stunde: ${title}`, [P.meta.course, P.meta.school].filter(Boolean).join(' · '), `Zusammengestellt mit dem LehrWerk am ${new Date().toLocaleDateString('de-DE')}`, '', 'Inhalt:', ...files.map(f => `${f.name}  –  ${f.what}`), ...(notes.length ? ['', 'Hinweise:', ...notes] : [])].join('\r\n');
     if (WO.extra) files.push({ name: '00_Inhalt.txt', blob: new Blob([inhalt], { type: 'text/plain' }) }); else if (notes.length) setTimeout(() => toast(notes.join(' ')), 1500);
