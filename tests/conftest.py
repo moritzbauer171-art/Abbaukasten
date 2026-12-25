@@ -104,6 +104,15 @@ def lw(browser, page_file):
     ctx.add_init_script("localStorage.setItem('abw.tips', '1'); localStorage.setItem('abw.start', '0'); localStorage.setItem('abw.news', JSON.stringify('kollegium-2026-11')); if (!localStorage.getItem('fakeuser')) localStorage.setItem('fakeuser', 'userA'); if (!localStorage.getItem('abw.umfang')) localStorage.setItem('abw.umfang', JSON.stringify('experte')); localStorage.setItem('abw.onecard', '1')" + ("" if os.environ.get('LW_BLATT') else "; if (localStorage.getItem('abw.textlinks') == null) localStorage.setItem('abw.textlinks', '1')"))
     ctx.add_init_script((FIX / 'init.js').read_text())
     ctx.route('**/*', _route)
+    # Live-Kanal zwischen den Seiten eines Tests (Rechner, iPad): kleiner Briefkasten hier im Test statt Speicher-Ereignisse,
+    # die zwischen zwei file://-Seiten manchmal ausbleiben
+    post = []
+    def bc(route):
+        req = route.request; kopf = {'access-control-allow-origin': '*', 'content-type': 'application/json'}
+        if req.method == 'POST': post.append(req.post_data); route.fulfill(status=200, headers=kopf, body='{}'); return
+        n = int(req.url.split('n=')[1]); neu = post[n:] if n >= 0 else [x for x in post if x.startswith('{"db"')]   # am Anfang nur, was in der Datenbank steht
+        route.fulfill(status=200, headers=kopf, body='{"n":%d,"m":[%s]}' % (len(post), ','.join(neu)))
+    ctx.route('http://127.0.0.1:1/**', bc)
     w = LW(ctx, page_file); yield w
     ctx.close()
     assert not w.errs, 'Fehler auf der Seite: ' + ' | '.join(w.errs[:3])

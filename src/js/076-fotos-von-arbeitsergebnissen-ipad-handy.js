@@ -217,7 +217,7 @@ function camInit(SID = CAM_ID, O = {}) {
       try { let last = null; for (const f of fs) { const pre = await camEdit(f); if (!pre) continue; nav('', 'Fotos', ''); msg('<div class="cam-spin"></div><p>Wird hochgeladen …</p>'); last = await fotoUpload(SID, null, pre); fotos.push(last); fotoSend({ t: 'new', sheet: SID, id: last.id }); } if (last) open(last.id); else list(); }
       catch (err) { console.error(err); msg(`<p>Das Hochladen hat nicht geklappt.</p><p class="cam-err">${esc(err.message || String(err))}</p><button type="button" class="cam-btn" data-c="back">Zurück</button>`); }
     }));
-    tip('list', 'Neue Fotos erscheinen in der Präsentation zuerst nur bei dir. Auf den Beamer kommen sie mit „Zeigen“.');
+    tip('list', 'Neue Fotos siehst zuerst nur du. Foto antippen, dann „Am Beamer zeigen“.');
   };
   // Zuschneiden wie in der Fotos-App: oben Abbrechen und Fertig, unten Drehen und Erkennen
   const camEdit = src => new Promise(async done => {
@@ -252,13 +252,13 @@ function camInit(SID = CAM_ID, O = {}) {
     root.addEventListener('click', onClick); paint();
   });
   // Betrachter: Foto randlos, unten Werkzeuge wie bei Markierungen auf dem iPad, alles live auf dem Beamer
-  const TOOLS = [['hand', 'Bewegen'], ['pen', 'Stift'], ['hl', 'Marker'], ['laser', 'Laser']];
+  const TOOLS = [['hand', 'Bewegen'], ['pen', 'Stift'], ['hl', 'Marker'], ['laser', 'Zeigen']];
   const COLS = { pen: ['#FF453A', '#0A84FF', '#30D158', '#FFFFFF', '#1C1C1E'], hl: ['#FFE14D', '#7CF29B', '#7FD3FF', '#FF9EC7'] };
   let tool = 'hand', colP = '#FF453A', colH = '#FFE14D';
   const colsHTML = () => (COLS[tool] ? COLS[tool].map(c => `<button type="button" class="cam-col" data-c="col" data-v="${c}" style="--cc:${c}" aria-pressed="${c === (tool === 'hl' ? colH : colP)}" aria-label="Farbe"></button>`).join('') : '');
   const toolSync = () => { root.querySelectorAll('[data-c="tool"]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.v === tool))); const cs = root.querySelector('.cam-cols'); if (cs) { cs.innerHTML = colsHTML(); cs.hidden = !COLS[tool]; } const v = main.querySelector('.cam-v'); if (v) v.dataset.tool = tool; };
-  const showSync = () => { const b = root.querySelector('[data-c="show"]'); if (!b) return; b.innerHTML = `${ic('tv', 18)}<span>${shown ? 'Auf dem Beamer' : 'Zeigen'}</span>`; b.classList.toggle('on', shown); b.setAttribute('aria-pressed', String(shown)); const v = main.querySelector('.cam-v'); if (v) v.classList.toggle('live', shown); };
-  const fwSync = () => { const b = root.querySelector('[data-c="fw"]'); if (b) b.setAttribute('aria-pressed', String(!!view.fw)); };
+  const showSync = () => { const b = root.querySelector('[data-c="show"]'); if (!b) return; b.innerHTML = `${ic('tv', 18)}<span>${shown ? 'Am Beamer: an' : 'Am Beamer zeigen'}</span>`; b.classList.toggle('on', shown); b.setAttribute('aria-pressed', String(shown)); const v = main.querySelector('.cam-v'); if (v) v.classList.toggle('live', shown); };
+  const fwSync = () => { const b = bar.querySelector('[data-c="fw"]'); if (b) b.setAttribute('aria-pressed', String(!!view.fw)); };
   const sheet = on => { const s = root.querySelector('.cam-sheet'); if (!s) return; s.hidden = !on; root.querySelector('.cam-scrim').hidden = !on; };
   const open = async id => {
     const f = fotos.find(x => x.id === id); if (!f) return list(); cur = f; view = { s: 1, cx: 0.5, cy: 0.5 }; root.dataset.screen = 'view';
@@ -267,14 +267,14 @@ function camInit(SID = CAM_ID, O = {}) {
     main.innerHTML = `<div class="cam-v" data-tool="${tool}"><div class="cam-w"><img alt="Foto"><div class="cam-svg"></div></div><i class="cam-dot" hidden></i></div>
       <div class="cam-cols" ${COLS[tool] ? '' : 'hidden'}>${colsHTML()}</div>
       <div class="cam-scrim" hidden data-c="nosheet"></div><div class="cam-sheet" hidden role="menu"><div class="cam-sg">
-        <button type="button" data-c="rot" role="menuitem">${ic('rot', 22)}<span>Drehen</span></button><button type="button" data-c="crop" role="menuitem">${ic('crop', 22)}<span>Neu zuschneiden</span></button>
+        <button type="button" data-c="fw" class="cam-fwm" role="menuitem">${ic('fw', 22)}<span>Auf die ganze Breite</span></button>        <button type="button" data-c="rot" role="menuitem">${ic('rot', 22)}<span>Drehen</span></button><button type="button" data-c="crop" role="menuitem">${ic('crop', 22)}<span>Neu zuschneiden</span></button>
         <button type="button" data-c="zoom0" role="menuitem">${ic('zoom', 22)}<span>Zoom zurücksetzen</span></button><button type="button" data-c="dl" role="menuitem">${ic('dl', 22)}<span>Herunterladen</span></button>
         <button type="button" data-c="clear" class="red" role="menuitem">${ic('trash', 22)}<span>Alle Striche löschen</span></button></div>
         <div class="cam-sg"><button type="button" data-c="nosheet" class="strong"><span>Abbrechen</span></button></div></div>`;
     bar.innerHTML = `<div class="cam-seg" role="group" aria-label="Werkzeug">${TOOLS.map(([k, l]) => `<button type="button" class="cam-bi" data-c="tool" data-v="${k}" aria-pressed="${k === tool}">${ic(k)}<span>${l}</span></button>`).join('')}</div>
-      <span class="cam-div"></span><button type="button" class="cam-bi" data-c="fw" aria-pressed="false" title="Foto auf die ganze Breite vergrößern, auf dem Beamer und hier">${ic('fw')}<span>Breite</span></button><button type="button" class="cam-bi" data-c="undo">${ic('undo')}<span>Zurück</span></button><button type="button" class="cam-bi" data-c="more" aria-haspopup="menu">${ic('more')}<span>Mehr</span></button>`;
+      <span class="cam-div"></span><button type="button" class="cam-bi" data-c="fw" aria-pressed="false" title="Foto auf die ganze Breite vergrößern, auf dem Beamer und hier">${ic('fw')}<span>Breite</span></button><button type="button" class="cam-bi" data-c="undo">${ic('undo')}<span>Rückgängig</span></button><button type="button" class="cam-bi" data-c="more" aria-haspopup="menu">${ic('more')}<span>Mehr</span></button>`;
     const im = main.querySelector('img'); im.src = await fotoUrl(f.path); await im.decode().catch(() => {});
-    lay(); bind(); showSync(); tip('view', 'Zwei Finger zoomen und verschieben, doppelt tippen vergrößert. „Zeigen“ oben rechts bringt das Foto auf den Beamer.');
+    lay(); bind(); showSync(); tip('view', 'Zwei Finger zoomen und verschieben, doppelt tippen vergrößert. „Am Beamer zeigen“ steht oben rechts.');
   };
   const box = () => { const v = main.querySelector('.cam-v'); const W0 = v.clientWidth, H0 = v.clientHeight, r = cur.w / cur.h; let W = W0, H = W0 / r; if (H > H0) { H = H0; W = H0 * r; } return { v, W, H, ox: 0, oy: 0, VW: W0, VH: H0 }; };
   const inkDraw = () => { const s = main.querySelector('.cam-svg'); if (s) s.innerHTML = fotoInkSvg(cur.ink, cur.w, cur.h); };
@@ -322,14 +322,14 @@ function camInit(SID = CAM_ID, O = {}) {
     else if (c === 'back') { if (shown) fotoSend({ t: 'hide' }); try { fotos = await fotoList(SID); } catch {} list(); }
     else if (c === 'open') open(b.dataset.id);
     else if (c === 'show') { shown = !shown; showSync(); fotoSend(shown ? { t: 'show', id: cur.id, sheet: SID, v: view, ink: cur.ink || [] } : { t: 'hide' }); }
-    else if (c === 'tool') { tool = b.dataset.v; toolSync(); if (tool === 'laser' && !shown) tip('laser', 'Den Laser sieht die Klasse, sobald das Foto auf dem Beamer läuft („Zeigen“ oben rechts).'); }
+    else if (c === 'tool') { tool = b.dataset.v; toolSync(); if (tool === 'laser' && !shown) tip('laser', 'Den Laserpunkt sieht die Klasse, sobald das Foto am Beamer steht (oben rechts).'); }
     else if (c === 'col') { if (tool === 'hl') colH = b.dataset.v; else colP = b.dataset.v; toolSync(); }
     else if (c === 'undo') { if (cur.ink && cur.ink.length) { cur.ink.pop(); inkDraw(); saveInk(); } }
     else if (c === 'more') sheet(true);
     else if (c === 'nosheet') sheet(false);
     else if (c === 'clear') { sheet(false); if (!cur.ink || !cur.ink.length) return; if (confirm('Alle Striche auf diesem Foto löschen?')) { cur.ink = []; inkDraw(); saveInk(); } }
     else if (c === 'zoom0') { sheet(false); view = { s: 1, cx: .5, cy: .5 }; lay(); sendView(); fwSync(); }
-    else if (c === 'fw') { view = view.fw ? { s: 1, cx: .5, cy: .5 } : { fw: 1, cx: .5, cy: 0 }; lay(); sendView(); fwSync(); }
+    else if (c === 'fw') { sheet(false); view = view.fw ? { s: 1, cx: .5, cy: .5 } : { fw: 1, cx: .5, cy: 0 }; lay(); sendView(); fwSync(); }
     else if (c === 'dl') { sheet(false); try { await fotoDownload(cur, fotos.indexOf(cur)); } catch { toast('Herunterladen hat nicht geklappt.'); } }
     else if (c === 'rot') { sheet(false); const sh = shown; msg('<div class="cam-spin"></div><p>Wird gedreht …</p>'); try { await fotoRotate(cur, 1); } catch (err) { console.error(err); toast('Drehen hat nicht geklappt.'); } await open(cur.id); if (sh) reshow(); }
     else if (c === 'crop') { sheet(false); const f = cur, sh = shown; if ((f.ink || []).length && !confirm('Beim Zuschneiden gehen die Striche auf dem Foto verloren. Trotzdem zuschneiden?')) return; let pre = null; try { pre = await camEdit(await fotoUrl(f.path)); } catch {} if (pre) { msg('<div class="cam-spin"></div><p>Wird gespeichert …</p>'); try { await fotoReplace(f, pre.blob, pre.w, pre.h, []); } catch (err) { console.error(err); toast('Speichern hat nicht geklappt.'); } } await open(f.id); if (sh) reshow(); }
@@ -337,7 +337,7 @@ function camInit(SID = CAM_ID, O = {}) {
   // warten, bis die Anmeldung geklärt ist
   let last = null; const poll = setInterval(() => { const u = store.user ? store.user.id : (store.sb ? 'none' : null); if (u && u !== last) { last = u; ready(); } }, 400);
   setTimeout(() => { if (!store.sb && !last) msg('<p>LehrWerk ist gerade nicht erreichbar. Bitte prüfe die Internetverbindung.</p>'); }, 12000);
-  return { destroy: () => { clearInterval(poll); root.remove(); } };
+  return { destroy: () => { clearInterval(poll); root.remove(); }, weg: () => { if (shown) { shown = false; showSync(); } } };
 }
 
 

@@ -14,6 +14,8 @@ const LFC_IC = {
   laser: '<circle cx="12" cy="12" r="3.2" fill="currentColor"/><circle cx="12" cy="12" r="7.5" opacity=".45"/>',
   undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>', more: '<circle cx="5.5" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="18.5" cy="12" r="1.4" fill="currentColor"/>',
   plus: '<path d="M12 5v14M5 12h14"/>', tv: '<rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>', back: '<path d="M15 5l-7 7 7 7"/>',
+  grid: '<rect x="4" y="4" width="7" height="6" rx="1"/><rect x="13" y="4" width="7" height="6" rx="1"/><rect x="4" y="14" width="7" height="6" rx="1"/><rect x="13" y="14" width="7" height="6" rx="1"/>', note: '<path d="M5 4h14v16H5z"/><path d="M8.5 9h7M8.5 12.5h7M8.5 16h4"/>',
+  pat: '<rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16"/>', imp: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
   prev: '<path d="M15 5l-7 7 7 7"/>', next: '<path d="M9 5l7 7-7 7"/>', black: '<rect x="3" y="5" width="18" height="12" rx="1.5" fill="currentColor"/><path d="M8 21h8"/>',
   down: '<path d="M6 9l6 6 6-6"/>',
   hand: '<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4a1.5 1.5 0 0 1 3 0v7M14 11V5.5a1.5 1.5 0 0 1 3 0V13c0 4-2.5 7-6 7-2.5 0-4-1.2-5.3-3.2L4 13.6a1.4 1.4 0 0 1 2.3-1.6L8 14"/>', ref: '<rect x="2.5" y="4" width="12" height="9" rx="1.2"/><path d="M17.5 5h4M17.5 9h4M17.5 13h4M2.5 17h19M2.5 20.5h12"/>',
@@ -24,77 +26,96 @@ const lfcIc = (k, n = 24) => `<svg viewBox="0 0 24 24" width="${n}" height="${n}
 const lfcKey = () => Math.random().toString(36).slice(2, 9);
 function lfcStart(O = {}) {
   if (document.getElementById('lfc-root')) return;
-  // Companion: ein Hauptbildschirm. Die Folie füllt den Bildschirm, der Stift schreibt direkt darauf (erscheint am Beamer),
-  // der Finger blättert. Tafel, Pro/Contra und Fotos sind Modi oben; Werkzeuge schweben unten; Seltenes liegt im „⋯“.
+  // Companion: Oben steht, wo man ist (Reiter Folie, Tafel, Fotos), unten, was man tut. Die Leisten bleiben stehen:
+  // „Weiter“ liegt immer unten rechts am Daumen, „Zurück“ links, die Stifte in der Mitte. Seltenes steht unter „⋯“.
   const page = !!O.page; let PR = O.pres || null, lastHb = PR ? Date.now() : 0, tab = 'fol', cam = null;
   const wake = keepAwake(); const offs = [];
   const B = { sl: { ink: [], h: 900, sy: 0, i: -1 }, tafel: { ink: [], h: 900, sy: 0, pat: 'kariert' }, pk: { ink: [], h: 900, sy: 0, q: '', lab: ['Pro', 'Contra'], either: false } };
   const T = { tool: 'nav', btool: 'pen', col: { pen: INK_COLS[0], hl: INK_COLS[4] }, w: 'm', pen: false, live: null, las: null, panT: 0, undo: { sl: [], tafel: [], pk: [] } };
   let REF = false; try { REF = localStorage.getItem('abw.lfcref') === '1'; } catch {}
-  let OV = false, SHEET = '', idleT = 0;
-  const root = el(`<div id="lfc-root" class="lfc2 ${page ? 'lfc-page' : ''}"><nav class="lfc-top"><div class="lfc-tl"></div><div class="lfc-tc"></div><div class="lfc-tr"></div></nav><main class="lfc-m"></main><div class="lfc-ovl" hidden></div><div class="lfc-sh" hidden></div></div>`);
+  let OV = false, SHEET = '';
+  const root = el(`<div id="lfc-root" class="lfc2 ${page ? 'lfc-page' : ''}"><nav class="lfc-top"><div class="lfc-tl"></div><div class="lfc-tc"></div><div class="lfc-tr"></div></nav><main class="lfc-m"></main><footer class="lfc-bot"></footer><div class="lfc-ovl" hidden></div><div class="lfc-sh" hidden></div></div>`);
   document.body.appendChild(root); document.body.classList.add('lfc-on');
-  const main = root.querySelector('.lfc-m'), tl = root.querySelector('.lfc-tl'), tc = root.querySelector('.lfc-tc'), tr = root.querySelector('.lfc-tr'), ovl = root.querySelector('.lfc-ovl'), shEl = root.querySelector('.lfc-sh');
+  const main = root.querySelector('.lfc-m'), bot = root.querySelector('.lfc-bot'), tl = root.querySelector('.lfc-tl'), tc = root.querySelector('.lfc-tc'), tr = root.querySelector('.lfc-tr'), ovl = root.querySelector('.lfc-ovl'), shEl = root.querySelector('.lfc-sh');
   const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
   const fsCan = () => !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen) && !matchMedia('(display-mode: standalone)').matches && !navigator.standalone;
   const fsGo = on => { try { if (on) { const d = document.documentElement; const p = (d.requestFullscreen || d.webkitRequestFullscreen).call(d); if (p && p.catch) p.catch(() => {}); } else (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch {} };
   const onFs = () => { renderTop(); setTimeout(lay, 80); }; ['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, onFs));
-  root.addEventListener('pointerdown', e => { if (root.classList.contains('idle') && e.clientY < 72 && !(e.target.closest && e.target.closest('.lfc-tk, .lfc-palx, .lfc-ytf, .lfc-modes'))) { e.preventDefault(); e.stopPropagation(); topShow(); } }, { capture: true });
   let fsTried = false; root.addEventListener('pointerdown', () => { if (!fsTried && fsCan() && !fsEl()) { fsTried = true; try { if (localStorage.getItem('abw.camfs') !== '0') fsGo(true); } catch { fsGo(true); } } }, { capture: true });
   let DEV = ''; try { DEV = sessionStorage.getItem('abw.lfcdev') || ''; if (!DEV) { DEV = Math.random().toString(36).slice(2, 10); sessionStorage.setItem('abw.lfcdev', DEV); } } catch { DEV = Math.random().toString(36).slice(2, 10); }
   const PEND = [];
-  const send = m => { m.d = DEV; if (m.t === 'bop' && (m.op === 'add' || m.op === 'rm')) { PEND.push({ t: Date.now(), key: m.key, op: m.op, s: m.s, ks: m.ks }); if (PEND.length > 300) PEND.shift(); } fotoSend(m); };
+  const send = m => { m.d = DEV; if (PR && m.t !== 'hi') m.to = PR.sid; if (m.t === 'bop' && (m.op === 'add' || m.op === 'rm')) { PEND.push({ t: Date.now(), key: m.key, op: m.op, s: m.s, ks: m.ks }); if (PEND.length > 300) PEND.shift(); } fotoSend(m); };
   // Komplettstand vom Rechner mit eigenen, noch unterwegs befindlichen Strichen zusammenführen (zwei schreiben gleichzeitig)
   const merge = (key, ink) => { const now = Date.now(); while (PEND.length && now - PEND[0].t > 5000) PEND.shift(); let L = ink.slice(); PEND.forEach(x => { if (x.key !== key) return; if (x.op === 'add' && x.s && !L.some(y => y.k === x.s.k)) L.push(x.s); else if (x.op === 'rm') { const R = new Set(x.ks || []); L = L.filter(y => !R.has(y.k)); } }); return L; };
-  const live = () => !!PR && Date.now() - lastHb < 15000;
+  // Blättern wirkt hier sofort; OPT merkt sich den Stand, bis der Rechner ihn bestätigt
+  let OPT = null;
+  const live = () => !!PR && Date.now() - lastHb < 15000 && !(OPT && lastHb < OPT.t && Date.now() - OPT.t > (FB.on ? 6000 : 4000));
+  // Bricht die Verbindung ab, bleibt der letzte Stand stehen (höchstens zehn Minuten); beendet = lastHb 0
+  const an = () => !!PR && lastHb > 0 && Date.now() - lastHb < 600000;
   const boardOn = k => !!PR && PR.board === k;
   const kOf = () => (tab === 'fol' ? 'sl' : tab);
   const drawTab = () => tab === 'fol' || tab === 'tafel' || tab === 'pk';
   const modes = () => [['fol', 'Folie'], ['tafel', 'Tafel'], ...(PR && PR.gp ? [['pk', 'Pro/Contra']] : []), ['cam', 'Fotos']];
-  // ---------- Kopfzeile: links zurück, Mitte Ort, rechts Modi, Referent, ⋯ ----------
-  // Immer sichtbar, wenn am Beamer gerade keine Folie läuft (Tafel, Pro/Contra, schwarz): ein Tipp holt die Folie zurück
+  // ---------- Aufbau je nach Gerät: iPad quer, hochkant, Handy, Handy quer ----------
+  const ORT = () => { const w = innerWidth, h = innerHeight; return h < 500 && w > h ? 'flach' : w < 600 ? 'handy' : h > w ? 'hoch' : 'quer'; };
+  let PUR = false, LINKS = false, MAL = false; try { LINKS = localStorage.getItem('abw.lfclinks') === '1'; } catch {}
+  // Nur bei Änderung neu schreiben, sonst ginge ein Tipp verloren, wenn gerade ein Lebenszeichen ankommt
+  const setH = (n, h) => { if (n._h !== h) { n._h = h; n.innerHTML = h; } };
+  const zeichnet = () => T.tool === 'pen' || T.tool === 'hl' || T.tool === 'er';
+  const mitSeite = () => { const o = ORT(); return tab === 'fol' && (o === 'hoch' || o === 'handy' || o === 'quer' && REF); };
+  const BEAM = { tafel: 'Die Tafel', pk: 'Pro/Contra', foto: 'Ein Foto' };
+  // Steht am Beamer etwas anderes als hier, sagt es ein Knopf über der Leiste; ein Tipp holt die Folie zurück
   const backSync = () => {
-    const off = live() && PR && (PR.board || PR.bl); let b = root.querySelector(':scope > .lfc-back');
+    const off = an() && (PR.bl || PR.board && PR.board !== tab); let b = root.querySelector('.lfc-back');
     if (!off) { if (b) b.remove(); return; }
-    const what = PR.bl ? 'Beamer ist schwarz' : PR.board === 'pk' ? 'Pro/Contra am Beamer' : PR.board === 'foto' ? 'Foto am Beamer' : 'Tafel am Beamer';
-    const html = `${lfcIc('fol', 16)}<span>Zurück zur Folie ${PR.i + 1}</span><small>${what}</small>`;
-    if (!b) { b = el(`<button type="button" class="lfc-back" data-l="toslide"></button>`); root.appendChild(b); }
-    if (b.innerHTML !== html) b.innerHTML = html; b.title = what + ' – tippen, um die Folie wieder zu zeigen';
+    const h = PR.bl ? `${lfcIc('black', 18)}<span>Der Beamer ist schwarz</span><b>Wieder an</b>` : `${lfcIc('tv', 18)}<span>${BEAM[PR.board] || 'Die Tafel'} ist am Beamer</span><b>Folie zeigen</b>`;
+    if (!b || !b.isConnected) { b = el('<button type="button" class="lfc-back" data-l="toslide"></button>'); root.appendChild(b); }
+    b.classList.toggle('bl', !!PR.bl); setH(b, h);
   };
+  const topB = (attr, ic, label, o = {}) => `<button type="button" class="lfc-b${o.on ? ' on' : ''}${o.cls ? ' ' + o.cls : ''}" ${attr}${o.on != null ? ` aria-pressed="${!!o.on}"` : ''} aria-label="${o.t || label}" title="${o.t || label}">${lfcIc(ic, 20)}<span>${label}</span></button>`;
   const renderTop = () => {
-    backSync();
-    tl.innerHTML = `<button type="button" class="lfc-tb" data-l="exit" aria-label="Zurück zu LehrWerk">${lfcIc('back', 22)}</button><i class="lfc-dotc${live() ? ' ok' : ''}${FB.on ? ' fb' : ''}" title="${live() ? (FB.on ? 'Verbunden über die Ersatzverbindung (Live-Kanal im Netz gesperrt)' : 'Verbunden') : 'Nicht verbunden'}"></i>${FB.on ? '<span class="lfc-fb" title="Dieses Netz sperrt den Live-Kanal. Die Verbindung läuft über normale Web-Anfragen – mit etwas Verzögerung.">Ersatzverbindung</span>' : ''}`;
-    if (!live()) { tc.innerHTML = '<b>Companion</b>'; tr.innerHTML = ''; return; }
-    const lab = tab === 'fol' ? `<b>${PR.i + 1} / ${PR.n}</b><span>${esc(PR.lab || '')}${PR.max ? ` · Schritt ${PR.cur || 0}/${PR.max}` : ''}</span>` : tab === 'tafel' ? `<b>Tafel</b><span>${boardOn('tafel') ? 'am Beamer' : 'nur hier · beim Schreiben am Beamer'}</span>` : tab === 'pk' ? `<b>Pro / Contra</b><span>${boardOn('pk') ? 'am Beamer' : 'nur hier'}</span>` : `<b>Fotos</b><span>${esc(PR.title || '')}</span>`;
-    tc.innerHTML = `<button type="button" class="lfc-tcb" data-l="${tab === 'fol' ? 'over' : 'none'}"${tab === 'fol' ? ' aria-label="Alle Folien zeigen"' : ''}>${lab}</button>`;
-    tr.innerHTML = `<div class="lfc-seg" role="tablist" aria-label="Modus">${modes().map(([k, l]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${k === tab}" aria-label="${l}" title="${l}">${lfcIc(k === 'fol' ? 'fol' : k, 20)}<span>${l}</span></button>`).join('')}</div>`
-      + (tab === 'fol' ? `<button type="button" class="lfc-tb${REF ? ' on' : ''}" data-l="ref" aria-pressed="${REF}" title="${REF ? 'Nur die Folie zeigen' : 'Referentenansicht: nächste Folie, Notizen, Zeit'}" aria-label="Referentenansicht">${lfcIc('ref', 22)}</button>` : '')
-      + `<button type="button" class="lfc-tb" data-l="menu" aria-label="Mehr">${lfcIc('more', 22)}</button>`;
+    const o = ORT(), da = an(); root.dataset.ort = o; root.classList.toggle('links', LINKS); root.classList.toggle('weg', da && !live()); root.classList.toggle('wartet', !da); root.classList.toggle('voll', da && tab === 'fol' && !!PR.tm); backSync();
+    const st = !da ? ['wart', 'Wartet auf den Rechner'] : !live() ? ['weg', 'Verbinde neu …'] : FB.on ? ['fb', 'Ersatzverbindung'] : ['ok', 'Verbunden'];
+    const wo = !da ? '' : tab === 'fol' ? `${PR.i + 1} von ${PR.n}` : tab === 'cam' ? '' : boardOn(tab) ? 'Am Beamer sichtbar' : 'Nur hier sichtbar';
+    setH(tl, `<button type="button" class="lfc-x" data-l="exit" aria-label="Companion verlassen" title="Companion verlassen">${lfcIc('back', 22)}</button><span class="lfc-st ${st[0]}" role="status"${st[0] === 'fb' ? ' title="Dieses Netz sperrt den Live-Kanal. Die Verbindung läuft über normale Web-Anfragen, mit etwas Verzögerung."' : ''}><i></i><span>${st[1]}</span></span><b class="lfc-wo">${wo}</b>`);
+    if (!da) { setH(tc, ''); setH(tr, ''); return; }
+    setH(tc, `<div class="lfc-seg n${modes().length}" role="tablist" aria-label="Bereich">${modes().map(([k, l]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${k === tab}">${lfcIc(k, 20)}<span>${l}</span></button>`).join('')}</div>`);
+    const gr = o === 'quer' || o === 'hoch', imp = tab === 'fol' && o === 'quer' && !REF && impOf(PR.i);
+    setH(tr, (gr && tab === 'fol' && PR.tm ? topB('data-l="tmm"', 'tools', 'Werkzeuge', { cls: 'lfc-tmb', t: 'Werkzeuge der Tafelansicht: Timer, Ampel, Würfel …' }) : '') + (imp ? topB('data-l="imp"', 'imp', 'Impuls', { cls: 'gelb' }) : '')
+      + (gr ? topB('data-nav="black"', 'black', PR.bl ? 'Wieder an' : 'Schwarz', { on: PR.bl ? 1 : 0, cls: 'lfc-blk', t: PR.bl ? 'Beamer wieder einschalten' : 'Beamer schwarz schalten' }) : '')
+      + (o === 'quer' && tab === 'fol' ? topB('data-l="ref"', 'note', 'Notizen', { on: REF, t: 'Notizen und nächste Folie, nur auf diesem Gerät' }) : '') + (gr && tab === 'tafel' ? topB('data-l="pats"', 'pat', 'Papier', { t: 'Papier und Vorlagen' }) : '')
+      + `<button type="button" class="lfc-b nur" data-l="menu" aria-label="Mehr" title="Mehr">${lfcIc('more', 22)}</button>`);
   };
-  // ---------- schwebende Werkzeugleiste ----------
-  const tools = () => (tab === 'fol' ? ['nav', 'pen', 'hl', 'er', 'laser'] : ['pen', 'hl', 'er', 'laser']);
-  const TNAME = { nav: 'Blättern und zeigen', pen: 'Stift', hl: 'Marker', er: 'Radierer', laser: 'Laser' };
-  // Werkzeuge als kleiner Knopf oben links; ein Tipp klappt die Leiste darunter auf
-  let PALO = false, MODO = false, TFULL = false; try { TFULL = localStorage.getItem('abw.lfctfull') === '1'; } catch {}
-  const pal = () => `<div class="lfc-tk"><button type="button" class="lfc-tkm${MODO ? ' on' : ''}" data-l="modes" aria-expanded="${MODO}" aria-label="Modus wechseln" title="Folie, Tafel, Fotos">${lfcIc(tab === 'fol' ? 'fol' : tab, 20)}<span>${(modes().find(m => m[0] === tab) || ['', ''])[1]}</span>${lfcIc('down', 14)}</button>${tab === 'fol' ? '' : '<!--'}<button type="button" class="lfc-tkb${PALO ? ' on' : ''}" data-l="pal" aria-expanded="${PALO}" aria-label="Werkzeuge" title="Werkzeuge">${lfcIc(T.tool === 'nav' ? 'hand' : T.tool, 22)}<i class="lfc-tkc" style="--cc:${T.col[T.tool] || T.col.pen}"></i></button>${tab === 'fol' ? '' : '-->'}${tab === 'fol' && PR.tm ? `<button type="button" class="lfc-tkn lfc-tmb" data-l="tmm" aria-label="Werkzeuge der Tafelansicht" title="Werkzeuge der Tafelansicht: Timer, Ampel, Würfel …">${lfcIc('tools', 20)}</button>` : ''}<button type="button" class="lfc-blk${PR.bl ? ' on' : ''}" data-nav="black" aria-pressed="${!!PR.bl}" title="${PR.bl ? 'Beamer wieder einschalten' : 'Beamer schwarz schalten'}">${lfcIc('black', 20)}<span>${PR.bl ? 'Wieder an' : 'Schwarz'}</span></button>${tab !== 'fol' && tab !== 'cam' ? `<button type="button" class="lfc-tkn${TFULL ? ' pri' : ''}" data-l="tfull" aria-pressed="${TFULL}" aria-label="${TFULL ? 'Vollbild verlassen' : 'Tafel im Vollbild'}" title="${TFULL ? 'Vollbild verlassen' : 'Tafel im Vollbild'}">${lfcIc(TFULL ? 'fsx' : 'fs', 20)}</button>` : ''}${tab === 'fol' ? `<button type="button" class="lfc-tkn" data-nav="prev" aria-label="Zurück"${PR.i <= 0 && !PR.cur ? ' disabled' : ''}>${lfcIc('prev', 22)}</button><button type="button" class="lfc-tkn pri" data-nav="next" aria-label="Weiter">${lfcIc('next', 22)}</button>` : ''}</div>${MODO ? `<div class="lfc-modes" role="menu">${modes().map(([k, l]) => `<button type="button" role="menuitemradio" data-tab="${k}" aria-checked="${k === tab}">${lfcIc(k, 20)}<span>${l}</span></button>`).join('')}</div>` : ''}${tab !== 'fol' ? palBar(true) : PALO ? palBar() : ''}`;
-  // Werkzeuge wie in Apple Notizen: Stifte stehen aufrecht in einer hellen Leiste, der gewählte ragt heraus; Farben als Raster
-  const toolSvg = t => { const c = T.col[t] || T.col.pen;
-    if (t === 'nav') return `<svg viewBox="0 0 44 96" aria-hidden="true"><rect x="7" y="22" width="30" height="80" rx="9" fill="#F2F2F7" stroke="#C7C7CC"/><g transform="translate(10 30)" fill="none" stroke="#0A84FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${LFC_IC.hand}</g></svg>`;
-    if (t === 'pen') return `<svg viewBox="0 0 44 96" aria-hidden="true"><path d="M13 40 L22 8 L31 40 Z" fill="#E9E9EE" stroke="#C7C7CC"/><path d="M19.4 17.5 L22 8 L24.6 17.5 Z" fill="${c}"/><rect x="13" y="40" width="18" height="62" rx="3" fill="#FDFDFE" stroke="#C7C7CC"/><rect x="13" y="46" width="18" height="5" fill="${c}"/></svg>`;
-    if (t === 'hl') return `<svg viewBox="0 0 44 96" aria-hidden="true"><path d="M14 22 L30 14 L30 30 L14 30 Z" fill="${T.col.hl}" stroke="rgba(0,0,0,.15)"/><rect x="11" y="30" width="22" height="72" rx="3" fill="#FDFDFE" stroke="#C7C7CC"/><rect x="11" y="44" width="22" height="7" fill="${T.col.hl}"/></svg>`;
-    if (t === 'er') return `<svg viewBox="0 0 44 96" aria-hidden="true"><rect x="11" y="16" width="22" height="22" rx="7" fill="#F4A3AB" stroke="rgba(0,0,0,.12)"/><rect x="11" y="32" width="22" height="70" rx="3" fill="#FDFDFE" stroke="#C7C7CC"/><rect x="11" y="32" width="22" height="4" fill="#E0E0E5"/></svg>`;
-    return `<svg viewBox="0 0 44 96" aria-hidden="true"><circle cx="22" cy="17" r="8" fill="#FF453A" opacity=".25"/><circle cx="22" cy="17" r="4.5" fill="#FF453A"/><rect x="14" y="26" width="16" height="76" rx="7" fill="#3A3A3C" stroke="#1C1C1E"/><rect x="18" y="36" width="8" height="4" rx="2" fill="#8E8E93"/></svg>`; };
-  const palBar = pin => `<div class="lfc-pal lfc-apl ${pin ? 'lfc-palb' : 'lfc-palx'}" role="toolbar" aria-label="Werkzeuge">
-      <div class="lfc-ag"><button type="button" class="lfc-ar" data-l="undo" aria-label="Rückgängig">${lfcIc('undo', 20)}</button></div>
-      <div class="lfc-at">${tools().map(t => `<button type="button" class="lfc-tool${T.tool === t ? ' on' : ''}" data-tool="${t}" aria-pressed="${T.tool === t}" aria-label="${TNAME[t]}" title="${TNAME[t]}">${toolSvg(t)}${t === 'pen' || t === 'hl' ? `<i class="lfc-tw">${({ s: 'S', m: 'M', l: 'L' })[T.w]}</i>` : ''}</button>`).join('')}</div>
-      <div class="lfc-ac">${INK_COLS.map(c => `<button type="button" class="lfc-col" data-col="${c}" style="--cc:${c}" aria-pressed="${(T.col[T.tool] || T.col.pen) === c}" aria-label="Farbe"></button>`).join('')}</div>
-      <div class="lfc-ag">${tab !== 'fol' ? `<button type="button" class="lfc-ar" data-l="more" aria-label="Platz nach unten" title="Platz nach unten">${lfcIc('plus', 20)}</button>` : ''}<button type="button" class="lfc-ar" data-l="${pin ? 'menu' : 'pal'}" aria-label="${pin ? 'Mehr' : 'Leiste schließen'}">${lfcIc(pin ? 'more' : 'fsx', 20)}</button></div></div>`;
-  // Leiste sinkt nach unten, solange man sie nicht braucht; ein Tipp holt sie hoch
-  let sinkT = 0;
-  const sink = on => { const b = main.querySelector('.lfc-palb'); if (!b) return; clearTimeout(sinkT); b.classList.toggle('sunk', !!on); };
-  const sinkSoon = (ms = 3500) => { clearTimeout(sinkT); sinkT = setTimeout(() => sink(true), ms); };
-  const palRe = () => { const o = main.querySelector('.lfc-pal'); if (!o) return; const pin = o.classList.contains('lfc-palb'); const t = document.createElement('div'); t.innerHTML = palBar(pin); o.replaceWith(t.firstElementChild); };
-  const palSync = () => { const b = main.querySelector('.lfc-tkb'); if (b) b.innerHTML = lfcIc(T.tool === 'nav' ? 'hand' : T.tool, 22) + `<i class="lfc-tkc" style="--cc:${T.col[T.tool] || T.col.pen}"></i>`; };
+  // ---------- Fußleiste: Zurück links, Werkzeuge in der Mitte, Weiter rechts ----------
+  const TNAME = { nav: 'Zeigen', laser: 'Zeigen', pen: 'Stift', hl: 'Marker', er: 'Radierer' };
+  const TTIP = { nav: 'Wischen blättert, Finger halten zeigt als Laserpunkt', laser: 'Laserpunkt am Beamer', pen: 'Schreiben', hl: 'Markieren', er: 'Striche wegwischen' };
+  const kn = (attr, ic, label, o = {}) => `<button type="button" class="lfc-t${o.on ? ' on' : ''}${o.cls ? ' ' + o.cls : ''}" ${attr}${o.on != null ? ` aria-pressed="${!!o.on}"` : ''}${o.t ? ` title="${o.t}"` : ''}>${lfcIc(ic, 26)}<span>${label}</span>${o.c ? `<i class="lfc-tf" style="--cc:${o.c}"></i>` : ''}</button>`;
+  const wz = t => kn(`data-tool="${t}"`, t === 'nav' ? 'hand' : t, TNAME[t], { on: T.tool === t, t: TTIP[t], c: t === 'pen' || t === 'hl' ? T.col[t] : '' });
+  const undoB = () => kn('data-l="undo"', 'undo', 'Rückgängig', { cls: 'leise' });
+  const farben = () => `<div class="lfc-farb" role="group" aria-label="Farbe und Strichstärke"><div class="lfc-cols">${INK_COLS.map((c, i) => `<button type="button" class="lfc-col" data-col="${c}" style="--cc:${c}" aria-pressed="${(T.col[T.tool] || T.col.pen) === c}" aria-label="${['Schwarz', 'Rot', 'Blau', 'Grün', 'Gelb', 'Weiß'][i] || 'Farbe'}"></button>`).join('')}</div><div class="lfc-ws">${Object.entries(INK_W).map(([k, w]) => `<button type="button" data-w="${k}" aria-pressed="${T.w === k}" aria-label="${({ s: 'Dünn', m: 'Mittel', l: 'Dick' })[k] || 'Stärke'}"><i style="width:${w + 5}px;height:${w + 5}px"></i></button>`).join('')}</div></div>`;
+  const amEnde = () => PR.i >= PR.n - 1 && (PR.cur || 0) >= (PR.max || 0);
+  const danach = () => (PR.bl ? 'Beamer wieder an' : PR.board ? 'Folie wieder zeigen' : (PR.cur || 0) < (PR.max || 0) ? `Schritt ${(PR.cur || 0) + 1} von ${PR.max}` : amEnde() ? 'Letzte Folie' : esc(PR.nx || ''));
+  const zurB = () => `<button type="button" class="lfc-g zur" aria-label="Zurück" data-nav="prev"${PR.i <= 0 && !PR.cur && !PR.bl && !PR.board ? ' disabled' : ''}>${lfcIc('prev', 26)}<span class="lfc-gt"><b>Zurück</b></span></button>`;
+  const weiB = () => `<button type="button" class="lfc-g pri wei" data-nav="next"${amEnde() && !PR.bl && !PR.board ? ' disabled' : ''}><span class="lfc-gt"><b>Weiter</b><small>${danach()}</small></span>${lfcIc('next', 30)}</button>`;
+  const beamB = () => { const on = boardOn(tab); return `<button type="button" class="lfc-g lfc-fx${on ? ' an' : ' pri'}" data-l="beam" aria-pressed="${on}" title="${on ? 'Vom Beamer nehmen: Dort steht dann wieder die Folie' : 'Diese Tafel am Beamer zeigen'}">${lfcIc('tv', 24)}<span class="lfc-gt"><b>${on ? 'Am Beamer: an' : 'Am Beamer zeigen'}</b></span></button>`; };
+  const folB = () => `<button type="button" class="lfc-g zurf" data-l="zurfolie">${lfcIc('fol', 24)}<span class="lfc-gt"><b>Zur Folie</b></span></button>`;
+  const renderBot = () => {
+    const o = ORT(); if (!an() || tab === 'cam') { setH(bot, ''); return; }
+    const kl = o === 'handy' || o === 'flach', reihe = (h, c = '') => `<div class="lfc-r${c}">${h}</div>`; let h = '';
+    if (tab === 'fol') {
+      const mal = zeichnet(), pop = o === 'quer' || o === 'flach';
+      if (kl) h = (mal && (MAL || !pop) ? `<div class="lfc-mal${pop ? ' pop' : ''}">${reihe(wz('pen') + wz('hl') + wz('er') + undoB(), ' wz')}${T.tool === 'er' ? '' : farben()}</div>` : '')
+        + reihe(wz('nav') + kn('data-l="malen"', 'pen', 'Schreiben', { on: mal, c: mal ? '' : T.col.pen }) + kn('data-l="over"', 'grid', 'Alle Folien') + kn('data-nav="black"', 'black', PR.bl ? 'Wieder an' : 'Schwarz', { on: PR.bl ? 1 : 0, cls: 'lfc-blk' }), ' wz') + reihe(zurB() + weiB(), ' gr');
+      else h = (mal && T.tool !== 'er' && (MAL || !pop) ? `<div class="lfc-mal${pop ? ' pop' : ''}">${farben()}</div>` : '')
+        + reihe(zurB() + kn('data-l="over"', 'grid', `${PR.i + 1} von ${PR.n}`, { t: 'Alle Folien zeigen' }) + `<div class="lfc-mi">${wz('nav') + wz('pen') + wz('hl') + wz('er') + undoB()}</div>` + weiB(), ' ein');
+    } else {
+      const w = wz('pen') + wz('hl') + wz('er') + wz('laser') + undoB();
+      if (kl) h = farben() + reihe(w, ' wz') + reihe(beamB() + folB(), ' gr');
+      else h = (o === 'hoch' ? `<div class="lfc-mal">${farben()}</div>` : '') + reihe(beamB() + `<div class="lfc-mi">${w}${o === 'quer' ? `<i class="lfc-sp"></i>${farben()}` : ''}<i class="lfc-sp pl"></i>${kn('data-l="more"', 'plus', 'Mehr Platz', { cls: 'leise pl', t: 'Tafel nach unten verlängern' })}</div>` + folB(), ' ein');
+    }
+    setH(bot, h);
+  };
+  const leisten = () => { renderTop(); renderBot(); };
   const ytBtns = () => (!PR.yt ? '' : PR.yt === 'on'
     ? `<div class="lfc-yt on"><span>${lfcIc('fol', 18)} Video läuft am Beamer</span><div><button type="button" class="lfc-pill" data-nav="ytpause">Pause</button><button type="button" class="lfc-pill" data-nav="ytplay">Weiter</button><button type="button" class="lfc-pill${PR.ytbig ? ' on' : ''}" data-nav="ytbig">${PR.ytbig ? 'Vollbild aus' : 'Vollbild'}</button>${PR.ythas ? `<button type="button" class="lfc-pill${PR.ytauf ? ' on' : ''}" data-nav="ytauf" aria-pressed="${!!PR.ytauf}">${PR.ytauf ? 'Auftrag aus' : 'Auftrag'}</button>` : ''}<button type="button" class="lfc-pill" data-nav="ytstop">Schließen</button></div></div>`
     : `<div class="lfc-yt"><button type="button" class="lfc-ytgo" data-nav="ytplay"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg><span>Video abspielen</span></button></div>`);
@@ -107,7 +128,7 @@ function lfcStart(O = {}) {
       if (d) { SL.sh = normalizeSheet(d); SL.S = withSh(() => presSlides(true)); SL.id = PR.sheet;
         if ((+d.updatedAt || 0) < (PR.up || 0) && SL.retry++ < 4) { SL.up = +d.updatedAt || 0; setTimeout(slLoad, 2500); } else { SL.retry = 0; SL.up = PR.up || 0; } } else { SL.id = PR.sheet; SL.up = PR.up || 0; SL.S = null; } }
     catch (err) { console.error(err); SL.id = PR.sheet; SL.up = PR.up || 0; }
-    SL.busy = false; if (tab === 'fol' && live()) renderMain();
+    SL.busy = false; if (tab === 'fol' && an()) { renderMain(); leisten(); }
   };
   let TF = null, TFhold = 0;
   const slOk = () => !!(PR && SL.S && SL.id === PR.sheet && SL.S.length === PR.n);
@@ -135,7 +156,6 @@ function lfcStart(O = {}) {
   const tflUpd = () => { const t = main.querySelector('.lfc-prw .pr-stage > .tfl'); if (!t || !TF) return false; t.className = TF.cls; t.innerHTML = TF.html; main.querySelector('.lfc-prw').style.setProperty('--tbg', TF.bg); return true; };
   // Notizen der aktuellen Folie für die Referentenansicht (nur auf diesem Gerät)
   const impOf = i => (SL.S && SL.S[i] && SL.sh ? slImp(SL.sh, SL.S[i]) : '');
-  const IMP_IC = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>';
   // Popup über der Folie; bleibt beim Weiterschalten offen und zeigt den Impuls der nächsten Folie
   let IMPO = false;
   const impShow = () => { if (!PR) return; const t = impOf(PR.i); const o = main.querySelector('.lfc-imp'); if (o) o.remove(); IMPO = true;
@@ -149,23 +169,28 @@ function lfcStart(O = {}) {
   // ---------- Bühne: Folie bzw. Tafel mit Zeichenfläche ----------
   const slideObj = k => (k === 'pk' ? { k: 'blank', pk: true, pat: 'weiss', id: 'pk', q: B.pk.q, lab: B.pk.lab, either: B.pk.either, h: B.pk.h, sy: B.pk.sy } : { k: 'blank', id: 'bl-tafel', pat: B.tafel.pat, h: B.tafel.h, sy: B.tafel.sy });
   const brd = () => main.querySelector('.lfc-board');
+  // Kurztext der nächsten Folie fürs Handy (dort ist kein Platz für ein Bild)
+  const kurz = i => { const x = slOk() && SL.S[i]; if (!x) return esc(PR.nx || ''); const t = x.k === 'tasks' ? plainText(tfStr((x.items[0] || { it: {} }).it.text)).trim() : ''; return `<b>${esc(withSh(() => tbStripLab(x)) || '')}</b>${t ? ' ' + esc(t.length > 90 ? t.slice(0, 88).replace(/\s+\S*$/, '') + ' …' : t) : ''}`; };
+  const seiteHTML2 = () => {
+    const o = ORT(), notes = notesOf(PR.i), imp = impOf(PR.i), ende = PR.i + 1 >= PR.n;
+    return `<aside class="lfc-side">${PR.yt && o !== 'quer' ? ytBtns() : ''}${imp ? `<button type="button" class="lfc-impb" data-l="imp">${lfcIc('imp', 22)}<span>Impuls ablesen</span></button>` : ''}
+      <div class="lfc-nx"><small>Als Nächstes</small>${ende ? '<span>Das ist die letzte Folie.</span>' : o === 'handy' ? `<p>${kurz(PR.i + 1)}</p>` : `<div class="lfc-nxs"></div>`}</div>
+      ${notes.length || o !== 'handy' ? `<div class="lfc-notes"><small>Notizen</small>${notes.length ? `<ul>${notes.map(t => `<li>${inlineHTML(t)}</li>`).join('')}</ul>` : '<span>Keine Notizen zu dieser Folie.</span>'}</div>` : ''}</aside>`;
+  };
   const renderMain = () => {
-    if (!live()) return renderWait();
+    if (!an()) return renderWait();
     if (tab === 'cam') { if (!cam || cam.sheet !== PR.sheet) renderCam(); return; }
     if (tab === 'fol') { slLoad(); if (B.sl.i !== PR.i) { B.sl = { ink: [], h: 900, sy: 0, i: PR.i }; T.undo.sl = []; } }
-    const nx = tab === 'fol' && REF;
-    const notes = nx ? notesOf(PR.i) : [];
-    const imp = tab === 'fol' ? impOf(PR.i) : '';
-    main.innerHTML = `<div class="lfc-wrap${nx ? ' ref' : ''}"><div class="lfc-stage">${!nx && imp ? `<button type="button" class="lfc-impf" data-l="imp">${IMP_IC}<span>Impuls</span></button>` : ''}${PR.bl ? `<div class="lfc-blon" role="status">${lfcIc('black', 18)}<span>Der Beamer ist schwarz</span><button type="button" data-nav="black">Wieder einschalten</button></div>` : ''}<div class="lfc-board${tab === 'fol' ? ' fol' : ''}"><div class="lfc-sl"></div><canvas class="lfc-cv" width="2400" height="1350"></canvas><i class="lfc-dot" hidden></i><div class="lfc-vs" hidden><i></i></div></div>${pal()}${tab === 'fol' && PR.yt ? `<div class="lfc-ytf">${ytBtns()}</div>` : ''}${tab !== 'fol' && tab !== 'cam' ? fxHTML() : ''}</div>
-      ${nx ? `<aside class="lfc-side"><div class="lfc-nx"><small>Als Nächstes</small>${PR.i + 1 < PR.n ? `<div class="lfc-nxs"></div><span>${esc(PR.nx || '')}</span>` : '<span>Das ist die letzte Folie.</span>'}</div>
-        <div class="lfc-notes"><small>Notizen</small>${notes.length ? `<ul>${notes.map(t => `<li>${inlineHTML(t)}</li>`).join('')}</ul>` : '<span>Keine Notizen zu dieser Folie.</span>'}</div>
-        ${imp ? `<button type="button" class="lfc-impb" data-l="imp">${IMP_IC}<span>Impuls ablesen</span></button>` : ''}
-        <div class="lfc-fb"><button type="button" class="lfc-big" data-nav="prev" ${PR.i <= 0 && !PR.cur ? 'disabled' : ''}>${lfcIc('prev', 30)}<span>Zurück</span></button><button type="button" class="lfc-big pri" data-nav="next">${lfcIc('next', 30)}<span>Weiter</span></button></div></aside>` : ''}</div>`;
-    lay(); bindBoard(); drawSl(); drawInk(); sinkSoon(4000);
-    if (nx) { const n = main.querySelector('.lfc-nxs'); if (n && slOk()) slPaint(n, PR.i + 1, n.clientWidth || 260, 99); }
+    const o = ORT(), seite = mitSeite();
+    main.innerHTML = `<div class="lfc-wrap${seite ? ' ref' : ''}"><div class="lfc-stage"><div class="lfc-board${tab === 'fol' ? ' fol' : ''}"><div class="lfc-sl"></div><canvas class="lfc-cv" width="2400" height="1350"></canvas><i class="lfc-dot" hidden></i><div class="lfc-vs" hidden><i></i></div></div>${tab === 'fol' && PR.yt && (o === 'quer' || o === 'flach') ? `<div class="lfc-ytf">${ytBtns()}</div>` : ''}</div>${seite ? seiteHTML2() : tab !== 'fol' && o === 'handy' ? '<p class="lfc-hin">Quer halten macht die Tafel groß.</p>' : ''}</div>`;
+    lay(); bindBoard(); drawSl(); drawInk();
+    { const n = main.querySelector('.lfc-nxs'); if (n && slOk()) slPaint(n, PR.i + 1, n.clientWidth || 260, 99); }
     if (IMPO && tab === 'fol') impShow();
   };
-  const lay = () => { const b = brd(); if (!b) return; const st = main.querySelector('.lfc-stage'); const full = root.classList.contains('tfull'); const W = Math.max(200, full ? Math.min(st.clientWidth, st.clientHeight * 16 / 9) : Math.min(st.clientWidth - 16, (st.clientHeight - (tab === 'fol' ? 16 : 150)) * 16 / 9)); b.style.width = W + 'px'; b.style.height = W * 9 / 16 + 'px'; b.style.setProperty('--k', (W / 1600).toFixed(5)); };
+  // Größe der Bühne: quer so groß wie möglich, hochkant oben über die ganze Breite
+  const lay = () => { const b = brd(); if (!b) return; const st = main.querySelector('.lfc-stage'), o = ORT(), hoch = o === 'hoch' || o === 'handy', rd = o === 'handy' || o === 'flach' ? 0 : 8;
+    const oben = hoch && !(o === 'hoch' && tab !== 'fol'); st.style.flex = oben ? 'none' : ''; const H = oben ? main.clientHeight * .7 : st.clientHeight - 2 * rd; const W = Math.max(180, Math.min((hoch ? main.clientWidth : st.clientWidth) - 2 * rd, H * 16 / 9));
+    b.style.width = W + 'px'; b.style.height = W * 9 / 16 + 'px'; b.style.setProperty('--k', (W / 1600).toFixed(5)); };
   const drawSl = () => { const s = main.querySelector('.lfc-sl'); if (!s) return; const b = brd();
     if (tab === 'fol') { if (!slOk()) { s.innerHTML = `<div class="lfc-fc"><b>${esc(PR.lab || '')}</b><span>${SL.id === PR.sheet && !SL.busy ? 'Die Folie lässt sich hier gerade nicht anzeigen. Blättern und Schreiben funktionieren trotzdem.' : 'Folie wird geladen …'}</span></div>`; return; }
       const W = b ? b.clientWidth : 800; if (PR.tm && TF) slPaintTm(s, PR.i, W, PR.cur || 0); else slPaint(s, PR.i, W, PR.cur || 0); return; }
@@ -179,10 +204,29 @@ function lfcStart(O = {}) {
   const sendSy = thr(sy => send({ t: 'bsy', key: kOf(), sy: Math.round(sy) }), 50);
   let extT = 0;
   const extend = scroll => { if (tab === 'fol' || Date.now() - extT < 700) return; extT = Date.now(); KB().h = (KB().h || 900) + 900; send({ t: 'bmore', key: kOf() }); if (scroll) { KB().sy = Math.min(KB().h - 900, (KB().sy || 0) + 680); T.panT = Date.now(); setTimeout(() => sendSy(KB().sy), 420); } drawSl(); drawInk(); };
-  const fxHTML = () => `<button type="button" class="lfc-fx${boardOn(tab) ? ' on' : ''}" data-l="beam" aria-pressed="${boardOn(tab)}" title="${boardOn(tab) ? 'Die Tafel vom Beamer nehmen (zurück zur Folie)' : 'Die Tafel am Beamer zeigen'}">${lfcIc('tv', 18)}<span>${boardOn(tab) ? 'Am Beamer · wegnehmen' : 'Am Beamer zeigen'}</span></button>`;
-  const fxSync = () => { const x = main.querySelector('.lfc-fx'); if (x) x.outerHTML = fxHTML(); };
-  const ensureBeam = () => { if (tab === 'fol') return; if (!boardOn(tab)) { send({ t: 'board', kind: tab, on: true }); if (PR) PR.board = tab; renderTop(); fxSync(); } };
-  const nav = a => send({ t: 'nav', a });
+  const ensureBeam = () => { if (tab === 'fol') return; if (!boardOn(tab)) { send({ t: 'board', kind: tab, on: true }); if (PR) PR.board = tab; leisten(); } };
+  // Schritte der gezeigten Folie, wie der Rechner sie zählt
+  const stMax = () => Math.max(0, ...[...main.querySelectorAll('.lfc-sl [data-st]')].map(e => +e.dataset.st || 0));
+  const lab = i => (SL.S && SL.S[i] ? withSh(() => tbStripLab(SL.S[i])) || '' : '');
+  const zuFolie = (i, cur) => { PR = { ...PR, i, cur: cur === 'ende' ? 0 : cur, max: 0, lab: lab(i), nx: lab(i + 1), yt: '' }; if (tab === 'fol') { renderMain(); PR.max = stMax(); if (cur === 'ende' && PR.max) { PR.cur = PR.max; drawSl(); } } };
+  const nav = a => {
+    if (!live()) return;
+    const kann = (a === 'next' || a === 'prev') && tab === 'fol' && slOk() && !PR.bl && !PR.board && PR.yt !== 'on' && !T.live;
+    if (kann) {
+      if (a === 'next' && (PR.cur || 0) < (PR.max || 0)) { PR = { ...PR, cur: (PR.cur || 0) + 1 }; drawSl(); }
+      else if (a === 'prev' && PR.cur > 0) { PR = { ...PR, cur: PR.cur - 1 }; drawSl(); }
+      else if (a === 'next' && PR.i < PR.n - 1) zuFolie(PR.i + 1, 0);
+      else if (a === 'prev' && PR.i > 0) zuFolie(PR.i - 1, 'ende');
+      else return;
+      OPT = { i: PR.i, cur: PR.cur || 0, t: Date.now() }; leisten();
+    } else if (PR.bl && (a === 'black' || a === 'next' || a === 'prev' || a === 'slide')) { PR = { ...PR, bl: '', ...(a === 'slide' ? { board: '' } : {}) }; leisten(); }
+    else if (a === 'black') { PR = { ...PR, bl: 's' }; leisten(); }
+    else if (PR.board && (a === 'next' || a === 'prev' || a === 'slide')) { PR = { ...PR, board: '' }; leisten(); }
+    send({ t: 'nav', a });
+  };
+  const gehZu = i => { if (!live()) return; if (slOk() && tab === 'fol' && i !== PR.i) { PR = { ...PR, board: '' }; zuFolie(i, 0); OPT = { i, cur: 0, t: Date.now() }; leisten(); } send({ t: 'nav', a: 'goto', i }); };
+  // Zur Folie heißt: hier und am Beamer
+  const zurFolie = () => { MAL = false; T.tool = 'nav'; tab = 'fol'; if (PR.board) { PR = { ...PR, board: '', bl: '' }; send({ t: 'nav', a: 'slide' }); } render(); };
   const bindBoard = () => {
     // Pencil schreibt, der Finger blättert (Folie) oder verschiebt mit zwei Fingern (Tafel). Ohne Pencil: Werkzeug „Blättern“ oder Zeichnen mit dem Finger.
     const b = brd(); const TP = new Map(); let pan = null, er = null, drawId = null, penDown = false, penUpT = 0, lastTouch = null, sw = null;
@@ -202,14 +246,14 @@ function lfcStart(O = {}) {
       ensureBeam(); drawInk();
     };
     // Finger auf der Folie: Wischen oder Tippen an den Rand blättert
-    const swipeEnd = e => { if (!sw) return; const dx = e.clientX - sw.x, dy = e.clientY - sw.y, r = b.getBoundingClientRect(); const s0 = sw; sw = null;
+    const swWeg = () => { if (sw) clearTimeout(sw.h); sw = null; };
+    const swipeEnd = e => { if (!sw) return; clearTimeout(sw.h); const dx = e.clientX - sw.x, dy = e.clientY - sw.y, r = b.getBoundingClientRect(); const s0 = sw; sw = null;
       if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.3) { nav(dx < 0 ? 'next' : 'prev'); return; }
-      if (dy < -90 && s0.y > r.bottom - 120) { overview(true); return; }
-      if (Math.abs(dx) < 12 && Math.abs(dy) < 12 && Date.now() - s0.t < 450) {
+            if (Math.abs(dx) < 12 && Math.abs(dy) < 12 && Date.now() - s0.t < 450) {
         { const c = tbrHit(e.clientX, e.clientY); if (c) { const on = !c.classList.contains('on'); c.classList.toggle('on', on); c.classList.add('tm-tap'); setTimeout(() => c.classList.remove('tm-tap'), 260);
           if (PR) { PR.tbr = PR.tbr || {}; const bid = c.closest('[data-tbid]').dataset.tbid, L = PR.tbr[bid] = (PR.tbr[bid] || []).filter(k => k !== c.dataset.tc); if (on) L.push(c.dataset.tc); }
           send({ t: 'tbr', bid: c.closest('[data-tbid]').dataset.tbid, c: c.dataset.tc, on: on ? 1 : 0 }); return; } }
-        const fx = (e.clientX - r.left) / r.width; if (PR && PR.yt === 'ready' && fx > .3 && fx < .7) { nav('ytplay'); return; } if (fx < 1 / 3) nav('prev'); else if (fx > 2 / 3) nav('next'); else topShow(); } };
+        const fx = (e.clientX - r.left) / r.width; if (PR && PR.yt === 'ready' && fx > .3 && fx < .7) { nav('ytplay'); return; } if (fx < 1 / 3) nav('prev'); else if (fx > 2 / 3) nav('next'); } };
     // Tafelansicht bedienen: Finger auf einem Werkzeug oder der Ablaufleiste tippt bzw. verschiebt es am Rechner
     let tmd = null;
     const tmHit = e => { if (tab !== 'fol' || !PR || !PR.tm || !TF || e.pointerType === 'pen' || !(T.pen || T.tool === 'nav')) return null; const cv = main.querySelector('.lfc-cv'); if (cv) cv.style.pointerEvents = 'none'; b.classList.add('tmh');
@@ -225,10 +269,10 @@ function lfcStart(O = {}) {
       { const h = tmHit(e); if (h) { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch {} const tw = h.closest('.tw'); const k = tw ? tw.getBoundingClientRect().width / (parseFloat(tw.style.width) || 1) : 1;
         const mode = tw && h.closest('.tw-rs') ? 'rs' : tw && h.closest('.tw-h') && !h.closest('button') ? 'mv' : '';
         tmd = { id: e.pointerId, el: h, tw, mode, k, sx: e.clientX, sy: e.clientY, x: tw ? parseFloat(tw.style.left) || 0 : 0, y: tw ? parseFloat(tw.style.top) || 0 : 0, w: tw ? parseFloat(tw.style.width) || 0 : 0, h: tw ? parseFloat(tw.style.height) || 0 : 0, moved: false }; return; } }
-      e.preventDefault(); topIdle(); sink(true);
+      e.preventDefault(); if (!live()) return; if (MAL && (ORT() === 'quer' || ORT() === 'flach')) { MAL = false; renderBot(); }
       if (e.pointerType === 'pen') {
-        if (!T.pen) { T.pen = true; if (tab === 'fol' && T.tool === 'nav') { /* Stift schreibt mit dem zuletzt gewählten Werkzeug */ } toast(tab === 'fol' ? 'Stift erkannt: Auf der Folie ist er der Laserpointer, der Finger blättert. Zum Schreiben oben links den Stift wählen.' : 'Stift erkannt: Der Stift schreibt, der Finger verschiebt.'); }
-        penDown = true; TP.clear(); pan = null; sw = null;
+        if (!T.pen) { T.pen = true; if (tab === 'fol' && T.tool === 'nav') { /* Stift schreibt mit dem zuletzt gewählten Werkzeug */ } toast(tab === 'fol' ? 'Stift erkannt: Auf der Folie zeigt er als Laserpunkt. Zum Schreiben unten „Stift“ wählen.' : 'Stift erkannt: Der Stift schreibt, der Finger verschiebt.'); }
+        penDown = true; TP.clear(); pan = null; swWeg();
         if (drawId !== null && T.liveType === 'touch') cancelLive(); dropPalm();
         try { b.setPointerCapture(e.pointerId); } catch {} startDraw(e); return;
       }
@@ -236,11 +280,13 @@ function lfcStart(O = {}) {
       try { b.setPointerCapture(e.pointerId); } catch {}
       if (e.pointerType === 'touch') TP.set(e.pointerId, { x: e.clientX, y: e.clientY });
       const fingerNav = tab === 'fol' && (T.pen || T.tool === 'nav');
-      if (fingerNav) { if (TP.size <= 1) sw = { x: e.clientX, y: e.clientY, t: Date.now() }; else sw = null; return; }
+      if (fingerNav) { const z = TP.size <= 1; swWeg(); if (z) { const id = e.pointerId, ex = e.clientX, ey = e.clientY; sw = { x: ex, y: ey, t: Date.now(), h: setTimeout(() => { // Finger halten: Laserpunkt am Beamer
+          if (!sw) return; sw = null; if (tbrHit(ex, ey)) return; drawId = id; T.liveType = 'touch'; T.cur = 'laser'; const [x, y] = pt({ clientX: ex, clientY: ey }); T.las = [x, y]; sendLas(x, y); drawInk(); }, 320) }; } return; }
       if (e.pointerType === 'touch') { if (T.pen) { if (TP.size >= 2) panStart(); return; } if (TP.size >= 2) { cancelLive(); panStart(); return; } }
       startDraw(e);
     });
     b.addEventListener('pointermove', e => {
+      if (sw && Math.hypot(e.clientX - sw.x, e.clientY - sw.y) > 10) clearTimeout(sw.h);
       if (tmd && e.pointerId === tmd.id) { const dx = (e.clientX - tmd.sx) / tmd.k, dy = (e.clientY - tmd.sy) / tmd.k; if (Math.hypot(dx, dy) * tmd.k > 8) tmd.moved = true;
         if (tmd.mode === 'mv' && tmd.moved) { tmd.tw.style.left = (tmd.x + dx) + 'px'; tmd.tw.style.top = Math.max(0, tmd.y + dy) + 'px'; }
         else if (tmd.mode === 'rs' && tmd.moved) { tmd.tw.style.width = Math.max(150, tmd.w + dx) + 'px'; tmd.tw.style.height = Math.max(110, tmd.h + dy) + 'px'; } return; }
@@ -263,7 +309,7 @@ function lfcStart(O = {}) {
         const fb = d.el.closest('[data-ta], [data-tfl-go]'); if (fb) { fb.classList.add('tm-tap'); setTimeout(() => fb.classList.remove('tm-tap'), 260); }
         send({ t: 'tfc', sel }); return; }
       if (e.pointerType === 'pen') { penDown = false; penUpT = Date.now(); }
-      if (sw && e.type === 'pointerup') swipeEnd(e); else if (e.type === 'pointercancel') sw = null;
+      if (sw && e.type === 'pointerup') swipeEnd(e); else if (e.type === 'pointercancel') swWeg();
       if (TP.has(e.pointerId)) { TP.delete(e.pointerId); if (pan) { if (TP.size >= (T.pen ? 2 : 1)) panStart(); else pan = null; return; } }
       if (e.pointerId !== drawId) return; drawId = null;
       if (T.las) { T.las = null; drawInk(); }
@@ -282,7 +328,7 @@ function lfcStart(O = {}) {
   const overview = on => {
     OV = on; ovl.hidden = !on; if (!on) { ovl.innerHTML = ''; return; }
     const S = slOk() ? SL.S : null; const n = PR ? PR.n : 0;
-    ovl.innerHTML = `<div class="lfc-ovb"><div class="lfc-ovh"><b>Alle Folien</b><button type="button" class="lfc-tb" data-l="overx" aria-label="Schließen">${lfcIc('fsx', 20)}</button></div><div class="lfc-ovg">${Array.from({ length: n }, (_, i) => `<button type="button" class="lfc-ovi${PR && i === PR.i ? ' on' : ''}" data-go="${i}"><div class="lfc-ovt"></div><span>${i + 1}${S && S[i] ? ' · ' + esc(withSh(() => tbStripLab(S[i]))) : ''}</span></button>`).join('')}</div></div>`;
+    ovl.innerHTML = `<div class="lfc-ovb"><div class="lfc-ovh"><b>Alle Folien</b><button type="button" class="lfc-x" data-l="overx" aria-label="Schließen">${lfcIc('fsx', 20)}</button></div><div class="lfc-ovg">${Array.from({ length: n }, (_, i) => `<button type="button" class="lfc-ovi${PR && i === PR.i ? ' on' : ''}" data-go="${i}"><div class="lfc-ovt"></div><span>${i + 1}${S && S[i] ? ' · ' + esc(withSh(() => tbStripLab(S[i]))) : ''}</span></button>`).join('')}</div></div>`;
     if (S) ovl.querySelectorAll('.lfc-ovt').forEach((h, i) => slPaint(h, i, h.clientWidth || 220, 99));
     const on0 = ovl.querySelector('.lfc-ovi.on'); if (on0) on0.scrollIntoView({ block: 'center' });
   };
@@ -298,91 +344,97 @@ function lfcStart(O = {}) {
     if (kind === 'tmm') g1 = (PR.tm ? `<div class="lfc-shh">Werkzeug dazunehmen</div><div class="lfc-tmg">${Object.entries(TW_KINDS).map(([k, x]) => `<button type="button" data-tmc='[data-tadd="${k}"]'><i>${x.ic}</i><span>${esc(x.t)}</span></button>`).join('')}</div>
         <div class="lfc-shh">Hintergrund</div><div class="lfc-tmg bg">${Object.entries(TB_BG).map(([k, x]) => `<button type="button" data-tmc='[data-tbg="${k}"]'><i style="background:${esc(x.c)}"></i><span>${esc(x.l)}</span></button>`).join('')}</div>`
         + it(`data-tmc='[data-tdef]'`, 'Standard-Werkzeuge') + it(`data-tmc='[data-tclear]'`, 'Alle Werkzeuge entfernen', 'red') : '') + it('data-nav="mode"', PR.tm ? 'Zur Folienansicht wechseln' : 'Tafelansicht einschalten');
-    else if (kind === 'tpls') g1 = it('data-l="menu"', '‹ Zurück') + Object.entries(INK_TPLS).map(([p, t]) => it(`data-pat="${p}"`, t.l, B.tafel.pat === p ? 'strong' : '')).join('');
+    else if (kind === 'tpls') g1 = it('data-l="pats"', '‹ Zurück') + Object.entries(INK_TPLS).map(([p, t]) => it(`data-pat="${p}"`, t.l, B.tafel.pat === p ? 'strong' : '')).join('');
+    else if (kind === 'pats') g1 = Object.entries(INK_PATS).map(([p, l]) => `<button type="button" data-pat="${p}" role="menuitem"${B.tafel.pat === p ? ' class="ist"' : ''}><span class="lfc-patv pat-${p}"></span><span>${l}</span></button>`).join('') + it('data-l="tpls"', 'Vorlagen …');
     else {
-      g1 = (tab === 'fol' ? it('data-nav="black"', PR.bl ? 'Beamer wieder an' : 'Beamer schwarz schalten') + it('data-nav="mode"', PR.tm ? 'Am Beamer: Folienansicht' : 'Am Beamer: Tafelansicht') + (PR.tm ? it('data-l="tmm"', 'Werkzeuge der Tafelansicht …') : '') + it('data-l="over"', 'Alle Folien') : '')
-        + (PR.board ? it('data-l="boardoff"', PR.board === 'pk' ? 'Pro/Contra am Beamer schließen' : 'Tafel am Beamer schließen') : '')
-        + (tab === 'tafel' ? Object.entries(INK_PATS).map(([p, l]) => `<button type="button" data-pat="${p}" role="menuitem"><span class="lfc-patv pat-${p}"></span><span>Hintergrund: ${l}</span></button>`).join('') + it('data-l="tpls"', 'Vorlagen …') : '')
-        + (drawTab() ? `<div class="lfc-shw"><span>Strichstärke</span>${Object.entries(INK_W).map(([k, w]) => `<button type="button" data-w="${k}" aria-pressed="${T.w === k}" aria-label="Stärke"><i style="width:${w + 4}px;height:${w + 4}px"></i></button>`).join('')}</div>` : '')
+      const kl = ORT() === 'handy' || ORT() === 'flach';
+      g1 = (tab === 'fol' && ORT() === 'flach' && impOf(PR.i) ? it('data-l="imp"', 'Impuls ablesen') : '') + (tab === 'fol' ? it('data-nav="mode"', PR.tm ? 'Am Beamer: Folienansicht' : 'Am Beamer: Tafelansicht mit Timer und Ampel') + (PR.tm ? it('data-l="tmm"', 'Werkzeuge der Tafelansicht …') : '') : '')
+        + (kl && tab !== 'fol' ? it('data-nav="black"', PR.bl ? 'Beamer wieder an' : 'Beamer schwarz schalten') : '')
+        + (tab === 'tafel' ? it('data-l="pats"', 'Papier und Vorlagen …') : '') + (tab === 'tafel' || tab === 'pk' ? it('data-l="more"', 'Tafel nach unten verlängern') : '')
+        + (tab === 'tafel' || tab === 'pk' ? `<div class="lfc-shw"><span>Strichstärke</span>${Object.entries(INK_W).map(([k, w]) => `<button type="button" data-w="${k}" aria-pressed="${T.w === k}" aria-label="Stärke"><i style="width:${w + 4}px;height:${w + 4}px"></i></button>`).join('')}</div>` : '')
         + (drawTab() ? it('data-l="clr"', tab === 'fol' ? 'Alles auf dieser Folie löschen' : (tab === 'pk' ? 'Pro/Contra-Tafel' : 'Tafel') + ' leeren', 'red') : '')
-        + (fsCan() ? it('data-l="fs"', fsEl() ? 'Vollbild beenden' : 'Vollbild') : '');
+        + (drawTab() ? it('data-l="pur"', 'Leisten ausblenden') : '') + it('data-l="links"', LINKS ? '„Weiter“ wieder rechts' : '„Weiter“ links (für Linkshänder)') + (fsCan() ? it('data-l="fs"', fsEl() ? 'Vollbild beenden' : 'Vollbild') : '');
     }
     shEl.innerHTML = `<div class="lfc-scrim" data-l="nomenu"></div><div class="cam-sheet lfc-shs" role="menu"><div class="cam-sg">${g1}</div><div class="cam-sg">${it('data-l="nomenu"', 'Fertig', 'strong')}</div></div>`;
   };
-  // ---------- Kopfzeile im Fokus kurz zeigen, dann ausblenden ----------
-  const topShow = () => { root.classList.remove('idle'); topIdle(); };
-  const topIdle = () => { clearTimeout(idleT); if (tab !== 'fol' || REF || !live()) { root.classList.remove('idle'); return; } idleT = setTimeout(() => { if (!SHEET && !OV) root.classList.add('idle'); }, 3200); };
   const renderCam = () => { main.innerHTML = '<div class="lfc-camh"></div>'; if (cam) cam.destroy(); cam = camInit(PR.sheet, { host: main.querySelector('.lfc-camh') }); cam.sheet = PR.sheet; };
-  const renderWait = () => { main.innerHTML = `<div class="cam-empty lfc-wait">${lfcIc('wait', 64)}<b>Warte auf die Präsentation</b><span>Starte am Rechner „Präsentieren“. Dieses Gerät verbindet sich dann von selbst – mit deinem Konto, ohne QR-Code.</span></div>`; };
+  let ENDE = false;
+  const renderWait = () => { const w = store.user && store.user.email; main.innerHTML = `<div class="cam-empty lfc-wait">${lfcIc('wait', 64)}<b>${ENDE ? 'Die Präsentation ist beendet' : 'Bereit. Jetzt am Rechner starten'}</b><ol><li>Am Rechner die Stunde öffnen</li><li>„Präsentieren“ anklicken</li><li>Hier geht es von selbst los</li></ol>${w ? `<small>Beide Geräte brauchen dasselbe Konto. Hier angemeldet: ${esc(w)}</small>` : ''}</div>`; };
   const render = () => {
-    if (cam && (tab !== 'cam' || !live())) { cam.destroy(); cam = null; }
+    if (cam && (tab !== 'cam' || !an())) { cam.destroy(); cam = null; }
     if (!modes().some(t => t[0] === tab)) tab = 'fol';
     if (tab !== 'fol' && T.tool === 'nav') T.tool = T.btool;
-    root.dataset.mode = tab; root.classList.toggle('ref-on', REF && tab === 'fol'); root.classList.toggle('tfull', TFULL && (tab === 'tafel' || tab === 'pk')); renderTop(); renderMain(); topIdle();
+    if (tab !== 'cam' && tab !== 'fol' && T.tool === 'nav') T.tool = 'pen'; root.dataset.mode = tab; root.classList.toggle('pur', PUR && an() && tab !== 'cam'); { let x = root.querySelector('.lfc-purx'); if (PUR && an() && tab !== 'cam') { if (!x) root.appendChild(el(`<button type="button" class="lfc-purx" data-l="pur" aria-label="Leisten zeigen" title="Leisten zeigen">${lfcIc('fsx', 22)}</button>`)); } else if (x) x.remove(); }
+    leisten(); renderMain();
   };
-  root.addEventListener('pointerdown', e => { const pb = e.target.closest && e.target.closest('.lfc-palb'); if (pb && pb.classList.contains('sunk')) { e.preventDefault(); e.stopPropagation(); sink(false); sinkSoon(5000); pb.dataset.eat = '1'; } }, { capture: true });
   root.addEventListener('click', e => {
-    { const pb = e.target.closest && e.target.closest('.lfc-palb'); if (pb && pb.dataset.eat) { delete pb.dataset.eat; e.stopPropagation(); return; } if (pb) sinkSoon(5000); }
-    topIdle();
-    const t = e.target.closest('[data-tab]'); if (t) { MODO = false; if (tab !== t.dataset.tab) { tab = t.dataset.tab; if (tab === 'fol') T.tool = 'nav'; render(); } else { const md = main.querySelector('.lfc-modes'); if (md) md.remove(); const mb = main.querySelector('.lfc-tkm'); if (mb) mb.classList.remove('on'); } return; }
+    const t = e.target.closest('[data-tab]'); if (t) { const k = t.dataset.tab; if (k === 'fol') { if (tab !== 'fol' || PR.board) zurFolie(); return; } if (tab !== k) { tab = k; MAL = false; render(); } return; }
     const tmc = e.target.closest('[data-tmc]'); if (tmc) { send({ t: 'tfc', sel: tmc.dataset.tmc }); if (tmc.closest('.lfc-sh')) sheet(''); return; }
-    const go = e.target.closest('[data-go]'); if (go) { overview(false); send({ t: 'nav', a: 'goto', i: +go.dataset.go }); return; }
-    const tl0 = e.target.closest('[data-tool]'); if (tl0) { if (T.tool === tl0.dataset.tool && (T.tool === 'pen' || T.tool === 'hl')) { T.w = T.w === 's' ? 'm' : T.w === 'm' ? 'l' : 's'; } T.tool = tl0.dataset.tool; if (T.tool !== 'nav') T.btool = T.tool; palSync(); palRe(); sinkSoon(); main.querySelectorAll('[data-tool]').forEach(x => x.setAttribute('aria-pressed', String(x === tl0))); main.querySelectorAll('[data-col]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.col === (T.col[T.tool] || T.col.pen)))); return; }
-    const cl = e.target.closest('[data-col]'); if (cl) { if (T.tool !== 'hl') T.tool = 'pen'; T.btool = T.tool; T.col[T.tool] = cl.dataset.col; palSync(); palRe(); sinkSoon(); main.querySelectorAll('[data-tool]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.tool === T.tool))); main.querySelectorAll('[data-col]').forEach(x => x.setAttribute('aria-pressed', String(x === cl))); return; }
-    const w = e.target.closest('[data-w]'); if (w) { T.w = w.dataset.w; shEl.querySelectorAll('[data-w]').forEach(x => x.setAttribute('aria-pressed', String(x === w))); return; }
+    const go = e.target.closest('[data-go]'); if (go) { overview(false); gehZu(+go.dataset.go); return; }
+    const tl0 = e.target.closest('[data-tool]'); if (tl0) { const k = tl0.dataset.tool; MAL = k === 'nav' ? false : T.tool === k ? !MAL : true; T.tool = k; if (k !== 'nav') T.btool = k; renderBot(); return; }
+    const cl = e.target.closest('[data-col]'); if (cl) { if (T.tool !== 'hl') T.tool = 'pen'; T.btool = T.tool; T.col[T.tool] = cl.dataset.col; renderBot(); return; }
+    const w = e.target.closest('[data-w]'); if (w) { T.w = w.dataset.w; shEl.querySelectorAll('[data-w]').forEach(x => x.setAttribute('aria-pressed', String(x === w))); renderBot(); return; }
     const pt = e.target.closest('[data-pat]'); if (pt) { sheet(''); B.tafel.pat = pt.dataset.pat; send({ t: 'bpat', pat: pt.dataset.pat }); drawSl(); return; }
-    if (e.target.closest('.lfc-back')) { if (SHEET) sheet(''); if (PR && PR.board) send({ t: 'board', kind: PR.board, on: false }); nav('slide'); if (PR) { PR.board = ''; PR.bl = ''; } MODO = false; if (tab !== 'fol') { tab = 'fol'; T.tool = 'nav'; } render(); return; }
+    if (e.target.closest('.lfc-back')) { if (SHEET) sheet(''); if (PR && PR.bl) nav('black'); else zurFolie(); return; }
     const nv = e.target.closest('[data-nav]'); if (nv) { if (SHEET) sheet(''); nav(nv.dataset.nav); return; }
     const b = e.target.closest('[data-l]'); if (!b) return; const a = b.dataset.l;
-    if (a === 'imp') { impShow(); return; }
+    if (a === 'imp') { if (SHEET) sheet(''); impShow(); return; }
     if (a === 'impx') { impHide(); return; }
     if (a === 'exit') close(true);
     else if (a === 'fs') { sheet(''); const on = !fsEl(); try { localStorage.setItem('abw.camfs', on ? '1' : '0'); } catch {} fsGo(on); }
-    else if (a === 'beam') { const on = !boardOn(tab); send({ t: 'board', kind: tab, on }); if (PR) PR.board = on ? tab : ''; renderTop(); fxSync(); }
-    else if (a === 'boardoff') { sheet(''); send({ t: 'board', kind: PR.board, on: false }); }
+    else if (a === 'beam') { const on = !boardOn(tab); send({ t: 'board', kind: tab, on }); PR = { ...PR, board: on ? tab : '' }; leisten(); }
+    else if (a === 'zurfolie') zurFolie();
+    else if (a === 'malen') { const auf = !zeichnet() || !MAL; if (!zeichnet()) T.tool = T.btool === 'laser' ? 'pen' : T.btool; MAL = auf; renderBot(); if (!zeichnet() || ORT() === 'handy') lay(); }
+    else if (a === 'pur') { PUR = !PUR; sheet(''); render(); }
+    else if (a === 'links') { LINKS = !LINKS; try { localStorage.setItem('abw.lfclinks', LINKS ? '1' : '0'); } catch {} sheet(''); leisten(); }
     else if (a === 'undo') undo();
-    else if (a === 'modes') { MODO = !MODO; PALO = false; const st = main.querySelector('.lfc-stage'); if (st) { st.querySelectorAll('.lfc-palx, .lfc-palb, .lfc-modes').forEach(x => x.remove()); const old = st.querySelector('.lfc-tk'); if (old) old.outerHTML = pal(); } }
-    else if (a === 'pal') { PALO = !PALO; MODO = false; { const md = main.querySelector('.lfc-modes'); if (md) md.remove(); const mb = main.querySelector('.lfc-tkm'); if (mb) { mb.classList.remove('on'); mb.setAttribute('aria-expanded', 'false'); } } const st = main.querySelector('.lfc-stage'); if (st) { const old = st.querySelector('.lfc-tk'), ob = st.querySelector('.lfc-palx'); if (ob) ob.remove(); if (old) old.outerHTML = pal(); } }
     else if (a === 'ref') { REF = !REF; try { localStorage.setItem('abw.lfcref', REF ? '1' : '0'); } catch {} render(); }
     else if (a === 'over') { sheet(''); overview(true); }
     else if (a === 'overx') overview(false);
-    else if (a === 'tfull') { TFULL = !TFULL; try { localStorage.setItem('abw.lfctfull', TFULL ? '1' : '0'); } catch {} if (TFULL && fsCan() && !fsEl()) fsGo(true); render(); }
-    else if (a === 'more') { KB().h = (KB().h || 900) + 900; KB().sy = Math.min(KB().h - 900, (KB().sy || 0) + 680); T.panT = Date.now(); send({ t: 'bmore', key: kOf() }); setTimeout(() => sendSy(KB().sy), 420); drawSl(); drawInk(); }
+    else if (a === 'more') { sheet(''); KB().h = (KB().h || 900) + 900; KB().sy = Math.min(KB().h - 900, (KB().sy || 0) + 680); T.panT = Date.now(); send({ t: 'bmore', key: kOf() }); setTimeout(() => sendSy(KB().sy), 420); drawSl(); drawInk(); }
     else if (a === 'menu') sheet('menu');
+    else if (a === 'pats') sheet(SHEET === 'pats' ? '' : 'pats');
     else if (a === 'tpls') sheet('tpls');
     else if (a === 'tmm') sheet(SHEET === 'tmm' ? '' : 'tmm');
     else if (a === 'nomenu') sheet('');
     else if (a === 'clr') { sheet(''); const k = kOf(); if (!B[k].ink.length || !confirm(tab === 'fol' ? 'Alles löschen, was auf dieser Folie geschrieben wurde? Das sieht man sofort auch am Beamer.' : 'Alles auf dieser Tafel löschen? Das sieht man sofort auch am Beamer.')) return; T.undo[k].push({ t: 'rm', L: B[k].ink.slice() }); send({ t: 'bop', key: k, op: 'clr' }); B[k].ink = []; drawInk(); }
   });
-  let rsT = 0; const onRs = () => { clearTimeout(rsT); rsT = setTimeout(() => { if (live() && tab !== 'cam') renderMain(); }, 150); };
+  let rsT = 0; const onRs = () => { clearTimeout(rsT); rsT = setTimeout(() => { if (!an()) return; leisten(); if (tab !== 'cam') renderMain(); }, 150); };
   window.addEventListener('resize', onRs);
   // ---------- Live-Kanal ----------
   const takePres = m => {
+    // Läuft im selben Konto noch eine ältere Präsentation (etwa am Rechner zu Hause), gilt die zuletzt gestartete
+    if (PR && live() && m.sid !== PR.sid && (m.t0 || 0) <= (PR.t0 || 0)) return;
     // Laptop hat eine neuere Fassung: die Companion-Seite einmal neu laden (nicht mitten im Schreiben)
     if (page && m.v && m.v !== LW_BUILD && !T.live) { let tried = ''; try { tried = sessionStorage.getItem('lfc.reload') || ''; } catch {} if (tried !== m.v) { try { sessionStorage.setItem('lfc.reload', m.v); } catch {} location.reload(); return; } }
-    const old = PR || {}; const was = live(); PR = m; lastHb = Date.now(); if (tab === 'fol' && JSON.stringify(old.tbr || {}) !== JSON.stringify(m.tbr || {})) tbrPaint(main);
+    const old = PR || {}; const was = live(); ENDE = false;
+    // Hier schon weitergeblättert, der Rechner hinkt noch hinterher: eigenen Stand behalten, bis er bestätigt ist
+    if (OPT) { if (m.i === OPT.i && (m.cur || 0) === OPT.cur) OPT = null; else if (m.sid === old.sid && Date.now() - OPT.t < (FB.on ? 3500 : 1800)) m = { ...m, i: old.i, cur: old.cur, max: old.max, lab: old.lab, nx: old.nx, yt: old.yt }; else OPT = null; }
+    PR = m; lastHb = Date.now(); if (cam && old.board === 'foto' && m.board !== 'foto') cam.weg(); if (tab === 'fol' && JSON.stringify(old.tbr || {}) !== JSON.stringify(m.tbr || {})) tbrPaint(main);
     const panning = Date.now() - T.panT < 900;
     if (m.tafel) { B.tafel.h = m.tafel.h || 900; B.tafel.pat = m.tafel.pat || 'kariert'; if (!panning) B.tafel.sy = m.tafel.sy || 0; }
     if (m.pk) { Object.assign(B.pk, { q: m.pk.q || '', lab: m.pk.lab || ['Pro', 'Contra'], either: !!m.pk.either, h: m.pk.h || 900 }); if (!panning) B.pk.sy = m.pk.sy || 0; }
-    if (!was || old.sheet !== m.sheet || old.gp !== m.gp) { if (old.sheet !== m.sheet) { B.tafel.ink = []; B.pk.ink = []; B.sl = { ink: [], h: 900, sy: 0, i: -1 }; T.undo = { sl: [], tafel: [], pk: [] }; send({ t: 'hi' }); } render(); return; }
-    renderTop();
-    if (tab === 'fol' && (old.i !== m.i || old.board !== m.board || old.bl !== m.bl || old.cur !== m.cur || old.up !== m.up || old.tm !== m.tm || old.yt !== m.yt)) { if (!T.live) renderMain(); if (OV) overview(true); }
+    if (!was || old.sheet !== m.sheet || old.gp !== m.gp) { if (old.sheet !== m.sheet) { B.tafel.ink = []; B.pk.ink = []; B.sl = { ink: [], h: 900, sy: 0, i: -1 }; T.undo = { sl: [], tafel: [], pk: [] }; } if (!was) send({ t: 'hi' }); render(); if (tab === 'fol') hinweis(); return; }
+    leisten();
+    if (tab === 'fol' && (old.i !== m.i || old.cur !== m.cur || old.up !== m.up || old.tm !== m.tm || old.yt !== m.yt)) { if (!T.live) renderMain(); if (OV) overview(true); }
     if ((tab === 'tafel' || tab === 'pk') && !T.live) { drawSl(); drawInk(); }
-    if (tab !== 'fol' && tab !== 'cam' && old.bl !== m.bl && !T.live) renderMain(); else if (tab !== 'fol' && tab !== 'cam' && old.board !== m.board) fxSync();
     if (tab === 'fol' && (old.ytbig !== m.ytbig || old.ytauf !== m.ytauf) && !T.live) renderMain();
   };
+  // Zwei Mal beim Start: was der Finger auf der Folie kann
+  const hinweis = () => { if (!matchMedia('(pointer: coarse)').matches) return; let n = 0; try { n = +localStorage.getItem('abw.lfctip') || 0; localStorage.setItem('abw.lfctip', n + 1); } catch {} if (n < 2) toast('Auf der Folie: Wischen blättert, Finger halten zeigt als Laserpunkt.'); };
   offs.push(fotoListen(m => {
     if (m.t === 'pres') takePres(m);
-    else if (m.t === 'presend') { lastHb = 0; if (!page) { close(false); toast('Die Präsentation wurde beendet.'); } else render(); }
-    else if (m.t === 'tfl') { const had = !!TF; const wasTm = PR && PR.tm; TF = m.off ? null : m; if (tab === 'fol' && live()) { if (!TF || !had || !tflUpd()) drawSl(); } if (!!TF !== !!had) renderTop(); }
+    else if (m.sid && PR && m.sid !== PR.sid) return;
+    else if (m.t === 'presend') { lastHb = 0; OPT = null; ENDE = true; if (!page) { close(false); toast('Die Präsentation wurde beendet.'); } else render(); }
+    else if (m.t === 'tfl') { const had = !!TF; const wasTm = PR && PR.tm; TF = m.off ? null : m; if (tab === 'fol' && an()) { if (!TF || !had || !tflUpd()) drawSl(); } if (!!TF !== !!had) leisten(); }
     else if (m.t === 'bfull' && m.key === 'sl' && Array.isArray(m.ink)) { if (PR && (m.i == null || m.i === PR.i)) { B.sl = { ink: merge('sl', m.ink), h: 900, sy: 0, i: PR.i }; if (tab === 'fol' && !T.live) drawInk(); } }
     else if (m.t === 'bfull' && B[m.key] && Array.isArray(m.ink)) { B[m.key].ink = merge(m.key, m.ink); if (tab === m.key && !T.live) drawInk(); }
   }));
-  const hbChk = setInterval(() => { if (PR && !live() && main.querySelector('.lfc-stage, .lfc-camh')) render(); }, 3000);
-  const hello = setInterval(() => { if (!live()) send({ t: 'hi' }); }, 6000);
+  let warDa = null; const hbChk = setInterval(() => { const a = an(); if (warDa !== null && warDa !== a) render(); else if (a) leisten(); warDa = a; }, 1000);
+  const hello = setInterval(() => { if (!live()) send({ t: 'hi' }); }, 3000);
   const ping = setInterval(() => { if (live()) send({ t: 'ping' }); }, 20000);
   send({ t: 'hi' }); render();
-  function close(manual) { clearInterval(hbChk); clearInterval(hello); clearInterval(ping); clearTimeout(idleT); offs.forEach(f => f()); if (cam) cam.destroy(); wake(); ['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.removeEventListener(ev, onFs)); window.removeEventListener('resize', onRs);
+  function close(manual) { clearInterval(hbChk); clearInterval(hello); clearInterval(ping); clearTimeout(rsT); offs.forEach(f => f()); if (cam) cam.destroy(); wake(); ['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.removeEventListener(ev, onFs)); window.removeEventListener('resize', onRs);
     if (page) { location.href = location.pathname; return; }
     root.remove(); document.body.classList.remove('lfc-on'); if (fsEl()) fsGo(false); if (manual && PR) lfcBan.skip = PR.sid; }
   return { close };

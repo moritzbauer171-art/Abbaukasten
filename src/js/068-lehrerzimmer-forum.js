@@ -493,6 +493,14 @@ const HELP = [
     ['Mappe', '⋯ am Ordner → „Als Mappe ausgeben“: alle Blätter des Ordners in einem PDF, mit Deckblatt, Inhaltsverzeichnis und durchgehenden Seitenzahlen.'],
     ['Standards der Reihe', '⋯ am Ordner zeigt, welche Standards die Blätter darin abdecken und wo Lücken sind. „Standards der Klasse“ unten fasst alle Blätter einer Klasse zusammen.'],
     ['Sicherung', '„Alle Blätter sichern“ lädt alles als Datei herunter, „Sicherung oder Datei laden“ spielt sie wieder ein.']]],
+  ['iPad oder Handy als Tafel', [
+    ['Verbinden', 'Auf dem iPad oder Handy LehrWerk mit demselben Konto öffnen. Sobald du am Rechner „Präsentieren“ anklickst, erscheint dort „Als Tafel verbinden“. Wer die Adresse mit ?tafel am Ende auf den Home-Bildschirm legt, muss gar nichts mehr antippen.'],
+    ['Folie', '„Weiter“ liegt groß unten rechts, „Zurück“ links. Wischen blättert auch. Finger auf der Folie halten zeigt der Klasse einen Laserpunkt, ein Tablet-Stift ebenso. Zum Schreiben unten „Stift“ wählen (auf dem Handy „Schreiben“).'],
+    ['Tafel', 'Was du schreibst, steht sofort am Beamer. Der große Knopf links zeigt die Tafel dort oder nimmt sie weg, „Zur Folie“ bringt die Folie zurück.'],
+    ['Fotos', 'Schülerergebnisse fotografieren, antippen, „Am Beamer zeigen“. Auf dem Foto kannst du zoomen, zeigen und markieren.'],
+    ['Notizen und Impulse', 'Hochkant und auf dem Handy stehen sie unter der Folie, am iPad quer hinter „Notizen“. Die Klasse sieht sie nie.'],
+    ['Mit links bedienen', 'Unter ⋯ legst du „Weiter“ auf die linke Seite. Dort blendest du auch die Leisten aus.'],
+    ['„Verbinde neu …“', 'Das WLAN ist kurz weg. Die Folie bleibt stehen, danach geht es von selbst weiter. Beide Geräte müssen online sein.']]],
   ['Teilen und Lehrerzimmer', [
     ['Stunde teilen', 'Über „Teilen“ gibst du eine Stunde ans Kollegium weiter: erst die Stunde wählen, dann Klassenstufe und Kategorien.'],
     ['Geteilte Stunden finden', 'unter „Stunden“ und auf der Startseite, mit Filter nach Klassenstufe und Kategorie, etwa „Vertretungsstunde“.'],

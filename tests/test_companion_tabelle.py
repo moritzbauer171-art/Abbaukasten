@@ -28,7 +28,7 @@ def test_companion_deckt_auf(lw):
     pg.evaluate("__OP(0)"); pg.wait_for_timeout(900); to_table(pg)
     pad = lw.open('?tafel', viewport={'width': 1180, 'height': 820})
     for _ in range(3):
-        try: pad.wait_for_selector('.lfc-tkm', timeout=10000); break
+        try: pad.wait_for_selector('.lfc-seg', timeout=10000); break
         except Exception: pad.reload()
     pad.wait_for_selector('.lfc-sl .lfc-sol [data-tc]', timeout=15000)
     # Auf dem Companion sind alle Lösungen zu sehen, auf der Folie keine

@@ -8,10 +8,10 @@ def test_zwei_geraete_parallel(lw):
         t = lw.open('?tafel', viewport={'width': 1180, 'height': 820}); pads.append(t)
     pg.evaluate("__OP(0)")
     for t in pads:
-        try: t.wait_for_selector('.lfc-tkm', timeout=12000)
-        except Exception: t.reload(); t.wait_for_selector('.lfc-tkm', timeout=15000)
+        try: t.wait_for_selector('.lfc-seg', timeout=12000)
+        except Exception: t.reload(); t.wait_for_selector('.lfc-seg', timeout=15000)
     for t in pads:
-        t.click('.lfc-tkm'); t.wait_for_timeout(300); t.click('.lfc-modes [data-tab="tafel"]'); t.wait_for_timeout(900); t.locator('.lfc-palb [data-tool="pen"]').click(); t.wait_for_timeout(300)
+        t.click('[data-tab="tafel"]'); t.wait_for_timeout(900); t.locator('.lfc-bot [data-tool="pen"]').click(); t.wait_for_timeout(300)
     a, q = pads; ba = a.locator('.lfc-board').bounding_box(); bq = q.locator('.lfc-board').bounding_box()
     for r in range(3):
         a.mouse.move(ba['x'] + 100, ba['y'] + 100 + r * 80); q.mouse.move(bq['x'] + 600, bq['y'] + 100 + r * 80); a.mouse.down(); q.mouse.down()
@@ -26,7 +26,7 @@ def test_stift_ist_laser_auf_folie(lw):
     pg.evaluate("__OP(0)"); pg.wait_for_timeout(1000)
     pad = lw.open('?tafel', viewport={'width': 1180, 'height': 820})
     for _ in range(3):
-        try: pad.wait_for_selector('.lfc-tkm', timeout=10000); break
+        try: pad.wait_for_selector('.lfc-seg', timeout=10000); break
         except Exception: pad.reload()
     pad.evaluate("""() => { const b = document.querySelector('.lfc-board'), r = b.getBoundingClientRect(); window.__sent = [];
       const ev = (t, x) => b.dispatchEvent(new PointerEvent(t, { pointerId: 7, pointerType: 'pen', pressure: .5, clientX: r.left + x, clientY: r.top + 200, bubbles: true, cancelable: true, buttons: t === 'pointerup' ? 0 : 1 }));
