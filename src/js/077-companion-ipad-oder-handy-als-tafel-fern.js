@@ -81,7 +81,7 @@ function lfcStart(O = {}) {
     if (!da) { setH(tc, ''); setH(tr, ''); return; }
     setH(tc, `<div class="lfc-seg n${modes().length}" role="tablist" aria-label="Bereich">${modes().map(([k, l]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${k === tab}">${lfcIc(k, 20)}<span>${l}</span></button>`).join('')}</div>`);
     const gr = o === 'quer' || o === 'hoch', imp = tab === 'fol' && o === 'quer' && !REF && impOf(PR.i);
-    setH(tr, (gr && tab === 'fol' && PR.tm ? topB('data-l="tmm"', 'tools', 'Werkzeuge', { cls: 'lfc-tmb', t: 'Werkzeuge der Tafelansicht: Timer, Ampel, Würfel …' }) : '') + (imp ? topB('data-l="imp"', 'imp', 'Impuls', { cls: 'gelb' }) : '')
+    setH(tr, (gr && tab === 'fol' && PR.tm ? topB('data-l="tmm"', 'tools', 'Werkzeuge', { cls: 'lfc-tmb', t: 'Werkzeuge neben der Folie: Timer, Ampel, Würfel …' }) : '') + (imp ? topB('data-l="imp"', 'imp', 'Impuls', { cls: 'gelb' }) : '')
       + (gr ? topB('data-nav="black"', 'black', PR.bl ? 'Wieder an' : 'Schwarz', { on: PR.bl ? 1 : 0, cls: 'lfc-blk', t: PR.bl ? 'Beamer wieder einschalten' : 'Beamer schwarz schalten' }) : '')
       + (o === 'quer' && tab === 'fol' ? topB('data-l="ref"', 'note', 'Notizen', { on: REF, t: 'Notizen und nächste Folie, nur auf diesem Gerät' }) : '') + (gr && tab === 'tafel' ? topB('data-l="pats"', 'pat', 'Papier', { t: 'Papier und Vorlagen' }) : '')
       + `<button type="button" class="lfc-b nur" data-l="menu" aria-label="Mehr" title="Mehr">${lfcIc('more', 22)}</button>`);
@@ -343,12 +343,12 @@ function lfcStart(O = {}) {
     let g1 = '';
     if (kind === 'tmm') g1 = (PR.tm ? `<div class="lfc-shh">Werkzeug dazunehmen</div><div class="lfc-tmg">${Object.entries(TW_KINDS).map(([k, x]) => `<button type="button" data-tmc='[data-tadd="${k}"]'><i>${x.ic}</i><span>${esc(x.t)}</span></button>`).join('')}</div>
         <div class="lfc-shh">Hintergrund</div><div class="lfc-tmg bg">${Object.entries(TB_BG).map(([k, x]) => `<button type="button" data-tmc='[data-tbg="${k}"]'><i style="background:${esc(x.c)}"></i><span>${esc(x.l)}</span></button>`).join('')}</div>`
-        + it(`data-tmc='[data-tdef]'`, 'Standard-Werkzeuge') + it(`data-tmc='[data-tclear]'`, 'Alle Werkzeuge entfernen', 'red') : '') + it('data-nav="mode"', PR.tm ? 'Zur Folienansicht wechseln' : 'Tafelansicht einschalten');
+        + it(`data-tmc='[data-tdef]'`, 'Standard-Werkzeuge') + it(`data-tmc='[data-tclear]'`, 'Alle Werkzeuge entfernen', 'red') : '') + it('data-nav="mode"', PR.tm ? 'Nur die Folie zeigen' : 'Folie mit Timer zeigen');
     else if (kind === 'tpls') g1 = it('data-l="pats"', '‹ Zurück') + Object.entries(INK_TPLS).map(([p, t]) => it(`data-pat="${p}"`, t.l, B.tafel.pat === p ? 'strong' : '')).join('');
     else if (kind === 'pats') g1 = Object.entries(INK_PATS).map(([p, l]) => `<button type="button" data-pat="${p}" role="menuitem"${B.tafel.pat === p ? ' class="ist"' : ''}><span class="lfc-patv pat-${p}"></span><span>${l}</span></button>`).join('') + it('data-l="tpls"', 'Vorlagen …');
     else {
       const kl = ORT() === 'handy' || ORT() === 'flach';
-      g1 = (tab === 'fol' && ORT() === 'flach' && impOf(PR.i) ? it('data-l="imp"', 'Impuls ablesen') : '') + (tab === 'fol' ? it('data-nav="mode"', PR.tm ? 'Am Beamer: Folienansicht' : 'Am Beamer: Tafelansicht mit Timer und Ampel') + (PR.tm ? it('data-l="tmm"', 'Werkzeuge der Tafelansicht …') : '') : '')
+      g1 = (tab === 'fol' && ORT() === 'flach' && impOf(PR.i) ? it('data-l="imp"', 'Impuls ablesen') : '') + (tab === 'fol' ? it('data-nav="mode"', PR.tm ? 'Am Beamer: nur die Folie' : 'Am Beamer: Folie mit Timer und Ampel') + (PR.tm ? it('data-l="tmm"', 'Timer, Ampel, Würfel …') : '') : '')
         + (kl && tab !== 'fol' ? it('data-nav="black"', PR.bl ? 'Beamer wieder an' : 'Beamer schwarz schalten') : '')
         + (tab === 'tafel' ? it('data-l="pats"', 'Papier und Vorlagen …') : '') + (tab === 'tafel' || tab === 'pk' ? it('data-l="more"', 'Tafel nach unten verlängern') : '')
         + (tab === 'tafel' || tab === 'pk' ? `<div class="lfc-shw"><span>Strichstärke</span>${Object.entries(INK_W).map(([k, w]) => `<button type="button" data-w="${k}" aria-pressed="${T.w === k}" aria-label="Stärke"><i style="width:${w + 4}px;height:${w + 4}px"></i></button>`).join('')}</div>` : '')

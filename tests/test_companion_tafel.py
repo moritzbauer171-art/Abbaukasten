@@ -8,7 +8,7 @@ def test_tafelansicht_vom_tablet(lw):
     pg = lw.open(); lw.new_lesson(pg); lw.setup(pg, blocks_standard())
     pg.evaluate("__SV()"); pg.wait_for_timeout(800)
     pg.evaluate("__OP(0)"); pg.wait_for_timeout(1200)
-    pg.click('.pr [data-p="mode"]'); pg.wait_for_timeout(800)
+    pg.click('.pr [data-p="menu"]'); pg.click('.pr [data-p="mode"]'); pg.wait_for_timeout(800)
     assert pg.locator('.pr.pr-tafel').count() == 1
     pad = lw.open('?tafel', viewport={'width': 1180, 'height': 820})
     for _ in range(3):
@@ -49,7 +49,7 @@ def test_knopf_zurueck_zur_folie(lw):
     pad.locator('.lfc-back').click(); pad.wait_for_timeout(1200)
     assert pg.locator('.pr-boarding').count() == 0 and pad.locator('.lfc-back').count() == 0 and pad.locator('.lfc-seg [data-tab="fol"][aria-selected="true"]').count() == 1
     # Beamer schwarz → Knopf erscheint, Tipp schaltet wieder an
-    pg.locator('.pr-bar button', has_text='Schwarz').first.click(); pg.wait_for_timeout(1200)
+    pg.click('.pr [data-p="black"]'); pg.wait_for_timeout(1200)
     assert pad.locator('.lfc-back').is_visible() and 'schwarz' in pad.locator('.lfc-back').inner_text()
     pad.locator('.lfc-back').click(); pad.wait_for_timeout(1200); assert pad.locator('.lfc-back').count() == 0
     pad.screenshot(path=str(__import__('conftest').OUT / 'back_end.png'))

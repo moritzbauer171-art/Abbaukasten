@@ -245,7 +245,7 @@ function tafelBoard(X) {
     if (was !== st.on) X.rescale();
   }
   const menu = on => { mn.hidden = !on; const b = X.ov.querySelector('[data-p="tools"]'); if (b) b.setAttribute('aria-expanded', String(on)); };
-  const modeBtn = () => { const b = X.ov.querySelector('[data-p="mode"]'); if (b) { b.textContent = st.on ? 'Folienansicht' : 'Tafelansicht'; b.title = st.on ? 'Zur normalen Folienansicht wechseln · wird je Klasse gemerkt' : 'Zur Tafelansicht mit Ablauf und Werkzeugen wechseln · wird je Klasse gemerkt'; } };
+  const modeBtn = () => { const b = X.ov.querySelector('[data-p="mode"]'); if (b) { b.querySelector('b').textContent = st.on ? 'Nur die Folie' : 'Folie mit Timer'; const x = b.querySelector('small'); if (x) x.textContent = st.on ? 'Folie groß, ohne Ablauf und Werkzeuge · je Klasse gemerkt' : 'Folie etwas kleiner, daneben Timer, Ampel, Würfel … · je Klasse gemerkt'; } };
   const setOn = on => { st.on = on; X.ov.classList.toggle('pr-tafel', on); modeBtn(); if (!on) menu(false); X.rescale(); stripRender(X.idx()); sync(); };
   const bgFile = f => {
     if (!f || !/^image\//.test(f.type)) return; const rd = new FileReader();
@@ -323,7 +323,7 @@ function tafelBoard(X) {
   return {
     slideTf: k => (st.on ? `translate(calc(-50% + ${(OX * k).toFixed(2)}px), calc(-50% + ${(OY * k).toFixed(2)}px)) scale(${(k * SK).toFixed(5)})` : `translate(-50%,-50%) scale(${k})`),
     place: k => { K = k; tb.style.transform = `translate(-50%,-50%) scale(${k})`; },
-    placeAw, mirror, click, keyIgnore, slide: onSlide, isOn: () => st.on,
+    placeAw, mirror, click, keyIgnore, hat: k => st.on && st.w.some(w => w.k === k), zu: () => { if (mn.hidden) return false; menu(false); return true; }, slide: onSlide, isOn: () => st.on,
     // Momentaufnahme der Tafelansicht für das Companion-Gerät (ohne Bedienelemente, eigenes Hintergrundbild nicht mitgeschickt)
     snap: () => { if (!st.on) return null; const t = tb.cloneNode(true);
       // Eingabewerte als Attribute mitgeben, damit das Gerät den aktuellen Stand sieht

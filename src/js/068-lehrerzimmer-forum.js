@@ -493,6 +493,14 @@ const HELP = [
     ['Mappe', '⋯ am Ordner → „Als Mappe ausgeben“: alle Blätter des Ordners in einem PDF, mit Deckblatt, Inhaltsverzeichnis und durchgehenden Seitenzahlen.'],
     ['Standards der Reihe', '⋯ am Ordner zeigt, welche Standards die Blätter darin abdecken und wo Lücken sind. „Standards der Klasse“ unten fasst alle Blätter einer Klasse zusammen.'],
     ['Sicherung', '„Alle Blätter sichern“ lädt alles als Datei herunter, „Sicherung oder Datei laden“ spielt sie wieder ein.']]],
+  ['Präsentieren', [
+    ['Leiste', 'Bewegst du die Maus, erscheinen unten die Leiste und oben rechts die Knöpfe. Ruht die Maus, ist nur die Folie zu sehen. „Weiter“ liegt unten rechts, darunter steht, was als Nächstes kommt.'],
+    ['Zeigen und schreiben', 'Maustaste auf der Folie halten zeigt einen roten Punkt. Mit „Stift“ und „Marker“ schreibst du direkt auf die Folie, „Zeigen“ legt den Stift wieder weg.'],
+    ['Alle Folien', 'Der Knopf „2 von 9“ (Taste G) zeigt alle Folien auf einen Blick, ein Klick springt hin.'],
+    ['Timer', 'Geht auf jeder Folie: Hat sie eine Zeit, genügt „Start“, sonst wählst du die Minuten. Der kleine Pfeil daneben ändert die Zeit.'],
+    ['Zwei Bildschirme', '⋯ → „Referentenansicht“: Der Beamer zeigt nur die Folie, du siehst Uhr, nächste Folie und Notizen.'],
+    ['Folie mit Timer', 'Unter ⋯. Die Folie wird etwas kleiner, daneben stehen Timer, Ampel, Würfel oder Namen.'],
+    ['Alle Tasten', 'Drück beim Präsentieren die Taste „?“.']]],
   ['iPad oder Handy als Tafel', [
     ['Verbinden', 'Auf dem iPad oder Handy LehrWerk mit demselben Konto öffnen. Sobald du am Rechner „Präsentieren“ anklickst, erscheint dort „Als Tafel verbinden“. Wer die Adresse mit ?tafel am Ende auf den Home-Bildschirm legt, muss gar nichts mehr antippen.'],
     ['Folie', '„Weiter“ liegt groß unten rechts, „Zurück“ links. Wischen blättert auch. Finger auf der Folie halten zeigt der Klasse einen Laserpunkt, ein Tablet-Stift ebenso. Zum Schreiben unten „Stift“ wählen (auf dem Handy „Schreiben“).'],

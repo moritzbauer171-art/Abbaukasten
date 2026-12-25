@@ -1,6 +1,6 @@
 /* ===== Tastenkürzel: ? zeigt die Übersicht, F5 präsentiert ===== */
 const KEYS = [['Allgemein', [['Strg K', 'Befehle und Bausteine suchen'], ['Strg Z / Strg Y', 'Rückgängig / Wiederholen'], ['Strg ⇧ S', 'Speichern unter'], ['Strg ⇧ F', 'In den Materialien suchen'], ['?', 'Diese Übersicht'], ['Esc', 'Fenster schließen']]],
-  ['Präsentieren', [['F5', 'Präsentation von Beginn an'], ['⇧ F5', 'Ab der markierten Folie'], ['← → / Leertaste', 'Blättern'], ['T', 'Timer starten und anhalten'], ['H', 'Tipps zeigen'], ['E', 'Erwartung zeigen'], ['Esc', 'Beenden']]],
+  ['Präsentieren', [['F5', 'Präsentation von Beginn an'], ['⇧ F5', 'Ab der markierten Folie'], ['← → / Leertaste', 'Blättern'], ['G', 'Alle Folien'], ['P / M / R', 'Stift, Marker, Radierer'], ['B', 'Tafel'], ['T', 'Timer starten und anhalten'], ['E', 'Erwartung zeigen'], ['?', 'Alle Tasten beim Präsentieren'], ['Esc', 'Beenden']]],
   ['Folienansicht', [['↑ ↓', 'Folie in der Leiste wählen'], ['⇧ Enter', 'Ab dieser Folie präsentieren']]],
   ['Textfeld', [['Strg B / Strg I', 'Fett / Kursiv'], ['Enter', 'Neue Zeile'], ['Leerzeile', 'Neuer Absatz']]]];
 function keysOpen() {

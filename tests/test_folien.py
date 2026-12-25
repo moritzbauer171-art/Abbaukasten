@@ -33,7 +33,7 @@ def test_video_gross_mit_auftrag(lw):
     assert not pg.locator('.pr .pr-ytb').is_hidden()
     pg.keyboard.press('v'); pg.wait_for_timeout(300)
     assert pg.locator('.pr.pr-ytbig').count() == 1
-    assert pg.locator('.pr .pr-slide .pr-phb').is_hidden() and pg.locator('.pr .pr-fbtns').is_hidden()
+    assert pg.locator('.pr .pr-slide .pr-phb').is_hidden() and pg.locator('.pr .pro-top').is_hidden()
     assert float(pg.evaluate("getComputedStyle(document.querySelector('.pr > .pr-bar')).opacity")) == 0
     pg.keyboard.press('a'); pg.wait_for_timeout(500)
     assert pg.locator('.pr.pr-ytauf').count() == 1
