@@ -96,7 +96,7 @@ function glossRows(b) {
   const gm = glossMarks(b); const G = b.glossary || [];
   const rows = gm.list.map(x => { const i = G.indexOf(x.g); return `<div class="gl-row"><span class="gl-no">${x.no}</span><button type="button" class="gl-w" data-act="gl-edit" data-i="${i}" title="Bearbeiten">${esc(normTerm(x.g.term))}</button><input type="text" data-k="glossary.${i}.text" value="${esc(x.g.text)}" placeholder="Erklärung" aria-label="Erklärung zu ${esc(normTerm(x.g.term))}"><button class="ib" type="button" data-act="gl-remove" data-i="${i}" title="Worterklärung entfernen">${I.x}</button></div>`; }).join('')
     + gm.missing.map(g => { const i = G.indexOf(g); return `<div class="gl-row miss"><span class="gl-no">!</span><span class="gl-w">${esc(normTerm(g.term) || 'ohne Wort')}</span><span class="gl-miss">steht nicht mehr im Text</span><button class="ib" type="button" data-act="gl-remove" data-i="${i}" title="Entfernen">${I.x}</button></div>`; }).join('');
-  return `<div class="f gl-box" data-gl="${b.id}"><span>Worterklärungen</span>${rows ? `<div class="gl-list">${rows}</div>` : ''}
+  return `<div class="f gl-box${rows ? '' : ' leer'}${b.type === 'info' ? ' gl-info' : ''}" data-gl="${b.id}"><span>Worterklärungen</span>${rows ? `<div class="gl-list">${rows}</div>` : ''}
     <div class="gl-add"><button class="btn" type="button" data-act="gl-add">+ Worterklärung</button><small>Oder im Text ein Wort oder eine Phrase markieren, dann „Erklären“.</small></div></div>`;
 }
 function openGloss(o) { o.sc = { p: $('#preview-scroll').scrollTop, e: $('#editor').scrollTop }; o.t0 = Date.now(); gl.open = o; renderGloss(); glPick(); }

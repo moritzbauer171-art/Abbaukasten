@@ -306,6 +306,7 @@ function onClick(e) {
     case 'st-img-del': if (b) { b.src = ''; delete b.w; delete b.h; delete b.assetId; changed(true); } return;
     case 'st-exit-show': setOut('exit'); return;
     case 'res-tg': if (b && (b.type === 'tasks' || b.type === 'step')) { if (isRes(b)) delete b.res; else { b.res = true; delete b.until; delete b.untilAuto; delete b.minAuto; } timeSync(null); changed(true); toast(isRes(b) ? 'Als Reserve markiert: auf den Folien, nicht in der Phasenleiste und nicht in der Stundenzeit' : 'Keine Reserve mehr'); } return;
+    case 'mw-mehr': mwMehrSet(!state.mwMehr); return;
     case 'mw-big': mwBigSet(state.mwBig === a.closest('.mw-word').dataset.mw ? null : a.closest('.mw-word').dataset.mw); return;
     case 'tm-set': if (b) { b.timer = a.dataset.v || ''; if (!b.timer) delete b.timer; changed(true); } return;
     case 'grp-add': { const m = state.sheet.meta; const L = grpList(m); if (L.length >= GRP_KEYS.length) return; m.groups = L.concat([{ k: GRP_KEYS[L.length], name: '', add: '' }]); changed(true); const inp = $(`#editor [data-k="groups.${L.length}.name"]`); if (inp) inp.focus(); return; }

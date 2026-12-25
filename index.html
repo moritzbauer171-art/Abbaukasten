@@ -4813,6 +4813,22 @@ body.auf-blatt .tl:not(.da)+.tl-go{display:flex}
 /* Tabelle: Zeilen, Spalten und Spaltenbreite stehen schon auf dem Blatt */
 .tl-xm{display:contents}body.auf-blatt .tl-x{display:none}
 @media (hover:hover) and (pointer:fine){body.auf-blatt .tl-xm{display:none}}
+
+/* ================= Basis: Seltenes einen Klick tiefer =================
+   Schreibfenster: eine Zeile Werkzeuge, der Rest in einer zweiten hinter „Mehr …“. Kopf: Suche und große Vorschau stehen unter ⋯. */
+body.basis .mw-word:not(.mw-max) .mw-wh,body.basis .mw-wt .mw-sep{display:none}
+body.basis .mw-word:not(.mehr):not(.mw-max) .mw-wt :is(.mw-x,.mw-sel,.mw-hy){display:none}
+body.basis .mw-wt :is(.mw-x,.mw-sel,.mw-hy){order:3}
+body.basis .mw-mehr{order:1;margin-left:auto;font:700 13px/1 var(--f-ui);color:var(--acc,#2741B5)}
+.mw-um{display:none}body.basis .mw-word:is(.mehr,.mw-max) .mw-um{display:block;order:2;flex:0 0 100%;height:0;border-top:1px solid #E3E6EC;margin:3px 0}
+body.basis .mw-max :is(.mw-mehr,.mw-xg){display:none}
+.mw-xg svg{width:14px!important;height:14px!important}
+@media (min-width:641px){body.basis .mw-hist{display:none!important}}
+body.basis .gl-box:not(.gl-info).leer,body.basis .gl-box:not(.gl-info) .gl-add,body.basis.auf-blatt .gl-info.leer,body.basis.auf-blatt .gl-info .gl-add{display:none}
+.prog:empty{display:none}
+.ocr-in{justify-content:flex-start;margin:0}
+body.basis #btn-cmd,body.basis #btn-wide:not([aria-pressed="true"]){display:none}
+@media (min-width:900px) and (max-width:1120px){body.basis .hd-hist{display:flex!important}}
 </style>
 </head>
 <body>
@@ -4915,7 +4931,7 @@ body.auf-blatt .tl:not(.da)+.tl-go{display:flex}
 (() => {
 'use strict';
 
-const LW_BUILD = '08f0ee03e5';
+const LW_BUILD = '6711efec2d';
 /* ================= Grundlagen ================= */
 const MMPX = 96 / 25.4;
 // Digitale Fassung per Link (…/#d=ID): Die Seite zeigt nur das Blatt für Schülerinnen und Schüler
@@ -5758,7 +5774,7 @@ function glossRows(b) {
   const gm = glossMarks(b); const G = b.glossary || [];
   const rows = gm.list.map(x => { const i = G.indexOf(x.g); return `<div class="gl-row"><span class="gl-no">${x.no}</span><button type="button" class="gl-w" data-act="gl-edit" data-i="${i}" title="Bearbeiten">${esc(normTerm(x.g.term))}</button><input type="text" data-k="glossary.${i}.text" value="${esc(x.g.text)}" placeholder="Erklärung" aria-label="Erklärung zu ${esc(normTerm(x.g.term))}"><button class="ib" type="button" data-act="gl-remove" data-i="${i}" title="Worterklärung entfernen">${I.x}</button></div>`; }).join('')
     + gm.missing.map(g => { const i = G.indexOf(g); return `<div class="gl-row miss"><span class="gl-no">!</span><span class="gl-w">${esc(normTerm(g.term) || 'ohne Wort')}</span><span class="gl-miss">steht nicht mehr im Text</span><button class="ib" type="button" data-act="gl-remove" data-i="${i}" title="Entfernen">${I.x}</button></div>`; }).join('');
-  return `<div class="f gl-box" data-gl="${b.id}"><span>Worterklärungen</span>${rows ? `<div class="gl-list">${rows}</div>` : ''}
+  return `<div class="f gl-box${rows ? '' : ' leer'}${b.type === 'info' ? ' gl-info' : ''}" data-gl="${b.id}"><span>Worterklärungen</span>${rows ? `<div class="gl-list">${rows}</div>` : ''}
     <div class="gl-add"><button class="btn" type="button" data-act="gl-add">+ Worterklärung</button><small>Oder im Text ein Wort oder eine Phrase markieren, dann „Erklären“.</small></div></div>`;
 }
 function openGloss(o) { o.sc = { p: $('#preview-scroll').scrollTop, e: $('#editor').scrollTop }; o.t0 = Date.now(); gl.open = o; renderGloss(); glPick(); }
@@ -6576,8 +6592,8 @@ function umfHTML() {
   return `<h2 id="dlg-t">Wie möchtest du mit LehrWerk arbeiten?</h2>
     <p class="umf-lead">Du kannst jederzeit wechseln: oben über den Knopf neben dem Logo oder unter Einstellungen → App. Gelöscht wird dabei nichts.</p>
     <div class="umf-g" role="radiogroup" aria-label="Funktionsumfang">
-      ${card('basis', 'Basis', 'Arbeitsblätter und die Präsentation dazu', '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 8h7M8.5 11.5h7M8.5 15h4"/>', ['Material, Aufgaben, Infokästen und Bilder', 'Erwartungen und Tipps, Lehrerfassung', 'Präsentieren am Beamer, PDF, Word, PowerPoint', '<i>So geht’s:</i> Material einfügen → Aufgaben schreiben → präsentieren oder ausgeben'], 'Mit Basis starten')}
-      ${card('experte', 'Experte', 'Alles, was LehrWerk kann', '<path d="M4 20h16M6 16V9M10 16V5M14 16v-6M18 16V7"/>', ['Alles aus Basis', 'Stundenplanung mit Zeiten und Verlaufsplan', 'Tafelbilder, Tafelkarten, Druck-Extras, Exit-Tickets', 'Startseite, Board, Standards, Gruppen und Niveaus'], 'Mit Experte arbeiten')}
+      ${card('basis', 'Basis', 'Arbeitsblätter und die Präsentation dazu', '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 8h7M8.5 11.5h7M8.5 15h4"/>', ['Material, Aufgaben, Infokästen und Bilder', 'Sozialformen, Arbeitsformen, Rakete und Tipps', 'Präsentieren am Beamer, PDF, Word, PowerPoint', '<i>So geht’s:</i> Material einfügen → Aufgaben schreiben → präsentieren oder ausgeben'], 'Mit Basis starten')}
+      ${card('experte', 'Experte', 'Alles, was LehrWerk kann', '<path d="M4 20h16M6 16V9M10 16V5M14 16v-6M18 16V7"/>', ['Alles aus Basis, ohne Umweg über „Mehr“', 'Stundenplanung mit Zeiten und Verlaufsplan', 'Tafelbilder, Tafelkarten, Druck-Extras, Exit-Tickets', 'Startseite, Board, Standards, Gruppen und Niveaus'], 'Mit Experte arbeiten')}
     </div>`;
 }
 function umfPick(v) {
@@ -11328,6 +11344,7 @@ function renderMenu() {
     ${(() => { const L = state.sheet.blocks; const i = L.findIndex(x => x.id === o.bid); return i < 0 ? '' : `<button type="button" role="menuitem" data-mn="up"${i === 0 ? ' disabled' : ''}>Nach oben</button><button type="button" role="menuitem" data-mn="down"${i === L.length - 1 ? ' disabled' : ''}>Nach unten</button><hr>`; })()}
     <button type="button" role="menuitem" data-mn="dup">Duplizieren</button>
     ${PHT_NO.has(b.type) || (isBasis() && !itPh(b) && !itMin(b)) ? '' : `<button type="button" role="menuitem" data-mn="pht">${itPh(b) || itMin(b) ? 'Phase und Zeit ändern' : 'Phase und Zeit festlegen'}</button>`}
+    ${b.type === 'tasks' && isBasis() && !moreAll() ? `<button type="button" role="menuitem" data-mn="ehs">Erwartungen eintragen</button><button type="button" role="menuitem" data-mn="mehr">Überschrift, Zeit, Wahlaufgabe …</button>` : ''}
     ${b.type === 'tasks' ? '<button type="button" role="menuitem" data-mn="oph-all">Tipps zu allen Aufgaben vorschlagen</button>' : ''}
     ${b.type === 'pagebreak' ? '' : '<button type="button" role="menuitem" data-mn="snip">In der Sammlung speichern</button>'}
     ${state.sheet.meta.levelsOn && b.type !== 'pagebreak' ? `<hr><small>Niveau</small>${Object.entries(LV).map(([k, x]) => `<button type="button" role="menuitemcheckbox" aria-checked="${!Array.isArray(b.lv) || b.lv.includes(k)}" data-mn="lv" data-v="${k}">${x.sym} ${x.name}</button>`).join('')}` : ''}
@@ -11347,6 +11364,8 @@ function onMenuClick(e) {
     case 'dup': { const c = clone(b); c.id = 'b' + uid(); zlCloneFor(b.id, c.id); blocks.splice(idx + 1, 0, c); state.sel = c.id; changed(true); break; }
     case 'up': case 'down': { const j = a.dataset.mn === 'up' ? idx - 1 : idx + 1; if (j < 0 || j >= blocks.length) return; flipDo(bid, () => { [blocks[idx], blocks[j]] = [blocks[j], blocks[idx]]; state.sel = bid; changed(true); }); break; }
     case 'pht': { state.fmtOpen.add('more:pht:' + bid); state.sel = bid; openOnly(bid); renderEditor(); const c = $(`#editor .card[data-bid="${bid}"] .pht`); if (c) c.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); break; }
+    case 'ehs': { state.sel = bid; openOnly(bid); b.items.forEach((_, i) => state.taskOpen.add(taskKey(bid, i, 'eh'))); renderEditor(); const f = $(`#editor .card[data-bid="${bid}"] .task-ed:not(.zu) [data-k$=".eh"]`); if (f) { f.focus({ preventScroll: true }); f.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } break; }
+    case 'mehr': { state.sel = bid; openOnly(bid); state.fmtOpen.add('more:b:' + bid); renderEditor(); const c = $(`#editor .card[data-bid="${bid}"] .more-card`); if (c) c.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); break; }
     case 'oph-all': { const du = state.sheet.meta.anrede === 'du'; let n = 0, none = 0;
       b.items.forEach((it, i) => { if (tipsOf(it).length) return; const S = ophFor(it); if (!S) { none++; return; } it.tips = S.H.tips.slice(0, 3).map(x => duSie(x, du)).concat(['', '', '']).slice(0, 3); state.taskOpen.add(taskKey(b.id, i, 'tips')); n++; });
       if (!n) { toast(none ? 'Bei den übrigen Aufgaben wurde kein Operator erkannt.' : 'Alle Aufgaben haben schon Tipps.'); break; }
@@ -11378,13 +11397,15 @@ function tkAuf(bid, i, fokus) {
   L.forEach((n, j) => { n.classList.toggle('zu', j !== i); const z = n.querySelector('.tk-z'); if (z) z.outerHTML = tkZeile(b, j, nos[j]); }); if (fokus) { const f = L[i].querySelector('.rtx'); if (f && f.offsetParent) { f.focus({ preventScroll: true }); rtCaretEnd(f); } L[i].scrollIntoView({ block: 'nearest' }); }
 }
 const taskKey = (bid, i, w) => `${bid}:${i}:${w}`;
+// Basis: Der Knopf „Erwartung“ steht erst an den Aufgaben, wenn auf dem Blatt eine eingetragen ist oder man sie über ⋯ geöffnet hat
+const ehZeigen = b => !isBasis() || moreAll() || state.fassung === 'lehrer' || state.sheet.blocks.some(x => x.type === 'tasks' && (x.items || []).some(it => ehLines(it).length)) || (b.items || []).some((_, i) => state.taskOpen.has(taskKey(b.id, i, 'eh')));
 function taskExtras(b, i, it) {
   const isK = state.sheet.meta.mode === 'klausur';
   const open = w => state.taskOpen.has(taskKey(b.id, i, w));
   const nT = tipsOf(it).length, hasEh = ehLines(it).length > 0, hasTag = !!String(it.tag || '').trim();
   const mo = moreOn(`t:${b.id}:${i}`);
   const pill = (w, label, filled) => `<button type="button" class="tx${open(w) ? ' on' : ''}${filled ? ' filled' : ''}${w === 'tag' || w === 'rlp' ? ' x-pro' + (filled || open(w) ? ' used' : '') : ''}" data-act="tx" data-i="${i}" data-w="${w}" aria-expanded="${open(w)}">${label}</button>`;
-  let h = `<div class="tx-row">${pill('eh', 'Erwartung', hasEh)}${pill('tips', nT ? `Tipps ${nT}` : 'Tipps', nT)}${(() => { const n = feldZahl(it.text) + (kreuzZahl(it.text) ? 1 : 0); return pill('af', n > 1 ? `Antwortfelder ${n}` : 'Antwortfeld', n); })()}${mo ? (pill('tag', hasTag ? 'Etikett: ' + esc(it.tag) : 'Etikett', hasTag)) + (pill('rlp', rlpOf(it).length ? 'Standards · ' + esc(rlpOf(it).map(id => rlpInfo(id).own ? 'eigen' : rlpInfo(id).code).slice(0, 3).join(', ')) + (rlpOf(it).length > 3 ? ' …' : '') : 'Standards', rlpOf(it).length)) + (state.sheet.meta.levelsOn ? pill('lv', 'Niveaus' + (Array.isArray(it.lv) ? ' · ' + it.lv.map(x => LV[x].sym).join(' ') : ''), Array.isArray(it.lv) || String(it.lvb || '').trim() || String(it.lve || '').trim()) : '') : ''}${isK ? `<label class="tx-pts"><span>Gewichtung</span><input type="text" data-k="items.${i}.pts" value="${esc(it.pts || '')}" placeholder="z. B. 30 %"></label>` : ''}${mo ? `<button type="button" class="ck-chip tx-fo x-pro${it.fo ? ' used' : ''}" data-act="it-fo" data-i="${i}" aria-pressed="${!!it.fo}" title="${it.fo ? 'Steht nur in Präsentation und PowerPoint, nicht auf dem Arbeitsblatt. Anklicken, um sie wieder aufs Blatt zu nehmen.' : 'Nur auf der Folie zeigen, nicht auf dem Arbeitsblatt (etwa für mündliche Aufträge oder die Besprechung). Die Aufgaben auf dem Blatt werden ohne sie nummeriert.'}"><span class="cbx" aria-hidden="true"></span>Nur auf der Folie</button>${it.fo ? '' : `<button type="button" class="ck-chip tx-dg x-pro${it.noDg ? ' used' : ''}" data-act="it-dg" data-i="${i}" aria-pressed="${!it.noDg}" title="${it.noDg ? 'In der digitalen Fassung gibt es zu dieser Aufgabe kein Antwortfeld. Anklicken, um es wieder anzubieten.' : 'In der digitalen Fassung (Tablet, QR-Code) gibt es zu dieser Aufgabe ein Antwortfeld. Abwählen bei Aufgaben, zu denen nichts geschrieben wird, etwa Lesen, mündlich oder im Heft.'}"><span class="cbx" aria-hidden="true"></span>Digital bearbeitbar</button>`}` : ''}${isBasis() && !state.sheet.meta.groupsOn && !state.sheet.meta.levelsOn && !itMoreSum(it) ? '' : moreBtn(`t:${b.id}:${i}`, itMoreSum(it), 'Phase, Standards …')}</div>`;
+  let h = `<div class="tx-row">${ehZeigen(b) ? pill('eh', 'Erwartung', hasEh) : ''}${pill('tips', nT ? `Tipps ${nT}` : 'Tipps', nT)}${(() => { const n = feldZahl(it.text) + (kreuzZahl(it.text) ? 1 : 0); return pill('af', n > 1 ? `Antwortfelder ${n}` : 'Antwortfeld', n); })()}${mo ? (pill('tag', hasTag ? 'Etikett: ' + esc(it.tag) : 'Etikett', hasTag)) + (pill('rlp', rlpOf(it).length ? 'Standards · ' + esc(rlpOf(it).map(id => rlpInfo(id).own ? 'eigen' : rlpInfo(id).code).slice(0, 3).join(', ')) + (rlpOf(it).length > 3 ? ' …' : '') : 'Standards', rlpOf(it).length)) + (state.sheet.meta.levelsOn ? pill('lv', 'Niveaus' + (Array.isArray(it.lv) ? ' · ' + it.lv.map(x => LV[x].sym).join(' ') : ''), Array.isArray(it.lv) || String(it.lvb || '').trim() || String(it.lve || '').trim()) : '') : ''}${isK ? `<label class="tx-pts"><span>Gewichtung</span><input type="text" data-k="items.${i}.pts" value="${esc(it.pts || '')}" placeholder="z. B. 30 %"></label>` : ''}${mo ? `<button type="button" class="ck-chip tx-fo x-pro${it.fo ? ' used' : ''}" data-act="it-fo" data-i="${i}" aria-pressed="${!!it.fo}" title="${it.fo ? 'Steht nur in Präsentation und PowerPoint, nicht auf dem Arbeitsblatt. Anklicken, um sie wieder aufs Blatt zu nehmen.' : 'Nur auf der Folie zeigen, nicht auf dem Arbeitsblatt (etwa für mündliche Aufträge oder die Besprechung). Die Aufgaben auf dem Blatt werden ohne sie nummeriert.'}"><span class="cbx" aria-hidden="true"></span>Nur auf der Folie</button>${it.fo ? '' : `<button type="button" class="ck-chip tx-dg x-pro${it.noDg ? ' used' : ''}" data-act="it-dg" data-i="${i}" aria-pressed="${!it.noDg}" title="${it.noDg ? 'In der digitalen Fassung gibt es zu dieser Aufgabe kein Antwortfeld. Anklicken, um es wieder anzubieten.' : 'In der digitalen Fassung (Tablet, QR-Code) gibt es zu dieser Aufgabe ein Antwortfeld. Abwählen bei Aufgaben, zu denen nichts geschrieben wird, etwa Lesen, mündlich oder im Heft.'}"><span class="cbx" aria-hidden="true"></span>Digital bearbeitbar</button>`}` : ''}${isBasis() && !state.sheet.meta.groupsOn && !state.sheet.meta.levelsOn && !itMoreSum(it) ? '' : moreBtn(`t:${b.id}:${i}`, itMoreSum(it), 'Phase, Standards …')}</div>`;
   if (open('af')) h += afBox(b, i, it);
   if (open('eh')) h += `<div class="f tx-f"><span>Erwartung (erscheint nur in der Lehrerfassung)</span>${rtField(`items.${i}.eh`, it.eh || '', { mode: 'inline', rows: 3, ph: 'Ein Punkt pro Zeile', aria: 'Erwartung' })}</div>`;
   if (open('tips')) h += ophBox(b, i, it, nT);
@@ -11853,7 +11874,8 @@ function renderOut() {
     .map(([k, l, n]) => `<button type="button" data-out="${k}" aria-pressed="${state.out === k}">${l}${n ? `<span>${n}</span>` : ''}</button>`).join('');
   let h = '';
   if (state.out === 'blatt') {
-    h += segHTML('fassung', [['schueler', 'Schülerfassung'], ['lehrer', 'Lehrerfassung']], state.fassung, 'Fassung');
+    // Basis: umschalten erst, wenn in der Lehrerfassung etwas steht
+    if (!isBasis() || moreAll() || state.fassung === 'lehrer' || abHasEH(sh.blocks)) h += segHTML('fassung', [['schueler', 'Schülerfassung'], ['lehrer', 'Lehrerfassung']], state.fassung, 'Fassung');
     if (sh.meta.groupsOn) h += segHTML('grp', [['all', 'Alle'], ...grpList(sh.meta).map(x => [x.k, esc(grpName(sh.meta, x.k))])], sheetView().grp, 'Gruppe');
     if (sh.meta.levelsOn) h += segHTML('lvl', [['all', 'Alle'], ['b', '★ Basis'], ['s', '★★ Standard'], ['e', '★★★ Experte']], state.lvl || 'all', 'Niveau');
     if (state.fassung === 'lehrer') h += '<button class="btn sm" type="button" data-pv="ehmd">Erwartungshorizont (.md)</button>';
@@ -13540,14 +13562,18 @@ const mwWords = v => { const n = (plainText(tfStr(v)).match(/\S+/g) || []).lengt
 const fmtSel = (b, key) => { const f = matFmt(b); const d = MAT_FMT[key]; return `<select class="mw-sel mw-sel-${key}" data-fmtsel="${key}" aria-label="${d.label}" title="${d.label} (gilt für den ganzen Text)">${d.opts.map(([v, t]) => `<option value="${v}"${f[key] === v ? ' selected' : ''}${key === 'font' ? ` style="font-family:${fmtFF(v).replace(/"/g, "'")}"` : ''}>${t}</option>`).join('')}</select>`; };
 function fWord(k, label, v, o = {}) {
   const big = state.mwBig === o.bid; const ob = o.bid && state.sheet.blocks.find(x => x.id === o.bid); const fm = ob ? matFmt(ob) : null;
-  const T = [['b', 'Fett (Strg+B)'], ['i', 'Kursiv (Strg+I)'], ['u', 'Unterstrichen (Strg+U)'], ['m', 'Textmarker (Strg+Umschalt+H)'], '|', ...(o.hd ? [['h', 'Zwischenüberschrift (oder „## “ am Zeilenanfang)'], '|'] : []), ['x', 'Formatierung entfernen'], '|', ...(o.gl ? [['gl', 'Markiertes Wort oder markierte Wortgruppe erklären (z. B. Übersetzung einer Wendung)', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V6a2 2 0 0 1 2-2h12v13H6a2 2 0 0 0-2 2Zm0 0a2 2 0 0 0 2 2h12"/><path d="M9 8.5h5M9 12h3"/></svg><span class="mw-tl">Erklären</span>'], '|'] : []),
-    ['undo', 'Rückgängig (Strg+Z)', '↶'], ['redo', 'Wiederholen (Strg+Y)', '↷']];
+  const T = [['b', 'Fett (Strg+B)'], ['i', 'Kursiv (Strg+I)'], ['u', 'Unterstrichen (Strg+U)'], ['m', 'Textmarker (Strg+Umschalt+H)'], '|', ...(o.hd ? [['h', 'Zwischenüberschrift (oder „## “ am Zeilenanfang)', '', 'x'], '|'] : []), ['x', 'Formatierung entfernen', '', 'x'], '|', ...(o.gl ? [['gl', 'Markiertes Wort oder markierte Wortgruppe erklären (z. B. Übersetzung einer Wendung)', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V6a2 2 0 0 1 2-2h12v13H6a2 2 0 0 0-2 2Zm0 0a2 2 0 0 0 2 2h12"/><path d="M9 8.5h5M9 12h3"/></svg><span class="mw-tl">Erklären</span>'], '|'] : []),
+    ['undo', 'Rückgängig (Strg+Z)', '↶', 'x mw-hist'], ['redo', 'Wiederholen (Strg+Y)', '↷', 'x mw-hist']]; const mehr = moreAll() || !!state.mwMehr;
   const BIG = ['<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4v4M6 14H2v-4M14 2 9.5 6.5M2 14l4.5-4.5"/></svg>', '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 6.5h-4v-4M2.5 9.5h4v4M9.5 6.5 14 2M6.5 9.5 2 14"/></svg>'];
-  return `<div class="f rt-f mw-f"><span>${label}</span><div class="mw-word${big ? ' mw-max' : ''}" data-mw="${esc(o.bid || '')}"${fm ? ` style="--mwff:${fmtFF(fm.font).replace(/"/g, "'")};--mwfs:${(FMT_SIZE[fm.size] / 10.5 * 15).toFixed(1)}px"` : ''}>
+  return `<div class="f rt-f mw-f"><span>${label}</span><div class="mw-word${big ? ' mw-max' : ''}${mehr ? ' mehr' : ''}" data-mw="${esc(o.bid || '')}"${fm ? ` style="--mwff:${fmtFF(fm.font).replace(/"/g, "'")};--mwfs:${(FMT_SIZE[fm.size] / 10.5 * 15).toFixed(1)}px"` : ''}>
     <div class="mw-wh"><span>${esc(o.head || label)}</span><button type="button" class="mw-big" data-act="mw-big" aria-pressed="${big}" title="${big ? 'Fenster verkleinern (Esc)' : 'Fenster groß machen'}">${BIG[big ? 1 : 0]}<span>${big ? 'Verkleinern' : 'Vergrößern'}</span></button></div>
-    <div class="mw-wt" role="toolbar" aria-label="Formatierung">${ob && ob.type === 'material' ? fmtSel(ob, 'font') + fmtSel(ob, 'size') + (ob.form !== 'gedicht' ? mwHyBtn(ob) : '') + '<span class="mw-sep"></span>' : ''}${T.map(x => x === '|' ? '<span class="mw-sep"></span>' : `<button type="button" data-mwc="${x[0]}" title="${x[1]}" aria-label="${x[1]}"${/^[biumh]$/.test(x[0]) ? ' aria-pressed="false"' : ''}>${x[2] || mwIc(x[0])}</button>`).join('')}</div>
+    <div class="mw-wt" role="toolbar" aria-label="Formatierung">${ob && ob.type === 'material' ? fmtSel(ob, 'font') + fmtSel(ob, 'size') + (ob.form !== 'gedicht' ? mwHyBtn(ob) : '') + '<span class="mw-sep"></span>' : ''}${T.map(x => x === '|' ? '<span class="mw-sep"></span>' : `<button type="button" data-mwc="${x[0]}"${x[3] ? ` class="mw-${x[3]}"` : ''} title="${x[1]}" aria-label="${x[1]}"${/^[biumh]$/.test(x[0]) ? ' aria-pressed="false"' : ''}>${x[2] || mwIc(x[0])}</button>`).join('')}${isBasis() ? `<button type="button" class="mw-x mw-xg" data-act="mw-big" title="Schreibfenster groß machen">${BIG[0]}<span class="mw-tl">Vergrößern</span></button>${moreAll() ? '' : `<button type="button" class="mw-mehr" data-act="mw-mehr" aria-expanded="${mehr}">${mehr ? 'Weniger' : 'Mehr …'}</button>`}<span class="mw-um"></span>` : ''}</div>
     <div class="mw-wpg">${rtField(k, v, { aria: label, ...o, cls: ((o.cls || '') + ' mw-wp').trim() })}</div>
     <div class="mw-ws"><span class="mw-wc">${mwWords(v)}</span><span>wird automatisch gespeichert</span></div></div>${o.hint ? `<small class="fh">${o.hint}</small>` : ''}</div>`;
+}
+// Basis: Seltenes steht in einer zweiten Zeile hinter „Mehr …“. Umschalten ohne Neuaufbau, damit Text und Markierung bleiben
+function mwMehrSet(on) {
+  state.mwMehr = on; document.querySelectorAll('#editor .mw-word').forEach(w => { w.classList.toggle('mehr', on); const b = w.querySelector('.mw-mehr'); if (b) { b.setAttribute('aria-expanded', on); b.textContent = on ? 'Weniger' : 'Mehr …'; } });
 }
 function mwBigSet(id) {
   state.mwBig = id || null; document.body.classList.toggle('mw-max-on', !!state.mwBig);
@@ -13836,6 +13862,7 @@ function chipsHTML(text) {
   return ops.map(o => { const top = o.afb[1]; return `<span class="chip a${top}${o.iqb ? '' : ' extra'}" title="${o.iqb ? fachInfo().opsShort : 'ergänzender Operator'}">${esc(o.op)} · AFB ${afbLabel(o.afb)}</span>`; }).join('');
 }
 function progressionHTML() {
+  if (isBasis()) return '';
   const labels = [];
   for (const b of state.sheet.blocks) if (b.type === 'tasks') for (const it of b.items) { const r = opsRange(detectOps(it.text)); labels.push(r ? afbLabel(r) : '?'); }
   if (!labels.length) return '';
@@ -13848,7 +13875,7 @@ function sumDetail(b) {
   try {
     switch (b.type) {
       case 'material': { const w = wc(b.text), g = (b.glossary || []).length; return [w ? pl(w, 'Wort', 'Wörter') : 'noch kein Text', g ? pl(g, 'Worterklärung', 'Worterklärungen') : '', String(b.source || '').trim() ? '' : 'ohne Quelle'].filter(Boolean).join(' · '); }
-      case 'tasks': { const L = b.items || []; const noEh = L.filter(it => String(it.text || '').trim() && !ehLines(it).length).length; return [pl(L.length, 'Aufgabe', 'Aufgaben'), noEh ? (noEh === L.length ? 'ohne Erwartung' : `${noEh} ohne Erwartung`) : 'Erwartung ✓'].join(' · '); }
+      case 'tasks': { const L = b.items || []; if (isBasis() && !abHasEH([b])) return pl(L.length, 'Aufgabe', 'Aufgaben'); const noEh = L.filter(it => String(it.text || '').trim() && !ehLines(it).length).length; return [pl(L.length, 'Aufgabe', 'Aufgaben'), noEh ? (noEh === L.length ? 'ohne Erwartung' : `${noEh} ohne Erwartung`) : 'Erwartung ✓'].join(' · '); }
       case 'chat': { const n = (b.msgs || []).filter(m => !m.sys).length, e = (b.msgs || []).filter(m => !m.sys && !String(m.t || '').trim()).length; return [pl(n, 'Nachricht', 'Nachrichten'), e ? e + ' zum Ausfüllen' : '', CHAT_ST[chatSt(b)].l].filter(Boolean).join(' · '); }
       case 'info': case 'text': case 'quote': { const w = wc(b.text); return w ? plainText(b.text).trim().slice(0, 70) : 'noch leer'; }
       case 'image': if (Array.isArray(b.lb)) return `${b.lb.length} Kästen${b.lbMode ? ' · zum Beschriften' : ''}${b.src ? '' : ' · noch kein Bild'}`; return b.src ? (b.caption ? plainText(b.caption).slice(0, 60) : 'Bild vorhanden') : 'noch kein Bild';
@@ -13879,8 +13906,9 @@ function pruefList() {
   try { L.push(...dcOffen()); } catch (err) { console.error(err); }
   return L;
 }
+// Basis: keine Liste unter den Karten; was fehlt, steht vor dem Ausgeben da (outChecks)
 function pruefHTML() {
-  if (!state.sheet.blocks.length) return '';
+  if (isBasis() || !state.sheet.blocks.length) return '';
   const L = pruefList(); const nW = L.filter(x => x.k === 'w').length;
   if (!L.length) return '<div class="pfx"><div class="pfx-ok">✓ Alles da: Titel, Texte, Quellen und Erwartungen.</div></div>';
   return `<div class="pfx" aria-label="Noch offen"><h4>Noch offen <em>${L.length}</em></h4><ul>${L.slice(0, 12).map(x => `<li class="${x.k}"><button type="button" data-act="ol-go" data-ob="${x.bid}"><i></i><span>${esc(x.t)}</span><small>hin</small></button></li>`).join('')}</ul>${L.length > 12 ? `<small class="hint">… und ${L.length - 12} weitere</small>` : ''}${nW ? '' : ''}</div>`;
@@ -13930,27 +13958,31 @@ function bodyFor(b, num) {
     case 'heading': return `${tlFeld(b, 'text', fText('text', 'Überschrift', b.text, 'z. B. Vertiefung'))}
       <div class="row">${[['padTop', 'Abstand davor'], ['padBot', 'Abstand danach']].map(([f, l]) => `<div class="f"><span>${l}</span><div class="seg sm" role="group" aria-label="${l}">${[['', 'normal'], ['m', 'mehr'], ['l', 'viel']].map(([v, t]) => `<button type="button" data-act="blk-set" data-f="${f}" data-v="${v}" aria-pressed="${(b[f] || '') === v}">${t}</button>`).join('')}</div></div>`).join('')}</div>`;
     case 'text': return tlFeld(b, 'text', fRich('text', 'Text', b.text, { rows: 4, ph: 'Einleitung oder Hinweis', hint: RT_HINT }));
-    case 'material': { const poem = b.form === 'gedicht'; const bm = moreOn('b:' + b.id);
+    case 'material': { const poem = b.form === 'gedicht'; const bm = moreOn('b:' + b.id), bas = isBasis();
+      // Basis: Nummer und Foto-Übernahme liegen hinter „Mehr“, solange sie nicht gebraucht werden (eigene Nummer gesetzt, Text noch leer)
+      const nrU = bas && !String(b.mno || '').trim(), ocrB = `<button class="link" type="button" data-act="ocr-open">${CAM_SVG}Text aus Foto oder PDF übernehmen</button>`, ocrU = bas && !!plainText(b.text || '').trim();
       const mSum = [fachBase() === 'gp' && b.mk ? ({ q: 'Quelle', d: 'Darstellung' })[b.mk] : '', matFmt(b).cols === 2 ? 'zwei Spalten' : ''].filter(Boolean).join(' · ');
       const moreTop = `${fachBase() === 'gp' || b.mk ? `<div class="f"><span>Art</span><div class="seg sm" role="group" aria-label="Art des Materials">${[['', 'Material (M)'], ['q', 'Quelle (Q)'], ['d', 'Darstellung (D)']].map(([v, l]) => `<button type="button" data-act="mat-kind" data-v="${v}" aria-pressed="${(b.mk || '') === v}">${l}</button>`).join('')}</div></div>` : ''}
       <div class="row" style="gap:8px 18px">${['deutsch', 'en', 'es'].includes(fachKey()) || poem ? `<div class="f"><span>Textform</span><div class="seg sm" role="group" aria-label="Textform"><button type="button" data-act="mat-form" data-v="" aria-pressed="${!poem}">Prosa</button><button type="button" data-act="mat-form" data-v="gedicht" aria-pressed="${poem}">Gedicht</button></div></div>` : ''}
         <div class="f"><span>Spalten</span><div class="seg sm cols-seg" role="group" aria-label="Spalten">${[['', 'eine', '<path d="M5.5 2.5h12.5M5.5 6h12.5M5.5 9.5h12.5M5.5 13h9"/><path d="M1.6 6h1.4" stroke-width="1.3"/>'], ['2', 'zwei', '<path d="M4 2.5h5.5M4 6h5.5M4 9.5h5.5M4 13h4M13 2.5h5.5M13 6h5.5M13 9.5h5.5M13 13h3.5"/><path d="M1 6h1.4M10 6h1.4" stroke-width="1.3"/>']].map(([v, l, d]) => `<button type="button" data-act="fmt" data-f="cols" data-v="${v}" aria-pressed="${(matFmt(b).cols === 2 ? '2' : '') === v}"><svg viewBox="0 0 20 15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">${d}</svg>${l}</button>`).join('')}</div></div></div>`;
       return `${b.memo ? `<div class="memo-flag">${esc(b.memo)}</div>` : ''}${srcFormSeg(b)}
-      <div class="row mno-row">${fMno(b)}${fText('title', fachBase() === 'gp' ? 'Titel / Verfasser' : 'Titel / Autor', b.title, fachBase() === 'gp' ? (b.mk === 'd' ? 'z. B. Heinrich August Winkler: Der lange Weg nach Westen (2000), Auszug' : 'z. B. Otto von Bismarck: Rede vor dem Reichstag (1888), Auszug') : fachBase() === 'bio' ? 'z. B. Wie Pflanzen Licht nutzen (nach: Natura 2, S. 84)' : poem ? 'z. B. Gottfried Benn: Kleine Aster (1912)' : 'z. B. Caroline Wahl: 22 Bahnen (2023), Auszug')}</div>
+      <div class="row mno-row">${nrU ? '' : fMno(b)}${fText('title', fachBase() === 'gp' ? 'Titel / Verfasser' : 'Titel / Autor', b.title, fachBase() === 'gp' ? (b.mk === 'd' ? 'z. B. Heinrich August Winkler: Der lange Weg nach Westen (2000), Auszug' : 'z. B. Otto von Bismarck: Rede vor dem Reichstag (1888), Auszug') : fachBase() === 'bio' ? 'z. B. Wie Pflanzen Licht nutzen (nach: Natura 2, S. 84)' : poem ? 'z. B. Gottfried Benn: Kleine Aster (1912)' : 'z. B. Caroline Wahl: 22 Bahnen (2023), Auszug')}</div>
       ${tlFeld(b, 'text', poem ? fWord('text', 'Gedicht', b.text, { bid: b.id, gl: true, head: `${num[b.id] && num[b.id].tag || 'Material'} · Gedicht`, mode: 'inline', rows: 12, ph: 'Gedicht einfügen oder abtippen', cls: 'serif', hint: 'Jede Zeile ist ein Vers, eine Leerzeile beginnt eine neue Strophe. Gezählt werden Verse. Text markieren zum Hervorheben.' })
         : fWord('text', 'Text', b.text, { bid: b.id, gl: true, head: `${num[b.id] && num[b.id].tag || 'Material'} · Text`, mode: 'inline', rows: 9, ph: 'Originaltext einfügen', cls: 'serif', hd: true, hint: 'Enter = neue Zeile, Leerzeile = neuer Absatz, jede weitere Leerzeile bleibt auf dem Blatt sichtbar. „## “ am Zeilenanfang macht eine Zwischenüberschrift. Text aus PDFs wird beim Einfügen zu Fließtext zusammengezogen; Strg+Umschalt+V behält die Zeilen. Text markieren zum Hervorheben.' }))}
-      <div class="ocr-link"><button class="link" type="button" data-act="ocr-open">${CAM_SVG}Text aus Foto oder PDF übernehmen</button>${poem ? '' : '<button class="link" type="button" data-act="mat-h" title="Neue Zwischenüberschrift an der Schreibmarke (sonst am Ende)">+ Zwischenüberschrift</button>'}</div>
+      ${ocrU ? '' : `<div class="ocr-link">${ocrB}${poem || bas ? '' : '<button class="link" type="button" data-act="mat-h" title="Neue Zwischenüberschrift an der Schreibmarke (sonst am Ende)">+ Zwischenüberschrift</button>'}</div>`}
       ${ulCount(b.text) || bdCount(b.text) ? `<div class="ul-hint">${ulCount(b.text) ? `<button class="link" type="button" data-act="mat-noul">Alle Unterstreichungen im Text entfernen (${ulCount(b.text)})</button>` : ''}${bdCount(b.text) ? `<button class="link" type="button" data-act="mat-nobd">Allen Fettdruck im Text entfernen (${bdCount(b.text)})</button>` : ''}</div>` : ''}
       ${!poem && matHasH(b.text) ? `<div class="chks">${fCheck('hdCount', 'Zwischenüberschriften bei den Zeilennummern mitzählen', b.hdCount)}</div>` : ''}
       ${glossRows(b)}
       ${fText('source', 'Quelle', b.source, 'Autor: Titel. Ort: Verlag Jahr, S. …')}
       ${b.post ? postEditor(b) : ''}
-      <div class="more-card">${moreBtn('b:' + b.id, mSum, 'Lücken, Lesehilfe, Notiz …')}${bm ? `<div class="more-in">${moreTop}<small class="hint dz-hint">Schrift, Größe, Zeilenabstand, Einzug und Rand: in der Vorschau über das Material fahren und den Pinsel „Gestaltung“ wählen (am Tablet: Material antippen).</small>${gapEditor(b)}${readEditor(b)}
+      <div class="more-card">${moreBtn('b:' + b.id, mSum, bas ? 'Nummer, Lücken, Notiz …' : 'Lücken, Lesehilfe, Notiz …')}${bm ? `<div class="more-in">${ocrU ? `<div class="ocr-link ocr-in">${ocrB}</div>` : ''}${nrU ? `<div class="row mno-row mno-in">${fMno(b)}</div>` : ''}${moreTop}<small class="hint dz-hint">Schrift, Größe, Zeilenabstand, Einzug und Rand: in der Vorschau über das Material fahren und den Pinsel „Gestaltung“ wählen (am Tablet: Material antippen).</small>${gapEditor(b)}${readEditor(b)}
       ${fText('memo', 'Notiz für mich (wird nicht gedruckt)', b.memo, '')}</div>` : ''}</div>`; }
     case 'tasks': {
       const start = num[b.id].from; const nos = itNos(b, start); const bm = moreOn('b:' + b.id);
       const bSum = [tfStr(b.title).trim() ? '„' + plainText(b.title).trim().slice(0, 24) + '“' : '', itMin(b) ? itMin(b) + ' Min.' : '', b.timer ? 'Timer' : '', b.restart ? 'neu bei 1' : '', b.par ? 'arbeitsteilig' : '', b.wahl ? 'Wahlaufgabe' : '', FMT_SIZE[b.fs] ? String(FMT_SIZE[b.fs]).replace('.', ',') + ' pt' : ''].filter(Boolean).join(' · ');
       const hasPrev = state.sheet.blocks.slice(0, state.sheet.blocks.indexOf(b)).some(x => x.type === 'tasks');
+      // Basis: „Überschrift, Zeit, Wahlaufgabe …“ liegt im Menü ⋯ der Karte und steht hier erst, wenn etwas davon benutzt wird
+      const mehrZu = isBasis() && !bm && !bSum.replace(/^„[^“]*“(?: · )?/, '');
       return `${b.items.map((it, i) => `<div class="task-ed${itFo(it) ? ' fo' : ''}${tkZu(b, i) ? ' zu' : ''}">${b.items.length > 1 ? tkZeile(b, i, nos[i]) : ''}
           <div class="task-ed-h">${itFo(it) ? `<span class="no fo" title="Nur auf der Folie: steht in Präsentation und PowerPoint, nicht auf dem Arbeitsblatt"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${AREA_IC.pres}</svg></span>` : itRkN(it) ? `<span class="no rk" title="Raketenaufgabe – zählt nicht mit">${RK_SVG}</span>` : wahlB(b) && wxLet(b, it) ? `<span class="no">${nos[i]}</span>` : `<input class="no no-in${it.no ? ' own' : ''}" type="text" data-k="items.${i}.no" value="${esc(it.no || String(nos[i]))}"${it.no ? '' : ` data-auto="${esc(String(nos[i]))}"`} maxlength="5" size="3" aria-label="Nummer von Aufgabe ${esc(String(nos[i]))}, leer = automatisch" title="Nummer: leer = automatisch (${esc(String(nos[i]))}). Eine Zahl wie 5 oder 2a setzen; die folgenden Aufgaben zählen von dort weiter.">`}${wahlB(b) && itCnt0(it) ? `<span class="seg sm wl-seg" role="group" aria-label="Schwierigkeit">${Object.entries(WL).map(([k, x]) => `<button type="button" data-act="wl" data-i="${i}" data-v="${k}" aria-pressed="${it.wl === k}" title="${x.n}">${x.s}</button>`).join('')}</span>` : ''}${opSelect(i)}
             <button type="button" class="tk-rk${it.rk ? ' on' : ''}" data-act="it-rk" data-i="${i}" aria-pressed="${!!it.rk}" title="${it.rk ? 'Raketenaufgabe: Zusatzaufgabe für alle, die schon fertig sind. Klicken zum Aufheben.' : 'Als Raketenaufgabe markieren – Zusatzaufgabe für alle, die schon fertig sind'}">${RK_SVG}<span>Rakete</span></button>
@@ -13967,11 +13999,11 @@ function bodyFor(b, num) {
         ${b.wahl ? wahlSet(b) : ''}
         ${b.items.some(it => it.rk) ? `<div class="rk-set"><span>${RK_SVG}Raketenaufgaben</span><div class="seg sm" role="group" aria-label="Darstellung der Raketenaufgaben"><button type="button" data-act="rk-style" data-v="nr" aria-pressed="${rkStyle(state.sheet.meta) === 'nr'}">Rakete an der Nummer</button><button type="button" data-act="rk-style" data-v="abschnitt" aria-pressed="${rkStyle(state.sheet.meta) === 'abschnitt'}">Eigener Abschnitt am Ende</button></div>${rkStyle(state.sheet.meta) === 'abschnitt' ? `<input type="text" class="rk-hd" data-rkh value="${esc(state.sheet.meta.rkHead || '')}" placeholder="Für alle, die schon fertig sind" aria-label="Überschrift des Raketen-Abschnitts">` : ''}<small class="hint">Gilt für das ganze Blatt.</small></div>` : ''}
         ${(() => { const G = parGrp(b); if (!G) return ''; const k = G.indexOf(b); return `<div class="ps-set"><div class="ps-set-h">${seiteHTML(seiteOf(b, G))}<small>Arbeitsteilig: Spalte ${k + 1} von ${G.length}</small></div><div class="chks"><label class="chk"><input type="checkbox" data-act="par-nb"${G[0].nb ? ' checked' : ''}> Auf dem Blatt nebeneinander, mit Markierung je Spalte</label></div><label class="f"><span>Markierung dieser Spalte</span><input type="text" data-k="seite" list="seite-dl" value="${esc(b.seite || '')}" placeholder="${esc(SEITE_AUTO(G.length)[k])}" maxlength="40"></label><datalist id="seite-dl">${SEITE_VORSCHLAG.map(s => `<option value="${esc(s)}">`).join('')}</datalist></div>`; })()}
-        <div class="more-card">${moreBtn('b:' + b.id, bSum, 'Überschrift, Zeit, Wahlaufgabe …')}${bm ? `<div class="more-in">${fText('title', 'Überschrift (optional)', b.title, 'Arbeitsaufträge')}
+        ${mehrZu ? '' : `<div class="more-card">${moreBtn('b:' + b.id, bSum, 'Überschrift, Zeit, Wahlaufgabe …')}${bm ? `<div class="more-in">${fText('title', 'Überschrift (optional)', b.title, 'Arbeitsaufträge')}
         ${timeCtl(b, 'Zeit (Min.)')}
         ${!b.wahl && b.items.filter(it => itCnt0(it)).length >= 2 ? wahlSet(b) : ''}
         <div class="row">${fSelect('fs', 'Schriftgröße der Aufträge', b.fs || '', [['', 'Standard (10,5 pt)'], ...MAT_FMT.size.opts.filter(([k]) => k !== 'M')])}${state.sheet.blocks.filter(x => x.type === 'tasks').length > 1 ? `<button class="link" type="button" data-act="tfs-all" style="align-self:end;margin-bottom:8px">Für alle Aufgaben des Blatts übernehmen</button>` : ''}</div>
-        <div class="chks">${fCheck('restart', 'Nummerierung neu bei 1 beginnen', b.restart)}${hasPrev || b.par ? fCheck('par', 'Arbeitsteilig: parallel zu den Aufgaben davor (gleiche Nummern, auf der Folie nebeneinander)', b.par) : ''}</div></div>` : ''}</div>
+        <div class="chks">${fCheck('restart', 'Nummerierung neu bei 1 beginnen', b.restart)}${hasPrev || b.par ? fCheck('par', 'Arbeitsteilig: parallel zu den Aufgaben davor (gleiche Nummern, auf der Folie nebeneinander)', b.par) : ''}</div></div>` : ''}</div>`}
         <div class="prog" data-prog>${progressionHTML()}</div>`;
     }
     case 'chat': return chatEdHTML(b);
@@ -14351,7 +14383,7 @@ function dcHTML() {
 }
 // Offene Punkte und Hinweise kurz nach dem Tippen oder Setzen auffrischen, ohne die Karten anzufassen
 // Punkt an Karten, bei denen noch etwas Wichtiges fehlt
-function warnSync() { const W = new Set(pruefList().filter(x => x.k === 'w').map(x => x.bid)); document.querySelectorAll('#editor .card[data-bid]').forEach(c => c.classList.toggle('warn', W.has(c.dataset.bid))); }
+function warnSync() { const W = new Set((isBasis() ? [] : pruefList()).filter(x => x.k === 'w').map(x => x.bid)); document.querySelectorAll('#editor .card[data-bid]').forEach(c => c.classList.toggle('warn', W.has(c.dataset.bid))); }
 function dcSync() {
   clearTimeout(dcSync.t); dcSync.t = setTimeout(() => {
     const pf = document.querySelector('#editor .pfx:not(.dcx)'), swap = (o, h) => { const n = h && el(h); if (o && n) { if (o.outerHTML !== n.outerHTML) o.replaceWith(n); else return o; } else if (o) o.remove(); return n; };
@@ -14671,6 +14703,7 @@ function onClick(e) {
     case 'st-img-del': if (b) { b.src = ''; delete b.w; delete b.h; delete b.assetId; changed(true); } return;
     case 'st-exit-show': setOut('exit'); return;
     case 'res-tg': if (b && (b.type === 'tasks' || b.type === 'step')) { if (isRes(b)) delete b.res; else { b.res = true; delete b.until; delete b.untilAuto; delete b.minAuto; } timeSync(null); changed(true); toast(isRes(b) ? 'Als Reserve markiert: auf den Folien, nicht in der Phasenleiste und nicht in der Stundenzeit' : 'Keine Reserve mehr'); } return;
+    case 'mw-mehr': mwMehrSet(!state.mwMehr); return;
     case 'mw-big': mwBigSet(state.mwBig === a.closest('.mw-word').dataset.mw ? null : a.closest('.mw-word').dataset.mw); return;
     case 'tm-set': if (b) { b.timer = a.dataset.v || ''; if (!b.timer) delete b.timer; changed(true); } return;
     case 'grp-add': { const m = state.sheet.meta; const L = grpList(m); if (L.length >= GRP_KEYS.length) return; m.groups = L.concat([{ k: GRP_KEYS[L.length], name: '', add: '' }]); changed(true); const inp = $(`#editor [data-k="groups.${L.length}.name"]`); if (inp) inp.focus(); return; }
@@ -16767,7 +16800,9 @@ const isPhone = () => window.matchMedia('(max-width: 640px)').matches;
 function mbarSync() { const v = state.view === 'preview' ? 'preview' : 'edit'; document.querySelectorAll('#mbar [data-mb="edit"],#mbar [data-mb="preview"]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mb === v))); }
 function mmoreHTML(kind) {
   const it = (id, ic, l, k) => `<button type="button" role="menuitem" data-mm="${id}"><span class="mm-i">${ic}</span>${l}${k ? `<span class="mm-k">${k}</span>` : ''}</button>`;
-  const ICON = { rlp: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 3.2c1.8-.8 3.7-.8 5.5.3 1.8-1.1 3.7-1.1 5.5-.3v9.3c-1.8-.8-3.7-.8-5.5.3-1.8-1.1-3.7-1.1-5.5-.3z"/><path d="M8 3.5v9.3"/></svg>',
+  const ICON = { such: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="7" cy="7" r="4.3"/><path d="M13.5 13.5 10.2 10.2"/></svg>',
+    gross: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/></svg>',
+    rlp: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 3.2c1.8-.8 3.7-.8 5.5.3 1.8-1.1 3.7-1.1 5.5-.3v9.3c-1.8-.8-3.7-.8-5.5.3-1.8-1.1-3.7-1.1-5.5-.3z"/><path d="M8 3.5v9.3"/></svg>',
     save: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M2.5 2.5h8.3l2.7 2.7v8.3h-11z"/><path d="M5.2 2.5v3.2h4.6V2.5"/></svg>',
     set: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg>',
     forum: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9l-4 3v-3H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg>',
@@ -16789,7 +16824,7 @@ function mmoreHTML(kind) {
     return H('Arbeitsblätter dieser Stunde') + A.map(x => `<button type="button" role="menuitem" data-crab="${x.k}" class="${x.k === (P.abActive || 0) ? 'on' : ''}"><b style="margin-right:8px">${esc(abLabel(x.meta, x.k))}</b>${esc(plainText(x.meta.title || '') || 'ohne Titel')}</button>`).join('')
       + SEP + `<button type="button" role="menuitem" data-cra="abx-add"><span class="mm-i">${ICON.plus}</span>Weiteres Arbeitsblatt</button>` + (A.length > 1 ? `<button type="button" role="menuitem" data-cra="abx-out"><span class="mm-i">${ICON.save}</span>Ganze Stunde ausgeben</button>` : ''); }
   const n = (typeof FO !== 'undefined' && FO.threads) ? FO.threads.filter(foUnread).length : 0;
-  return (isBasis() ? (isPhone() ? H('Werkzeuge') + it('btn-rlp', ICON.rlp, 'Rahmenlehrplan') + SEP : '') : H('Werkzeuge') + it('btn-tafel', ICON.tafel, 'Tafel öffnen') + (isPhone() ? it('btn-rlp', ICON.rlp, 'Rahmenlehrplan') : '') + it('btn-forum', ICON.forum, 'Lehrerzimmer' + (n ? ` <em class="fo-badge" style="margin-left:6px">${n > 9 ? '9+' : n}</em>` : '')) + SEP)
+  return (isBasis() ? (isPhone() ? H('Werkzeuge') + it('btn-rlp', ICON.rlp, 'Rahmenlehrplan') + SEP : it('btn-cmd', ICON.such, 'Suchen und Befehle', 'Strg K') + (matchMedia('(min-width: 900px)').matches ? it('btn-wide', ICON.gross, state.wide ? 'Karten wieder einblenden' : 'Vorschau groß') : '') + SEP) : H('Werkzeuge') + it('btn-tafel', ICON.tafel, 'Tafel öffnen') + (isPhone() ? it('btn-rlp', ICON.rlp, 'Rahmenlehrplan') : '') + it('btn-forum', ICON.forum, 'Lehrerzimmer' + (n ? ` <em class="fo-badge" style="margin-left:6px">${n > 9 ? '9+' : n}</em>` : '')) + SEP)
     + it('btn-set', ICON.set, 'Einstellungen') + it('umfang-chip', ICON.set, isBasis() ? 'Umschalten auf Experte …' : 'Umschalten auf Basis …') + it('btn-help', '<b>?</b>', 'Hilfe und häufige Fragen') + `<button type="button" role="menuitem" data-cra="keys"><span class="mm-i"><b>⌨</b></span>Tastenkürzel<span class="mm-k">?</span></button>` + (isPhone() ? it('btn-saveas', ICON.save, 'Speichern unter …') : '')
     + (vis('btn-login') ? it('btn-login', ICON.login, 'Anmelden') : '') + SEP + it('btn-coffee', ICON.coffee, 'Einen Kaffee spendieren');
 }
@@ -18523,6 +18558,7 @@ const HELP = [
   ['Häufige Fragen', [
     ['Auf Seite 2 stehen nur noch ein paar Zeilen. Was tun?', 'Über der Vorschau erscheint dann „Auf 1 Seite einpassen“. LehrWerk nimmt zuerst engere Abstände, dann eine etwas kleinere Schrift (nie unter 9,5 pt, in der Mittelstufe 10 pt) und erst danach Schreibplatz. Der Knopf kommt nur, wenn es klappt; „Rückgängig“ stellt alles wieder her.'],
     ['Was zeigt der „Didaktische Blick“?', 'Er steht unter den Karten: Anforderungsbereich je Aufgabe, verplante Zeit und Hinweise, etwa auf eine fehlende Sicherung oder zu wenig Lesezeit. Es sind Anregungen, keine Fehler. Mit × blendest du einen Hinweis für dieses Blatt aus. Verweise ins Leere, etwa auf ein M3, das es nicht gibt, stehen unter „Noch offen“.'],
+    ['Wo finde ich in „Basis“ Schriftart, Erwartung oder Nummer?', 'Einen Klick tiefer. An der Aufgabenkarte unter ⋯: „Erwartungen eintragen“ und „Überschrift, Zeit, Wahlaufgabe …“. Am Material unten in der Karte: Nummer und Text aus Foto oder PDF. Schrift und Größe: am Rechner über den Pinsel „Gestaltung“ am Material, auf Handy und Tablet hochkant über „Mehr …“ am Schreibfenster. Suche und große Vorschau stehen hinter den drei Punkten oben. Was du benutzt, bleibt danach sichtbar: Sobald eine Erwartung eingetragen ist, erscheint über der Vorschau auch „Lehrerfassung“. Die Liste „Noch offen“ gibt es nur in „Experte“; Hinweise kommen in „Basis“ vor dem Ausgeben.'],
     ['Wo sind die Textfelder links geblieben?', 'Am Rechner schreibst du jetzt nur noch auf dem Blatt, links stehen die Einstellungen. So gibt es jeden Text nur einmal. Wer lieber links tippt: Einstellungen → App → „Textfelder zusätzlich links zeigen“ (oder Strg+K, „Textfelder“). Auf dem Handy, in der Präsentation und bei Zuordnen, Chat und Formulierungshilfen schreibst du wie bisher in den Karten.'],
     ['Warum schreibt ein einfacher Klick nicht mehr?', 'So landest du nicht aus Versehen im Text, wenn du einen Baustein nur auswählen oder ziehen willst. Überall gilt: Klick wählt aus, Doppelklick schreibt, Ziehen verschiebt.'],
     ['Wie erkläre ich mehrere Wörter zusammen?', 'Text mit Doppelklick öffnen, die Wörter markieren, „Erklären“. Unten auf dem Blatt steht dann „Phrase: Erklärung“.'],

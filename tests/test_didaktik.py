@@ -38,9 +38,9 @@ def test_ausgewogenes_blatt_ist_still(lw):
     assert pg.evaluate(D) == [], pg.evaluate(D); assert [x.strip() for x in pg.locator('#editor .dc-afb b').all_inner_texts()][-1] == 'II–III'
     assert not lw.errs, lw.errs
 
-def test_basis_nur_fehler_und_ausgabe_warnt(lw):
+def test_basis_keine_liste_aber_ausgabe_warnt(lw):
     pg = start(lw, [M('m1'), A('k1', 'Analysieren Sie M3.')], init="localStorage.setItem('abw.umfang', JSON.stringify('basis'))")
-    assert pg.locator('#editor .dcx').count() == 0 and 'Aufgabe 1 nennt M3, das gibt es hier nicht.' in pg.evaluate(O)
+    assert pg.locator('#editor .dcx, #editor .pfx').count() == 0
     pg.click('.bar [data-act="out"]'); pg.wait_for_timeout(300); assert 'nennt M3' in pg.locator('#dlg-root').inner_text()
     assert not lw.errs, lw.errs
 

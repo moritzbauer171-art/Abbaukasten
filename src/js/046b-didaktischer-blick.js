@@ -78,7 +78,7 @@ function dcHTML() {
 }
 // Offene Punkte und Hinweise kurz nach dem Tippen oder Setzen auffrischen, ohne die Karten anzufassen
 // Punkt an Karten, bei denen noch etwas Wichtiges fehlt
-function warnSync() { const W = new Set(pruefList().filter(x => x.k === 'w').map(x => x.bid)); document.querySelectorAll('#editor .card[data-bid]').forEach(c => c.classList.toggle('warn', W.has(c.dataset.bid))); }
+function warnSync() { const W = new Set((isBasis() ? [] : pruefList()).filter(x => x.k === 'w').map(x => x.bid)); document.querySelectorAll('#editor .card[data-bid]').forEach(c => c.classList.toggle('warn', W.has(c.dataset.bid))); }
 function dcSync() {
   clearTimeout(dcSync.t); dcSync.t = setTimeout(() => {
     const pf = document.querySelector('#editor .pfx:not(.dcx)'), swap = (o, h) => { const n = h && el(h); if (o && n) { if (o.outerHTML !== n.outerHTML) o.replaceWith(n); else return o; } else if (o) o.remove(); return n; };

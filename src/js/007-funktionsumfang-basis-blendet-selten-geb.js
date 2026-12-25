@@ -25,8 +25,8 @@ function umfHTML() {
   return `<h2 id="dlg-t">Wie möchtest du mit LehrWerk arbeiten?</h2>
     <p class="umf-lead">Du kannst jederzeit wechseln: oben über den Knopf neben dem Logo oder unter Einstellungen → App. Gelöscht wird dabei nichts.</p>
     <div class="umf-g" role="radiogroup" aria-label="Funktionsumfang">
-      ${card('basis', 'Basis', 'Arbeitsblätter und die Präsentation dazu', '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 8h7M8.5 11.5h7M8.5 15h4"/>', ['Material, Aufgaben, Infokästen und Bilder', 'Erwartungen und Tipps, Lehrerfassung', 'Präsentieren am Beamer, PDF, Word, PowerPoint', '<i>So geht’s:</i> Material einfügen → Aufgaben schreiben → präsentieren oder ausgeben'], 'Mit Basis starten')}
-      ${card('experte', 'Experte', 'Alles, was LehrWerk kann', '<path d="M4 20h16M6 16V9M10 16V5M14 16v-6M18 16V7"/>', ['Alles aus Basis', 'Stundenplanung mit Zeiten und Verlaufsplan', 'Tafelbilder, Tafelkarten, Druck-Extras, Exit-Tickets', 'Startseite, Board, Standards, Gruppen und Niveaus'], 'Mit Experte arbeiten')}
+      ${card('basis', 'Basis', 'Arbeitsblätter und die Präsentation dazu', '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 8h7M8.5 11.5h7M8.5 15h4"/>', ['Material, Aufgaben, Infokästen und Bilder', 'Sozialformen, Arbeitsformen, Rakete und Tipps', 'Präsentieren am Beamer, PDF, Word, PowerPoint', '<i>So geht’s:</i> Material einfügen → Aufgaben schreiben → präsentieren oder ausgeben'], 'Mit Basis starten')}
+      ${card('experte', 'Experte', 'Alles, was LehrWerk kann', '<path d="M4 20h16M6 16V9M10 16V5M14 16v-6M18 16V7"/>', ['Alles aus Basis, ohne Umweg über „Mehr“', 'Stundenplanung mit Zeiten und Verlaufsplan', 'Tafelbilder, Tafelkarten, Druck-Extras, Exit-Tickets', 'Startseite, Board, Standards, Gruppen und Niveaus'], 'Mit Experte arbeiten')}
     </div>`;
 }
 function umfPick(v) {
