@@ -4992,6 +4992,23 @@ body.pp-on .main{position:relative}#pp-raster{position:absolute;inset:0;z-index:
   .pv-bar .seg.sm button,.pv-bar .btn{min-height:44px}.pv-bar #btn-wide{min-width:44px}
   .pp-rib .pp-rb{min-height:44px}
 }
+/* ================= Aufgabenkarte: wenig sichtbar, dafür groß und beschriftet ================= */
+.task-ed{gap:10px;padding:12px}.task-ed.zu{gap:0;padding:0}
+.task-ed-h .tk-sp{flex:1 1 auto}.task-ed-h .no,.task-ed-h input.no.no-in{width:32px;height:32px;font-size:15px;border-radius:8px}
+.tk-rk{height:36px;padding:0 14px 0 11px;font-size:13.5px}.tk-rk .rk-i{width:19px;height:19px}
+.tk-opz{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.tk-opz:not(:has(.chips>*)):not(:has(select)){display:none}.tk-op select{border:1px solid var(--line-strong);background:var(--field);border-radius:9px;padding:0 10px;font-size:13.5px;height:36px;max-width:100%}
+/* Operator: als Starthilfe, solange die Aufgabe leer ist, sonst hinter „Mehr“ */
+.task-ed:not(.mehr):not(.tleer) .tk-op,.task-ed:not(.mehr):has(.rtx:not(.is-empty)) .tk-op{display:none}
+.tk-meta{background:none;border:0;padding:0;gap:6px}.tk-l{font-size:12px;letter-spacing:0;text-transform:none}.tk-l:not(:first-child){margin-top:4px}
+.tk-meta .soz{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;width:100%}.tk-arbw{width:100%}
+.tk-meta .soz button,.tk-meta .soz.arb button{width:auto;height:auto;min-height:52px;min-width:0;flex-direction:column;justify-content:center;gap:4px;padding:6px 2px 5px;border-radius:10px}
+.tk-meta .soz button svg{height:20px;width:auto;max-width:34px}.tk-meta .soz.arb button svg{width:21px;height:21px}
+.tk-meta .soz button span,.tk-meta .soz.arb button[aria-pressed] span{position:static;width:auto;height:auto;clip:auto;font-size:11.5px;line-height:1.15;font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tk-mehrb{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink);cursor:pointer;text-align:left}.tk-mehrb b{font-size:13.5px;font-weight:600;flex:none}.tk-mehrb small{font-size:12.5px;color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tk-mehrb svg{width:15px;height:15px;margin-left:auto;flex:none;transition:transform .18s;color:var(--muted)}.tk-mehrb.on svg{transform:rotate(180deg)}.tk-mehrb:hover{border-color:var(--tinte)}
+.tk-mehr{display:flex;flex-direction:column;gap:10px}.tk-mehr .tx-row{gap:8px}.tk-mehr .tx-row :is(.tx,.ck-chip){min-height:34px;font-size:13px;margin-left:0}.tk-mehr .ph-ctl{margin-left:0}.tk-mehr .ph-sel{min-height:34px;font-size:13px}
+.tk-weg{display:flex;gap:20px;justify-content:flex-end}.tk-weg .link:disabled{opacity:.4;cursor:default}.link.rot{color:var(--rot,#B3261E)}
+@media (pointer:coarse){.tk-mehrb,.tk-rk{min-height:44px}.task-ed-h .no,.task-ed-h input.no.no-in{width:40px;height:40px}.tk-mehr .tx-row :is(.tx,.ck-chip,.ph-sel){min-height:44px}.tk-weg .link{min-height:44px}}
+@media (max-width:480px){.tk-rk span{display:inline}.tk-rk{padding:0 14px 0 11px}.tk-meta .soz,.tk-meta .soz.arb{gap:4px}.tk-meta .soz button,.tk-meta .soz.arb button{padding-left:0;padding-right:0}.tk-meta .soz button span,.tk-meta .soz.arb button[aria-pressed] span{font-size:11px;letter-spacing:-.015em}}
 </style>
 </head>
 <body>
@@ -5095,7 +5112,7 @@ body.pp-on .main{position:relative}#pp-raster{position:absolute;inset:0;z-index:
 (() => {
 'use strict';
 
-const LW_BUILD = 'bb03db82bb';
+const LW_BUILD = '98d2f4d86a';
 /* ================= Grundlagen ================= */
 const MMPX = 96 / 25.4;
 // Digitale Fassung per Link (…/#d=ID): Die Seite zeigt nur das Blatt für Schülerinnen und Schüler
@@ -6511,9 +6528,9 @@ function headHTML(meta) {
 
 /* ================= Sozialformen ================= */
 const SOZ = {
-  ea: { label: 'Einzelarbeit', short: 'EA' },
-  pa: { label: 'Partnerarbeit', short: 'PA' },
-  ga: { label: 'Gruppenarbeit', short: 'GA' },
+  ea: { label: 'Einzelarbeit', short: 'EA', wort: 'Einzeln' },
+  pa: { label: 'Partnerarbeit', short: 'PA', wort: 'Partner' },
+  ga: { label: 'Gruppenarbeit', short: 'GA', wort: 'Gruppe' },
   tps: { label: 'Think-Pair-Share', short: 'TPS' },
   pl: { label: 'Plenum', short: 'Plenum' }
 };
@@ -6553,13 +6570,13 @@ const ARB = {
   hoeren: { label: 'Hören', g: '<path d="M4 15.5V12a8 8 0 0 1 16 0v3.5"/><rect x="2.8" y="13.6" width="4.6" height="7" rx="1.6" class="f"/><rect x="16.6" y="13.6" width="4.6" height="7" rx="1.6" class="f"/>' },
   sprechen: { label: 'Sprechen', g: '<path d="M2.8 5.2a2 2 0 0 1 2-2h8.4a2 2 0 0 1 2 2v5.2a2 2 0 0 1-2 2H8.6l-3.3 2.7v-2.7h-.5a2 2 0 0 1-2-2z"/><path d="M17.6 8.6h1.6a2 2 0 0 1 2 2v5.2a2 2 0 0 1-2 2h-.5v2.7l-3.3-2.7h-3.8a2 2 0 0 1-2-2v-.9"/>' },
   markieren: { label: 'Markieren', g: '<path d="M3 21h18" style="stroke-width:3.2;opacity:.4"/><path d="M8.4 14.6l7.8-10.4 4.6 4.6-10.4 7.8z"/><path d="M8.4 14.6l-2.6 3.1h3.6l1-1.1"/>' },
-  recherche: { label: 'Recherchieren', g: '<circle cx="10.4" cy="10.4" r="6.6"/><path d="M15.4 15.4L21 21"/>' },
-  sehen: { label: 'Video sehen', g: '<rect x="2.5" y="4" width="19" height="13.5" rx="2"/><path d="M10 7.9v5.7l4.9-2.85z" class="f"/><path d="M8 21h8"/>' },
+  recherche: { label: 'Recherchieren', kurz: 'Recherche', g: '<circle cx="10.4" cy="10.4" r="6.6"/><path d="M15.4 15.4L21 21"/>' },
+  sehen: { label: 'Video sehen', kurz: 'Video', g: '<rect x="2.5" y="4" width="19" height="13.5" rx="2"/><path d="M10 7.9v5.7l4.9-2.85z" class="f"/><path d="M8 21h8"/>' },
   zeichnen: { label: 'Zeichnen', g: '<path d="M12 3a9 9 0 1 0 0 18c1.3 0 1.9-.8 1.9-1.8 0-1.4-1.3-1.7-1.3-3 0-1 .8-1.7 1.9-1.7h2.3A4.2 4.2 0 0 0 21 10.3C21 6.2 17 3 12 3z"/><circle cx="7.6" cy="11" r="1.2" class="f"/><circle cx="10.4" cy="7.2" r="1.2" class="f"/><circle cx="15" cy="7.4" r="1.2" class="f"/>' }
 };
 // Moderationskarten: Ergebnisse auf Karten notieren und im Plenum präsentieren – mit festem Hinweis unter der Aufgabe
 Object.assign(ARB, {
-  karten: { label: 'Moderationskarten', hint: 'Notieren Sie Ihre Ergebnisse gut leserlich auf Moderationskarten. Präsentieren Sie Ihre Ergebnisse im Plenum.',
+  karten: { label: 'Moderationskarten', kurz: 'Karten', hint: 'Notieren Sie Ihre Ergebnisse gut leserlich auf Moderationskarten. Präsentieren Sie Ihre Ergebnisse im Plenum.',
     g: '<path d="M7.5 6.6V4.3a1.2 1.2 0 0 1 1.2-1.2h11.1a1.2 1.2 0 0 1 1.2 1.2v8.4a1.2 1.2 0 0 1-1.2 1.2h-1.6"/><rect x="3" y="7.4" width="14.6" height="10.6" rx="1.2"/><path d="M6 11.3h8.6M6 14.6h5.6"/><path d="M10.3 18v3.2M7.6 21.2h5.4"/>' }
 });
 const arbHints = it => arbOf(it).map(k => ARB[k].hint).filter(Boolean);
@@ -7023,7 +7040,7 @@ function grpEdHTML(m) {
   const L = grpList(m);
   return `<div class="f grp-ed"><span>Gruppen</span>${L.map((g, i) => `<div class="grp-ed-row"><b>${g.k}</b><input type="text" data-k="groups.${i}.name" value="${esc(g.name)}" placeholder="Name, z. B. Wandseite" aria-label="Name von Gruppe ${g.k}"><input type="text" data-k="groups.${i}.add" value="${esc(g.add)}" placeholder="Zusatz, z. B. Tische 1 bis 3" aria-label="Zusatz zu Gruppe ${g.k}"><button class="ib" type="button" data-act="grp-del" data-i="${i}" title="Gruppe entfernen" aria-label="Gruppe ${g.k} entfernen"${L.length <= 2 ? ' disabled' : ''}>${I.x}</button></div>`).join('')}
     <div class="tf-ed-acts"><button class="link" type="button" data-act="grp-add"${L.length >= GRP_KEYS.length ? ' disabled' : ''}>+ Gruppe</button></div></div>
-    <small class="hint">Einzelne Aufgaben ordnest du direkt unter der Aufgabe einer Gruppe zu, ganze Bausteine über ⋯ an der Karte. Ohne Zuordnung gilt etwas für alle. Über der Vorschau wählst du das Blatt einer Gruppe; in der Präsentation stehen die Aufgaben der Gruppen nebeneinander.</small>`;
+    <small class="hint">Einzelne Aufgaben ordnest du an der Aufgabe unter „Mehr“ einer Gruppe zu, ganze Bausteine über ⋯ an der Karte. Ohne Zuordnung gilt etwas für alle. Über der Vorschau wählst du das Blatt einer Gruppe; in der Präsentation stehen die Aufgaben der Gruppen nebeneinander.</small>`;
 }
 function grpRemove(i) {
   const m = state.sheet.meta; const L = grpList(m); if (L.length <= 2 || !L[i]) return;
@@ -8730,7 +8747,7 @@ function tfSuggest(b) {
   tfNorm(b); const tpl = tfTpl(b); const sh = state.sheet, v = sheetView();
   if (tpl === 'figuren') { toast('Für die Figurenkonstellation gibt es keinen automatischen Vorschlag. Trag die Figuren und Beziehungen ein.'); return -1; }
   const gs = []; sh.blocks.forEach(x => { if (x.type !== 'tasks' || !blockVisible(x, v)) return; itemsFor(x, v).forEach(it => { const eh = ehLines(it); if (eh.length) gs.push({ h: tfLabel(it), items: eh.map(z => tfStr(z).trim()).filter(Boolean) }); }); });
-  if (!gs.length) { toast('Es gibt noch keine Erwartungen. Trag unter den Aufgaben bei „Erwartung“ die erwarteten Ergebnisse ein, dann entsteht daraus der Vorschlag.'); return -1; }
+  if (!gs.length) { toast('Es gibt noch keine Erwartungen. Trag an den Aufgaben unter „Mehr“ bei „Erwartung“ die erwarteten Ergebnisse ein, dann entsteht daraus der Vorschlag.'); return -1; }
   if (tpl === 'gegen') { b.cols = ['', '']; b.rows = []; } else if (tpl === 'drei') b.rows = []; else if (tpl === 'cluster') b.branches = []; else if (tpl === 'ablauf') b.steps = []; else if (tpl === 'skala') b.scale = [];
   tfFill(b, tpl, gs);
   if (!tfStr(b.title).trim()) b.title = tfStr(sh.meta.title).trim();
@@ -12439,6 +12456,16 @@ function tkAuf(bid, i, fokus) {
   const L = document.querySelectorAll(`#editor .card[data-bid="${bid}"] .task-ed`); if (L.length !== b.items.length) return; const nos = itNos(b, numbering(state.sheet)[bid].from);
   L.forEach((n, j) => { n.classList.toggle('zu', j !== i); const z = n.querySelector('.tk-z'); if (z) z.outerHTML = tkZeile(b, j, nos[j]); }); if (fokus) { const f = L[i].querySelector('.rtx'); if (f && f.offsetParent) { f.focus({ preventScroll: true }); rtCaretEnd(f); } L[i].scrollIntoView({ block: 'nearest' }); }
 }
+/* An der Aufgabe selbst stehen nur Text, Sozialform, Arbeitsform und Rakete. Alles andere liegt hinter einem Knopf;
+   ob er offen ist, merkt sich die App für alle Aufgaben. Ist etwas darin schon geöffnet (Lehrerfassung, Menü ⋯), geht er von selbst auf. */
+const LS_TKM = 'abw.tkmehr', TK_W = ['eh', 'tips', 'af', 'tag', 'rlp', 'lv'];
+const tkMehrAn = (b, i) => moreAll() || String(lsGet(LS_TKM)) === '1' || TK_W.some(w => state.taskOpen.has(taskKey(b.id, i, w)));
+function tkMehrHTML(b, i, it) {
+  const an = tkMehrAn(b, i), n = tipsOf(it).length, af = feldZahl(it.text) + (kreuzZahl(it.text) ? 1 : 0), Z = [ehLines(it).length ? 'Erwartung ✓' : '', n ? (n === 1 ? '1 Tipp' : n + ' Tipps') : '', af ? (af === 1 ? 'Antwortfeld' : af + ' Antwortfelder') : '', itMoreSum(it), String(it.pts || '').trim()].filter(Boolean).join(' · ');
+  const kn = moreAll() ? '' : `<button type="button" class="tk-mehrb${an ? ' on' : ''}" data-act="tk-mehr" data-i="${i}" aria-expanded="${an}"><b>${an ? 'Weniger' : 'Mehr'}</b>${an ? '' : `<small>${esc(Z) || (ehZeigen(b) ? 'Erwartung, Tipps, Phase …' : 'Tipps, Antwortfeld, Operator …')}</small>`}<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>`;
+  return kn + (an ? `<div class="tk-mehr">${taskExtras(b, i, it)}<div class="tk-weg">${b.items.length > 1 ? `<button class="link" type="button" data-act="task-up" data-i="${i}" title="Aufgabe nach oben"${i === 0 ? ' disabled' : ''}>Nach oben</button>` : ''}<button class="link rot" type="button" data-act="task-del" data-i="${i}" title="Aufgabe entfernen">Aufgabe entfernen</button></div></div>` : '');
+}
+function tkMehrUm(b, i) { const an = tkMehrAn(b, i); if (an) TK_W.forEach(w => b.items.forEach((_, j) => state.taskOpen.delete(taskKey(b.id, j, w)))); lsSet(LS_TKM, an ? '0' : '1'); renderEditor(); }
 const taskKey = (bid, i, w) => `${bid}:${i}:${w}`;
 // Basis: Der Knopf „Erwartung“ steht erst an den Aufgaben, wenn auf dem Blatt eine eingetragen ist oder man sie über ⋯ geöffnet hat
 const ehZeigen = b => !isBasis() || moreAll() || state.fassung === 'lehrer' || state.sheet.blocks.some(x => x.type === 'tasks' && (x.items || []).some(it => ehLines(it).length)) || (b.items || []).some((_, i) => state.taskOpen.has(taskKey(b.id, i, 'eh')));
@@ -12446,9 +12473,9 @@ function taskExtras(b, i, it) {
   const isK = state.sheet.meta.mode === 'klausur';
   const open = w => state.taskOpen.has(taskKey(b.id, i, w));
   const nT = tipsOf(it).length, hasEh = ehLines(it).length > 0, hasTag = !!String(it.tag || '').trim();
-  const mo = moreOn(`t:${b.id}:${i}`);
+  const mo = !isBasis() || moreAll() || state.sheet.meta.groupsOn || state.sheet.meta.levelsOn || !!itMoreSum(it);
   const pill = (w, label, filled) => `<button type="button" class="tx${open(w) ? ' on' : ''}${filled ? ' filled' : ''}${w === 'tag' || w === 'rlp' ? ' x-pro' + (filled || open(w) ? ' used' : '') : ''}" data-act="tx" data-i="${i}" data-w="${w}" aria-expanded="${open(w)}">${label}</button>`;
-  let h = `<div class="tx-row">${ehZeigen(b) ? pill('eh', 'Erwartung', hasEh) : ''}${pill('tips', nT ? `Tipps ${nT}` : 'Tipps', nT)}${(() => { const n = feldZahl(it.text) + (kreuzZahl(it.text) ? 1 : 0); return pill('af', n > 1 ? `Antwortfelder ${n}` : 'Antwortfeld', n); })()}${mo ? (pill('tag', hasTag ? 'Etikett: ' + esc(it.tag) : 'Etikett', hasTag)) + (pill('rlp', rlpOf(it).length ? 'Standards · ' + esc(rlpOf(it).map(id => rlpInfo(id).own ? 'eigen' : rlpInfo(id).code).slice(0, 3).join(', ')) + (rlpOf(it).length > 3 ? ' …' : '') : 'Standards', rlpOf(it).length)) + (state.sheet.meta.levelsOn ? pill('lv', 'Niveaus' + (Array.isArray(it.lv) ? ' · ' + it.lv.map(x => LV[x].sym).join(' ') : ''), Array.isArray(it.lv) || String(it.lvb || '').trim() || String(it.lve || '').trim()) : '') : ''}${isK ? `<label class="tx-pts"><span>Gewichtung</span><input type="text" data-k="items.${i}.pts" value="${esc(it.pts || '')}" placeholder="z. B. 30 %"></label>` : ''}${mo ? `<button type="button" class="ck-chip tx-fo x-pro${it.fo ? ' used' : ''}" data-act="it-fo" data-i="${i}" aria-pressed="${!!it.fo}" title="${it.fo ? 'Steht nur in Präsentation und PowerPoint, nicht auf dem Arbeitsblatt. Anklicken, um sie wieder aufs Blatt zu nehmen.' : 'Nur auf der Folie zeigen, nicht auf dem Arbeitsblatt (etwa für mündliche Aufträge oder die Besprechung). Die Aufgaben auf dem Blatt werden ohne sie nummeriert.'}"><span class="cbx" aria-hidden="true"></span>Nur auf der Folie</button>${it.fo ? '' : `<button type="button" class="ck-chip tx-dg x-pro${it.noDg ? ' used' : ''}" data-act="it-dg" data-i="${i}" aria-pressed="${!it.noDg}" title="${it.noDg ? 'In der digitalen Fassung gibt es zu dieser Aufgabe kein Antwortfeld. Anklicken, um es wieder anzubieten.' : 'In der digitalen Fassung (Tablet, QR-Code) gibt es zu dieser Aufgabe ein Antwortfeld. Abwählen bei Aufgaben, zu denen nichts geschrieben wird, etwa Lesen, mündlich oder im Heft.'}"><span class="cbx" aria-hidden="true"></span>Digital bearbeitbar</button>`}` : ''}${isBasis() && !state.sheet.meta.groupsOn && !state.sheet.meta.levelsOn && !itMoreSum(it) ? '' : moreBtn(`t:${b.id}:${i}`, itMoreSum(it), 'Phase, Standards …')}</div>`;
+  let h = `<div class="tx-row">${ehZeigen(b) ? pill('eh', 'Erwartung', hasEh) : ''}${pill('tips', nT ? `Tipps ${nT}` : 'Tipps', nT)}${(() => { const n = feldZahl(it.text) + (kreuzZahl(it.text) ? 1 : 0); return pill('af', n > 1 ? `Antwortfelder ${n}` : 'Antwortfeld', n); })()}${mo ? (pill('tag', hasTag ? 'Etikett: ' + esc(it.tag) : 'Etikett', hasTag)) + (pill('rlp', rlpOf(it).length ? 'Standards · ' + esc(rlpOf(it).map(id => rlpInfo(id).own ? 'eigen' : rlpInfo(id).code).slice(0, 3).join(', ')) + (rlpOf(it).length > 3 ? ' …' : '') : 'Standards', rlpOf(it).length)) + (state.sheet.meta.levelsOn ? pill('lv', 'Niveaus' + (Array.isArray(it.lv) ? ' · ' + it.lv.map(x => LV[x].sym).join(' ') : ''), Array.isArray(it.lv) || String(it.lvb || '').trim() || String(it.lve || '').trim()) : '') : ''}${isK ? `<label class="tx-pts"><span>Gewichtung</span><input type="text" data-k="items.${i}.pts" value="${esc(it.pts || '')}" placeholder="z. B. 30 %"></label>` : ''}${mo ? `<button type="button" class="ck-chip tx-fo x-pro${it.fo ? ' used' : ''}" data-act="it-fo" data-i="${i}" aria-pressed="${!!it.fo}" title="${it.fo ? 'Steht nur in Präsentation und PowerPoint, nicht auf dem Arbeitsblatt. Anklicken, um sie wieder aufs Blatt zu nehmen.' : 'Nur auf der Folie zeigen, nicht auf dem Arbeitsblatt (etwa für mündliche Aufträge oder die Besprechung). Die Aufgaben auf dem Blatt werden ohne sie nummeriert.'}"><span class="cbx" aria-hidden="true"></span>Nur auf der Folie</button>${it.fo ? '' : `<button type="button" class="ck-chip tx-dg x-pro${it.noDg ? ' used' : ''}" data-act="it-dg" data-i="${i}" aria-pressed="${!it.noDg}" title="${it.noDg ? 'In der digitalen Fassung gibt es zu dieser Aufgabe kein Antwortfeld. Anklicken, um es wieder anzubieten.' : 'In der digitalen Fassung (Tablet, QR-Code) gibt es zu dieser Aufgabe ein Antwortfeld. Abwählen bei Aufgaben, zu denen nichts geschrieben wird, etwa Lesen, mündlich oder im Heft.'}"><span class="cbx" aria-hidden="true"></span>Digital bearbeitbar</button>`}` : ''}${mo ? grpCtl(i, it) + phCtl(i, it) : ''}</div>`;
   if (open('af')) h += afBox(b, i, it);
   if (open('eh')) h += `<div class="f tx-f"><span>Erwartung (erscheint nur in der Lehrerfassung)</span>${rtField(`items.${i}.eh`, it.eh || '', { mode: 'inline', rows: 3, ph: 'Ein Punkt pro Zeile', aria: 'Erwartung' })}</div>`;
   if (open('tips')) h += ophBox(b, i, it, nT);
@@ -14257,7 +14284,7 @@ function renderPreview0() {
   try { out = state.out === 'tipps' ? layoutTipps() : state.out === 'karten' ? layoutKarten() : state.out === 'tafel' ? layoutTafel() : state.out === 'a3' || state.out === 'a4' ? layoutA3() : state.out === 'exit' ? layoutExit() : layout(); if (state.out === 'blatt' && zlSync()) out = layout(); } catch (err) { console.error(err); return; }
   // Neuaufbau ohne Springen: Höhe halten, solange die Seiten neu eingesetzt werden, danach die Scrollposition wiederherstellen
   const host = $('#pages'); const scP = $('#preview-scroll'); const top0 = scP ? scP.scrollTop : 0; host.style.minHeight = host.offsetHeight + 'px'; host.innerHTML = '';
-  if (!out.length) host.appendChild(el(`<div class="pv-empty">${state.out === 'exit' ? 'Noch kein Exit-Ticket. Leg links unter „Exit-Tickets“ eines an und trag die Fragen ein.' : state.out === 'a3' ? 'Noch keine A3-Vorlage. Wähl links unter „A3-Vorlagen“ eine Vorlage, etwa Placemat oder Lernplakat.' : state.out === 'a4' ? 'Noch keine A4-Vorlage. Wähl links unter „A4-Vorlagen“ eine Vorlage, etwa Karten zum Ausschneiden.' : state.out === 'tafel' ? 'Noch kein Tafelbild. Füg links unten bei den Bausteinen „Tafelbild“ hinzu.' : state.out === 'tipps' ? 'Noch keine Tippkarten. Öffne unter einer Aufgabe „Tipps“ und trag bis zu drei gestufte Hilfen ein.' : 'Noch keine Tafelkarten. Leg links mit „+ Begriff“ die erste Karte an.'}</div>`));
+  if (!out.length) host.appendChild(el(`<div class="pv-empty">${state.out === 'exit' ? 'Noch kein Exit-Ticket. Leg links unter „Exit-Tickets“ eines an und trag die Fragen ein.' : state.out === 'a3' ? 'Noch keine A3-Vorlage. Wähl links unter „A3-Vorlagen“ eine Vorlage, etwa Placemat oder Lernplakat.' : state.out === 'a4' ? 'Noch keine A4-Vorlage. Wähl links unter „A4-Vorlagen“ eine Vorlage, etwa Karten zum Ausschneiden.' : state.out === 'tafel' ? 'Noch kein Tafelbild. Füg links unten bei den Bausteinen „Tafelbild“ hinzu.' : state.out === 'tipps' ? 'Noch keine Tippkarten. Öffne an einer Aufgabe „Mehr“, dann „Tipps“, und trag bis zu drei gestufte Hilfen ein.' : 'Noch keine Tafelkarten. Leg links mit „+ Begriff“ die erste Karte an.'}</div>`));
   out.forEach(({ pg, over }) => {
     pg.classList.add('pout');
     const slot = document.createElement('div'); slot.className = 'slot'; slot.appendChild(pg);
@@ -15036,17 +15063,14 @@ function bodyFor(b, num) {
       const hasPrev = state.sheet.blocks.slice(0, state.sheet.blocks.indexOf(b)).some(x => x.type === 'tasks');
       // Basis: „Überschrift, Zeit, Wahlaufgabe …“ liegt im Menü ⋯ der Karte und steht hier erst, wenn etwas davon benutzt wird
       const mehrZu = isBasis() && !bm && !bSum.replace(/^„[^“]*“(?: · )?/, '');
-      return `${b.items.map((it, i) => `<div class="task-ed${itFo(it) ? ' fo' : ''}${tkZu(b, i) ? ' zu' : ''}">${b.items.length > 1 ? tkZeile(b, i, nos[i]) : ''}
-          <div class="task-ed-h">${itFo(it) ? `<span class="no fo" title="Nur auf der Folie: steht in Präsentation und PowerPoint, nicht auf dem Arbeitsblatt"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${AREA_IC.pres}</svg></span>` : itRkN(it) ? `<span class="no rk" title="Raketenaufgabe – zählt nicht mit">${RK_SVG}</span>` : wahlB(b) && wxLet(b, it) ? `<span class="no">${nos[i]}</span>` : `<input class="no no-in${it.no ? ' own' : ''}" type="text" data-k="items.${i}.no" value="${esc(it.no || String(nos[i]))}"${it.no ? '' : ` data-auto="${esc(String(nos[i]))}"`} maxlength="5" size="3" aria-label="Nummer von Aufgabe ${esc(String(nos[i]))}, leer = automatisch" title="Nummer: leer = automatisch (${esc(String(nos[i]))}). Eine Zahl wie 5 oder 2a setzen; die folgenden Aufgaben zählen von dort weiter.">`}${wahlB(b) && itCnt0(it) ? `<span class="seg sm wl-seg" role="group" aria-label="Schwierigkeit">${Object.entries(WL).map(([k, x]) => `<button type="button" data-act="wl" data-i="${i}" data-v="${k}" aria-pressed="${it.wl === k}" title="${x.n}">${x.s}</button>`).join('')}</span>` : ''}${opSelect(i)}
-            <button type="button" class="tk-rk${it.rk ? ' on' : ''}" data-act="it-rk" data-i="${i}" aria-pressed="${!!it.rk}" title="${it.rk ? 'Raketenaufgabe: Zusatzaufgabe für alle, die schon fertig sind. Klicken zum Aufheben.' : 'Als Raketenaufgabe markieren – Zusatzaufgabe für alle, die schon fertig sind'}">${RK_SVG}<span>Rakete</span></button>
-            <button class="ib" type="button" data-act="task-up" data-i="${i}" title="Nach oben"${i === 0 ? ' disabled' : ''}>${I.up}</button>
-            <button class="ib" type="button" data-act="task-del" data-i="${i}" title="Aufgabe entfernen">${I.x}</button></div>
+      return `${b.items.map((it, i) => `<div class="task-ed${itFo(it) ? ' fo' : ''}${tkZu(b, i) ? ' zu' : ''}${tkMehrAn(b, i) ? ' mehr' : ''}${tfStr(it.text).trim() ? '' : ' tleer'}">${b.items.length > 1 ? tkZeile(b, i, nos[i]) : ''}
+          <div class="task-ed-h">${itFo(it) ? `<span class="no fo" title="Nur auf der Folie: steht in Präsentation und PowerPoint, nicht auf dem Arbeitsblatt"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${AREA_IC.pres}</svg></span>` : itRkN(it) ? `<span class="no rk" title="Raketenaufgabe – zählt nicht mit">${RK_SVG}</span>` : wahlB(b) && wxLet(b, it) ? `<span class="no">${nos[i]}</span>` : `<input class="no no-in${it.no ? ' own' : ''}" type="text" data-k="items.${i}.no" value="${esc(it.no || String(nos[i]))}"${it.no ? '' : ` data-auto="${esc(String(nos[i]))}"`} maxlength="5" size="3" aria-label="Nummer von Aufgabe ${esc(String(nos[i]))}, leer = automatisch" title="Nummer: leer = automatisch (${esc(String(nos[i]))}). Eine Zahl wie 5 oder 2a setzen; die folgenden Aufgaben zählen von dort weiter.">`}${wahlB(b) && itCnt0(it) ? `<span class="seg sm wl-seg" role="group" aria-label="Schwierigkeit">${Object.entries(WL).map(([k, x]) => `<button type="button" data-act="wl" data-i="${i}" data-v="${k}" aria-pressed="${it.wl === k}" title="${x.n}">${x.s}</button>`).join('')}</span>` : ''}<span class="tk-sp"></span>
+            <button type="button" class="tk-rk${it.rk ? ' on' : ''}" data-act="it-rk" data-i="${i}" aria-pressed="${!!it.rk}" title="${it.rk ? 'Raketenaufgabe: Zusatzaufgabe für alle, die schon fertig sind. Klicken zum Aufheben.' : 'Als Raketenaufgabe markieren – Zusatzaufgabe für alle, die schon fertig sind'}">${RK_SVG}<span>Rakete</span></button></div>
           ${tlFeld(b, `items.${i}.text`, rtField(`items.${i}.text`, it.text, { rows: 2, ph: state.sheet.meta.anrede === 'du' ? 'Analysiere …' : 'Analysieren Sie …', aria: nos[i] ? `Aufgabe ${nos[i]}` : 'Auftrag nur auf der Folie' }))}
-          <div class="chips" data-chips="${i}">${chipsHTML(it.text)}</div>
-          <div class="tk-meta"><span class="tk-l">Sozialform</span><div class="soz" role="group" aria-label="Sozialform">${Object.entries(SOZ).map(([k, sz]) => `<button type="button" data-act="soz" data-i="${i}" data-v="${k}" aria-pressed="${it.soz === k}" title="${sz.label}">${sozSVG(k, 'currentColor', 'var(--soz-bg)')}<span>${sz.short}</span></button>`).join('')}</div>
-            <span class="tk-l">Arbeitsform</span><div class="tk-arbw"><div class="soz arb" role="group" aria-label="Arbeitsform">${Object.entries(ARB).filter(([k, x]) => !x.gs || isGS() || arbOf(it).includes(k)).map(([k, x]) => `<button type="button" data-act="arb" data-i="${i}" data-v="${k}" aria-pressed="${arbOf(it).includes(k)}" title="${x.label}" aria-label="${x.label}">${arbSVG(k, 'currentColor')}</button>`).join('')}</div>${arbOf(it).length ? `<small class="arb-sel">${arbOf(it).map(k => (ARB[k] || {}).label).filter(Boolean).map(esc).join(' · ')}</small>` : ''}</div></div>
-          ${moreOn(`t:${b.id}:${i}`) ? `<div class="soz-row">${grpCtl(i, it) + phCtl(i, it)}</div>` : ''}
-          ${taskExtras(b, i, it)}
+          <div class="tk-opz"><div class="tk-op">${opSelect(i)}</div><div class="chips" data-chips="${i}">${chipsHTML(it.text)}</div></div>
+          <div class="tk-meta"><span class="tk-l">Sozialform</span><div class="soz" role="group" aria-label="Sozialform">${Object.entries(SOZ).map(([k, sz]) => `<button type="button" data-act="soz" data-i="${i}" data-v="${k}" aria-pressed="${it.soz === k}" title="${sz.label}" aria-label="${sz.label}">${sozSVG(k, 'currentColor', 'var(--soz-bg)')}<span>${sz.wort || sz.short}</span></button>`).join('')}</div>
+            <span class="tk-l">Arbeitsform</span><div class="tk-arbw"><div class="soz arb" role="group" aria-label="Arbeitsform">${Object.entries(ARB).filter(([k, x]) => !x.gs || isGS() || arbOf(it).includes(k)).map(([k, x]) => `<button type="button" data-act="arb" data-i="${i}" data-v="${k}" aria-pressed="${arbOf(it).includes(k)}" title="${x.label}" aria-label="${x.label}">${arbSVG(k, 'currentColor')}<span>${x.kurz || x.label}</span></button>`).join('')}</div></div></div>
+          ${tkMehrHTML(b, i, it)}
         </div>`).join('')}
         <button class="link" type="button" data-act="task-add">+ Aufgabe</button>
         ${b.wahl ? wahlSet(b) : ''}
@@ -15232,7 +15256,7 @@ function renderEditor(focusSel) {
   else {
     enforceOne();
     const num = numbering(state.sheet); const blocks = state.sheet.blocks;
-    const intro = state.out === 'exit' ? '<div class="memo-flag">Exit-Tickets entstehen aus Unterrichtsschritten mit „Exit-Ticket zum Ausdrucken“. Jede Seite enthält dasselbe Ticket mehrmals zum Ausschneiden.</div>' : state.out === 'tipps' ? '<div class="memo-flag">Tippkarten entstehen aus den gestuften Hilfen. Öffne dazu unter einer Aufgabe „Tipps“.</div>' : state.out === 'a3' ? '<div class="memo-flag">A3-Vorlagen und Exit-Tickets gehören zur Stunde, nicht aufs Arbeitsblatt. A3 siehst du rechts in A3; „2 × A4 zum Kleben“ verteilt jede Seite auf zwei A4-Blätter mit Schnittlinie.</div>' : state.out === 'tafel' ? '<div class="memo-flag">Tafelbilder der Stunde. Rechts stehen sie auf A4 quer, vollständig oder als Lückenfassung; „Am Beamer zeigen“ deckt sie Schritt für Schritt auf. Die Tafelkarten wählst du rechts oben.</div>' : '';
+    const intro = state.out === 'exit' ? '<div class="memo-flag">Exit-Tickets entstehen aus Unterrichtsschritten mit „Exit-Ticket zum Ausdrucken“. Jede Seite enthält dasselbe Ticket mehrmals zum Ausschneiden.</div>' : state.out === 'tipps' ? '<div class="memo-flag">Tippkarten entstehen aus den gestuften Hilfen. Öffne dazu an einer Aufgabe „Mehr“, dann „Tipps“.</div>' : state.out === 'a3' ? '<div class="memo-flag">A3-Vorlagen und Exit-Tickets gehören zur Stunde, nicht aufs Arbeitsblatt. A3 siehst du rechts in A3; „2 × A4 zum Kleben“ verteilt jede Seite auf zwei A4-Blätter mit Schnittlinie.</div>' : state.out === 'tafel' ? '<div class="memo-flag">Tafelbilder der Stunde. Rechts stehen sie auf A4 quer, vollständig oder als Lückenfassung; „Am Beamer zeigen“ deckt sie Schritt für Schritt auf. Die Tafelkarten wählst du rechts oben.</div>' : '';
     const fold = `<div class="fold-bar"><div class="hist-b"><button type="button" class="ib" data-act="undo" title="Rückgängig (Strg+Z)" aria-label="Rückgängig"${hist.past.length || hist.timer ? '' : ' disabled'}><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 3.5 2.5 6.5l3 3"/><path d="M2.8 6.5H10a3.5 3.5 0 0 1 0 7H7"/></svg></button><button type="button" class="ib" data-act="redo" title="Wiederholen (Strg+Y)" aria-label="Wiederholen"${hist.future.length ? '' : ' disabled'}><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m10.5 3.5 3 3-3 3"/><path d="M13.2 6.5H6a3.5 3.5 0 0 0 0 7h3"/></svg></button></div></div>`;
     let body;
     if (A === 'start') body = startHTML();
@@ -15619,6 +15643,7 @@ function onClick(e) {
     case 'out-open': openOut(); return;
     case 'sv-ab': { const k = +a.dataset.abk; if (state.sheet.abs && k !== state.sheet.abActive) { abSwitch(k); state.sel = null; state.closed = defaultClosed(); state.taskOpen = new Set(); } setArea('blatt'); return; }
     case 'pres-tg': if (b && PRES_OPT.has(b.type)) { if (presOn(b)) delete b.pres; else b.pres = true; const off = new Set(state.sheet.meta.presOff || []); off.delete(b.id); state.sheet.meta.presOff = [...off]; changed(true); toast(presOn(b) ? `„${plainText(summary(b, numbering(state.sheet)) || typeLabel(b)).slice(0, 40)}“ steht jetzt auf einer Folie` : 'Nicht mehr auf den Folien'); } return;
+    case 'tk-mehr': if (b) tkMehrUm(b, +a.dataset.i); return;
     case 'more': { const k = 'more:' + a.dataset.key; if (state.fmtOpen.has(k)) state.fmtOpen.delete(k); else state.fmtOpen.add(k); if (state.dlg) renderDlg(); renderEditor(); return; }
     case 'more-all': lsSet(LS_MORE, moreAll() ? '0' : '1'); renderEditor(); return;
     case 'area-go': areaGo(a.dataset.area, a.dataset.bid, a.dataset.abk != null ? +a.dataset.abk : NaN); return;
@@ -17809,7 +17834,7 @@ const TOUR = [
   { sel: '#cr-kl', t: 'Deine Klassen und Fächer', d: 'Hier wechselst du die Klasse und legst neue an. Jede hat eigene Stunden, Farbe und Anrede (du oder Sie). Das Fach wechselst du mit der roten Randnotiz neben „LehrWerk“.' },
   { sel: () => { const b = document.getElementById('btn-rlp'); return b && b.getClientRects().length ? '#btn-rlp' : '#btn-mmore'; }, t: 'Der Rahmenlehrplan ist eingebaut', d: () => '„RLP“ öffnet den Berliner Rahmenlehrplan passend zur Klasse, ohne Hochladen und mit Suche. In Deutsch sind Klasse 1–10 und die Oberstufe dabei.' + (knopfWeg('btn-rlp') ? ' Auf Handy und Tablet liegt er hinter den drei Punkten.' : '') },
   { sel: '#editor .qbar', prep: tourBlatt, t: 'Bausteine einfügen', d: 'Material, Aufgaben, Infokasten und mehr: Ein Klick fügt den Baustein ein, „+ Baustein“ zeigt alle mit Suche. Darüber schaltest du zwischen Arbeitsblatt und Präsentation um.' },
-  { sel: '#preview-scroll', prep: tourBlatt, t: 'Direkt auf dem Blatt arbeiten', d: () => isNarrow() ? 'Auf dem Handy schreibst du in den Karten, verschiebst sie über ⋯ und siehst das Ergebnis in der Vorschau. Am Rechner und am Tablet geht beides direkt auf dem Blatt.' : 'Ein Klick wählt einen Baustein aus, ein Doppelklick schreibt, Esc beendet. Ziehst du ihn an eine andere Stelle, machen die anderen Platz. Links stehen die Einstellungen dazu, etwa Operator, Sozialform und Rakete.' },
+  { sel: '#preview-scroll', prep: tourBlatt, t: 'Direkt auf dem Blatt arbeiten', d: () => isNarrow() ? 'Auf dem Handy schreibst du in den Karten, verschiebst sie über ⋯ und siehst das Ergebnis in der Vorschau. Am Rechner und am Tablet geht beides direkt auf dem Blatt.' : 'Ein Klick wählt einen Baustein aus, ein Doppelklick schreibt, Esc beendet. Ziehst du ihn an eine andere Stelle, machen die anderen Platz. Links stehen die Einstellungen dazu, etwa Sozialform, Arbeitsform und Rakete.' },
   { sel: '#preview-scroll', prep: tourBlatt, t: 'Wörter und Phrasen erklären', d: () => isNarrow() ? 'Markier in der Materialkarte ein Wort oder eine Phrase und tipp auf „Erklären“. Die Fußnote entsteht von selbst.' : 'Doppelklick auf ein Wort im Material, dann „Erklären“ in der Leiste darüber. Für eine Phrase markierst du die Wörter vorher. Die Fußnote entsteht von selbst. Ein Klick auf eine Zeilennummer ergibt eine Zeilenangabe.' },
   { sel: () => ppOn() ? '#pp-strip' : '#editor .area-b[data-v="pres"]', prep: () => setArea('pres'), t: 'Die Präsentation entsteht mit', d: () => ppOn() ? 'Titel, Aufgaben und Unterrichtsschritte werden von selbst zu Folien. Material, Bilder und anderes kommen dazu, wenn du an der Karte „Auf die Folie“ wählst. Eigene Folien ziehst du hier an die richtige Stelle.' : 'Titel, Aufgaben und Unterrichtsschritte werden von selbst zu Folien. Darunter stehen sie der Reihe nach, mit Phase und Zeit. „+ Zwischenfolie“ fügt eine eigene ein.' },
   { sel: () => ppOn() ? '.pp-big' : '#editor .fm-top', prep: () => setArea('pres'), t: 'Folien bearbeiten wie in PowerPoint', d: () => ppOn() ? 'Doppelklick auf einen Text, und du schreibst direkt auf der Folie. Darüber stehen Layout, Bild und Zeit, links „+ Neue Folie“. Folien mit Ketten-Zeichen stehen auch auf dem Arbeitsblatt und ändern sich dort mit.' : 'Am Rechner und am Tablet schreibst du direkt auf der Folie, mit Layouts, Farben und Tabellen. Auf dem Handy bearbeitest du die Karten und siehst die Folien in der Vorschau.' },
@@ -19601,7 +19626,7 @@ const HELP = [
   ['Überblick', [
     ['„+ Baustein hinzufügen“ oder Strg+K', 'zeigt alle Bausteine mit Suche: Material, Aufgaben, Unterrichtsschritte, Tafelbild, A4- und A3-Vorlagen, Exit-Ticket, Gespeichertes aus der Sammlung. Tippen filtert, Enter fügt den ersten Treffer ein; der Baustein landet in seinem Bereich.'],
     ['Aufgaben', 'Offen ist nur die Aufgabe, an der du gerade arbeitest. Die anderen stehen als Zeile da, ein Klick öffnet sie.'],
-    ['Seltener gebraucht', 'Phase, Gruppe, Etikett, Standards, Niveaus und „Nur auf der Folie“ stehen an der Aufgabe hinter „Phase, Standards …“. Überschrift, Zeit, Timer, Wahlaufgabe und arbeitsteilig stehen darunter am ganzen Baustein. Was eingestellt ist, steht kurz daneben. „Alle Optionen“ über den Karten zeigt immer alles.'],
+    ['„Mehr“ an der Aufgabe', 'Dahinter liegen Erwartung, Tipps, Antwortfeld, Operator, Phase, Gruppe, Etikett, Standards und „Nur auf der Folie“, dazu Verschieben und Entfernen. Was schon eingetragen ist, steht kurz daneben. Lässt du „Mehr“ offen, bleibt es bei allen Aufgaben offen, auch beim nächsten Mal. Überschrift, Zeit, Timer, Wahlaufgabe und arbeitsteilig stehen darunter am ganzen Baustein. „Alle Optionen“ über den Karten zeigt immer alles.'],
     ['Zahnrad oben', 'Einstellungen an einem Ort: Kurs und Anrede, Arbeitsblatt (Namensfeld, AFB …), Aussehen (Design, Farbe, Papier), Präsentation (Phasenleiste) und App (Basis oder Experte, Ansicht).'],
     ['Ausgeben', 'links wählen, was ausgegeben wird (auch „Ganze Stunde“ als Ordner), rechts Format und Fassung.']]],
   ['Direkt auf dem Blatt', [
@@ -19793,11 +19818,11 @@ function rlpDlgHTML() {
   const row = id => { const x = rlpInfo(id), c = C.cov[id]; return `<div class="rlp-orow${c ? '' : ' off'}"><code>${esc(x.own ? 'eigen' : x.code)}</code><div><div>${esc(x.t)}${x.lk ? ' <em class="lk" title="nur Leistungskurs">LK</em>' : ''}</div>${c ? `<div class="by">${by(c)}</div>` : ''}</div><b>${c ? c.n + '×' : '–'}</b></div>`; };
   const stat = [multi ? `${d.sheets.length} ${d.sheets.length === 1 ? 'Blatt' : 'Blätter'}` : '', `${C.nTagged} von ${C.nTasks} Aufgaben zugeordnet`, total ? `${nPh} von ${total} Standards der ${RLP_DE[d.ph].name} abgedeckt` : `${ids.length} ${ids.length === 1 ? 'Standard' : 'Standards'} abgedeckt`].filter(Boolean).join(' · ');
   const body = G.length ? G.map(g => `<div class="rlp-gh">${esc(g.h)}</div>${g.rows.map(row).join('')}`).join('')
-    : `<div class="rlp-none">${!C.nTasks ? 'Hier gibt es noch keine Aufgaben.' : 'Noch keine Aufgabe hat einen Standard. Öffne dazu unter einer Aufgabe „Standards“.'}</div>`;
+    : `<div class="rlp-none">${!C.nTasks ? 'Hier gibt es noch keine Aufgaben.' : 'Noch keine Aufgabe hat einen Standard. Öffne dazu an einer Aufgabe „Mehr“, dann „Standards“.'}</div>`;
   return `<h2 id="dlg-t">${head}</h2><p class="rlp-stat">${esc(stat)}</p>${total ? `<div class="rlp-bar" title="${Math.round(nPh / total * 100)} %"><i style="width:${Math.round(nPh / total * 100)}%"></i></div>` : ''}
     <div class="row rlp-dtools"><div class="seg sm" role="group" aria-label="Anzeige"><button type="button" data-act="rlp-show" data-v="cov" aria-pressed="${d.show !== 'all'}">Abgedeckt</button><button type="button" data-act="rlp-show" data-v="all" aria-pressed="${d.show === 'all'}">${cat ? 'Alle, mit Lücken' : 'Alle eigenen'}</button></div>${cat && d.show === 'all' ? `<div class="seg sm" role="group" aria-label="Phase">${RLP_PH.filter(([v]) => v !== 'own').map(([v, t]) => `<button type="button" data-act="rlp-dph" data-v="${v}" aria-pressed="${d.ph === v}">${t}</button>`).join('')}</div>` : ''}</div>
     <div class="rlp-ov">${body}</div>
-    ${cat ? '' : `<p class="hint">Für ${esc(FAECHER[fach].label)} ist kein Rahmenlehrplan hinterlegt. Eigene Standards legst du bei einer Aufgabe unter „Standards“ an.</p>`}
+    ${cat ? '' : `<p class="hint">Für ${esc(FAECHER[fach].label)} ist kein Rahmenlehrplan hinterlegt. Eigene Standards legst du an einer Aufgabe unter „Mehr“ → „Standards“ an.</p>`}
     <div class="row"><button class="btn primary" type="button" data-act="dlg-close">Schließen</button><button class="btn" type="button" data-act="rlp-copy">Als Text kopieren</button></div>`;
 }
 function rlpDlgText(d) {

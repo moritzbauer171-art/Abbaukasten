@@ -396,7 +396,7 @@ const HELP = [
   ['Überblick', [
     ['„+ Baustein hinzufügen“ oder Strg+K', 'zeigt alle Bausteine mit Suche: Material, Aufgaben, Unterrichtsschritte, Tafelbild, A4- und A3-Vorlagen, Exit-Ticket, Gespeichertes aus der Sammlung. Tippen filtert, Enter fügt den ersten Treffer ein; der Baustein landet in seinem Bereich.'],
     ['Aufgaben', 'Offen ist nur die Aufgabe, an der du gerade arbeitest. Die anderen stehen als Zeile da, ein Klick öffnet sie.'],
-    ['Seltener gebraucht', 'Phase, Gruppe, Etikett, Standards, Niveaus und „Nur auf der Folie“ stehen an der Aufgabe hinter „Phase, Standards …“. Überschrift, Zeit, Timer, Wahlaufgabe und arbeitsteilig stehen darunter am ganzen Baustein. Was eingestellt ist, steht kurz daneben. „Alle Optionen“ über den Karten zeigt immer alles.'],
+    ['„Mehr“ an der Aufgabe', 'Dahinter liegen Erwartung, Tipps, Antwortfeld, Operator, Phase, Gruppe, Etikett, Standards und „Nur auf der Folie“, dazu Verschieben und Entfernen. Was schon eingetragen ist, steht kurz daneben. Lässt du „Mehr“ offen, bleibt es bei allen Aufgaben offen, auch beim nächsten Mal. Überschrift, Zeit, Timer, Wahlaufgabe und arbeitsteilig stehen darunter am ganzen Baustein. „Alle Optionen“ über den Karten zeigt immer alles.'],
     ['Zahnrad oben', 'Einstellungen an einem Ort: Kurs und Anrede, Arbeitsblatt (Namensfeld, AFB …), Aussehen (Design, Farbe, Papier), Präsentation (Phasenleiste) und App (Basis oder Experte, Ansicht).'],
     ['Ausgeben', 'links wählen, was ausgegeben wird (auch „Ganze Stunde“ als Ordner), rechts Format und Fassung.']]],
   ['Direkt auf dem Blatt', [

@@ -45,11 +45,11 @@ function rlpDlgHTML() {
   const row = id => { const x = rlpInfo(id), c = C.cov[id]; return `<div class="rlp-orow${c ? '' : ' off'}"><code>${esc(x.own ? 'eigen' : x.code)}</code><div><div>${esc(x.t)}${x.lk ? ' <em class="lk" title="nur Leistungskurs">LK</em>' : ''}</div>${c ? `<div class="by">${by(c)}</div>` : ''}</div><b>${c ? c.n + '×' : '–'}</b></div>`; };
   const stat = [multi ? `${d.sheets.length} ${d.sheets.length === 1 ? 'Blatt' : 'Blätter'}` : '', `${C.nTagged} von ${C.nTasks} Aufgaben zugeordnet`, total ? `${nPh} von ${total} Standards der ${RLP_DE[d.ph].name} abgedeckt` : `${ids.length} ${ids.length === 1 ? 'Standard' : 'Standards'} abgedeckt`].filter(Boolean).join(' · ');
   const body = G.length ? G.map(g => `<div class="rlp-gh">${esc(g.h)}</div>${g.rows.map(row).join('')}`).join('')
-    : `<div class="rlp-none">${!C.nTasks ? 'Hier gibt es noch keine Aufgaben.' : 'Noch keine Aufgabe hat einen Standard. Öffne dazu unter einer Aufgabe „Standards“.'}</div>`;
+    : `<div class="rlp-none">${!C.nTasks ? 'Hier gibt es noch keine Aufgaben.' : 'Noch keine Aufgabe hat einen Standard. Öffne dazu an einer Aufgabe „Mehr“, dann „Standards“.'}</div>`;
   return `<h2 id="dlg-t">${head}</h2><p class="rlp-stat">${esc(stat)}</p>${total ? `<div class="rlp-bar" title="${Math.round(nPh / total * 100)} %"><i style="width:${Math.round(nPh / total * 100)}%"></i></div>` : ''}
     <div class="row rlp-dtools"><div class="seg sm" role="group" aria-label="Anzeige"><button type="button" data-act="rlp-show" data-v="cov" aria-pressed="${d.show !== 'all'}">Abgedeckt</button><button type="button" data-act="rlp-show" data-v="all" aria-pressed="${d.show === 'all'}">${cat ? 'Alle, mit Lücken' : 'Alle eigenen'}</button></div>${cat && d.show === 'all' ? `<div class="seg sm" role="group" aria-label="Phase">${RLP_PH.filter(([v]) => v !== 'own').map(([v, t]) => `<button type="button" data-act="rlp-dph" data-v="${v}" aria-pressed="${d.ph === v}">${t}</button>`).join('')}</div>` : ''}</div>
     <div class="rlp-ov">${body}</div>
-    ${cat ? '' : `<p class="hint">Für ${esc(FAECHER[fach].label)} ist kein Rahmenlehrplan hinterlegt. Eigene Standards legst du bei einer Aufgabe unter „Standards“ an.</p>`}
+    ${cat ? '' : `<p class="hint">Für ${esc(FAECHER[fach].label)} ist kein Rahmenlehrplan hinterlegt. Eigene Standards legst du an einer Aufgabe unter „Mehr“ → „Standards“ an.</p>`}
     <div class="row"><button class="btn primary" type="button" data-act="dlg-close">Schließen</button><button class="btn" type="button" data-act="rlp-copy">Als Text kopieren</button></div>`;
 }
 function rlpDlgText(d) {

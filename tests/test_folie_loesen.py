@@ -1,6 +1,7 @@
 """Folie vom Arbeitsblatt lösen: danach im Folienbereich bearbeitbar, auch wenn sie zu einem anderen AB der Stunde gehört."""
 def setup(lw, other, basis=False):
     pg = lw.open(init="localStorage.setItem('abw.umfang', JSON.stringify('basis'))" if basis else None); lw.new_lesson(pg)
+    pg.evaluate("__S.sheet.meta.title = 'Probe'")
     info = {'id': 'in1', 'type': 'info', 'kind': 'Info', 'title': 'Hilfe im Pfarrhaus', 'text': 'Pfarrer Ratsch half.', 'pres': True}
     if other:
         pg.evaluate("""i => { const P = __S.sheet; P.abs = [{ id: 'a1', active: true }, { id: 'a2', meta: { nr: 'B', title: 'Zwei' }, zrefs: [], blocks: [i] }]; P.abActive = 0; P.stunde = { title: 'S' }; __RE(); __RP(); }""", info)

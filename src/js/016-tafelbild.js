@@ -150,7 +150,7 @@ function tfSuggest(b) {
   tfNorm(b); const tpl = tfTpl(b); const sh = state.sheet, v = sheetView();
   if (tpl === 'figuren') { toast('Für die Figurenkonstellation gibt es keinen automatischen Vorschlag. Trag die Figuren und Beziehungen ein.'); return -1; }
   const gs = []; sh.blocks.forEach(x => { if (x.type !== 'tasks' || !blockVisible(x, v)) return; itemsFor(x, v).forEach(it => { const eh = ehLines(it); if (eh.length) gs.push({ h: tfLabel(it), items: eh.map(z => tfStr(z).trim()).filter(Boolean) }); }); });
-  if (!gs.length) { toast('Es gibt noch keine Erwartungen. Trag unter den Aufgaben bei „Erwartung“ die erwarteten Ergebnisse ein, dann entsteht daraus der Vorschlag.'); return -1; }
+  if (!gs.length) { toast('Es gibt noch keine Erwartungen. Trag an den Aufgaben unter „Mehr“ bei „Erwartung“ die erwarteten Ergebnisse ein, dann entsteht daraus der Vorschlag.'); return -1; }
   if (tpl === 'gegen') { b.cols = ['', '']; b.rows = []; } else if (tpl === 'drei') b.rows = []; else if (tpl === 'cluster') b.branches = []; else if (tpl === 'ablauf') b.steps = []; else if (tpl === 'skala') b.scale = [];
   tfFill(b, tpl, gs);
   if (!tfStr(b.title).trim()) b.title = tfStr(sh.meta.title).trim();

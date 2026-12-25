@@ -15,7 +15,7 @@ function grpEdHTML(m) {
   const L = grpList(m);
   return `<div class="f grp-ed"><span>Gruppen</span>${L.map((g, i) => `<div class="grp-ed-row"><b>${g.k}</b><input type="text" data-k="groups.${i}.name" value="${esc(g.name)}" placeholder="Name, z. B. Wandseite" aria-label="Name von Gruppe ${g.k}"><input type="text" data-k="groups.${i}.add" value="${esc(g.add)}" placeholder="Zusatz, z. B. Tische 1 bis 3" aria-label="Zusatz zu Gruppe ${g.k}"><button class="ib" type="button" data-act="grp-del" data-i="${i}" title="Gruppe entfernen" aria-label="Gruppe ${g.k} entfernen"${L.length <= 2 ? ' disabled' : ''}>${I.x}</button></div>`).join('')}
     <div class="tf-ed-acts"><button class="link" type="button" data-act="grp-add"${L.length >= GRP_KEYS.length ? ' disabled' : ''}>+ Gruppe</button></div></div>
-    <small class="hint">Einzelne Aufgaben ordnest du direkt unter der Aufgabe einer Gruppe zu, ganze Bausteine über ⋯ an der Karte. Ohne Zuordnung gilt etwas für alle. Über der Vorschau wählst du das Blatt einer Gruppe; in der Präsentation stehen die Aufgaben der Gruppen nebeneinander.</small>`;
+    <small class="hint">Einzelne Aufgaben ordnest du an der Aufgabe unter „Mehr“ einer Gruppe zu, ganze Bausteine über ⋯ an der Karte. Ohne Zuordnung gilt etwas für alle. Über der Vorschau wählst du das Blatt einer Gruppe; in der Präsentation stehen die Aufgaben der Gruppen nebeneinander.</small>`;
 }
 function grpRemove(i) {
   const m = state.sheet.meta; const L = grpList(m); if (L.length <= 2 || !L[i]) return;

@@ -66,7 +66,7 @@ def test_basis_aufgabenkarte_rakete_und_arbeitsform(lw):
     pg.click('#editor .task-ed-h .tk-rk'); pg.wait_for_timeout(400)
     assert pg.evaluate("__S.sheet.blocks.find(x => x.type === 'tasks').items[0].rk") is True
     pg.click('#editor .tk-meta [data-act="arb"][data-v="lesen"]'); pg.wait_for_timeout(400)
-    assert 'Lesen' in pg.locator('#editor .arb-sel').inner_text()
+    assert 'Lesen' in pg.locator('#editor [data-act="arb"][aria-pressed="true"]').inner_text()
     assert not lw.errs, lw.errs
 
 def test_experte_zeigt_alles(lw):
