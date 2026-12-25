@@ -79,7 +79,8 @@ def test_digital(lw):
     pg = start(lw, T, 'Ohne Feld.'); pg.click('#btn-out'); pg.wait_for_timeout(400); pg.click('#dlg-root [data-act="out-set"][data-f="fmt"][data-v="digital"]'); pg.wait_for_timeout(250); pg.click('#dlg-root [data-act="out-go"]'); pg.wait_for_timeout(700)
     with pg.expect_download(timeout=30000) as d: pg.click('[data-act="dg-file"]')
     f = OUT / 'antwortfelder.html'; d.value.save_as(str(f)); assert '☑' not in f.read_text() and 'ck x' not in f.read_text()
-    p2 = pg.context.new_page(); p2.goto('file://' + str(f)); p2.wait_for_timeout(700); assert (p2.locator('.dg-area').count(), p2.locator('.dg-cell').count(), p2.locator('svg.ck').count(), p2.locator('[data-a="ans"]').count()) == (1, 4, 3, 1)
+    p2 = pg.context.browser.new_context().new_page() # eigener Speicher, wie auf dem Gerät eines Schülers
+    p2.goto('file://' + str(f)); p2.wait_for_timeout(700); assert (p2.locator('.dg-area').count(), p2.locator('.dg-cell').count(), p2.locator('svg.ck').count(), p2.locator('[data-a="ans"]').count()) == (1, 4, 3, 1)
     p2.locator('.dg-area').first.fill('Sie schweigen.'); p2.locator('svg.ck').nth(1).click(); p2.wait_for_timeout(500); p2.reload(); p2.wait_for_timeout(700); assert p2.locator('.dg-area').first.input_value() == 'Sie schweigen.' and p2.locator('svg.ck.x').count() == 1
 
 ALT = ('<p><b>Arbeitsblatt 4: Der Nachbar</b></p><p><b>M1: Der Umzug</b></p><p>Der alte Buchladen an der Ecke schließt. Vierzig Jahre lang hat Frau Lenz dort Romane empfohlen, Kindern vorgelesen und Kaffee gekocht. Nun zieht ein Handyladen ein.</p>'
