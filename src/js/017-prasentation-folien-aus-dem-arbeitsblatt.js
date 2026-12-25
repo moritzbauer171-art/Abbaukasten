@@ -179,9 +179,10 @@ function presSlidesAB(off, lab, abId) {
     if (b.type === 'tasks') { t = tnAt(b, t, TN); const its = itemsFor(b, v); const idx = b.items.map((it, i) => (itOk(it, v) ? i : -1)).filter(i => i >= 0); const L = []; its.forEach((it, k) => { const fo = itFo(it), rkn = itRkN(it, m); if (itCnt(b, it, m, its)) t = itNx(it, t); if (tfStr(it.text).trim() && !off.has(b.id + ':' + idx[k])) L.push({ no: fo || rkn ? 0 : wxLet(b, it, m, its) ? t : tnLab(it, t), wx: wxLet(b, it, m, its), wl: wlTag(b, it), wxi: wahlB(b) ? wahlIntro(b, m) : '', fo, rkn, it, g: itGrp(b, it, m), bid: b.id, bmin: itMin(b), btimer: b.timer || '' }); }); if (L.length) S.push(presTaskSlide(L, b.id, m)); return; }
     if (off.has(b.id)) return;
     if (PRES_OPT.has(b.type) && !presOn(b)) return;
-    if (b.type === 'step') { const f0 = stepSlideFol(b), wf = stepFol(b), f = f0 || (PP.edit && b.pp && wf !== 'aus' ? 'text' : '');
+    if (b.type === 'step') { const f0 = stepSlideFol(b), wf = stepFol(b), ed = !!PP.edit, f = f0 || (ed && b.pp && wf !== 'aus' ? 'text' : '');
       // Im Folien-Editor stehen auch leere eigene Folien da, mit einem Platzhalter für das, was fehlt
-      if (!f0 && f && ['bild', 'video', 'zitat', 'quiz'].includes(wf)) { S.push(wf === 'quiz' ? { k: 'step', b, fol: wf, qz: qzNorm(b)[0], qx: 0, qi: 0, qn: 1 } : wf === 'zitat' ? { k: 'step', b, fol: wf } : { k: 'step', b, fol: wf, leer: wf }); return; } if (f === 'quiz') { const Q = qzList(b); Q.forEach((x, i) => S.push({ k: 'step', b, fol: f, qz: x, qx: b.qz.indexOf(x), qi: i, qn: Q.length })); } else if (f) S.push({ k: 'step', b, fol: f }); return; }
+      if (!f0 && f && (layNeu(wf) || ['bild', 'video', 'zitat', 'quiz'].includes(wf))) { S.push(wf === 'quiz' ? { k: 'step', b, fol: wf, qz: qzNorm(b)[0], qx: 0, qi: 0, qn: 1 } : wf === 'bild' || wf === 'video' ? { k: 'step', b, fol: wf, leer: wf } : { k: 'step', b, fol: wf, ed }); return; }
+      if (f === 'quiz') { const Q = qzList(b); Q.forEach((x, i) => S.push({ k: 'step', b, fol: f, qz: x, qx: b.qz.indexOf(x), qi: i, qn: Q.length })); } else if (f) S.push({ k: 'step', b, fol: f, ...(ed ? { ed } : {}) }); return; }
     const M = mats[b.id];
     if (M && M.lines.length) { const poem = b.form === 'gedicht'; const parts = presChunks(M.lines, poem); parts.forEach((p, i) => S.push({ k: 'mat', b, tag: M.tag || 'M', lines: p, part: i + 1, of: parts.length, poem })); return; }
     if (b.type === 'tafel') { tfNorm(b); if (tfHas(b, tfTpl(b))) S.push({ k: 'tafel', b }); return; }

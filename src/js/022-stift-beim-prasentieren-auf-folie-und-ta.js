@@ -327,7 +327,7 @@ function openPres(start, opts = {}) {
         <div class="prs-h">Notizen</div><div class="prs-notes">${notes.join('') || '<p class="prs-none">Zu dieser Folie steht nichts.</p>'}</div>
         <div class="prs-aw">${lfcIc('tv', 20)}<span>${awOk() ? 'Beamer zeigt nur die Folie' : 'Das Beamerfenster ist zu.'}</span></div>`;
       if (foOn) fotoThumbs(sd);
-      const ns = sd.querySelector('.prs-next .pr-slide'); if (ns) { const f = ns.querySelector('.pr-fit'), body = ns.querySelector('.pr-body'); try { if (f && body && PR_MAX[nx.k]) fitUp(f, body, PR_MAX[nx.k]); tfDraw(ns); phbFit(ns); } catch {} }
+      const ns = sd.querySelector('.prs-next .pr-slide'); if (ns) { try { prFit(ns, nx); tfDraw(ns); phbFit(ns); } catch {} }
     }
     refClock();
   };
@@ -433,7 +433,7 @@ function openPres(start, opts = {}) {
   };
   const tmReset = () => tmWarn('Zurücksetzen bricht ihn ab.', 'Zurücksetzen', tmResetNow);
   const tmResetNow = () => { clearInterval(T.id); T.run = false; const el2 = slide.querySelector('.pr-timer'); T.slide = el2 ? P.i : -1; T.full = T.left = el2 ? +el2.dataset.min * 60 : 0; tmShow(); };
-  const fit = () => { const f = slide.querySelector('.pr-fit'), body = slide.querySelector('.pr-body'); slide.querySelectorAll('.tf-hid').forEach(e => e.classList.remove('tf-hid')); if (f && body && PR_MAX[S[P.i].k]) fitUp(f, body, PR_MAX[S[P.i].k]); tfDraw(slide); phbFit(slide); apply(); };
+  const fit = () => { slide.querySelectorAll('.tf-hid').forEach(e => e.classList.remove('tf-hid')); prFit(slide, S[P.i]); tfDraw(slide); phbFit(slide); apply(); };
   // Tabellen-Erwartungen aufdecken: je Tabelle die aufgedeckten Zellen („Zeile.Spalte“)
   const TBR = {};
   const tbrApply = r => { if (!r) return; r.querySelectorAll('[data-tbid]').forEach(t => { const S2 = TBR[t.dataset.tbid]; t.querySelectorAll('[data-tc]').forEach(c => c.classList.toggle('on', !!(S2 && S2.has(c.dataset.tc)))); }); };
@@ -659,14 +659,19 @@ function openPres(start, opts = {}) {
 }
 
 /* PowerPoint: dieselben Folien als bearbeitbare Textfelder und Tabellen (PptxGenJS); Erwartung und Tipps stehen in den Notizen */
+// Farbe, Größe und Marker aus den Klassen (001c)
+function pptxStil(c, st) {
+  const k = String(c.className || ''), f = (k.match(/\btc-(\w)/) || [])[1], z = (k.match(/\btz-(\d)/) || [])[1], m = c.tagName === 'MARK' ? (k.match(/\bmk-(\w)/) || [0, ''])[1] : null, h = x => x[1].slice(1).toUpperCase();
+  return { c: f && TC[f] ? h(TC[f]) : st.c, z: z && TZ[z] ? TZ[z] : st.z, m: m != null && TM[m] ? h(TM[m]) : st.m };
+}
 function htmlRuns(html, base = {}, hl = {}) {
   const body = new DOMParser().parseFromString('<body>' + html + '</body>', 'text/html').body; const out = [];
   const brk = () => { if (out.length) out[out.length - 1].options.breakLine = true; };
   const walk = (n, st) => n.childNodes.forEach(c => {
-    if (c.nodeType === 3) { const t = c.nodeValue.replace(/[^\S\u00a0]+/g, ' '); if (t.trim() || (t && out.length && !out[out.length - 1].options.breakLine)) out.push({ text: t, options: { ...base, ...(st.b ? { bold: true, ...(hl.b ? { color: hl.b } : {}) } : {}), ...(st.i ? { italic: true } : {}), ...(st.u ? { underline: { style: 'sng' } } : {}), ...(st.r && hl.ref ? { bold: true, color: hl.ref } : {}) } }); return; }
+    if (c.nodeType === 3) { const t = c.nodeValue.replace(/[^\S\u00a0]+/g, ' '); if (t.trim() || (t && out.length && !out[out.length - 1].options.breakLine)) out.push({ text: t, options: { ...base, ...(st.b ? { bold: true, ...(hl.b ? { color: hl.b } : {}) } : {}), ...(st.i ? { italic: true } : {}), ...(st.u ? { underline: { style: 'sng' } } : {}), ...(st.r && hl.ref ? { bold: true, color: hl.ref } : {}), ...(st.c ? { color: st.c } : {}), ...(st.m ? { highlight: st.m } : {}), ...(st.z && hl.fs ? { fontSize: Math.max(8, Math.round(hl.fs * st.z)) } : {}) } }); return; }
     if (c.nodeType !== 1) return; const tg = c.tagName;
     if (tg === 'BR') { brk(); return; } if (tg === 'SUP' || tg === 'SCRIPT' || tg === 'STYLE') return;
-    walk(c, { b: st.b || tg === 'B' || tg === 'STRONG', i: st.i || tg === 'I' || tg === 'EM', u: st.u || tg === 'U', r: st.r || (c.classList && c.classList.contains('pr-ref')) });
+    walk(c, { b: st.b || tg === 'B' || tg === 'STRONG', i: st.i || tg === 'I' || tg === 'EM', u: st.u || tg === 'U', r: st.r || (c.classList && c.classList.contains('pr-ref')), ...pptxStil(c, st) });
     if (/^(P|DIV|LI|H\d)$/.test(tg)) brk();
   });
   walk(body, {});
@@ -738,7 +743,7 @@ async function exportPPTX() {
     pptx.defineSlideMaster({ title: 'AB Titel', background: { color: TINT }, objects: [barT, footer, { placeholder: { options: { name: 'title', type: 'title', align: 'left', x: 1.0, y: 1.8, w: W - 1.0 - RM, h: 1.5, fontFace: F, fontSize: 44, bold: true, color: INK, valign: 'middle', margin: 0 }, text: 'Titel hinzufügen' } }, { placeholder: { options: { name: 'body', type: 'body', align: 'left', x: 1.0, y: 3.35, w: W - 1.0 - RM, h: 0.8, fontFace: F, fontSize: 24, color: GREY, valign: 'top', margin: 0 }, text: 'Untertitel hinzufügen' } }], slideNumber: num });
     pptx.defineSlideMaster({ title: 'AB Abschnitt', background: { color: TINT }, objects: [barT, footer, { placeholder: { options: { name: 'title', type: 'title', align: 'left', x: 1.0, y: 3.1, w: W - 1.0 - RM, h: 1.2, fontFace: F, fontSize: 40, bold: true, color: INK, valign: 'top', margin: 0 }, text: 'Abschnitt' } }, { placeholder: { options: { name: 'body', type: 'body', align: 'left', x: 1.0, y: 4.3, w: W - 1.0 - RM, h: 0.7, fontFace: F, fontSize: 22, color: GREY, valign: 'top', margin: 0 }, text: 'Thema' } }], slideNumber: num });
     const phPos = (sl, x, y, w, h) => { const o = sl._slideObjects[sl._slideObjects.length - 1]; if (o && o.options) o.options.objectName = `abwPos|${(+x).toFixed(3)}|${(+y).toFixed(3)}|${(+w).toFixed(3)}|${(+h).toFixed(3)}`; };
-    const hasHead = s => !(s.k === 'quote' || (s.k === 'step' && (s.fol === 'zitat' || (s.fol === 'bild' && !s.b.cap))) || (s.k === 'image' && !s.b.caption));
+    const hasHead = s => !(s.k === 'quote' || (s.k === 'step' && (s.fol === 'zitat' || (s.fol === 'bild' && !s.b.cap) || (layNeu(s.fol) && !tfStr(s.b.head).trim() && !itMin(s.b) && !SOZ[s.b.soz]))) || (s.k === 'image' && !s.b.caption));
     // Phasenleiste: Phasen der Stunde, die aktuelle farbig
     const barAdd = (sl, cur, light) => {
       if (!bar.length) return; const n = bar.length, ov = 0.12, h = PS.ih, y = 7.12 - h; const w = (CW + (n - 1) * ov) / n;
@@ -779,8 +784,9 @@ async function exportPPTX() {
     const fitFs = (paras, w, h, list) => list.find(fs => needH(paras, w, fs) <= h) || list[list.length - 1];
     const stepRuns = (its, fs) => {
       const out = [];
-      its.forEach((it, ii) => { const st = prLinesOf(it, m); const many = false; st.forEach((x, i) => {
-        const r = htmlRuns(x, {}, HL); r.forEach((z, zi) => { if (many && !zi) z.options.bullet = { code: '25A0', indent: Math.round(fs * 1.05) }; z.options.paraSpaceAfter = Math.round(fs * 0.45); });
+      its.forEach((it, ii) => { const roh = prLinesRaw(it, m), st = prLinesOf(it, m); st.forEach((x, i) => {
+        const li = PR_SUB_B.test(roh[i]); if (li) x = prRefs(prSie(inlineHTML(prImp(roh[i].replace(PR_SUB_B, '')))));
+        const r = htmlRuns(x, {}, { ...HL, fs }); r.forEach((z, zi) => { if (li && !zi) z.options.bullet = { characterCode: '2013', indent: Math.round(fs * .9) }; z.options.paraSpaceAfter = Math.round(fs * 0.45); });
         out.push(...r); if (i < st.length - 1 || ii < its.length - 1) out[out.length - 1].options.breakLine = true;
       }); });
       return out.length ? out : [{ text: ' ', options: {} }];
@@ -788,6 +794,8 @@ async function exportPPTX() {
     const notesOf = list => list.map(([g, it]) => { const eh = ehLines(it), tips = tipsOf(it), rl = rlpOf(it); const pre = g ? ` (${g})` : '';
       return [eh.length ? `Erwartung${pre}:\n` + eh.map(x => '– ' + plainText(x)).join('\n') : '', tips.length ? `Gestufte Hilfen${pre}:\n` + tips.map((x, j) => `${j + 1}. ${plainText(x)}`).join('\n') : '', rl.length ? `Standards${pre}: ` + rl.map(id => { const x = rlpInfo(id); return x.own ? x.t : x.code; }).join(', ') : ''].filter(Boolean).join('\n\n'); }).filter(Boolean);
     const imgIn = async (sl, data, path, bx, by, bw, bh) => { const [iw, ih] = await imgSize(data || path); const k = Math.min(bw / iw, bh / ih); const w = iw * k, h = ih * k; sl.addImage({ ...(data ? { data } : { path }), x: bx + (bw - w) / 2, y: by + (bh - h) / 2, w, h }); };
+    // Von Hand gewählte Schriftgröße (fpx, Folienpixel) begrenzt die Größen, die probiert werden; Ausrichtung wie auf der Folie
+    const groessen = (b, L) => { const p = b && +b.fpx ? Math.round(b.fpx * .6) : 0; return p ? [p, ...[32, 28, 26, 24, 22, 20, 18, 16, 14, 12].filter(x => x < p)] : L; }, AL = { l: 'left', c: 'center', r: 'right' }, al = (b, k) => (b.al && AL[b.al[k]] ? { align: AL[b.al[k]] } : {}), hoehe = b => (b.va === 'o' ? 'top' : 'middle');
     for (const s of S) {
       const big = s.k === 'title' || s.k === 'abhead'; const sl = pptx.addSlide({ masterName: s.k === 'abhead' ? 'AB Abschnitt' : big ? 'AB Titel' : hasHead(s) ? 'AB Nur Titel' : 'AB Leer' }); const TX = 1.0, TW2 = W - TX - RM;
       if (s.k === 'abhead') {
@@ -823,7 +831,7 @@ async function exportPPTX() {
         const grid = g => { const n = g.cols.length, nc = n <= 3 ? n : n === 4 ? 2 : 3; return { nc, nr: Math.ceil(n / nc), cw: (CW - (nc - 1) * gapC) / nc }; };
         const segH = (g, fs) => { if (g.t === 'rows') return listH(g.items, CW, fs); const G = grid(g); let h = 0; for (let r = 0; r < G.nr; r++) h += HH + Math.max(...g.cols.slice(r * G.nc, r * G.nc + G.nc).map(c => listH(c.items, G.cw, fs, c))); return h + (G.nr - 1) * rg; };
         const total = fs => s.segs.reduce((a, g) => a + segH(g, fs), 0) + (s.segs.length - 1) * gapS;
-        const fs = [36, 32, 30, 28, 26, 24, 22, 20, 18, 16, 14].find(f => total(f) <= BH - 0.1) || 14;
+        const fs = groessen(ppAnyBlock(s.bid), [36, 32, 30, 28, 26, 24, 22, 20, 18, 16, 14]).find(f => total(f) <= BH - 0.1) || 14;
         const put = (x, ix, iy, w, col) => {
           const meta = tsMeta(x, s, m, col); const h = itemH(x, w, fs, col);
           if (multi) sl.addText(itPh(x.it) === 'ha' ? 'HA' : x.no ? String(x.no) + (x.wx || '') : '•', { shape: 'roundRect', rectRadius: 0.06, x: ix, y: iy + fs * 0.08 / 72, w: 0.4, h: 0.4, fill: { color: ACC }, fontFace: F, fontSize: itPh(x.it) === 'ha' ? 11 : 15, bold: true, color: 'FFFFFF', align: 'center', valign: 'middle', margin: 0 });
@@ -876,12 +884,14 @@ async function exportPPTX() {
           draw(sl, false);
           const sol = qzSol(x); if (sol) { const s2 = pptx.addSlide({ masterName: 'AB Nur Titel' }); draw(s2, true); s2.addNotes('Lösung: ' + sol); barAdd(s2, s.bi, false); }
           addQR(Y0, BH);
+        } else if (layNeu(s.fol)) {
+          await layPptx(sl, s, { head, chips: chipsOf(b, ph, mn, b.timer), stepRuns, stepPlain, needH, fitFs, imgIn, groessen, al, hoehe, X, Y0, BH, BOT, tw, F, INK, ACC, TINT, GREY, hatKopf: hasHead(s) }); addQR(Y0, BH);
         } else if (s.fol === 'titel') {
           const ht = plainText(b.head || '').trim() || stepHeadDef(b); const tx = plainText(b.text || '').trim();
-          sl.addText(ht, { x: X, y: tx ? 1.6 : 2.0, w: tw, h: 1.8, fontFace: F, fontSize: 60, bold: true, color: ACC, align: 'center', valign: 'middle', margin: 0, fit: 'shrink' });
-          if (tx) sl.addText(tx, { x: X + 0.4, y: 3.5, w: tw - 0.8, h: 1.2, fontFace: F, fontSize: 24, color: INK, align: 'center', valign: 'top', margin: 0, fit: 'shrink' });
+          sl.addText(htmlRuns(inlineHTML(tfStr(b.head).trim() ? b.head : ht), {}, { fs: 60 }), { x: X, y: tx ? 1.6 : 2.0, w: tw, h: 1.8, fontFace: F, fontSize: 60, bold: true, color: ACC, align: 'center', ...al(b, 'head'), valign: 'middle', margin: 0, fit: 'shrink' });
+          if (tx) sl.addText(htmlRuns(inlineHTML(b.text), {}, { fs: 24 }), { x: X + 0.4, y: 3.5, w: tw - 0.8, h: 1.2, fontFace: F, fontSize: 24, color: INK, align: 'center', ...al(b, 'text'), valign: 'top', margin: 0, fit: 'shrink' });
         } else if (s.fol === 'zitat') {
-          sl.addText(htmlRuns(parasHTML(b.quote || ''), { italic: true }), { x: X + 0.4, y: 1.1, w: tw - 0.8, h: BOT - 1.1 - 0.9, fontFace: FT, fontSize: 32, color: INK, valign: 'middle', align: 'center', margin: 0, fit: 'shrink' });
+          sl.addText(htmlRuns(parasHTML(b.quote || ''), { italic: true }, { fs: b.fpx ? Math.round(b.fpx * .6) : 32 }), { x: X + 0.4, y: 1.1, w: tw - 0.8, h: BOT - 1.1 - 0.9, fontFace: FT, fontSize: b.fpx ? Math.round(b.fpx * .6) : 32, color: INK, valign: 'middle', align: 'center', ...al(b, 'quote'), margin: 0, fit: 'shrink' });
           if (b.author) sl.addText(plainText(b.author), { x: X + 0.4, y: BOT - 0.75, w: tw - 0.8, h: 0.5, fontFace: F, fontSize: 20, color: GREY, align: 'right', margin: 0 });
           addQR(1.1, BOT - 1.1);
         } else if (s.fol === 'bild') {
@@ -895,9 +905,9 @@ async function exportPPTX() {
           if (tfStr(b.text).trim()) { const y2 = y1 + hq + 0.35; const pl = stepPlain(b); const fs2 = fitFs(pl, tw - 0.5, BOT - y2, [26, 24, 22, 20, 18]); sl.addText(stepRuns([b], fs2), { x: X, y: y2, w: tw, h: BOT - y2, fontFace: F, fontSize: fs2, color: INK, valign: 'top', margin: 0, lineSpacingMultiple: 1.1 }); }
           addQR(Y0, BH);
         } else {
-          head(sl, '', head1, chipsOf(b, ph, mn, b.timer)); const xq = b.exit ? stepQs(b) : []; const pl = stepPlain(b).concat(xq.map(q => q.length * 0.8)); const fs = fitFs(pl, tw - (pl.length > 1 ? 0.5 : 0), BH - 0.25, [36, 32, 30, 28, 26, 24, 22, 20, 18]);
+          head(sl, '', head1, chipsOf(b, ph, mn, b.timer)); const xq = b.exit ? stepQs(b) : []; const pl = stepPlain(b).concat(xq.map(q => q.length * 0.8)); const fs = fitFs(pl, tw - (pl.length > 1 ? 0.5 : 0), BH - 0.25, groessen(b, [36, 32, 30, 28, 26, 24, 22, 20, 18]));
           const runs = stepRuns([b], fs); if (xq.length) { runs[runs.length - 1].options.breakLine = true; xq.forEach((q, i) => runs.push({ text: plainText(q), options: { bullet: { type: 'number', indent: Math.round(fs * 1.1) }, fontSize: Math.round(fs * 0.8), color: GREY, paraSpaceBefore: i ? 0 : Math.round(fs * 0.5), paraSpaceAfter: Math.round(fs * 0.25), ...(i < xq.length - 1 ? { breakLine: true } : {}) } })); }
-          sl.addText(runs, { x: X, y: Y0 + 0.05, w: tw, h: BH - 0.15, fontFace: F, fontSize: fs, color: INK, valign: 'middle', margin: 0, lineSpacingMultiple: 1.12 }); addQR(Y0, BH);
+          sl.addText(runs, { x: X, y: Y0 + 0.05, w: tw, h: BH - 0.15, fontFace: F, fontSize: fs, color: INK, valign: hoehe(b), margin: 0, lineSpacingMultiple: 1.12, ...al(b, 'text') }); addQR(Y0, BH);
         }
         const nt = s.fol === 'quiz' && s.qi ? [] : notesOf([['', b]]); if (s.fol === 'quiz' && qzSol(s.qz)) nt.push('Lösung: ' + qzSol(s.qz)); if (tfStr(b.note).trim() && !(s.fol === 'quiz' && s.qi)) nt.unshift('Was ich tue: ' + plainText(b.note)); if (ph || mn) nt.push([ph ? 'Phase: ' + PHASEN[ph].label : '', mn ? 'Zeit: ' + mn + ' Min.' : ''].filter(Boolean).join(' · '));
         if (nt.length) sl.addNotes(nt.join('\n\n'));

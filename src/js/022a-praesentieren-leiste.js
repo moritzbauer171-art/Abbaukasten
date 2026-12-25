@@ -57,7 +57,7 @@ function proUI(X) {
     ov.appendChild(n); const B = [...n.querySelectorAll('.pro-ovb')], cur = B[i0]; if (cur) { cur.focus({ preventScroll: true }); cur.scrollIntoView({ block: 'nearest' }); }
     const male = i => { const s = X.S[i], sl = B[i].querySelector('.pr-slide');
       sl.innerHTML = `<div class="pr-accent"></div>${presSlideHTML(s, bar)}${presBarHTML(bar, s.bi)}<div class="pr-foot"><span></span><span>${i + 1}</span></div>`;
-      try { const f = sl.querySelector('.pr-fit'), body = sl.querySelector('.pr-body'); if (f && body && PR_MAX[s.k]) fitUp(f, body, PR_MAX[s.k]); tfDraw(sl); phbFit(sl); } catch {}
+      try { prFit(sl, s); tfDraw(sl); phbFit(sl); } catch {}
       const L = X.store[inkKey(s)]; if (L && L.length) { const c = document.createElement('canvas'); c.width = 640; c.height = 360; c.className = 'pro-ovi'; const g = c.getContext('2d'); g.scale(.4, .4); g.translate(0, -(s.sy || 0)); L.forEach(z => inkDraw(g, z)); sl.parentNode.appendChild(c); } };
     // Zuerst die sichtbaren Folien in der Nähe der aktuellen, dann der Rest in kleinen Schritten
     const R = X.S.map((_, i) => i).sort((a, c) => Math.abs(a - i0) - Math.abs(c - i0)); const wk = () => { if (!n.isConnected) return; const t = performance.now(); while (R.length && performance.now() - t < 24) male(R.shift()); if (R.length) requestAnimationFrame(wk); }; wk();

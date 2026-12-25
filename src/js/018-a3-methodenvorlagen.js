@@ -352,7 +352,7 @@ function taskSteps(tt) {
     out.push(s.slice(last, mm.index + mm[0].length).trim()); last = mm.index + mm[0].length;
   }
   out.push(s.slice(last).trim());
-  return out.filter(Boolean);
+  return rtWeiter(out.filter(Boolean));
 }
 const prSie = h => h.replace(/<\/b>(\s+)(Sie|du|ihr)(?=[\s,.;:!?]|$)/g, '$1$2</b>');
 const prRefs = h => h.split(/(<[^>]+>)/).map(x => (x.charAt(0) === '<' ? x : x.replace(/(^|[^\p{L}\d])((?:M|Q|D)\s?\d+[a-z]?|(?:Z|V)\.\s?\d+(?:\s?[–-]\s?\d+)?|Abb\.\s?\d+)(?![\p{L}\d])/gu, (_, a, r) => a + '<span class="pr-ref">' + r.replace(/\s/g, '\u00a0') + '</span>'))).join('');
@@ -364,7 +364,7 @@ const prLinesOf = (it, m) => prLinesRaw(it, m).map(x => prRefs(prSie(inlineHTML(
 // Aufgaben mit Spiegelstrichen oder a)/1.-Unterpunkten: Einleitung als Absatz, Unterpunkte eingerückt wie auf dem Arbeitsblatt
 const PR_SUB_B = /^[-•*–]\s+/, PR_SUB_N = /^(\d{1,2}[.)]|[a-z][.)])\s+/i;
 // Schritt für Schritt: Der erste Teil steht gleich da, jeder weitere kommt mit „Weiter“ (data-st wie beim Quiz)
-const prStufig = (it, m) => { let n = 0; const st = () => (n++ ? ` data-st="${n - 1}"` : ''); const L = prLinesRaw(it, m);
+const prStufig = (it, m, nk = { n: 0 }) => { const st = () => (nk.n++ ? ` data-st="${nk.n - 1}"` : ''); const L = prLinesRaw(it, m);
   if (L.length > 1 && L.some(x => PR_SUB_B.test(x) || PR_SUB_N.test(x))) return prTaskHTML(it, m).replace(/<(li|p class="pr-lead")>/g, (_, t) => `<${t}${st()}>`);
   return (L.length > 1 ? prLinesOf(it, m) : prStepsOf(it, m)).map(z => `<p${st()}>${z}</p>`).join(''); };
 const prTaskHTML = (it, m) => {
@@ -455,7 +455,7 @@ function presSlideHTML(s, bar) {
       // Think-Pair-Share: dezent oben rechts als Dreischritt; beim Präsentieren hebt ein Klick den aktuellen Schritt hervor
       const tps = s.items.some(x => x.it.soz === 'tps') ? `<span class="pr-chip pr-tps" role="list" aria-label="Think-Pair-Share" title="Think-Pair-Share · Klick auf einen Schritt hebt ihn hervor">${[['ea', 'Think'], ['pa', 'Pair'], ['pl', 'Share']].map(([k, t], i) => `<span class="pr-tps-s" role="listitem" data-tps="${i}"><img src="${sozURI(k, acc, pageAcc(m).t || '#fff')}" alt="">${t}</span>`).join('<i class="pr-tps-a" aria-hidden="true">›</i>')}</span>` : '';
       return presHead(esc(tsKick(s, m)), tsHead(s), tps + sozChip({ soz: sz === 'tps' ? '' : sz, arb: tsArb(s) }) + phChip(s.ph) + minChip(mn, tsTimer(s)))
-        + `<div class="pr-body"><div class="pr-fit pr-tset${multi ? ' multi' : ''}">${body}</div></div>`
+        + `<div class="pr-body${vaK(ppAnyBlock(s.bid))}"><div class="pr-fit pr-tset${multi ? ' multi' : ''}">${body}</div></div>`
         + prPops(tips, s.items.map(x => [tsLab(x, s, m), ehLines(x.it)]));
     }
     case 'step': {
@@ -467,10 +467,11 @@ function presSlideHTML(s, bar) {
       const qr = tfStr(b.link).trim() ? `<div class="pr-st-qr"><img src="${QR.dataURL(tfStr(b.link).trim(), 8)}" alt="QR-Code"><span>${esc(linkShort(b.link))}</span></div>` : ''; const hq = qr ? ' has-qr' : '';
       const head = tfStr(b.head).trim() ? inlineHTML(b.head) : esc(stepHeadDef(b));
       if (s.leer) return presHead('', b.cap ? inlineHTML(b.cap) : s.leer === 'bild' ? 'Bild' : 'Video', chips) + `<div class="pr-body pr-leerb"><div class="pr-leer" data-leer="${s.leer}" role="button" tabindex="0">${proIc(s.leer === 'bild' ? 'bild' : 'gross', 120)}<b>${s.leer === 'bild' ? 'Bild hierher ziehen' : 'Link zum Video eintragen'}</b><span>${s.leer === 'bild' ? 'oder mit Strg+V einfügen, oder klicken und auswählen' : 'rechts unter „Video“'}</span></div></div>`;
+      if (layNeu(s.fol)) return layHTML(s, { chips, qr, hq, pops });
       // Bild neben dem Text (eigene Folien)
-      const nb = b.fimg && b.fimg.src && (s.fol === 'text' || s.fol === 'frage') ? `<div class="pr-nb"><img src="${esc(b.fimg.src)}" alt=""></div>` : '', nbk = nb ? ' hat-bild' : '';
-      if (s.fol === 'titel') return (chips ? presHead('', '', chips) : '') + `<div class="pr-body pr-zw${hq}"><div class="pr-zw-h">${head}</div>${tfStr(b.text).trim() ? `<div class="pr-zw-t">${inlineHTML(b.text)}</div>` : ''}${qr}</div>` + pops;
-      if (s.fol === 'zitat') return `<div class="pr-body st-zitat${hq}"><div class="pr-fit pr-quote"><div class="pr-q">${parasHTML(b.quote)}</div>${b.author ? `<div class="pr-auth">${inlineHTML(b.author)}</div>` : ''}</div>${qr}</div>` + pops;
+      const nb = b.fimg && b.fimg.src && (s.fol === 'text' || s.fol === 'frage') ? `<div class="pr-nb" data-bi="f"><img src="${esc(b.fimg.src)}" alt=""></div>` : '', nbk = nb ? ' hat-bild' : '';
+      if (s.fol === 'titel') return (chips ? presHead('', '', chips) : '') + `<div class="pr-body pr-zw${hq}"><div class="pr-zw-h${alK(b, 'head')}">${head}</div>${tfStr(b.text).trim() ? `<div class="pr-zw-t${alK(b, 'text')}">${inlineHTML(b.text)}</div>` : ''}${qr}</div>` + pops;
+      if (s.fol === 'zitat') return `<div class="pr-body st-zitat${hq}"><div class="pr-fit pr-quote"><div class="pr-q${alK(b, 'quote')}">${parasHTML(b.quote)}</div>${b.author ? `<div class="pr-auth">${inlineHTML(b.author)}</div>` : ''}</div>${qr}</div>` + pops;
       if (s.fol === 'video') { const v = ytInfo(b);
         return presHead('', b.cap ? inlineHTML(b.cap) : 'Video', chips) + `<div class="pr-body pr-vidb">${vidAuf(b)}<div class="pr-yt${v.kind === 'ard' ? ' ard' : ''}" data-yt="${esc(v.id)}" data-kind="${v.kind}" data-src="${esc(ytEmbed(v, true))}"><div class="pr-yt-ph"><span class="pr-yt-go" role="button" tabindex="0" aria-label="Video abspielen">${v.kind === 'ard' ? '<svg viewBox="0 0 68 48" aria-hidden="true"><rect width="68" height="48" rx="10" fill="#003480"/><path d="M45 24 27 14v20" fill="#fff"/></svg>' : '<svg viewBox="0 0 68 48" aria-hidden="true"><path d="M66.5 7.7c-.8-2.9-2.5-5.4-5.4-6.2C55.8.1 34 0 34 0S12.2.1 6.9 1.5C4 2.3 2.3 4.8 1.5 7.7.1 13 0 24 0 24s.1 11 1.5 16.3c.8 2.9 2.5 5.4 5.4 6.2C12.2 47.9 34 48 34 48s21.8-.1 27.1-1.5c2.9-.8 4.6-3.3 5.4-6.2C67.9 35 68 24 68 24s-.1-11-1.5-16.3z" fill="#E33"/><path d="M45 24 27 14v20" fill="#fff"/></svg>'}</span><span class="pr-yt-t">Video abspielen${v.st || v.en ? ` <small>${v.st ? ytFmt(v.st) : '0:00'}${v.en ? '–' + ytFmt(v.en) : ''}</small>` : ''}</span><span class="pr-yt-s">Lädt erst beim Klick ${v.kind === 'ard' ? 'aus der ARD Mediathek' : 'von YouTube'}</span></div><div class="pr-yt-qr"><img src="${QR.dataURL(v.watch, 8)}" alt="QR-Code zum Video"><span>${esc(linkShort(v.watch))}</span></div></div></div>` + pops; }
       if (s.fol === 'bild') return (b.cap ? presHead('', inlineHTML(b.cap), chips) : '') + `<div class="pr-body pr-imgb${hq}"><img class="pr-img" src="${esc(b.src)}" alt="${esc(plainText(b.cap || 'Bild'))}">${qr}</div>` + pops;
@@ -478,9 +479,9 @@ function presSlideHTML(s, bar) {
         const body = open ? `<div class="qz-q">${inlineHTML(x.q)}</div>${tfStr(x.a).trim() ? `<div class="qz-a" data-st="1"><small>Lösung</small>${parasHTML(x.a)}</div>` : ''}`
           : `<div class="qz-q">${inlineHTML(x.q)}</div><ol class="qz-o${O.length > 2 ? ' four' : ''}">${O.map(([o, j]) => `<li${j === x.ok ? ' class="ok"' : ''}><b>${QZ_L[j]}</b><span>${inlineHTML(o)}</span>${j === x.ok ? '<i class="qz-mark" data-st="1">✓</i>' : '<i class="qz-dim" data-st="1"></i>'}</li>`).join('')}</ol>`;
         return presHead(esc(`Frage ${s.qi + 1} von ${s.qn}`), head, chips) + `<div class="pr-body${hq}"><div class="pr-fit pr-qz">${body}</div>${s.qi === 0 ? qr : ''}</div>` + pops; }
-      if (s.fol === 'frage') { const q = tfStr(m.frage).trim(); return presHead('', head, chips) + `<div class="pr-body${hq}${nbk}"><div class="pr-fit pr-sq"><div class="pr-sq-q${q ? '' : ' pr-ohne'}">${q ? inlineHTML(q) : 'Stundenfrage noch nicht eingetragen'}</div>${tfStr(b.text).trim() ? `<div class="pr-task pr-sq-t">${b.stufig ? prStufig(b, m) : prTaskHTML(b, m)}</div>` : ''}</div>${nb}${qr}</div>` + pops; }
+      if (s.fol === 'frage') { const q = tfStr(m.frage).trim(); return presHead('', head, chips) + `<div class="pr-body${hq}${nbk}${vaK(b)}"><div class="pr-fit pr-sq"><div class="pr-sq-q${q ? '' : ' pr-ohne'}">${q ? inlineHTML(q) : 'Stundenfrage noch nicht eingetragen'}</div>${tfStr(b.text).trim() ? `<div class="pr-task pr-sq-t${alK(b, 'text')}">${b.stufig ? prStufig(b, m) : prTaskHTML(b, m)}</div>` : ''}</div>${nb}${qr}</div>` + pops; }
       const xq = b.exit ? stepQs(b) : [];
-      return presHead('', head, chips) + `<div class="pr-body${hq}${nbk}"><div class="pr-fit pr-task">${b.stufig ? prStufig(b, m) : prTaskHTML(b, m)}${xq.length ? `<ol class="pr-xq">${xq.map(q => `<li>${inlineHTML(q)}</li>`).join('')}</ol>` : ''}</div>${nb}${qr}</div>` + pops;
+      return presHead('', head, chips) + `<div class="pr-body${hq}${nbk}${vaK(b)}"><div class="pr-fit pr-task${alK(b, 'text')}">${b.stufig ? prStufig(b, m) : prTaskHTML(b, m)}${xq.length ? `<ol class="pr-xq">${xq.map(q => `<li>${inlineHTML(q)}</li>`).join('')}</ol>` : ''}</div>${nb}${qr}</div>` + pops;
     }
     case 'tafel': { const cl = tfTpl(s.b) === 'cluster' && !tfStr(s.b.center).trim(); return presHead('Tafelbild', !cl && tfStrip(s.b.title || '').trim() ? inlineHTML(tfStrip(s.b.title)) : '', '') + `<div class="pr-body"><div class="pr-fit pr-tafel">${tafelHTML(cl ? s.b : { ...s.b, title: '' }, { gaps: false, steps: true })}</div></div>`; }
     case 'info': return presHead(esc(s.b.kind === '-' ? '' : (s.b.kind || 'Info')), inlineHTML(s.b.title || ''), '') + `<div class="pr-body"><div class="pr-fit pr-info">${parasHTML(s.b.text || '')}</div></div>`;

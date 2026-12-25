@@ -136,7 +136,7 @@ function lfcStart(O = {}) {
     const x = SL.S[i]; if (!x) { host.innerHTML = ''; return; } const bar = SL.S.bar || [];
     host.innerHTML = `<div class="lfc-sw" style="width:${w}px;height:${w * 9 / 16}px;--k:${(w / 1600).toFixed(5)}"><div class="pr-slide pr-k-${x.k}${prMin(x) ? ' has-timer' : ''}${bar.length ? ' has-bar' : ''}"><div class="pr-accent"></div>${presSlideHTML(x, bar)}${presBarHTML(bar, x.bi)}<div class="pr-foot"><span></span><span>${i + 1}</span></div></div></div>`;
     const sl = host.querySelector('.pr-slide'); setAccent(host.firstChild, SL.sh.meta);
-    try { const f = sl.querySelector('.pr-fit'), body = sl.querySelector('.pr-body'); if (f && body && PR_MAX[x.k]) fitUp(f, body, PR_MAX[x.k]); tfDraw(sl); phbFit(sl); } catch {}
+    try { prFit(sl, x); tfDraw(sl); phbFit(sl); } catch {}
     if (steps != null) sl.querySelectorAll('[data-st]').forEach(e => e.classList.toggle('tf-hid', +e.dataset.st > steps));
     tbrPaint(host);
   });
@@ -144,7 +144,7 @@ function lfcStart(O = {}) {
     const x = SL.S[i]; if (!x) { host.innerHTML = ''; return; } const bar = SL.S.bar || [];
     host.innerHTML = `<div class="lfc-sw lfc-tm" style="width:${w}px;height:${w * 9 / 16}px"><div class="pr pr-aud pr-tafel${TF.os ? ' pr-tos' : ''} lfc-prw" style="--tbg:${esc(TF.bg)};transform:scale(${(w / 1600).toFixed(5)})"><div class="pr-stage"><div class="pr-slide pr-k-${x.k}${prMin(x) ? ' has-timer' : ''}${bar.length ? ' has-bar' : ''}" style="transform:translate(calc(-50% + ${TF.ox}px),calc(-50% + ${TF.oy}px)) scale(${TF.sk})"><div class="pr-accent"></div>${presSlideHTML(x, bar)}${presBarHTML(bar, x.bi)}<div class="pr-foot"><span></span><span>${i + 1}</span></div></div><div class="${esc(TF.cls)}">${TF.html}</div></div></div></div>`;
     const sl = host.querySelector('.pr-slide'); setAccent(host.querySelector('.lfc-prw'), SL.sh.meta);
-    try { const f = sl.querySelector('.pr-fit'), body = sl.querySelector('.pr-body'); if (f && body && PR_MAX[x.k]) fitUp(f, body, PR_MAX[x.k]); tfDraw(sl); phbFit(sl); } catch {}
+    try { prFit(sl, x); tfDraw(sl); phbFit(sl); } catch {}
     if (steps != null) sl.querySelectorAll('[data-st]').forEach(e => e.classList.toggle('tf-hid', +e.dataset.st > steps));
     tbrPaint(host);
   });

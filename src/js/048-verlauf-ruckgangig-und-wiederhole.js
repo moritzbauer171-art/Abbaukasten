@@ -159,7 +159,7 @@ function onClick(e) {
     case 'zw-ins': state.zwAt = +a.dataset.at; renderEditor(); return;
     case 'zw-close': state.zwAt = null; renderEditor(); return;
     case 'zw-add': zwNew(a.dataset.k, a.dataset.at); return;
-    case 'zw-open': state.zwOpen = state.zwOpen === b.id ? null : b.id; renderEditor(); return;
+    case 'zw-open': state.zwOpen = state.zwOpen === b.id ? null : b.id; if (state.zwOpen) openOnly(b.id); renderEditor(); return;
     case 'start-pref': lsSet(LS_START, String(lsGet(LS_START)) === '0' ? '1' : '0'); renderEditor(); return;
     case 'login': openDlg('login'); return;
     case 'help': state.dlg = { mode: 'help' }; renderDlg(); return;
@@ -297,7 +297,7 @@ function onClick(e) {
     case 'a3-show': setOut(a3Fmt(b)); return;
     case 'vp-open': openVP(); return;
     case 'st-tpl': stepTpl(b, a.dataset.v, idx); return;
-    case 'st-fol': if (b) { b.fol = a.dataset.v; if (b.fol === 'quiz') qzNorm(b); changed(true); } return;
+    case 'st-bweg': if (b) { const i = a.dataset.i; if (i === 'f') delete b.fimg; else if (Array.isArray(b.bilder)) b.bilder.splice(+i, 1); changed(true); } return;
     case 'qz-t': { const x = qzNorm(b)[+a.dataset.i]; if (x) { x.t = a.dataset.v === 'open' ? 'open' : 'mc'; changed(true); } return; }
     case 'qz-ok': { const x = qzNorm(b)[+a.dataset.i]; if (x) { x.ok = +a.dataset.v; changed(true); } return; }
     case 'qz-add': { const Q = qzNorm(b); const last = Q[Q.length - 1]; Q.push(qzNew(last ? last.t : 'mc')); changed(true); const f = $(`#editor [data-bid="${bid}"] [data-k="qz.${Q.length - 1}.q"]`); if (f) f.focus(); return; }

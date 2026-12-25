@@ -28,7 +28,7 @@ const STEP_TPL = {
   ausblick: { g: 'end', label: 'Ausblick', ph: 'refl', soz: 'pl', min: 3, fol: 'text', head: 'Ausblick', text: 'In der nächsten Stunde …', note: '', eh: '' },
   frei: { g: '', label: 'Eigener Schritt', ph: '', soz: '', min: '', fol: 'text', head: '', text: '', note: '', eh: '' }
 };
-const STEP_FOL = [['titel', 'Großer Titel (schlicht)'], ['text', 'Impuls oder Auftrag'], ['frage', 'Stundenfrage'], ['quiz', 'Quiz'], ['zitat', 'Zitat'], ['bild', 'Bild'], ['video', 'Video (YouTube, ARD)'], ['aus', 'keine Folie']];
+const STEP_FOL = [['titel', 'Großer Titel (schlicht)'], ['text', 'Impuls oder Auftrag'], ['zwei', 'Zwei Spalten'], ['vgl', 'Gegenüberstellung'], ['tb', 'Text und Bild'], ['gb', 'Großes Bild mit Text'], ['bild', 'Bild'], ['bilder', 'Mehrere Bilder'], ['tab', 'Tabelle'], ['frage', 'Stundenfrage'], ['zitat', 'Zitat'], ['quiz', 'Quiz'], ['video', 'Video (YouTube, ARD)'], ['aus', 'keine Folie']];
 const QZ_L = 'ABCD';
 const qzNew = (t = 'mc') => ({ t, q: '', o: ['', '', '', ''], ok: 0, a: '' });
 function qzNorm(b) { if (!Array.isArray(b.qz) || !b.qz.length) b.qz = [qzNew(), qzNew(), qzNew()]; b.qz = b.qz.map(x => ({ ...qzNew(), ...(x && typeof x === 'object' ? x : {}), o: [0, 1, 2, 3].map(i => String(((x && x.o) || [])[i] || '')) })); return b.qz; }
@@ -37,7 +37,7 @@ const qzList = b => qzNorm(b).filter(x => tfStr(x.q).trim());
 const qzSol = x => (x.t === 'open' ? plainText(x.a || '').trim() : tfStr(x.o[x.ok]).trim() ? QZ_L[x.ok] + ') ' + plainText(x.o[x.ok]).trim() : '');
 const stepFol = b => (STEP_FOL.some(([k]) => k === b.fol) ? b.fol : 'text');
 const stepLabel = b => tfStr(b.title).trim() || (STEP_TPL[b.tpl] && b.tpl !== 'frei' ? STEP_TPL[b.tpl].label : '') || 'Unterrichtsschritt';
-const stepHeadDef = b => (stepFol(b) === 'frage' ? 'Stundenfrage' : itPh(b) === 'ein' ? 'Impuls' : 'Arbeitsauftrag');
+const stepHeadDef = b => (stepFol(b) === 'frage' ? 'Stundenfrage' : stepFol(b) === 'bilder' ? 'Bilder' : stepFol(b) === 'tab' ? 'Tabelle' : itPh(b) === 'ein' ? 'Impuls' : 'Arbeitsauftrag');
 const stepQs = b => tfLines(b.qs);
 const exitSteps = () => stBlocks().filter(b => b.type === 'step' && b.exit && stepQs(b).length);
 const linkShort = u => { const x = tfStr(u).trim().replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, ''); return x.length > 42 ? x.slice(0, 40) + '…' : x; };
@@ -84,6 +84,7 @@ function stepSlideFol(b) {
   const f = stepFol(b); const t = tfStr(b.text).trim();
   if (f === 'aus') return '';
   if (f === 'titel') return 'titel';
+  if (layNeu(f)) return layHat(b, f) || tfStr(b.head).trim() ? f : '';
   if (f === 'bild' && !b.src) return t ? 'text' : '';
   if (f === 'zitat' && !tfStr(b.quote).trim()) return t ? 'text' : '';
   if (f === 'text' && !t && !tfStr(b.head).trim() && !tfStr(b.link).trim()) return '';
@@ -95,7 +96,7 @@ function stepEditor(b, pp) {
   const m = state.sheet.meta; const fol = stepFol(b);
   const tiles = g => Object.entries(STEP_TPL).filter(([, x]) => x.g === g).map(([k, x]) => `<button type="button" class="st-tp" data-act="st-tpl" data-v="${k}" aria-pressed="${b.tpl === k}">${x.label}</button>`).join('');
   // Folientexte mit Formatierung (Strg+B fett, Strg+I kursiv, Leiste beim Markieren); Notizen und Listen bleiben schlichte Felder
-  const RICH = new Set(['text', 'text2', 'quote']);
+  const RICH = new Set(['text', 'text2', 'quote']), lang = layNeu(fol);
   const ta = (k, label, rows, ph, hint) => RICH.has(k) ? `<div class="f tx-f"><span>${label}</span>${rtField(k, tfStr(b[k]), { rows, ph: ph || '', aria: label })}${hint ? `<small class="hint">${hint}</small>` : ''}</div>`
     : `<label class="f"><span>${label}</span><textarea data-k="${k}" rows="${rows}" placeholder="${esc(ph || '')}">${esc(tfStr(b[k]))}</textarea>${hint ? `<small class="hint">${hint}</small>` : ''}</label>`;
   const pA = `  <div class="memo-flag">Zwischenfolie: steht nicht auf dem Arbeitsblatt, nur in der Präsentation, und zählt im Stundenablauf.</div>
@@ -103,7 +104,7 @@ function stepEditor(b, pp) {
   const pB = `    ${fText('title', 'Bezeichnung', b.title, 'z. B. Stummer Impuls')}
     <div class="row st-row"><label class="f"><span>Phase</span><select data-k="ph"><option value="">–</option>${Object.entries(PHASEN).map(([k, x]) => `<option value="${k}"${itPh(b) === k ? ' selected' : ''}>${x.label}</option>`).join('')}</select></label><label class="f"><span>Sozialform</span><select data-k="soz"><option value="">–</option>${Object.entries(SOZ).map(([k, x]) => `<option value="${k}"${b.soz === k ? ' selected' : ''}>${x.label}</option>`).join('')}</select></label></div>
     ${timeCtl(b, 'Zeit (Min.)')}`;
-  const pLay = `<div class="f"><span>Folie</span><div class="seg sm" role="group" aria-label="Folie">${STEP_FOL.map(([v, l]) => `<button type="button" data-act="st-fol" data-v="${v}" aria-pressed="${fol === v}">${l}</button>`).join('')}</div></div>`;
+  const pLay = `<label class="f"><span>Layout der Folie</span><select data-stfol>${STEP_FOL.map(([v, l]) => `<option value="${v}"${fol === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`;
   const pBild = () => `<div class="f"><span>Bild</span>${b.src ? `<div class="st-img"><img src="${esc(b.src)}" alt=""><button class="link" type="button" data-act="st-img-del">Bild entfernen</button></div>` : ''}<input type="file" accept="image/*" data-act="img" aria-label="${b.src ? 'Bild ersetzen' : 'Bild wählen'}"></div>${fText('cap', 'Bildunterschrift (optional)', b.cap, '')}`;
   const pVid = kurz => (() => { const v = ytInfo(b); return `${fText('yt', 'Video-Link (YouTube oder ARD Mediathek)', b.yt, 'https://www.youtube.com/watch?v=… oder https://www.ardmediathek.de/video/…')}${tfStr(b.yt).trim() && !v ? '<small class="hint warn">Das sieht weder nach YouTube noch nach einem Video der ARD Mediathek aus. Kopiere die Adresse aus der Adresszeile, während das Video geöffnet ist.</small>' : ''}
       ${v && v.kind === 'ard' ? '<small class="hint">ARD Mediathek erkannt – spielt im ARD-Player auf der Folie. Start und Ende lassen sich hier nicht festlegen; spule im Player vor.</small>' : `<div class="row2">${fText('ytS', 'Start (optional, z. B. 1:30)', b.ytS, '0:00')}${fText('ytE', 'Ende (optional)', b.ytE, '')}</div>`}
@@ -113,10 +114,11 @@ function stepEditor(b, pp) {
       ${kurz ? '<small class="hint">Das Video läuft beim Präsentieren direkt auf der Folie. Es braucht Internet.</small>' : ''}<small class="hint"${kurz ? ' hidden' : ''}>${v ? `Erkannt: Video ${esc(v.id)}${v.st ? ', ab ' + ytFmt(v.st) : ''}${v.en ? ' bis ' + ytFmt(v.en) : ''}. ` : ''}Das Video läuft in der Präsentation direkt auf der Folie, sobald du auf den Play-Knopf klickst. Es braucht Internet und lädt erst beim Klick. Bist du im selben Browser bei YouTube angemeldet, erkennt der Player das meist (in Chrome und Edge, in Safari kaum), etwa für Premium ohne Werbung.</small>`; })();
   const pLink = () => fText('link', 'Link, z. B. zu einem Video (erscheint als QR-Code auf der Folie)', b.link, 'https://…');
   const pC = `    ${pLay}
-    ${fol === 'text' || fol === 'frage' ? fText('head', 'Überschrift auf der Folie', b.head, stepHeadDef(b)) : ''}
+    ${fol === 'text' || fol === 'frage' || lang ? fText('head', 'Überschrift auf der Folie', b.head, stepHeadDef(b)) : ''}
     ${fol === 'frage' ? `<label class="f"><span>Stundenfrage (gilt für die ganze Stunde)</span><textarea data-sf rows="2" placeholder="z. B. Wie erzeugen Politikerinnen und Politiker in sozialen Medien Nähe?">${esc(tfStr(m.frage))}</textarea><small class="hint">Dieselbe Frage steht im Kopf und im Verlaufsplan. Ein Schritt am Ende mit der Folie „Stundenfrage“ zeigt sie wieder.</small></label>` : ''}
     ${fol === 'text' ? ta('text', 'Impuls oder Auftrag (auf der Folie)', 3, m.anrede === 'du' ? 'z. B. Was fällt dir auf?' : 'z. B. Was fällt Ihnen auf?', 'Eine Zeile oder ein Satz wird auf der Folie zu einem Schritt; **fett** geht auch.') : ''}
     ${fol === 'frage' ? ta('text', 'Auftrag unter der Frage (optional)', 2, '') : ''}
+    ${lang ? layEditor(b, fol, ta) : ''}
     ${fol === 'quiz' ? fText('head', 'Überschrift auf der Folie', b.head, 'Quiz') + qzEditor(b) : ''}
     ${fol === 'zitat' ? ta('quote', 'Zitat', 3, '') + fText('author', 'Quelle oder Autor', b.author, '') : ''}
     ${fol === 'bild' ? pBild() : ''}
@@ -131,8 +133,6 @@ function stepEditor(b, pp) {
   // Bausteine für die Seitenleiste neben der Folie: Texte stehen dort nicht noch einmal, die schreibt man auf der Folie
   if (pp === 'teile') return { fol, inhalt: fol === 'quiz' ? qzEditor(b) : fol === 'video' ? pVid(true) : fol === 'bild' ? `<button class="btn sm" type="button" data-act="pp-bild">${b.src ? 'Anderes Bild wählen' : 'Bild auswählen'}</button>${fText('cap', 'Bildunterschrift (optional)', b.cap, '')}` : '', link: fol === 'aus' || fol === 'video' ? '' : pLink(),
     plan: `${fText('title', 'Bezeichnung', b.title, 'z. B. Stummer Impuls')}${ta('note', 'Was ich tue', 2, 'z. B. Bild kommentarlos zeigen, Äußerungen sammeln')}${fText('media', 'Medien', b.media, 'z. B. Beamer, Tafel, Karten')}<div class="chks">${fCheck('exit', 'Exit-Ticket zum Ausdrucken', b.exit)}</div>${b.exit ? ta('qs', 'Fragen auf dem Exit-Ticket (eine pro Zeile)', 3, 'Was habe ich heute gelernt?') : ''}` };
-  const ko = moreOn('ppx:' + b.id);
-  return pC.replace('<span>Folie</span>', '<span>Layout der Folie</span>') + `<button type="button" class="more-b pp-more${ko ? ' on' : ''}" data-act="more" data-key="ppx:${b.id}" aria-expanded="${ko}"><span>${ko ? 'Weniger' : 'Ablauf und Notizen'}</span>${ko ? '' : '<small>Bezeichnung, Phase, Zeit, Timer, Notiz, Erwartung</small>'}</button>` + (ko ? pB + pD : '');
 }
 function stepTpl(b, k, idx, noSnap) {
   const x = STEP_TPL[k]; if (!x || !b) return; const blocks = state.sheet.blocks;
@@ -164,9 +164,9 @@ function layoutExit() {
 // Zeile im Verlaufsplan
 function stepRow(b, tafel) {
   const m = state.sheet.meta; const fol = stepFol(b); const ph = itPh(b); const sent = x => (/[.!?…“"]$/.test(x) ? x : x + '.');
-  const imp = fol === 'quiz' ? (qzList(b).length ? `Quiz mit ${qzList(b).length} ${qzList(b).length === 1 ? 'Frage' : 'Fragen'}: ${qzList(b).map(x => plainText(x.q).trim()).join(' / ')}` : 'Quiz') : fol === 'frage' ? (tfStr(m.frage).trim() ? `Stundenfrage: „${plainText(m.frage).trim()}“` : 'Stundenfrage') : fol === 'zitat' && tfStr(b.quote).trim() ? `Impuls: Zitat „${plainText(b.quote).replace(/\s+/g, ' ').trim().slice(0, 140)}“${b.author ? ' (' + plainText(b.author) + ')' : ''}` : fol === 'bild' && b.src ? 'Impuls: Bild' + (b.cap ? ' (' + plainText(b.cap) + ')' : '') : '';
-  const txt = (fol === 'text' || fol === 'frage') && tfStr(b.text).trim() ? plainText(b.text).replace(/\s*\n\s*/g, ' ').trim() : '';
-  const task = [tfStr(b.note).trim() ? sent(tfStr(b.note).trim()) : '', imp ? sent(imp) : '', txt ? (fol === 'text' && !imp ? 'Impuls: ' : '') + txt : ''].filter(Boolean).join(' ');
+  const imp = fol === 'quiz' ? (qzList(b).length ? `Quiz mit ${qzList(b).length} ${qzList(b).length === 1 ? 'Frage' : 'Fragen'}: ${qzList(b).map(x => plainText(x.q).trim()).join(' / ')}` : 'Quiz') : fol === 'frage' ? (tfStr(m.frage).trim() ? `Stundenfrage: „${plainText(m.frage).trim()}“` : 'Stundenfrage') : fol === 'zitat' && tfStr(b.quote).trim() ? `Impuls: Zitat „${plainText(b.quote).replace(/\s+/g, ' ').trim().slice(0, 140)}“${b.author ? ' (' + plainText(b.author) + ')' : ''}` : fol === 'bild' && b.src ? 'Impuls: Bild' + (b.cap ? ' (' + plainText(b.cap) + ')' : '') : fol === 'bilder' || fol === 'tab' ? layRow(b, fol) : '';
+  const txt = (fol === 'text' || fol === 'frage') && tfStr(b.text).trim() ? plainText(b.text).replace(/\s*\n\s*/g, ' ').trim() : layNeu(fol) && !imp ? layRow(b, fol) : '';
+  const task = [tfStr(b.note).trim() ? sent(tfStr(b.note).trim()) : '', imp ? sent(imp) : '', txt ? ((fol === 'text' || layNeu(fol)) && !imp ? 'Impuls: ' : '') + txt : ''].filter(Boolean).join(' ');
   const media = tfStr(b.media).split(/[,;\n]/).map(x => x.trim()).filter(Boolean);
   if (stepSlideFol(b) && !media.some(x => /beamer|folie|präsentation/i.test(x))) media.push('Folie (Beamer)');
   if (tfStr(b.link).trim()) media.push('Video oder Link (QR-Code)');

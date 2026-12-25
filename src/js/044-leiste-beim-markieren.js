@@ -4,7 +4,7 @@ function rtMarked() {
   const s = getSelection(); const f = rtFieldSel(); if (!f || !s.rangeCount) return false;
   for (let n = s.getRangeAt(0).startContainer; n && n !== f; n = n.parentNode) {
     if (n.nodeType !== 1) continue; if (n.nodeName === 'MARK') return true;
-    const bg = n.style && n.style.backgroundColor; if (bg && isHighlight(bg)) return true; if (bg && /^(transparent|rgba\(0, 0, 0, 0\))$/.test(bg)) return false;
+    const bg = n.style && n.style.backgroundColor; if (bg && (isHighlight(bg) || tmKey(bg))) return true; if (bg && /^(transparent|rgba\(0, 0, 0, 0\))$/.test(bg)) return false;
   }
   return false;
 }

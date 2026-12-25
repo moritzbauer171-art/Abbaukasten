@@ -416,11 +416,14 @@ const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); retu
 /* ---------- Inline-Auszeichnung: **fett**, *kursiv*, ^1 hochgestellt ---------- */
 /* Text mit leichter Auszeichnung. Gespeichert wird weiterhin als Text:
    **fett**  *kursiv*  ++unterstrichen++  ==Marker==  ___ (Lücke)  ^1 (Hochzahl)
+   {c:r}farbig{c}  {z:5}größer{z}  ==Marker in {h:g}Grün{h}== (nur auf Folien zu sehen, das Blatt zeigt den Text ohne)
    Zeilen mit „- “ oder „1. “ sind Listenpunkte. Ein \ vor einem Sonderzeichen macht es zu normalem Text.
    Die Textfelder zeigen das formatiert an; die Zeichen sieht man beim Schreiben nicht. */
 const RT_ESC = '\\*+=_^-.)•';
 const RT_MK = { b: '**', i: '*', u: '++', m: '==' };
 const RT_FL = ['b', 'i', 'u', 'm'];
+// Angaben mit Wert: Schriftfarbe, Größe (1–7, 3 = normal), Farbe des Markers. Ein leerer Wert beendet sie.
+const RT_AT = ['c', 'z', 'h'], RT_ATR = /^\{([czh])(?::([a-z0-9]))?\}/, rtOhneAt = s => (String(s || '').includes('{') ? String(s).replace(/\{[czh](?::[a-z0-9])?\}/g, m => ' '.repeat(m.length)) : String(s || '')), rtGleich = (p, q) => RT_FL.every(f => (p[f] || 0) === (q[f] || 0)) && RT_AT.every(f => (p[f] || '') === (q[f] || ''));
 // Unterstreichungen (++…++) zählen bzw. entfernen – z. B. Links, die beim Einfügen aus Webseiten unterstrichen übernommen wurden
 const ulCount = s => Math.floor((String(s || '').match(/(?<!\\)\+\+/g) || []).length / 2);
 const ulStrip = s => String(s || '').replace(/(?<!\\)\+\+/g, '');
@@ -434,7 +437,8 @@ function inlineTokens(str) {
   const add = (ch, from) => { if (!buf) bs = from; buf += ch; };
   while (i < str.length) {
     const c = str[i], n = str[i + 1];
-    if (c === '\\' && n && RT_ESC.includes(n)) { add(n, i); i += 2; continue; }
+    if (c === '\\' && n && (RT_ESC.includes(n) || n === '{' && RT_ATR.test(str.slice(i + 1, i + 6)))) { add(n, i); i += 2; continue; }
+    if (c === '{') { const a = RT_ATR.exec(str.slice(i, i + 5)); if (a) { flush(); lex.push({ k: 'at', f: a[1], v: a[2] || '', rs: i, re: i + a[0].length }); i += a[0].length; continue; } }
     if (c === '_' && n === '_' && str[i + 2] === '_') { flush(); let j = i; while (str[j] === '_') j++; lex.push({ k: 'gap', rs: i, re: j }); i = j; continue; }
     if (c === '[' && n === '[') { const m = str.slice(i, i + 260).match(FELD_IN); if (m) { flush(); lex.push({ k: 'fld', t: m[1].trim(), rs: i, re: i + m[0].length }); i += m[0].length; continue; } }
     if (c === '^' && n && /[0-9*]/.test(n)) { flush(); const t = str.slice(i + 1).match(/^(\d+|\*)/)[1]; lex.push({ k: 'sup', t, rs: i, re: i + 1 + t.length }); i += 1 + t.length; continue; }
@@ -445,15 +449,16 @@ function inlineTokens(str) {
   flush();
   // Je Art paarweise; ein übriges Zeichen bleibt normaler Text
   for (const f of RT_FL) { const ms = lex.filter(x => x.k === 'mk' && x.f === f); if (ms.length % 2) ms[ms.length - 1].k = 't'; }
-  const out = []; const fl = { b: 0, i: 0, u: 0, m: 0 };
+  const out = []; const fl = { b: 0, i: 0, u: 0, m: 0 }, at = {};
   for (const x of lex) {
+    if (x.k === 'at') { if (x.v) at[x.f] = x.v; else delete at[x.f]; continue; }
     if (x.k === 'mk') { fl[x.f] ^= 1; continue; }
     if (x.k === 'gap') { out.push({ t: '', gap: 1, rs: x.rs, re: x.re }); continue; }
     if (x.k === 'sup') { out.push({ t: x.t, sup: 1, rs: x.rs, re: x.re }); continue; }
     if (x.k === 'fld') { out.push({ t: '', fld: x.t, rs: x.rs, re: x.re }); continue; }
     const p = out[out.length - 1];
     if (p && !p.gap && !p.sup && !p.fld && p.re === x.rs && RT_FL.every(f => p[f] === fl[f])) { p.t += x.t; p.re = x.re; }
-    else out.push({ t: x.t, b: fl.b, i: fl.i, u: fl.u, m: fl.m, rs: x.rs, re: x.re });
+    else out.push({ t: x.t, b: fl.b, i: fl.i, u: fl.u, m: fl.m, ...at, rs: x.rs, re: x.re });
   }
   return quoteToks(out);
 }
@@ -463,8 +468,9 @@ function tokHTML(k) {
   if (k.gap) return '<span class="gap"></span>';
   let h = esc(k.t);
   const ws = !String(k.t).trim(); // reine Leerzeichen nicht hinterlegen oder unterstreichen
-  if (k.m && !ws) h = '<mark>' + h + '</mark>';
+  if (k.m && !ws) h = (k.h ? `<mark class="mk-${k.h}">` : '<mark>') + h + '</mark>';
   if (k.u && !ws) h = '<u>' + h + '</u>';
+  if ((k.c || k.z) && !ws) h = `<span class="${[k.c ? 'tc-' + k.c : '', k.z ? 'tz-' + k.z : ''].filter(Boolean).join(' ')}">` + h + '</span>';
   if (k.i) h = '<i>' + h + '</i>';
   if (k.b) h = '<b>' + h + '</b>';
   return h;
@@ -622,10 +628,10 @@ function detectOps(text) {
 // Operatoren fett, nur in der Ausgabe. Der eingegebene Text bleibt, wie er ist.
 // Gleiche Erkennung wie detectOps; bei trennbaren Verben auch der zweite Teil (**Stellen** Sie … **dar**).
 function opBold(text) {
-  const src = String(text || ''); if (!src) return src;
-  const toks = [...src.matchAll(/\p{L}+/gu)].map(m => ({ s: m.index, e: m.index + m[0].length, w: m[0].toLowerCase() }));
+  const src = String(text || ''); if (!src) return src; const such = rtOhneAt(src);
+  const toks = [...such.matchAll(/\p{L}+/gu)].map(m => ({ s: m.index, e: m.index + m[0].length, w: m[0].toLowerCase() }));
   const sents = []; let cur = [];
-  toks.forEach((t, k) => { if (k && /[.!?;:]\s/.test(src.slice(toks[k - 1].e, t.s))) { sents.push(cur); cur = []; } cur.push(t); });
+  toks.forEach((t, k) => { if (k && /[.!?;:]\s/.test(such.slice(toks[k - 1].e, t.s))) { sents.push(cur); cur = []; } cur.push(t); });
   if (cur.length) sents.push(cur);
   const mark = new Set();
   for (const S of sents) {
@@ -635,7 +641,7 @@ function opBold(text) {
       const du = !sie && (i === 0 || DU_LEAD.has(w[i - 1]));
       if (!sie && !du) continue;
       for (const o of curOps()) {
-        const okJ = j => j > i && w[j] === o.part && (!o.end || /^\s*([,.;:!?)“”–—]|$|(und|oder|sowie|aber|denn)\s)/i.test(src.slice(S[j].e, S[j].e + 8)));
+        const okJ = j => j > i && w[j] === o.part && (!o.end || /^\s*([,.;:!?)“”–—]|$|(und|oder|sowie|aber|denn)\s)/i.test(such.slice(S[j].e, S[j].e + 8)));
         const hasPart = from => w.some((x, j) => j >= from && okJ(j));
         const hit = sie ? (o.verb ? o.verb === w[i] && hasPart(i + 2) : o.op === w[i])
           : (impHit(o, w[i]) && (!o.part || hasPart(i + 1)));

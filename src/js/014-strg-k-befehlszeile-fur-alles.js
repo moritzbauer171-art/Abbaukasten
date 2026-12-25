@@ -188,11 +188,12 @@ function stepNew(k) {
 }
 // Bereich „Präsentation“
 // Zwischenfolien = Unterrichtsschritte, die nur in der Präsentation stehen
-const ZW_KINDS = [['sichs', 'Sicherung', 'schlichte Folie „Sicherung“'], ['frei', 'Impuls oder Auftrag', 'Überschrift und Text'], ['frage', 'Stundenfrage', 'aus dem Kopf der Stunde'], ['zitat', 'Zitat', 'groß gesetzt'], ['bild', 'Bild', 'stummer Impuls'], ['video', 'Video', 'YouTube oder ARD Mediathek, läuft auf der Folie'], ['equiz', 'Quiz', 'Fragen zum Aufdecken'], ['kapitel', 'Zwischentitel', 'großer Titel'], ['vergl', 'Ergebnisse vergleichen', 'Partnerarbeit'], ['reserve', 'Reserve', 'nur, wenn Zeit bleibt']];
+const ZW_KINDS = [['sichs', 'Sicherung', 'schlichte Folie „Sicherung“'], ['frei', 'Impuls oder Auftrag', 'Überschrift und Text'], ['zwei', 'Zwei Spalten', 'Text nebeneinander'], ['vgl', 'Gegenüberstellung', 'zwei Spalten mit Köpfen'], ['tb', 'Text und Bild', 'Bild neben dem Text'], ['gb', 'Großes Bild mit Text', 'Bild zwei Drittel, Text daneben'], ['bilder', 'Mehrere Bilder', 'bis zu sechs, mit Unterschrift'], ['tab', 'Tabelle', 'auch aus Word oder Excel einfügen'], ['frage', 'Stundenfrage', 'aus dem Kopf der Stunde'], ['zitat', 'Zitat', 'groß gesetzt'], ['bild', 'Bild', 'stummer Impuls'], ['video', 'Video', 'YouTube oder ARD Mediathek, läuft auf der Folie'], ['equiz', 'Quiz', 'Fragen zum Aufdecken'], ['kapitel', 'Zwischentitel', 'großer Titel'], ['vergl', 'Ergebnisse vergleichen', 'Partnerarbeit'], ['reserve', 'Reserve', 'nur, wenn Zeit bleibt']];
 function zwNew(k, at) {
   const blocks = state.sheet.blocks; at = Math.max(0, Math.min(blocks.length, +at || 0));
   snapshot(); const nb = paletteBlock('step', 'step'); nb.tpl = 'frei'; blocks.splice(at, 0, nb);
-  const tk = k === 'zitat' || k === 'frei' || k === 'video' ? 'frei' : k === 'bild' ? 'impuls' : k; stepTpl(nb, tk, at, true);
+  const tk = k === 'zitat' || k === 'frei' || k === 'video' || layNeu(k) ? 'frei' : k === 'bild' ? 'impuls' : k; stepTpl(nb, tk, at, true);
+  if (layNeu(k)) { Object.assign(nb, { fol: k, title: layLab(k) }); if (k === 'tab') nb.tab = layTabNeu(3, 3); }
   if (k === 'zitat') Object.assign(nb, { fol: 'zitat', title: 'Zitat' }); if (k === 'video') Object.assign(nb, { fol: 'video', title: 'Video' }); if (k === 'frei') nb.title = 'Impuls';
   state.zwAt = null; state.zwOpen = (k === 'sichs' || k === 'kapitel' || k === 'vergl' || k === 'reserve' || k === 'frage') ? null : nb.id; changed(true);
   toast(`Zwischenfolie „${ZW_KINDS.find(x => x[0] === k)[1]}“ eingefügt`, 'Rückgängig', histUndo);

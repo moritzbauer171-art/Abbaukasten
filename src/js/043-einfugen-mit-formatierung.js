@@ -37,7 +37,7 @@ function htmlToRaw(html, mode, opt = {}) {
       let t = r.t; const last = line.runs[line.runs.length - 1];
       if (!line.runs.length || (last && last.t != null && / $/.test(last.t))) t = t.replace(/^ +/, '');
       if (!t) return; r.t = t;
-      if (last && last.t != null && !last.sup && RT_FL.every(f => (last[f] || 0) === (r[f] || 0))) { last.t += t; return; }
+      if (last && last.t != null && !last.sup && rtGleich(last, r)) { last.t += t; return; }
     }
     line.runs.push(r);
   };
@@ -51,7 +51,7 @@ function htmlToRaw(html, mode, opt = {}) {
     if (st.fontStyle) f.i = /italic|oblique/.test(st.fontStyle) ? 1 : 0;
     const td = (tn === 'A' || (el.closest && el.closest('a[href]'))) ? '' : (st.textDecorationLine || st.textDecoration); if (td) f.u = /underline/.test(td) ? 1 : /none/.test(td) ? 0 : f.u;
     if (isHighlight(st.backgroundColor, sa)) f.m = 1;
-    return f;
+    return tn === 'FONT' ? rtAttr(el, f) : f;
   };
   const walk = (node, fl, ctx) => {
     for (const n of node.childNodes) {

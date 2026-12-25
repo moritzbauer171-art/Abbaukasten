@@ -495,10 +495,15 @@ const HELP = [
     ['Sicherung', '„Alle Blätter sichern“ lädt alles als Datei herunter, „Sicherung oder Datei laden“ spielt sie wieder ein.']]],
   ['Folien bearbeiten', [
     ['Schreiben', 'Doppelklick auf einen Text, dann schreibst du direkt auf der Folie. Tab springt zum nächsten Text, Esc beendet.'],
-    ['Folien vom Blatt', 'Eine Folie mit dem Ketten-Zeichen steht auch auf dem Arbeitsblatt: Was du änderst, ändert sich an beiden Stellen. „Nur diese Folie ändern“ macht daraus eine eigene Folie.'],
+    ['Layout wechseln', 'Über der Folie unter „Layout“: zwei Spalten, Gegenüberstellung, Text und Bild, mehrere Bilder, Tabelle und mehr. Text und Bilder ziehen mit um. Wechselst du zurück, ist alles wie vorher.'],
+    ['Farbe und Größe', 'In der schwarzen Leiste beim Schreiben. „A“ groß und klein ändert den ganzen Text oder nur das Markierte; die Zahl dazwischen bringt dich mit „Automatisch“ zurück. Bei Aufträgen, die auch auf dem Blatt stehen, sieht man Farbe und Größe nur auf der Folie.'],
+    ['Folien vom Blatt', 'Eine Folie mit dem Ketten-Zeichen steht auch auf dem Arbeitsblatt: Was du änderst, ändert sich an beiden Stellen. „Nur diese Folie ändern“ oder ein anderes Layout macht daraus eine eigene Folie.'],
     ['Neue Folie und Reihenfolge', '„+ Neue Folie“ fügt hinter der markierten Folie ein. Eigene Folien ziehst du links an jede Stelle; Aufgaben behalten die Reihenfolge des Blatts.'],
-    ['Bilder', 'Auf die Folie ziehen oder mit Strg+V einfügen. Neben einem Text rückt der Text zur Seite, sonst entsteht eine neue Folie.'],
-    ['Schritt für Schritt', 'Unter „Aussehen der Folie“ oder in der kleinen Leiste beim Schreiben. Beim Präsentieren kommt dann mit jedem „Weiter“ der nächste Teil.'],
+    ['Mehrere Folien', 'Mit Strg oder Umschalt anklicken, dann zusammen ziehen, löschen oder einer Phase zuordnen. „3 von 9“ über der Folie zeigt alle nebeneinander, dort sortiert es sich am leichtesten.'],
+    ['In eine andere Stunde kopieren', 'Folien links auswählen, Strg+C, die andere Stunde öffnen, Strg+V. Ohne Tastatur: Rechtsklick → „Kopieren“, drüben „+ Neue Folie“ → „Kopierte Folie einfügen“.'],
+    ['Bilder', 'Auf die Folie ziehen oder mit Strg+V einfügen, auch mehrere auf einmal. Ein Klick auf ein Bild zeigt, was damit geht: ersetzen, Seite wechseln, größer, Unterschrift, entfernen.'],
+    ['Tabellen', 'Tab geht ins nächste Feld und legt am Ende eine Zeile an. Die Balken mit + ergänzen Zeilen und Spalten. Tabellen aus Word oder Excel fügst du mit Strg+V ein.'],
+    ['Schritt für Schritt', 'Rechts unter „Aussehen“ oder in der kleinen Leiste beim Schreiben. Beim Präsentieren kommt dann mit jedem „Weiter“ der nächste Teil.'],
     ['Notizen und Impuls', 'Das gelbe Feld unter der Folie. Du siehst es in der Referentenansicht und auf dem iPad, die Klasse nie.'],
     ['Weitere Befehle', 'Rechtsklick auf eine Folie links. PowerPoint-Datei, Zeitplan und Folienauswahl stehen über der Folie unter „Mehr“.']]],
   ['Präsentieren', [
