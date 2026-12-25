@@ -175,7 +175,7 @@ function onClick(e) {
       if (state.area !== 'extras') state.area = 'extras'; state.out = a3Fmt(nb); state.areaOut.extras = state.out; changed(true); renderPreview();
       const nc = $(`#editor [data-bid="${nb.id}"]`); if (nc) nc.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
     case 'xs-show': if (state.out !== a.dataset.v) setOut(a.dataset.v); return;
-    case 'pres-go': openPres(0); return;
+    case 'pres-go': presLos(0); return;
     case 'fotos': fotoManager(); return;
     case 'pres-mode': setPresMode(a.dataset.v); renderEditor(); return;
     case 'pres-pptx': openFolienOut(); return;

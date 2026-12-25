@@ -355,7 +355,7 @@ async function dgBuild(opt) {
       Object.entries(tmp).forEach(([bid, L]) => { if (!K.gaps[bid]) K.gaps[bid] = L; });
       state.fassung = 'schueler'; const v = sheetView(); const pages = layout().map(o => o.pg);
       sh.blocks.forEach(b => { if (b.type !== 'tasks' || !blockVisible(b, v)) return; itemsFor(b, v).forEach((it, k) => { const t = tipsOf(it); if (t.length) K.tips[lv + '|' + b.id + ':' + k] = t.map(x => inlineHTML(x)); if (it.noDg || mitFeld(it.text)) K.off[lv + '|' + b.id + ':' + k] = 1; }); });
-      K.vars[lv] = pages.map(p => { p.classList.add('pout'); p.style.setProperty('page', +p.dataset.w > +p.dataset.h ? 'quer' : 'hoch'); return p.outerHTML; }).join('');
+      K.vars[lv] = pages.map(p => { p.classList.add('pout'); p.querySelectorAll('.plh').forEach(n => { n.style.visibility = 'hidden'; }); p.style.setProperty('page', +p.dataset.w > +p.dataset.h ? 'quer' : 'hoch'); return p.outerHTML; }).join('');
     }
   } finally { Object.assign(state, keep); MAPPE_LOCK = false; renderPreview(); }
   sh.blocks.forEach(b => { if (b.type !== 'match') return; const L = mtLayout(b);

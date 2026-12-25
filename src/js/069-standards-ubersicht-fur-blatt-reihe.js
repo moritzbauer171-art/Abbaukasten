@@ -119,7 +119,7 @@ function outChecks() {
   if (state.out === 'blatt') {
     if (v.lehrer) warn('Lehrerfassung: Erwartungen und Lösungen sind sichtbar. Nicht an die Klasse austeilen.');
     if (v.grp !== 'all') note(`Nur ${grpName(state.sheet.meta, v.grp)}: Bausteine und Aufgaben der anderen Gruppen fehlen.`);
-    if (!String(m.title || '').trim() || m.title === 'Neues Arbeitsblatt') warn('Das Blatt hat noch keinen richtigen Titel.');
+    if (!String(m.title || '').trim() || m.title === 'Neues Arbeitsblatt') warn('Das Blatt hat noch keinen Titel, die Stelle bleibt leer.');
     const num = numbering(sh); let tno = 0; const TN = {};
     sh.blocks.forEach(b => {
       if (b.type === 'tasks') tno = tnAt(b, tno, TN);
@@ -273,7 +273,7 @@ function renderDlg() {
   const r = $('#dlg-root'); const d = state.dlg; r.classList.toggle('dlg-must', !!(d && d.mode === 'login' && loginForced()));
   if (!d) { r.innerHTML = ''; return; }
   const msgs = '<div class="err" id="dlg-err" role="alert"></div><div class="ok" id="dlg-ok" role="status" hidden></div>';
-  const body = d.mode === 'umf' ? umfHTML() : d.mode === 'fass' ? fassHTML() : d.mode === 'sharepick' ? sharePickHTML() : d.mode === 'share' ? shareDlgHTML(d) : d.mode === 'vp' ? vpHTML() : d.mode === 'dg' ? dgHTML() : d.mode === 'ocr' ? ocrHTML() : d.mode === 'mappe' ? mappeHTML() : d.mode === 'rlp' ? rlpDlgHTML() : d.mode === 'klassen' ? klassenHTML() : d.mode === 'conflict' ? conflictHTML() : d.mode === 'help' ? helpHTML() : d.mode === 'new' ? newDlgHTML() : d.mode === 'out' ? outHTML() : d.mode === 'saveas' ? saveAsHTML() : d.mode === 'newpw'
+  const body = d.mode === 'umf' ? umfHTML() : d.mode === 'fass' ? fassHTML() : d.mode === 'sharepick' ? sharePickHTML() : d.mode === 'share' ? shareDlgHTML(d) : d.mode === 'vp' ? vpHTML() : d.mode === 'dg' ? dgHTML() : d.mode === 'ocr' ? ocrHTML() : d.mode === 'mappe' ? mappeHTML() : d.mode === 'rlp' ? rlpDlgHTML() : d.mode === 'klassen' ? klassenHTML() : d.mode === 'conflict' ? conflictHTML() : d.mode === 'help' ? helpHTML() : d.mode === 'new' ? newDlgHTML() : d.mode === 'out' ? outHTML() : d.mode === 'luecke' ? lueckeHTML(d) : d.mode === 'saveas' ? saveAsHTML() : d.mode === 'newpw'
     ? `<h2 id="dlg-t">Neues Passwort</h2><p>Leg ein neues Passwort für dein Konto fest.</p>
       <form id="dlg-form" data-mode="newpw" novalidate>
         <label class="f"><span>Neues Passwort</span><input class="inp" id="dlg-pw" type="password" autocomplete="new-password"></label>
@@ -295,6 +295,7 @@ function renderDlg() {
   if (d.mode === 'mappe') { r.querySelector('.dlg').classList.add('dlg-mappe'); return; }
   if (d.mode === 'dg') { r.querySelector('.dlg').classList.add('dlg-dg'); return; }
   if (d.mode === 'ocr') { r.querySelector('.dlg').classList.add('dlg-ocr'); if (d.step === 'run') r.querySelector('.dlg-scrim').removeAttribute('data-act'); const f = r.querySelector(d.step === 'done' ? '#ocr-t' : d.step === 'prep' ? '[data-act="ocr-go"]' : '#ocr-drop'); if (f && d.step !== 'done') f.focus({ preventScroll: true }); return; }
+  if (d.mode === 'luecke') { r.querySelector('[data-act="lk-los"]').focus(); return; }
   if (d.mode === 'vp') r.querySelector('.dlg').classList.add('dlg-vp');
   if (d.mode === 'rlp') { r.querySelector('.dlg').classList.add('dlg-rlp'); const g = r.querySelector('[data-act="dlg-close"]'); if (g) g.focus({ preventScroll: true }); return; }
   if (d.mode === 'conflict') { r.querySelector('.dlg-scrim').removeAttribute('data-act'); return; }
@@ -403,6 +404,7 @@ async function onDlgClick(e) {
     if (act === 'rlp-go') { const id = a.dataset.id; closeDlg(); if (state.libOpen) { state.libOpen = false; renderLib(); } if (id !== state.sheet.id) await openById(id); return; }
   }
   if (state.dlg.mode === 'share') { if (act === 'share-go') { shareGo(); return; } if (act === 'share-del') { shareDelGo(); return; } }
+  if (state.dlg.mode === 'luecke') { const d = state.dlg; if (act === 'lk-los') { state.dlg = null; renderDlg(); d.los(); return; } if (act === 'lk-hin') { lueckeHin(d.L[+a.dataset.i || 0]); return; } }
   if (state.dlg.mode === 'out') {
     if (act === 'out-set') {
       const f = a.dataset.f, v = a.dataset.v; const o = outState();
@@ -412,7 +414,7 @@ async function onDlgClick(e) {
       renderDlg(); return;
     }
     if (act === 'out-go') { outGo(); return; }
-    if (act === 'out-pres') { state.dlg = null; renderDlg(); openPres(0); return; }
+    if (act === 'out-pres') { state.dlg = null; renderDlg(); presLos(0); return; }
     if (act === 'out-stunde') { state.dlg = null; renderDlg(); exportStunde(); return; }
     if (act === 'pr-pick') { presPickSet(a.dataset.v); return; }
     if (act === 'ph-size') { phSizeSet(a.dataset.v); return; }

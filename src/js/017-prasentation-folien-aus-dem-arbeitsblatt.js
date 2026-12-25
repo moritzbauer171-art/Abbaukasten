@@ -38,7 +38,7 @@ function presSlides(quiet) {
   const S = off.has('title') ? [] : [{ k: 'title' }];
   const G = [];
   stABs().forEach(A => withAB(A.k, () => { const m = state.sheet.meta; const lab = abLabel(m, A.k); const L = [];
-    if (multi && !off.has('ab:' + A.id)) L.push({ k: 'abhead', lab, title: m.title || '', topic: m.topic || '', ab: lab });
+    if (multi && !off.has('ab:' + A.id)) L.push({ k: 'abhead', lab, title: PP.edit ? m.title || '' : titelEcht(m), topic: m.topic || '', ab: lab });
     const ac = multi && m.abAcc ? pageAcc(m) : null; presSlidesAB(off, multi ? lab : '', multi ? A.id : '').forEach(x => { if (ac) x.acc = ac; L.push(x); }); if (ac && L[0] && L[0].k === 'abhead') L[0].acc = ac; G.push({ lab, title: plainText(m.title || ''), par: multi && !!m.par, L }); }));
   // Arbeitsteilige ABs (nebeneinander, mit Haken) laufen parallel: eine Zwischenfolie, eine Aufgabenfolie mit je einer Spalte pro AB
   for (let i = 0; i < G.length;) {
@@ -46,6 +46,8 @@ function presSlides(quiet) {
     if (j > i) { presParallel(G.slice(i, j + 1), off).forEach(x => S.push(x)); i = j + 1; continue; }
     G[i].L.forEach(x => S.push(x)); i++;
   }
+  // Ohne richtigen Titel keine Titelfolie vor der Klasse
+  if (!PP.edit && !multi && S.length > 1 && S[0].k === 'title' && titelLeer(P.meta)) S.shift();
   presPhases(S);
   if (!quiet) renderPreview();
   return S;
@@ -179,7 +181,7 @@ function presSlidesAB(off, lab, abId) {
     if (b.type === 'tasks') { t = tnAt(b, t, TN); const its = itemsFor(b, v); const idx = b.items.map((it, i) => (itOk(it, v) ? i : -1)).filter(i => i >= 0); const L = []; its.forEach((it, k) => { const fo = itFo(it), rkn = itRkN(it, m); if (itCnt(b, it, m, its)) t = itNx(it, t); if (tfStr(it.text).trim() && !off.has(b.id + ':' + idx[k])) L.push({ no: fo || rkn ? 0 : wxLet(b, it, m, its) ? t : tnLab(it, t), wx: wxLet(b, it, m, its), wl: wlTag(b, it), wxi: wahlB(b) ? wahlIntro(b, m) : '', fo, rkn, it, g: itGrp(b, it, m), bid: b.id, bmin: itMin(b), btimer: b.timer || '' }); }); if (L.length) S.push(presTaskSlide(L, b.id, m)); return; }
     if (off.has(b.id)) return;
     if (PRES_OPT.has(b.type) && !presOn(b)) return;
-    if (b.type === 'step') { const f0 = stepSlideFol(b), wf = stepFol(b), ed = !!PP.edit, f = f0 || (ed && b.pp && wf !== 'aus' ? 'text' : '');
+    if (b.type === 'step') { const f0 = stepSlideFol(b), wf = stepFol(b), ed = !!PP.edit, f = !ed && f0 && frageFehlt(b, m) && !tfStr(b.text).trim() ? '' : f0 || (ed && b.pp && wf !== 'aus' ? 'text' : '');
       // Im Folien-Editor stehen auch leere eigene Folien da, mit einem Platzhalter für das, was fehlt
       if (!f0 && f && (layNeu(wf) || ['bild', 'video', 'zitat', 'quiz'].includes(wf))) { S.push(wf === 'quiz' ? { k: 'step', b, fol: wf, qz: qzNorm(b)[0], qx: 0, qi: 0, qn: 1 } : wf === 'bild' || wf === 'video' ? { k: 'step', b, fol: wf, leer: wf } : { k: 'step', b, fol: wf, ed }); return; }
       if (f === 'quiz') { const Q = qzList(b); Q.forEach((x, i) => S.push({ k: 'step', b, fol: f, qz: x, qx: b.qz.indexOf(x), qi: i, qn: Q.length })); } else if (f) S.push({ k: 'step', b, fol: f, ...(ed ? { ed } : {}) }); return; }

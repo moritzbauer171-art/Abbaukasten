@@ -13,7 +13,7 @@ function fxDa(g, st, fam) { return ['monospace', 'serif'].every(f => { g.font = 
 function fxEng(cs, fam) { const key = [cs.fontFamily, cs.fontWeight, cs.fontStyle, fam].join('|'); if (!FX_Q.has(key)) { const g = document.createElement('canvas').getContext('2d'), t = 'Beschreiben Sie, wie die Nachbarn auf die Schließung reagieren. Zeile 12–18, „Nähe“ und Distanz', st = `${cs.fontStyle} ${cs.fontWeight} 50px `; g.font = st + cs.fontFamily; const a = g.measureText(t).width; const da = fxDa(g, st, fam); g.font = st + `"${fam}"`; const b = da ? g.measureText(t).width : FX_BR[fam][+cs.fontWeight >= 600 ? 1 : 0] * 50; FX_Q.set(key, Math.max(.84, Math.min(1, a / b))); } return FX_Q.get(key); }
 /* ---------- Folien setzen ---------- */
 async function fxSeiten({ loes = true, nur = null } = {}) {
-  const S = presSlides(true), bar = S.bar || [], P = state.sheet, m = P.meta, foot = P.abs ? stTitle(P) : [m.nr ? 'AB ' + m.nr : '', plainText(m.title || '')].filter(Boolean).join(' · '), host = document.createElement('div'), L = []; host.className = 'fx-host'; setAccent(host, m); document.body.append(host);
+  const S = presSlides(true), bar = S.bar || [], P = state.sheet, m = P.meta, foot = P.abs ? stTitle(P) : [m.nr ? 'AB ' + m.nr : '', plainText(titelEcht(m) || '')].filter(Boolean).join(' · '), host = document.createElement('div'), L = []; host.className = 'fx-host'; setAccent(host, m); document.body.append(host);
   S.forEach(s => {
     if (nur && !nur.has(ppKey(s))) return; const quiz = s.k === 'step' && s.fol === 'quiz';
     (quiz && loes && qzSol(s.qz) ? [0, 1] : [0]).forEach(sol => {

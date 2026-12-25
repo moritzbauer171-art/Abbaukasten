@@ -62,7 +62,7 @@ function headHTML(meta) {
   const d = designOf(meta);
   const HL = ({ en: ['Name', 'Date'], es: ['Nombre', 'Fecha'], fr: ['Nom', 'Date'] })[fachLang()] || ['Name', 'Datum'];
   const fields = (meta.showName ? `<span>${HL[0]}<i></i></span>` : '') + (meta.showDate ? `<span class="dt">${HL[1]}<i></i></span>` : '');
-  const title = esc(deQuoteStr(meta.title || 'Ohne Titel'));
+  const title = titelLeer(meta) ? `<span class="plh">${esc(meta.title || 'Ohne Titel')}</span>` : esc(deQuoteStr(meta.title));
   if (d === 'akte') {
     const org = [meta.school, meta.course].filter(Boolean).map(esc).join(' · ');
     const stamp = meta.stamp == null ? 'VERTRAULICH' : String(meta.stamp).trim();

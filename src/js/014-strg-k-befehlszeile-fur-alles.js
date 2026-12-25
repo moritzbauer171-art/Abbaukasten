@@ -4,7 +4,7 @@ function cmdItems() {
   const L = []; const fake = attrs => () => { const h = document.createElement('div'); h.innerHTML = `<button type="button" ${attrs}></button>`; onClick({ target: h.firstChild, preventDefault() {}, stopPropagation() {} }); };
   const clk = id => () => { const e = document.getElementById(id); if (e) e.click(); };
   const C = (g, label, run, k, kw) => L.push({ g, label, run, k: k || '', kw: kw || '' });
-  C('Befehle', 'Präsentieren', () => openPres(0), 'F5', 'beamer folien start');
+  C('Befehle', 'Präsentieren', () => presLos(0), 'F5', 'beamer folien start');
   C('Befehle', 'Ausgeben: PDF, Word, Drucken', () => openOut(), 'Strg P', 'drucken export');
   C('Befehle', 'Neue Stunde', clk('btn-new'), '', 'anlegen');
   C('Befehle', 'Vorhandenes Blatt verwandeln (Beta): Word, PDF, Foto', () => vwOpen(), '', 'importieren hochladen einlesen docx scannen umwandeln öffnen datei');

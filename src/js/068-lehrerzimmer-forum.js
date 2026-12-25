@@ -513,6 +513,7 @@ const HELP = [
     ['PDF', 'Eine Folie je Seite oder Handzettel: 2 Folien, 3 mit Linien zum Mitschreiben oder 6 auf einem A4-Blatt. „Mit Notizen“ setzt deine Notizen, Erwartungen und Hilfen unter jede Folie und ist nur für dich gedacht.'],
     ['Notizen in der PowerPoint', 'Ist „Meine Notizen mitgeben“ an, stehen auch Erwartungen und Lösungen in der Datei. Gibst du sie an die Klasse weiter, nimm den Haken heraus.']]],
   ['Präsentieren', [
+    ['Noch nicht fertig?', 'Fehlt auf einer Folie etwas, etwa die Stundenfrage oder ein Bild, kommt vor dem Präsentieren einmal ein Hinweis. Die Klasse sieht keine Platzhalter: Leere Folien werden übersprungen.'],
     ['Leiste', 'Bewegst du die Maus, erscheinen unten die Leiste und oben rechts die Knöpfe. Ruht die Maus, ist nur die Folie zu sehen. „Weiter“ liegt unten rechts, darunter steht, was als Nächstes kommt.'],
     ['Zeigen und schreiben', 'Maustaste auf der Folie halten zeigt einen roten Punkt. Mit „Stift“ und „Marker“ schreibst du direkt auf die Folie, „Zeigen“ legt den Stift wieder weg.'],
     ['Alle Folien', 'Der Knopf „2 von 9“ (Taste G) zeigt alle Folien auf einen Blick, ein Klick springt hin.'],

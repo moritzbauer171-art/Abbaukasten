@@ -4954,6 +4954,9 @@ body.pp-on .main{position:relative}#pp-raster{position:absolute;inset:0;z-index:
 .dlg.dlg-direkt{max-width:640px}
 .fx-chks .chk input{flex:none;margin-top:1px}
 .pr-ttl.zwei{white-space:normal;text-overflow:clip;text-wrap:balance}
+.page .plh,.page .plh .w{color:var(--paper-hair,#C3C8D2)}
+.lk-l{list-style:none;margin:10px 0;padding:0;display:flex;flex-direction:column;gap:6px}.lk-l li{display:flex;gap:10px;align-items:baseline;font-size:15px}.lk-l .link{font-weight:700;flex:none}
+.fx-fehlt{margin:0;font-size:13px;line-height:1.4;color:var(--warn)}
 </style>
 </head>
 <body>
@@ -5057,7 +5060,7 @@ body.pp-on .main{position:relative}#pp-raster{position:absolute;inset:0;z-index:
 (() => {
 'use strict';
 
-const LW_BUILD = '79de4e00d0';
+const LW_BUILD = 'd61fb11963';
 /* ================= Grundlagen ================= */
 const MMPX = 96 / 25.4;
 // Digitale Fassung per Link (…/#d=ID): Die Seite zeigt nur das Blatt für Schülerinnen und Schüler
@@ -6419,7 +6422,7 @@ function headHTML(meta) {
   const d = designOf(meta);
   const HL = ({ en: ['Name', 'Date'], es: ['Nombre', 'Fecha'], fr: ['Nom', 'Date'] })[fachLang()] || ['Name', 'Datum'];
   const fields = (meta.showName ? `<span>${HL[0]}<i></i></span>` : '') + (meta.showDate ? `<span class="dt">${HL[1]}<i></i></span>` : '');
-  const title = esc(deQuoteStr(meta.title || 'Ohne Titel'));
+  const title = titelLeer(meta) ? `<span class="plh">${esc(meta.title || 'Ohne Titel')}</span>` : esc(deQuoteStr(meta.title));
   if (d === 'akte') {
     const org = [meta.school, meta.course].filter(Boolean).map(esc).join(' · ');
     const stamp = meta.stamp == null ? 'VERTRAULICH' : String(meta.stamp).trim();
@@ -7548,7 +7551,7 @@ function cmdItems() {
   const L = []; const fake = attrs => () => { const h = document.createElement('div'); h.innerHTML = `<button type="button" ${attrs}></button>`; onClick({ target: h.firstChild, preventDefault() {}, stopPropagation() {} }); };
   const clk = id => () => { const e = document.getElementById(id); if (e) e.click(); };
   const C = (g, label, run, k, kw) => L.push({ g, label, run, k: k || '', kw: kw || '' });
-  C('Befehle', 'Präsentieren', () => openPres(0), 'F5', 'beamer folien start');
+  C('Befehle', 'Präsentieren', () => presLos(0), 'F5', 'beamer folien start');
   C('Befehle', 'Ausgeben: PDF, Word, Drucken', () => openOut(), 'Strg P', 'drucken export');
   C('Befehle', 'Neue Stunde', clk('btn-new'), '', 'anlegen');
   C('Befehle', 'Vorhandenes Blatt verwandeln (Beta): Word, PDF, Foto', () => vwOpen(), '', 'importieren hochladen einlesen docx scannen umwandeln öffnen datei');
@@ -7952,7 +7955,7 @@ function ppMenu(L, x, y) {
 }
 function ppMehr(a) {
   const pm = presModeOf(state.sheet.klasse), cur = (state.prefs && state.prefs.trans) || 'none', r = a.getBoundingClientRect();
-  ppMenu([{ l: 'Von vorn präsentieren', kb: 'F5', f: () => openPres(0) }, { l: 'Beim Präsentieren: nur die Folie', an: pm !== 'tafel', f: () => { setPresMode('folien'); } }, { l: 'Beim Präsentieren: Folie mit Timer', an: pm === 'tafel', f: () => { setPresMode('tafel'); } }, '|',
+  ppMenu([{ l: 'Von vorn präsentieren', kb: 'F5', f: () => presLos(0) }, { l: 'Beim Präsentieren: nur die Folie', an: pm !== 'tafel', f: () => { setPresMode('folien'); } }, { l: 'Beim Präsentieren: Folie mit Timer', an: pm === 'tafel', f: () => { setPresMode('tafel'); } }, '|',
     { l: 'Zeitplan und Folienauswahl', f: () => ppAct('pp-list', a) }, { l: 'Als PowerPoint oder PDF …', f: () => openFolienOut() }, { l: 'Einstellungen der Folien', f: () => openSettings('pres') },
     ...(ADM.is ? ['|', ...Object.entries(PR_VT).map(([k, l]) => ({ l: 'Übergang: ' + l, an: cur === k, f: () => ppAct('pp-trans', { dataset: { v: k } }) }))] : [])], r.right - 270, r.bottom + 6);
 }
@@ -8093,7 +8096,7 @@ function ppAct(act, a) {
   if (act === 'pp-raster') return ppRaster();
   if (act === 'pp-kopf') return ppKopier(a.dataset.v === 'x');
   if (act === 'pp-opt') { const b = s && s.b, k = a.dataset.k, v = a.dataset.v; if (!b) return; if (k === 'va') { if (v === 'o') b.va = 'o'; else delete b.va; } else if (k === 'pos' && b.fimg) b.fimg.pos = v; changed(true); ppRefresh(); return; }
-  if (act === 'pp-here') return openPres(PP.cur);
+  if (act === 'pp-here') return presLos(PP.cur, true);
   if (act === 'pp-mode') { setPresMode(a.dataset.v); renderOut(); return; }
   if (act === 'pp-trans') { if (PR_VT[a.dataset.v] && ADM.is) { state.prefs.trans = a.dataset.v; savePrefs(); renderOut(); toast('Folienübergang: ' + PR_VT[a.dataset.v]); } return; }
   if (act === 'pp-list') { state.ppList = !state.ppList; renderEditor(); clearTimeout(renderTimer); renderPreview(); ppPanelRender(true); applyResponsive(); return; }
@@ -8448,7 +8451,7 @@ function ppStripTaste(e, frei) {
 function ppRechts(e) {
   const th = ppOn() && e.target.closest('.pp-th'); if (!th) return; e.preventDefault(); if (PZ.on || PZ.i >= 0 && e.pointerType === 'touch') return; const i = +th.dataset.i; if (!ppAusw().includes(i)) ppSelect(i); else if (i !== PP.cur) { PP.cur = i; ppRefresh(); }
   const s = PP.S[PP.cur], V = ppAusw(), viele = V.length > 1, own = ppOwn(s), alleE = V.every(j => ppOwn(PP.S[j])), A = k => () => ppAct(k, { dataset: {} }), z = d => { let g = PP.cur + (d < 0 ? -1 : 2); return g >= 0 && g <= PP.S.length && (own || (x => x && !x.bleibt)(ppZiel(s, g))); }, n = ppClip(), kop = V.some(j => ppEigen(PP.S[j]));
-  ppMenu([!viele && { l: 'Ab hier präsentieren', kb: '⇧ F5', f: () => openPres(PP.cur) }, !viele && '|', { l: 'Ausschneiden', kb: 'Strg X', aus: !kop, f: () => ppKopier(true) }, { l: 'Kopieren', kb: 'Strg C', aus: !kop, f: () => ppKopier(false) }, { l: n > 1 ? `${n} Folien einfügen` : 'Einfügen', kb: 'Strg V', aus: !n, f: () => ppEinfuegen(ppClipL()) }, { l: 'Duplizieren', kb: 'Strg D', aus: !kop, f: A('pp-dup') }, '|',
+  ppMenu([!viele && { l: 'Ab hier präsentieren', kb: '⇧ F5', f: () => presLos(PP.cur, true) }, !viele && '|', { l: 'Ausschneiden', kb: 'Strg X', aus: !kop, f: () => ppKopier(true) }, { l: 'Kopieren', kb: 'Strg C', aus: !kop, f: () => ppKopier(false) }, { l: n > 1 ? `${n} Folien einfügen` : 'Einfügen', kb: 'Strg V', aus: !n, f: () => ppEinfuegen(ppClipL()) }, { l: 'Duplizieren', kb: 'Strg D', aus: !kop, f: A('pp-dup') }, '|',
     !viele && (own || ppCanUnlink(s)) && { l: 'Layout ändern …', f: () => ppGal(document.querySelector('[data-pv="pp-layout"]') || th, true) }, !viele && !own && ppCanUnlink(s) && { l: 'Nur diese Folie ändern', f: A('pp-unlink') }, !viele && !own && { l: 'Auf dem Blatt bearbeiten', f: A('pp-ab') }, !viele && { l: PP.raster ? 'Nach vorn' : 'Nach oben', kb: 'Alt ↑', aus: !z(-1), f: A('pp-up') }, !viele && { l: PP.raster ? 'Nach hinten' : 'Nach unten', kb: 'Alt ↓', aus: !z(1), f: A('pp-down') }, !PP.raster && { l: 'Alle Folien im Raster', f: () => ppRaster(true) }, { l: viele ? `${V.length} Folien ausgeben …` : 'Diese Folie ausgeben …', f: () => openFolienOut(true) }, '|', { l: alleE ? 'Löschen' : viele ? 'Entfernen' : 'Ausblenden', kb: 'Entf', f: A(own || viele ? 'pp-del' : 'pp-hide') }], e.clientX, e.clientY);
 }
 // Text oder Tabelle aus einem anderen Programm, ohne dass ein Textfeld offen ist: daraus wird eine neue Folie
@@ -8835,7 +8838,7 @@ function presSlides(quiet) {
   const S = off.has('title') ? [] : [{ k: 'title' }];
   const G = [];
   stABs().forEach(A => withAB(A.k, () => { const m = state.sheet.meta; const lab = abLabel(m, A.k); const L = [];
-    if (multi && !off.has('ab:' + A.id)) L.push({ k: 'abhead', lab, title: m.title || '', topic: m.topic || '', ab: lab });
+    if (multi && !off.has('ab:' + A.id)) L.push({ k: 'abhead', lab, title: PP.edit ? m.title || '' : titelEcht(m), topic: m.topic || '', ab: lab });
     const ac = multi && m.abAcc ? pageAcc(m) : null; presSlidesAB(off, multi ? lab : '', multi ? A.id : '').forEach(x => { if (ac) x.acc = ac; L.push(x); }); if (ac && L[0] && L[0].k === 'abhead') L[0].acc = ac; G.push({ lab, title: plainText(m.title || ''), par: multi && !!m.par, L }); }));
   // Arbeitsteilige ABs (nebeneinander, mit Haken) laufen parallel: eine Zwischenfolie, eine Aufgabenfolie mit je einer Spalte pro AB
   for (let i = 0; i < G.length;) {
@@ -8843,6 +8846,8 @@ function presSlides(quiet) {
     if (j > i) { presParallel(G.slice(i, j + 1), off).forEach(x => S.push(x)); i = j + 1; continue; }
     G[i].L.forEach(x => S.push(x)); i++;
   }
+  // Ohne richtigen Titel keine Titelfolie vor der Klasse
+  if (!PP.edit && !multi && S.length > 1 && S[0].k === 'title' && titelLeer(P.meta)) S.shift();
   presPhases(S);
   if (!quiet) renderPreview();
   return S;
@@ -8976,7 +8981,7 @@ function presSlidesAB(off, lab, abId) {
     if (b.type === 'tasks') { t = tnAt(b, t, TN); const its = itemsFor(b, v); const idx = b.items.map((it, i) => (itOk(it, v) ? i : -1)).filter(i => i >= 0); const L = []; its.forEach((it, k) => { const fo = itFo(it), rkn = itRkN(it, m); if (itCnt(b, it, m, its)) t = itNx(it, t); if (tfStr(it.text).trim() && !off.has(b.id + ':' + idx[k])) L.push({ no: fo || rkn ? 0 : wxLet(b, it, m, its) ? t : tnLab(it, t), wx: wxLet(b, it, m, its), wl: wlTag(b, it), wxi: wahlB(b) ? wahlIntro(b, m) : '', fo, rkn, it, g: itGrp(b, it, m), bid: b.id, bmin: itMin(b), btimer: b.timer || '' }); }); if (L.length) S.push(presTaskSlide(L, b.id, m)); return; }
     if (off.has(b.id)) return;
     if (PRES_OPT.has(b.type) && !presOn(b)) return;
-    if (b.type === 'step') { const f0 = stepSlideFol(b), wf = stepFol(b), ed = !!PP.edit, f = f0 || (ed && b.pp && wf !== 'aus' ? 'text' : '');
+    if (b.type === 'step') { const f0 = stepSlideFol(b), wf = stepFol(b), ed = !!PP.edit, f = !ed && f0 && frageFehlt(b, m) && !tfStr(b.text).trim() ? '' : f0 || (ed && b.pp && wf !== 'aus' ? 'text' : '');
       // Im Folien-Editor stehen auch leere eigene Folien da, mit einem Platzhalter für das, was fehlt
       if (!f0 && f && (layNeu(wf) || ['bild', 'video', 'zitat', 'quiz'].includes(wf))) { S.push(wf === 'quiz' ? { k: 'step', b, fol: wf, qz: qzNorm(b)[0], qx: 0, qi: 0, qn: 1 } : wf === 'bild' || wf === 'video' ? { k: 'step', b, fol: wf, leer: wf } : { k: 'step', b, fol: wf, ed }); return; }
       if (f === 'quiz') { const Q = qzList(b); Q.forEach((x, i) => S.push({ k: 'step', b, fol: f, qz: x, qx: b.qz.indexOf(x), qi: i, qn: Q.length })); } else if (f) S.push({ k: 'step', b, fol: f, ...(ed ? { ed } : {}) }); return; }
@@ -9041,6 +9046,34 @@ function presPickSet(v) {
   changed(false); if (state.dlg) renderDlg(); if (state.area === 'pres') renderEditor();
 }
 
+/* ===================== Platzhalter sieht nur die Lehrkraft =====================
+   Titel „Neues Arbeitsblatt“, fehlende Stundenfrage, leere Folien, „Materialtext“: im Editor sind sie eine Hilfe, vor der Klasse stören sie.
+   Beim Präsentieren, in PowerPoint und PDF und auf dem gedruckten Blatt fallen sie weg; vor dem Präsentieren kommt einmal ein Hinweis. */
+const TITEL_NEU = 'Neues Arbeitsblatt', titelLeer = m => { const t = plainText(tfStr(m && m.title)).trim(); return !t || t === TITEL_NEU; }, titelEcht = m => (titelLeer(m) ? '' : m.title);
+const PR_WAS = { frage: 'die Stundenfrage fehlt', bild: 'noch kein Bild', video: 'noch kein Link zum Video', quiz: 'noch keine Frage', zitat: 'noch kein Zitat', bilder: 'noch keine Bilder', tab: 'die Tabelle ist leer', tb: 'noch kein Bild und kein Text', gb: 'noch kein Bild' };
+const frageFehlt = (b, m) => stepFol(b) === 'frage' && !tfStr(m.frage).trim();
+// Was fehlt noch? i = Platz im Folien-Editor
+function presLuecken() {
+  let E = []; PP.edit = true; try { E = presSlides(true); } catch {} finally { PP.edit = false; } const m = state.sheet.meta, L = [];
+  E.forEach((s, i) => { let was = ''; if (s.k === 'title' && !state.sheet.abs && titelLeer(m)) was = 'der Titel fehlt'; else if (s.k === 'step' && (frageFehlt(s.b, m) || !stepSlideFol(s.b))) was = PR_WAS[stepFol(s.b)] || 'noch leer'; if (was) L.push({ i, was, b: s.b || null, f: s.k === 'title' ? 'title' : stepFol(s.b), weg: s.k === 'title' || !tfStr(s.b.text).trim() }); }); return L;
+}
+// Von einer Folie im Editor zu derselben Folie beim Präsentieren (leere fehlen dort)
+function presPlatz(i) { const s = PP.S[i]; if (!s) return 0; const k = ppKey(s), S = presSlides(true); for (let j = i; j < PP.S.length; j++) { const x = S.findIndex(y => ppKey(y) === ppKey(PP.S[j])); if (x >= 0) return x; } const y = S.findIndex(z => ppKey(z) === k); return y >= 0 ? y : Math.max(0, S.length - 1); }
+const PR_HIN = new Set();
+function presLos(i = 0, ed = false) {
+  const los = () => openPres(ed ? presPlatz(i) : i), L = presLuecken(), k = state.sheet.id + '|' + L.map(x => (x.b ? x.b.id : 't') + x.f).join(); if (!L.length || PR_HIN.has(k)) return los();
+  PR_HIN.add(k); closeMenu(); state.dlg = { mode: 'luecke', L, los }; renderDlg();
+}
+function lueckeHTML(d) {
+  const n = d.L.length; return `<h2 id="dlg-t">${n === 1 ? 'Eine Folie ist' : n + ' Folien sind'} noch nicht fertig</h2><ul class="lk-l">${d.L.map((x, j) => `<li><button type="button" class="link" data-act="lk-hin" data-i="${j}">Folie ${x.i + 1}</button><span>${esc(x.was)}</span></li>`).join('')}</ul>
+    <p>Die Klasse sieht davon nichts: ${d.L.every(x => x.weg) ? (n === 1 ? 'Die Folie wird übersprungen.' : 'Diese Folien werden übersprungen.') : 'Leere Stellen bleiben weg.'}</p>
+    <div class="row"><button class="btn primary" type="button" data-act="lk-los">Trotzdem präsentieren</button><button class="btn" type="button" data-act="lk-hin" data-i="0">Jetzt ergänzen</button></div>`;
+}
+function lueckeHin(x) {
+  state.dlg = null; renderDlg(); if (isNarrow()) { if (x.b) areaGo('pres', x.b.id); else { setArea('blatt'); titelStart(); } return; }
+  setArea('pres'); setTimeout(() => { if (!ppOn()) return; ppSlides(); PP.cur = Math.min(x.i, PP.S.length - 1); PP.mk = new Set([ppKey(PP.S[PP.cur])]); ppRefresh(true); setTimeout(() => { if (!PP.S.length || FE.e || !FE.F.length) return; const j = FE.F.findIndex(f => f.k === (x.f === 'title' ? 'title' : x.f === 'frage' ? 'frage' : 'text')); feOpen(j < 0 ? 0 : j); }, 120); }, 60);
+}
+function titelStart() { const m = $('#editor .card[data-bid="meta"]'); if (!m) return; state.closed.delete('meta'); renderEditor(); const f = $('#editor .card[data-bid="meta"] [data-k="title"]'); if (f) { f.scrollIntoView({ block: 'center' }); f.focus(); if (f.select) f.select(); } }
 /* ================= A3-Methodenvorlagen =================
    Baustein „A3-Vorlage“: steht nicht auf dem Arbeitsblatt, sondern in der Ausgabe „A3-Vorlagen“ (A3 oder zwei A4 zum Zusammenkleben). */
 const A3_TPL = {
@@ -9522,7 +9555,7 @@ function presSlideHTML(s, bar) {
         const body = open ? `<div class="qz-q">${inlineHTML(x.q)}</div>${tfStr(x.a).trim() ? `<div class="qz-a" data-st="1"><small>Lösung</small>${parasHTML(x.a)}</div>` : ''}`
           : `<div class="qz-q">${inlineHTML(x.q)}</div><ol class="qz-o${O.length > 2 ? ' four' : ''}">${O.map(([o, j]) => `<li${j === x.ok ? ' class="ok"' : ''}><b>${QZ_L[j]}</b><span>${inlineHTML(o)}</span>${j === x.ok ? '<i class="qz-mark" data-st="1">✓</i>' : '<i class="qz-dim" data-st="1"></i>'}</li>`).join('')}</ol>`;
         return presHead(esc(`Frage ${s.qi + 1} von ${s.qn}`), head, chips) + `<div class="pr-body${hq}"><div class="pr-fit pr-qz">${body}</div>${s.qi === 0 ? qr : ''}</div>` + pops; }
-      if (s.fol === 'frage') { const q = tfStr(m.frage).trim(); return presHead('', head, chips) + `<div class="pr-body${hq}${nbk}${vaK(b)}"><div class="pr-fit pr-sq"><div class="pr-sq-q${q ? '' : ' pr-ohne'}">${q ? inlineHTML(q) : 'Stundenfrage noch nicht eingetragen'}</div>${tfStr(b.text).trim() ? `<div class="pr-task pr-sq-t${alK(b, 'text')}">${b.stufig ? prStufig(b, m) : prTaskHTML(b, m)}</div>` : ''}</div>${nb}${qr}</div>` + pops; }
+      if (s.fol === 'frage') { const q = tfStr(m.frage).trim(); return presHead('', head, chips) + `<div class="pr-body${hq}${nbk}${vaK(b)}"><div class="pr-fit pr-sq">${q || s.ed ? `<div class="pr-sq-q${q ? '' : ' pr-ohne'}">${q ? inlineHTML(q) : 'Stundenfrage noch nicht eingetragen'}</div>` : ''}${tfStr(b.text).trim() ? `<div class="pr-task pr-sq-t${alK(b, 'text')}">${b.stufig ? prStufig(b, m) : prTaskHTML(b, m)}</div>` : ''}</div>${nb}${qr}</div>` + pops; }
       const xq = b.exit ? stepQs(b) : [];
       return presHead('', head, chips) + `<div class="pr-body${hq}${nbk}${vaK(b)}"><div class="pr-fit pr-task${alK(b, 'text')}">${b.stufig ? prStufig(b, m) : prTaskHTML(b, m)}${xq.length ? `<ol class="pr-xq">${xq.map(q => `<li>${inlineHTML(q)}</li>`).join('')}</ol>` : ''}</div>${nb}${qr}</div>` + pops;
     }
@@ -10531,7 +10564,7 @@ function inkLayer(X) {
 function openPres(start, opts = {}) {
   let S; if (opts.board) { S = [{ k: 'blank', pat: 'kariert', id: 'bl-' + uid() }]; S.bar = []; } else try { S = presSlides(); } catch (err) { console.error(err); toast('Die Präsentation ließ sich nicht erstellen.'); return; }
   if (!S.length) { toast('Es ist keine Folie ausgewählt. Im Bereich „Präsentation“ lassen sich Folien wählen.'); return; }
-  const m = state.sheet.meta; const foot = opts.board ? '' : esc(state.sheet.abs ? stTitle(state.sheet) : [m.nr ? 'AB ' + m.nr : '', plainText(m.title || '')].filter(Boolean).join(' · '));
+  const m = state.sheet.meta; const foot = opts.board ? '' : esc(state.sheet.abs ? stTitle(state.sheet) : [m.nr ? 'AB ' + m.nr : '', plainText(titelEcht(m) || '')].filter(Boolean).join(' · '));
   const PO = { board: !!opts.board, pk: !opts.board && KL(state.sheet.klasse).fach === 'gp', fotos: !opts.board && fotoOK() && !!(state.sheet && state.sheet.id) };
   const ov = el(`<div class="pr${opts.board ? ' pro-frei' : ''}" role="dialog" aria-label="Präsentation" tabindex="-1"><div class="pr-stage"><div class="pr-slide"></div></div>${proLeisteHTML(PO)}<aside class="pr-side" aria-label="Referentenansicht"></aside>${proObenHTML(PO)}</div>`);
   setAccent(ov, m);
@@ -11154,7 +11187,7 @@ function fxDa(g, st, fam) { return ['monospace', 'serif'].every(f => { g.font = 
 function fxEng(cs, fam) { const key = [cs.fontFamily, cs.fontWeight, cs.fontStyle, fam].join('|'); if (!FX_Q.has(key)) { const g = document.createElement('canvas').getContext('2d'), t = 'Beschreiben Sie, wie die Nachbarn auf die Schließung reagieren. Zeile 12–18, „Nähe“ und Distanz', st = `${cs.fontStyle} ${cs.fontWeight} 50px `; g.font = st + cs.fontFamily; const a = g.measureText(t).width; const da = fxDa(g, st, fam); g.font = st + `"${fam}"`; const b = da ? g.measureText(t).width : FX_BR[fam][+cs.fontWeight >= 600 ? 1 : 0] * 50; FX_Q.set(key, Math.max(.84, Math.min(1, a / b))); } return FX_Q.get(key); }
 /* ---------- Folien setzen ---------- */
 async function fxSeiten({ loes = true, nur = null } = {}) {
-  const S = presSlides(true), bar = S.bar || [], P = state.sheet, m = P.meta, foot = P.abs ? stTitle(P) : [m.nr ? 'AB ' + m.nr : '', plainText(m.title || '')].filter(Boolean).join(' · '), host = document.createElement('div'), L = []; host.className = 'fx-host'; setAccent(host, m); document.body.append(host);
+  const S = presSlides(true), bar = S.bar || [], P = state.sheet, m = P.meta, foot = P.abs ? stTitle(P) : [m.nr ? 'AB ' + m.nr : '', plainText(titelEcht(m) || '')].filter(Boolean).join(' · '), host = document.createElement('div'), L = []; host.className = 'fx-host'; setAccent(host, m); document.body.append(host);
   S.forEach(s => {
     if (nur && !nur.has(ppKey(s))) return; const quiz = s.k === 'step' && s.fol === 'quiz';
     (quiz && loes && qzSol(s.qz) ? [0, 1] : [0]).forEach(sol => {
@@ -11375,6 +11408,7 @@ function fxDlgHTML(d) {
     ${wahl ? `<div class="f"><span>Folien</span>${seg('fxnur', [['alle', 'Alle'], ['wahl', W.length === 1 ? 'Nur diese Folie' : `Nur die ${W.length} ausgewählten`]], nur ? 'wahl' : 'alle')}</div>` : ''}
     <div class="chks fx-chks">${quiz ? ck('loes', 'Lösungen im Quiz dazu', 'nach jeder Frage eine eigene Folie') : ''}${pdf ? '' : ck('notizen', 'Meine Notizen mitgeben', 'Notizen, Erwartungen, Hilfen und Zeiten stehen unter den Folien, beim Präsentieren nur für dich')}</div>
     ${nur ? '' : `<details class="fx-pick"${d.fxAuf ? ' open' : ''}><summary>Folien an- und abwählen</summary>${presPickHTML()}</details>`}
+    ${(L => (L.length ? `<p class="fx-fehlt">${L.length === 1 ? 'Noch nicht fertig und deshalb nicht dabei' : 'Noch nicht fertig, leere Stellen bleiben weg'}: ${L.map(x => `Folie ${x.i + 1} (${esc(x.was)})`).join(', ')}.</p>` : ''))(nur ? [] : presLuecken())}
     <p class="fx-info"><b id="fx-n">${fxZahl(nur ? new Set(W.map(i => ppKey(PP.S[i]))) : null)}</b> <span id="fx-w">${fxZahl(nur ? new Set(W.map(i => ppKey(PP.S[i]))) : null) === 1 ? 'Folie' : 'Folien'}</span> · ${pdf ? (o.blatt === 'n' ? 'je Folie eine Seite mit deinen Notizen, Erwartungen und Hilfen. Nicht an die Klasse geben.' : o.blatt === '1' ? 'sieht überall gleich aus, Text lässt sich suchen, Links gehen.' : 'zum Drucken als Handzettel.') : 'Texte, Kästen und Tabellen lassen sich in PowerPoint ändern. Timer und „Schritt für Schritt“ laufen mit.'}</p>`;
 }
 document.addEventListener('change', e => { const t = e.target; if (!t || !t.dataset || !t.dataset.fxo) return; fxOptSet({ [t.dataset.fxo]: t.checked }); renderDlg(); });
@@ -13444,7 +13478,7 @@ function buildBlock(b, ctx) {
     }
     case 'heading': return { type: 'heading', el: put(`<div class="blk blk-h" style="${H_SP.top[b.padTop] ? `padding-top:${H_SP.top[b.padTop]}mm;` : ''}${H_SP.bot[b.padBot] ? `padding-bottom:${H_SP.bot[b.padBot]}mm;` : ''}"><h2 data-ib="text">${inlineHTML(b.text || 'Überschrift')}</h2></div>`) };
     case 'text': {
-      const n = put(`<div class="blk blk-text${b.stil ? ' st-' + b.stil : ''}" data-ib="text" data-ibm="full">${parasHTML(b.text) || '<p style="color:var(--paper-hair)">Absatz</p>'}</div>`);
+      const n = put(`<div class="blk blk-text${b.stil ? ' st-' + b.stil : ''}" data-ib="text" data-ibm="full">${parasHTML(b.text) || '<p class="plh">Absatz</p>'}</div>`);
       const atoms = splitParas(n);
       return { type: 'text', el: n, atoms: atoms.length > 1 ? atoms : null, keepFirst: 1, keepLast: 1, contPre: () => parseFloat(getComputedStyle(n).paddingTop) || 0 };
     }
@@ -13482,7 +13516,7 @@ function buildBlock(b, ctx) {
       if (L.sort) {
         let grid = L.left.map((x, i) => `<div class="mt-i mt-l mt-cat" style="grid-column:1;grid-row:${L.span[i][0] + 1} / ${L.span[i][1] + 1}">${lin ? '' : `<span class="mt-n">${i + 1}</span>`}<span class="mt-t">${inlineHTML(x.a)}</span>${lin ? '<i class="mt-dot"></i>' : ''}</div>`).join('')
           + L.right.map((x, k) => { const so = L.sol.find(z => z.rk === k); return `<div class="mt-i mt-r" style="grid-column:3;grid-row:${k + 1}">${lin ? '<i class="mt-dot"></i>' : `<span class="mt-box">${teach && so ? so.L : ''}</span>`}<span class="mt-t">${inlineHTML(x.b)}</span></div>`; }).join('');
-        if (!L.rows) grid = `<div class="mt-i mt-l"><span class="mt-t" style="color:var(--paper-hair)">Oberbegriff</span><i class="mt-dot"></i></div><div class="mt-g"></div><div class="mt-i mt-r"><span class="mt-t" style="color:var(--paper-hair)">Wort</span><i class="mt-dot"></i></div>`;
+        if (!L.rows) grid = `<div class="mt-i mt-l"><span class="mt-t plh">Oberbegriff</span><i class="mt-dot"></i></div><div class="mt-g"></div><div class="mt-i mt-r"><span class="mt-t plh">Wort</span><i class="mt-dot"></i></div>`;
         const n = put(`<div class="blk blk-match ${lin ? 'm-lin' : 'm-abc'} m-sort">${b.title ? `<div class="mt-h">${inlineHTML(b.title)}</div>` : ''}<div class="mt-grid">${grid}</div></div>`);
         if (lin && teach && L.sol.length) {
           const r0 = n.getBoundingClientRect(); const ls = [...n.querySelectorAll('.mt-l .mt-dot')], rs = [...n.querySelectorAll('.mt-r .mt-dot')];
@@ -13499,7 +13533,7 @@ function buildBlock(b, ctx) {
         return `<div class="mt-i mt-r"><span class="mt-n">${L.letter(k)}</span><span class="mt-t">${inlineHTML(x.b)}</span></div>`;
       };
       let grid = ''; for (let k = 0; k < Math.max(1, L.rows); k++) grid += cell(L.left[k], 'l', k) + '<div class="mt-g"></div>' + cell(L.right[k], 'r', k);
-      if (!L.rows) grid = '<div class="mt-i mt-l"><span class="mt-t" style="color:var(--paper-hair)">Begriff</span><i class="mt-dot"></i></div><div class="mt-g"></div><div class="mt-i mt-r"><span class="mt-t" style="color:var(--paper-hair)">passt zu …</span><i class="mt-dot"></i></div>';
+      if (!L.rows) grid = '<div class="mt-i mt-l"><span class="mt-t plh">Begriff</span><i class="mt-dot"></i></div><div class="mt-g"></div><div class="mt-i mt-r"><span class="mt-t plh">passt zu …</span><i class="mt-dot"></i></div>';
       const n = put(`<div class="blk blk-match ${lin ? 'm-lin' : 'm-abc'}">${b.title ? `<div class="mt-h">${inlineHTML(b.title)}</div>` : ''}<div class="mt-grid">${grid}</div></div>`);
       if (lin && teach && L.sol.length) {
         const r0 = n.getBoundingClientRect(); const ls = [...n.querySelectorAll('.mt-l .mt-dot')], rs = [...n.querySelectorAll('.mt-r .mt-dot')];
@@ -13556,7 +13590,7 @@ function buildBlock(b, ctx) {
         const rkS = it.rk && rkStyle(meta) === 'abschnitt' && !(ITS[i - 1] && ITS[i - 1].rk) ? `<div class="task-rksec">${RK_SVG}<span>${esc(rkHead(meta))}</span><i></i></div>` : '';
         const rkn = itRkN(it, meta); const wx = wxLet(b, it, meta, ITS); if (itCnt(b, it, meta, ITS)) tn = itNx(it, tn); const wl = wlTag(b, it);
         const wh = wx === 'a' ? `<div class="task wx-h"><span class="task-no">${tn}</span>${hasSoz ? '<span class="task-soz"></span>' : ''}<div class="task-body"><b>Wahlaufgabe:</b> ${esc(wahlIntro(b, meta))}</div></div>` : '';
-        return `${rkS}${wh}<div class="task${it.rk ? ' rk' : ''}${wx ? ' wx' : ''}"><span class="task-no${rkn ? ' rk' : ''}${wx ? ' wx' : ''}"${rkn ? ' title="Raketenaufgabe"' : ''}>${rkn ? RK_SVG : wx ? wx + ')' : tnLab(it, tn)}</span>${soz}<div class="task-body">${wl ? `<span class="task-wl" title="Schwierigkeit: ${wl.n}">${wl.s}</span>` : ''}${ctx.view && ctx.view.grp === 'all' && meta.groupsOn && it.grp ? `<span class="task-tag grp">${esc(grpName(meta, it.grp))}</span>` : ''}${it.tag ? `<span class="task-tag">${esc(it.tag)}</span>` : ''}${(() => { const tt = taskText(it, meta, 1); const fe = mitFeld(tt), mu = fe || /\n/.test(tt.trim()), ii = b.items.indexOf(IO[i]), tg = mu ? 'div' : 'span', lk = ctx.view && ctx.view.lvl === 'b' && String(it.lvb || '').trim() ? 'lvb' : ctx.view && ctx.view.lvl === 'e' && String(it.lve || '').trim() ? 'lve' : 'text'; return `<${tg}${ii >= 0 ? ` data-ib="items.${ii}.${lk}" data-ibm="full"` : ''}>${(fe ? feldParas(tt, { lehrer: ctx.view && ctx.view.lehrer, gs: isGS() }) : mu ? parasHTML(tt) : inlineHTML(tt)) || '<span style="color:var(--paper-hair)">Aufgabentext</span>'}</${tg}>`; })()}${(() => { const tp = lvTipOf(it, ctx.view, meta); return tp ? `<div class="task-tip"><b>Tipp:</b> ${inlineHTML(tp)}</div>` : ''; })()}${arbHints(it).map(h => `<div class="task-hint">${esc(h)}</div>`).join('')}${ctx.view && ctx.view.lvl === 'all' && meta.levelsOn && Array.isArray(it.lv) ? `<span class="lv-tag">${it.lv.map(x => LV[x].sym).join(' · ')}</span>` : ''}</div><span class="task-afb">${taskRight(it, r, meta, ctx.view, i === 0 && itMin(b) ? { min: itMin(b), n: ITS.length, from: ctx.t + 1, to: ctx.t + ITS.length } : null)}</span>${taskEH(it, ctx.view)}</div>`;
+        return `${rkS}${wh}<div class="task${it.rk ? ' rk' : ''}${wx ? ' wx' : ''}"><span class="task-no${rkn ? ' rk' : ''}${wx ? ' wx' : ''}"${rkn ? ' title="Raketenaufgabe"' : ''}>${rkn ? RK_SVG : wx ? wx + ')' : tnLab(it, tn)}</span>${soz}<div class="task-body">${wl ? `<span class="task-wl" title="Schwierigkeit: ${wl.n}">${wl.s}</span>` : ''}${ctx.view && ctx.view.grp === 'all' && meta.groupsOn && it.grp ? `<span class="task-tag grp">${esc(grpName(meta, it.grp))}</span>` : ''}${it.tag ? `<span class="task-tag">${esc(it.tag)}</span>` : ''}${(() => { const tt = taskText(it, meta, 1); const fe = mitFeld(tt), mu = fe || /\n/.test(tt.trim()), ii = b.items.indexOf(IO[i]), tg = mu ? 'div' : 'span', lk = ctx.view && ctx.view.lvl === 'b' && String(it.lvb || '').trim() ? 'lvb' : ctx.view && ctx.view.lvl === 'e' && String(it.lve || '').trim() ? 'lve' : 'text'; return `<${tg}${ii >= 0 ? ` data-ib="items.${ii}.${lk}" data-ibm="full"` : ''}>${(fe ? feldParas(tt, { lehrer: ctx.view && ctx.view.lehrer, gs: isGS() }) : mu ? parasHTML(tt) : inlineHTML(tt)) || '<span class="plh">Aufgabentext</span>'}</${tg}>`; })()}${(() => { const tp = lvTipOf(it, ctx.view, meta); return tp ? `<div class="task-tip"><b>Tipp:</b> ${inlineHTML(tp)}</div>` : ''; })()}${arbHints(it).map(h => `<div class="task-hint">${esc(h)}</div>`).join('')}${ctx.view && ctx.view.lvl === 'all' && meta.levelsOn && Array.isArray(it.lv) ? `<span class="lv-tag">${it.lv.map(x => LV[x].sym).join(' · ')}</span>` : ''}</div><span class="task-afb">${taskRight(it, r, meta, ctx.view, i === 0 && itMin(b) ? { min: itMin(b), n: ITS.length, from: ctx.t + 1, to: ctx.t + ITS.length } : null)}</span>${taskEH(it, ctx.view)}</div>`;
       }).join('');
       ctx.t = tn;
       const tfs = FMT_SIZE[b.fs]; const sty = [hasSoz ? `--picw:${picW}mm` : '', tfs ? `--tfs:${tfs}pt` : ''].filter(Boolean).join(';');
@@ -13610,7 +13644,7 @@ function buildBlock(b, ctx) {
       const silX = fm.silben ? silEx(fm.silx) : null; const wH = w => silX ? silHTML(w.h, silX) : w.h;
       const fsty = `--mfs:${FMT_SIZE[fm.size]}pt;--mlh:${FMT_LH[fm.lh]};--mff:${fmtFF(fm.font)}${fm.margin ? `;--mrw:${fm.mrw}mm` : ''}`;
       const isPost = !!b.post && !poem; const two = fm.cols === 2 && !isPost;
-      const n = put(`<div class="blk blk-mat${fcls} glhi-${meta.glHi === 'aus' ? 'aus' : 'fett'}${two ? ' mc2 mc-m' : ''}${isPost ? ' post' : ''}${state.gapEdit === b.id ? ' gap-edit' : ''}" style="${fsty}"><div class="mat-head"><span class="mat-no">${matLab}</span><span class="mat-title"${isPost ? '' : ' data-ib="title"'}>${inlineHTML(b.title) || (isPost ? `Beitrag von ${esc(String(b.post.name || '').trim() || '…')} (${esc(POST_PF[b.post.pf] || POST_PF[''])}${b.post.date ? ', ' + esc(b.post.date) : ''})` : '') || '&nbsp;'}</span></div><div class="mat-body" lang="de" data-ib="text" data-ibm="mat"${fm.margin && fm.mrh.trim() ? ` data-rh="${esc(fm.mrh.trim())}"` : ''}>${poem ? (verses.length ? verses : [{ t: 'Gedichttext' }]).map(v => `<p class="vs${v.st ? ' st' : ''}">${toWordsM(v.t, gapShow, b.gapW).map(w => `<span class="w${w.gl ? ' glw' : ''}${w.gp ? ' gapw' : ''}" data-t="${esc(w.t)}">${wH(w)}</span>`).join(' ')}</p>`).join('') : matParasHTML(paras.length ? paras : [['Materialtext']], seg => toWordsM(seg, gapShow, b.gapW).map(w => `<span class="w${w.gl ? ' glw' : ''}${w.gp ? ' gapw' : ''}" data-t="${esc(w.t)}">${wH(w)}</span>`).join(' '))}</div>${tail}</div>`);
+      const n = put(`<div class="blk blk-mat${fcls} glhi-${meta.glHi === 'aus' ? 'aus' : 'fett'}${two ? ' mc2 mc-m' : ''}${isPost ? ' post' : ''}${state.gapEdit === b.id ? ' gap-edit' : ''}" style="${fsty}"><div class="mat-head"><span class="mat-no">${matLab}</span><span class="mat-title"${isPost ? '' : ' data-ib="title"'}>${inlineHTML(b.title) || (isPost ? `Beitrag von ${esc(String(b.post.name || '').trim() || '…')} (${esc(POST_PF[b.post.pf] || POST_PF[''])}${b.post.date ? ', ' + esc(b.post.date) : ''})` : '') || '&nbsp;'}</span></div><div class="mat-body${(poem ? verses : paras).length ? '' : ' plh'}" lang="de" data-ib="text" data-ibm="mat"${fm.margin && fm.mrh.trim() ? ` data-rh="${esc(fm.mrh.trim())}"` : ''}>${poem ? (verses.length ? verses : [{ t: 'Gedichttext' }]).map(v => `<p class="vs${v.st ? ' st' : ''}">${toWordsM(v.t, gapShow, b.gapW).map(w => `<span class="w${w.gl ? ' glw' : ''}${w.gp ? ' gapw' : ''}" data-t="${esc(w.t)}">${wH(w)}</span>`).join(' ')}</p>`).join('') : matParasHTML(paras.length ? paras : [['Materialtext']], seg => toWordsM(seg, gapShow, b.gapW).map(w => `<span class="w${w.gl ? ' glw' : ''}${w.gp ? ' gapw' : ''}" data-t="${esc(w.t)}">${wH(w)}</span>`).join(' '))}</div>${tail}</div>`);
       // Zeilen ermitteln
       const bodyEl = n.querySelector('.mat-body');
       if (HY.fn && !poem && fm.align !== 'left' && !fm.silben && !noHyB) hyWords(bodyEl);
@@ -15548,7 +15582,7 @@ function onClick(e) {
       if (state.area !== 'extras') state.area = 'extras'; state.out = a3Fmt(nb); state.areaOut.extras = state.out; changed(true); renderPreview();
       const nc = $(`#editor [data-bid="${nb.id}"]`); if (nc) nc.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
     case 'xs-show': if (state.out !== a.dataset.v) setOut(a.dataset.v); return;
-    case 'pres-go': openPres(0); return;
+    case 'pres-go': presLos(0); return;
     case 'fotos': fotoManager(); return;
     case 'pres-mode': setPresMode(a.dataset.v); renderEditor(); return;
     case 'pres-pptx': openFolienOut(); return;
@@ -19637,6 +19671,7 @@ const HELP = [
     ['PDF', 'Eine Folie je Seite oder Handzettel: 2 Folien, 3 mit Linien zum Mitschreiben oder 6 auf einem A4-Blatt. „Mit Notizen“ setzt deine Notizen, Erwartungen und Hilfen unter jede Folie und ist nur für dich gedacht.'],
     ['Notizen in der PowerPoint', 'Ist „Meine Notizen mitgeben“ an, stehen auch Erwartungen und Lösungen in der Datei. Gibst du sie an die Klasse weiter, nimm den Haken heraus.']]],
   ['Präsentieren', [
+    ['Noch nicht fertig?', 'Fehlt auf einer Folie etwas, etwa die Stundenfrage oder ein Bild, kommt vor dem Präsentieren einmal ein Hinweis. Die Klasse sieht keine Platzhalter: Leere Folien werden übersprungen.'],
     ['Leiste', 'Bewegst du die Maus, erscheinen unten die Leiste und oben rechts die Knöpfe. Ruht die Maus, ist nur die Folie zu sehen. „Weiter“ liegt unten rechts, darunter steht, was als Nächstes kommt.'],
     ['Zeigen und schreiben', 'Maustaste auf der Folie halten zeigt einen roten Punkt. Mit „Stift“ und „Marker“ schreibst du direkt auf die Folie, „Zeigen“ legt den Stift wieder weg.'],
     ['Alle Folien', 'Der Knopf „2 von 9“ (Taste G) zeigt alle Folien auf einen Blick, ein Klick springt hin.'],
@@ -19785,7 +19820,7 @@ function outChecks() {
   if (state.out === 'blatt') {
     if (v.lehrer) warn('Lehrerfassung: Erwartungen und Lösungen sind sichtbar. Nicht an die Klasse austeilen.');
     if (v.grp !== 'all') note(`Nur ${grpName(state.sheet.meta, v.grp)}: Bausteine und Aufgaben der anderen Gruppen fehlen.`);
-    if (!String(m.title || '').trim() || m.title === 'Neues Arbeitsblatt') warn('Das Blatt hat noch keinen richtigen Titel.');
+    if (!String(m.title || '').trim() || m.title === 'Neues Arbeitsblatt') warn('Das Blatt hat noch keinen Titel, die Stelle bleibt leer.');
     const num = numbering(sh); let tno = 0; const TN = {};
     sh.blocks.forEach(b => {
       if (b.type === 'tasks') tno = tnAt(b, tno, TN);
@@ -19939,7 +19974,7 @@ function renderDlg() {
   const r = $('#dlg-root'); const d = state.dlg; r.classList.toggle('dlg-must', !!(d && d.mode === 'login' && loginForced()));
   if (!d) { r.innerHTML = ''; return; }
   const msgs = '<div class="err" id="dlg-err" role="alert"></div><div class="ok" id="dlg-ok" role="status" hidden></div>';
-  const body = d.mode === 'umf' ? umfHTML() : d.mode === 'fass' ? fassHTML() : d.mode === 'sharepick' ? sharePickHTML() : d.mode === 'share' ? shareDlgHTML(d) : d.mode === 'vp' ? vpHTML() : d.mode === 'dg' ? dgHTML() : d.mode === 'ocr' ? ocrHTML() : d.mode === 'mappe' ? mappeHTML() : d.mode === 'rlp' ? rlpDlgHTML() : d.mode === 'klassen' ? klassenHTML() : d.mode === 'conflict' ? conflictHTML() : d.mode === 'help' ? helpHTML() : d.mode === 'new' ? newDlgHTML() : d.mode === 'out' ? outHTML() : d.mode === 'saveas' ? saveAsHTML() : d.mode === 'newpw'
+  const body = d.mode === 'umf' ? umfHTML() : d.mode === 'fass' ? fassHTML() : d.mode === 'sharepick' ? sharePickHTML() : d.mode === 'share' ? shareDlgHTML(d) : d.mode === 'vp' ? vpHTML() : d.mode === 'dg' ? dgHTML() : d.mode === 'ocr' ? ocrHTML() : d.mode === 'mappe' ? mappeHTML() : d.mode === 'rlp' ? rlpDlgHTML() : d.mode === 'klassen' ? klassenHTML() : d.mode === 'conflict' ? conflictHTML() : d.mode === 'help' ? helpHTML() : d.mode === 'new' ? newDlgHTML() : d.mode === 'out' ? outHTML() : d.mode === 'luecke' ? lueckeHTML(d) : d.mode === 'saveas' ? saveAsHTML() : d.mode === 'newpw'
     ? `<h2 id="dlg-t">Neues Passwort</h2><p>Leg ein neues Passwort für dein Konto fest.</p>
       <form id="dlg-form" data-mode="newpw" novalidate>
         <label class="f"><span>Neues Passwort</span><input class="inp" id="dlg-pw" type="password" autocomplete="new-password"></label>
@@ -19961,6 +19996,7 @@ function renderDlg() {
   if (d.mode === 'mappe') { r.querySelector('.dlg').classList.add('dlg-mappe'); return; }
   if (d.mode === 'dg') { r.querySelector('.dlg').classList.add('dlg-dg'); return; }
   if (d.mode === 'ocr') { r.querySelector('.dlg').classList.add('dlg-ocr'); if (d.step === 'run') r.querySelector('.dlg-scrim').removeAttribute('data-act'); const f = r.querySelector(d.step === 'done' ? '#ocr-t' : d.step === 'prep' ? '[data-act="ocr-go"]' : '#ocr-drop'); if (f && d.step !== 'done') f.focus({ preventScroll: true }); return; }
+  if (d.mode === 'luecke') { r.querySelector('[data-act="lk-los"]').focus(); return; }
   if (d.mode === 'vp') r.querySelector('.dlg').classList.add('dlg-vp');
   if (d.mode === 'rlp') { r.querySelector('.dlg').classList.add('dlg-rlp'); const g = r.querySelector('[data-act="dlg-close"]'); if (g) g.focus({ preventScroll: true }); return; }
   if (d.mode === 'conflict') { r.querySelector('.dlg-scrim').removeAttribute('data-act'); return; }
@@ -20069,6 +20105,7 @@ async function onDlgClick(e) {
     if (act === 'rlp-go') { const id = a.dataset.id; closeDlg(); if (state.libOpen) { state.libOpen = false; renderLib(); } if (id !== state.sheet.id) await openById(id); return; }
   }
   if (state.dlg.mode === 'share') { if (act === 'share-go') { shareGo(); return; } if (act === 'share-del') { shareDelGo(); return; } }
+  if (state.dlg.mode === 'luecke') { const d = state.dlg; if (act === 'lk-los') { state.dlg = null; renderDlg(); d.los(); return; } if (act === 'lk-hin') { lueckeHin(d.L[+a.dataset.i || 0]); return; } }
   if (state.dlg.mode === 'out') {
     if (act === 'out-set') {
       const f = a.dataset.f, v = a.dataset.v; const o = outState();
@@ -20078,7 +20115,7 @@ async function onDlgClick(e) {
       renderDlg(); return;
     }
     if (act === 'out-go') { outGo(); return; }
-    if (act === 'out-pres') { state.dlg = null; renderDlg(); openPres(0); return; }
+    if (act === 'out-pres') { state.dlg = null; renderDlg(); presLos(0); return; }
     if (act === 'out-stunde') { state.dlg = null; renderDlg(); exportStunde(); return; }
     if (act === 'pr-pick') { presPickSet(a.dataset.v); return; }
     if (act === 'ph-size') { phSizeSet(a.dataset.v); return; }
@@ -20239,7 +20276,7 @@ async function pageCanvas(pg, w, h, scale) {
         const host = doc.createElement('div'); host.style.cssText = 'position:absolute;left:0;top:0;margin:0;padding:0;background:#fff;z-index:9999';
         doc.body.appendChild(host); host.appendChild(c);
         c.style.transform = 'none'; c.style.boxShadow = 'none'; c.style.position = 'relative';
-        c.querySelectorAll('.is-sel,.zsel').forEach(n => n.classList.remove('is-sel', 'zsel')); c.querySelectorAll('.lb-tip').forEach(n => n.remove());
+        c.querySelectorAll('.plh').forEach(n => { n.style.visibility = 'hidden'; }); c.querySelectorAll('.is-sel,.zsel').forEach(n => n.classList.remove('is-sel', 'zsel')); c.querySelectorAll('.lb-tip').forEach(n => n.remove());
         const app = doc.getElementById('app'); if (app) app.style.display = 'none'; const vw = doc.getElementById('vw'); if (vw) vw.style.display = 'none';
         const mh = doc.getElementById('measure-host'); if (mh) mh.remove();
         doc.documentElement.style.padding = '0'; doc.body.style.padding = '0'; doc.body.style.margin = '0';
@@ -22976,7 +23013,7 @@ async function dgBuild(opt) {
       Object.entries(tmp).forEach(([bid, L]) => { if (!K.gaps[bid]) K.gaps[bid] = L; });
       state.fassung = 'schueler'; const v = sheetView(); const pages = layout().map(o => o.pg);
       sh.blocks.forEach(b => { if (b.type !== 'tasks' || !blockVisible(b, v)) return; itemsFor(b, v).forEach((it, k) => { const t = tipsOf(it); if (t.length) K.tips[lv + '|' + b.id + ':' + k] = t.map(x => inlineHTML(x)); if (it.noDg || mitFeld(it.text)) K.off[lv + '|' + b.id + ':' + k] = 1; }); });
-      K.vars[lv] = pages.map(p => { p.classList.add('pout'); p.style.setProperty('page', +p.dataset.w > +p.dataset.h ? 'quer' : 'hoch'); return p.outerHTML; }).join('');
+      K.vars[lv] = pages.map(p => { p.classList.add('pout'); p.querySelectorAll('.plh').forEach(n => { n.style.visibility = 'hidden'; }); p.style.setProperty('page', +p.dataset.w > +p.dataset.h ? 'quer' : 'hoch'); return p.outerHTML; }).join('');
     }
   } finally { Object.assign(state, keep); MAPPE_LOCK = false; renderPreview(); }
   sh.blocks.forEach(b => { if (b.type !== 'match') return; const L = mtLayout(b);
@@ -23305,7 +23342,7 @@ async function exportDOCX() {
       parts.push(xp(xr([ex.label || 'Klausur', m.course].filter(Boolean).join(' · ') + '   Name ', { sz: 17, color: GREY }) + '<w:r><w:tab/></w:r>', { tabs: `<w:tabs><w:tab w:val="right" w:leader="underscore" w:pos="${CW}"/></w:tabs>`, bdr: `<w:pBdr><w:bottom w:val="single" w:sz="8" w:space="4" w:color="${A}"/></w:pBdr>` }));
     } else {
       parts.push(xp(xr(course, { caps: 1, b: 1, sz: 15, color: GREY, sp: 10 }) + fieldRuns, { tabs, bdr: `<w:pBdr><w:bottom w:val="single" w:sz="12" w:space="4" w:color="${A}"/></w:pBdr>`, after: 0 }));
-      parts.push(xp((m.nrRk ? xr('🚀 ', { sz: 24 }) : '') + (m.nr ? xr('AB ' + m.nr + '   ', { b: 1, sz: 24, color: A }) : '') + xr(deQuoteStr(m.title || 'Ohne Titel'), { font: SERIF, b: 1, sz: 33 }), { before: 200, after: m.topic ? 40 : 0, keepNext: true }));
+      parts.push(xp((m.nrRk ? xr('🚀 ', { sz: 24 }) : '') + (m.nr ? xr('AB ' + m.nr + '   ', { b: 1, sz: 24, color: A }) : '') + xr(deQuoteStr(titelEcht(m) || ''), { font: SERIF, b: 1, sz: 33 }), { before: 200, after: m.topic ? 40 : 0, keepNext: true }));
       if (m.topic) parts.push(xp(xr(deQuoteStr(m.topic), { sz: 18, color: GREY }), {}));
     }
     if (H_SP.top[m.headGap] > 0) parts.push(xp('', { line: TW(H_SP.top[m.headGap]), rule: 'exact' }));
@@ -23765,7 +23802,7 @@ function preparePrint() {
   const key = p => `s${+p.dataset.w || 210}x${+p.dataset.h || 297}`; const keys = [...new Set(pages.map(key))];
   const mixed = keys.length > 1;
   st.textContent = mixed ? '@media print{@page{margin:0}' + keys.map(k => { const [a, z] = k.slice(1).split('x'); return `@page ${k}{size:${a}mm ${z}mm;margin:0}`; }).join('') + '}' : `@media print{@page{size:${w}mm ${h}mm;margin:0}}`;
-  pages.forEach(p => { const c = p.cloneNode(true); c.style.transform = 'none'; c.style.position = 'relative'; if (mixed) c.style.setProperty('page', key(p)); c.querySelectorAll('.lb-tip').forEach(n => n.remove()); c.querySelectorAll('.is-sel,.zsel').forEach(n => n.classList.remove('is-sel', 'zsel')); pr.appendChild(c); });
+  pages.forEach(p => { const c = p.cloneNode(true); c.style.transform = 'none'; c.style.position = 'relative'; if (mixed) c.style.setProperty('page', key(p)); c.querySelectorAll('.lb-tip').forEach(n => n.remove()); c.querySelectorAll('.plh').forEach(n => { n.style.visibility = 'hidden'; }); c.querySelectorAll('.is-sel,.zsel').forEach(n => n.classList.remove('is-sel', 'zsel')); pr.appendChild(c); });
   return { mixed, landscape: !mixed && w > h, size: Math.max(w, h) > 300 ? 'A3' : 'A4', n: pages.length, name: fileBase() + outSuffix() + '.pdf' };
 }
 
@@ -24636,7 +24673,7 @@ let logoT = 0; // Logo: Klick = Startseite, Doppelklick = Board
 /* ================= Start ================= */
 function boot() {
   if (DG_VIEW) { dgViewer(DG_VIEW); return; }
-  document.addEventListener('keydown', e => { if (!ppOn() || !e.target.closest || !e.target.closest('.pp-th')) return; if (e.altKey) return; if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); ppSelect(PP.cur + 1); } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); ppSelect(PP.cur - 1); } else if (e.key === 'Enter' && e.shiftKey) { e.preventDefault(); openPres(PP.cur); } });
+  document.addEventListener('keydown', e => { if (!ppOn() || !e.target.closest || !e.target.closest('.pp-th')) return; if (e.altKey) return; if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); ppSelect(PP.cur + 1); } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); ppSelect(PP.cur - 1); } else if (e.key === 'Enter' && e.shiftKey) { e.preventDefault(); presLos(PP.cur, true); } });
   // Die Bearbeitung einer Folie (unter der großen Folie) nutzt dieselben Handgriffe wie die Karten links
   { const E = $('#editor'), Pn = $('#pp-panel'), Sd = $('#pp-side'); if (E && Pn) { const orig = E.addEventListener.bind(E); E.addEventListener = (t, f, o) => { orig(t, f, o); try { Pn.addEventListener(t, f, o); Sd.addEventListener(t, f, o); } catch {} }; } }
   // Verstecktes Kanban-Board: Doppelklick (oder Doppeltipp) aufs Logo
@@ -24667,7 +24704,7 @@ function boot() {
   document.addEventListener('keydown', e => {
     const typing = e.target && (e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)); if (typing || state.dlg || document.querySelector('.pr-ov, .lib-open, #cmd-ov, .pp-cf-ov') || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === '?') { e.preventDefault(); keysOpen(); }
-    else if (e.key === 'F5') { e.preventDefault(); openPres(e.shiftKey && ppOn() ? PP.cur : 0); } });
+    else if (e.key === 'F5') { e.preventDefault(); if (state.dlg && state.dlg.mode === 'luecke') return; e.shiftKey && ppOn() ? presLos(PP.cur, true) : presLos(0); } });
   document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.key === 'k' || e.key === 'K') && !state.dlg && !document.querySelector('.pr-ov, .lib-open')) { e.preventDefault(); if (document.getElementById('cmd-ov')) document.getElementById('cmd-ov').remove(); else cmdOpen(); } });
   $('#lib-root').addEventListener('click', onLibClick);
   $('#lib-root').addEventListener('input', e => { if (e.target.id === 'lib-q') { state.libQuery = e.target.value; renderLib(); } if (e.target.id === 'share-q') { state.shareQuery = e.target.value; const l = $('#lib-root .share-list'); if (l) { l.innerHTML = sharedListHTML(); const i = $('#share-q'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } } } });
@@ -24785,7 +24822,7 @@ function boot() {
     if (k === 'tfbeam') { tfBeamer(); return; }
     if (k === 'msr') { msrToggle(true); return; }
     if (k === 'dz-page') { if (state.dz && state.dz.k === 'page') dzClose(); else dzOpen('page', null, b.getBoundingClientRect()); return; }
-    if (k === 'pres') { openPres(0); return; }
+    if (k === 'pres') { presLos(0); return; }
     if (k === 'vp') { openVP(); return; }
     if (k === 'vp-docx') { exportVP(); return; }
     if (k === 'st-out') { openOut(); if (state.dlg) { state.dlg.whole = true; renderDlg(); } return; }
@@ -24917,7 +24954,7 @@ function boot() {
     if (act === 'undo') histUndo();
     if (act === 'redo') histRedo();
     if (act === 'cmd') cmdOpen();
-    if (act === 'pres-go') openPres(0);
+    if (act === 'pres-go') presLos(0);
     if (act === 'pp-here') ppAct(act, a);
     if (act === 'lib-open') {
       state.libOpen = true; renderLib(); refreshLib().catch(() => {});

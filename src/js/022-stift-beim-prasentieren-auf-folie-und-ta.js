@@ -202,7 +202,7 @@ function inkLayer(X) {
 function openPres(start, opts = {}) {
   let S; if (opts.board) { S = [{ k: 'blank', pat: 'kariert', id: 'bl-' + uid() }]; S.bar = []; } else try { S = presSlides(); } catch (err) { console.error(err); toast('Die Präsentation ließ sich nicht erstellen.'); return; }
   if (!S.length) { toast('Es ist keine Folie ausgewählt. Im Bereich „Präsentation“ lassen sich Folien wählen.'); return; }
-  const m = state.sheet.meta; const foot = opts.board ? '' : esc(state.sheet.abs ? stTitle(state.sheet) : [m.nr ? 'AB ' + m.nr : '', plainText(m.title || '')].filter(Boolean).join(' · '));
+  const m = state.sheet.meta; const foot = opts.board ? '' : esc(state.sheet.abs ? stTitle(state.sheet) : [m.nr ? 'AB ' + m.nr : '', plainText(titelEcht(m) || '')].filter(Boolean).join(' · '));
   const PO = { board: !!opts.board, pk: !opts.board && KL(state.sheet.klasse).fach === 'gp', fotos: !opts.board && fotoOK() && !!(state.sheet && state.sheet.id) };
   const ov = el(`<div class="pr${opts.board ? ' pro-frei' : ''}" role="dialog" aria-label="Präsentation" tabindex="-1"><div class="pr-stage"><div class="pr-slide"></div></div>${proLeisteHTML(PO)}<aside class="pr-side" aria-label="Referentenansicht"></aside>${proObenHTML(PO)}</div>`);
   setAccent(ov, m);

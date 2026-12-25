@@ -147,7 +147,7 @@ function ppMenu(L, x, y) {
 }
 function ppMehr(a) {
   const pm = presModeOf(state.sheet.klasse), cur = (state.prefs && state.prefs.trans) || 'none', r = a.getBoundingClientRect();
-  ppMenu([{ l: 'Von vorn präsentieren', kb: 'F5', f: () => openPres(0) }, { l: 'Beim Präsentieren: nur die Folie', an: pm !== 'tafel', f: () => { setPresMode('folien'); } }, { l: 'Beim Präsentieren: Folie mit Timer', an: pm === 'tafel', f: () => { setPresMode('tafel'); } }, '|',
+  ppMenu([{ l: 'Von vorn präsentieren', kb: 'F5', f: () => presLos(0) }, { l: 'Beim Präsentieren: nur die Folie', an: pm !== 'tafel', f: () => { setPresMode('folien'); } }, { l: 'Beim Präsentieren: Folie mit Timer', an: pm === 'tafel', f: () => { setPresMode('tafel'); } }, '|',
     { l: 'Zeitplan und Folienauswahl', f: () => ppAct('pp-list', a) }, { l: 'Als PowerPoint oder PDF …', f: () => openFolienOut() }, { l: 'Einstellungen der Folien', f: () => openSettings('pres') },
     ...(ADM.is ? ['|', ...Object.entries(PR_VT).map(([k, l]) => ({ l: 'Übergang: ' + l, an: cur === k, f: () => ppAct('pp-trans', { dataset: { v: k } }) }))] : [])], r.right - 270, r.bottom + 6);
 }
@@ -288,7 +288,7 @@ function ppAct(act, a) {
   if (act === 'pp-raster') return ppRaster();
   if (act === 'pp-kopf') return ppKopier(a.dataset.v === 'x');
   if (act === 'pp-opt') { const b = s && s.b, k = a.dataset.k, v = a.dataset.v; if (!b) return; if (k === 'va') { if (v === 'o') b.va = 'o'; else delete b.va; } else if (k === 'pos' && b.fimg) b.fimg.pos = v; changed(true); ppRefresh(); return; }
-  if (act === 'pp-here') return openPres(PP.cur);
+  if (act === 'pp-here') return presLos(PP.cur, true);
   if (act === 'pp-mode') { setPresMode(a.dataset.v); renderOut(); return; }
   if (act === 'pp-trans') { if (PR_VT[a.dataset.v] && ADM.is) { state.prefs.trans = a.dataset.v; savePrefs(); renderOut(); toast('Folienübergang: ' + PR_VT[a.dataset.v]); } return; }
   if (act === 'pp-list') { state.ppList = !state.ppList; renderEditor(); clearTimeout(renderTimer); renderPreview(); ppPanelRender(true); applyResponsive(); return; }
