@@ -851,7 +851,8 @@ async function exportPPTX() {
         const nt = notesOf(s.items.map(x => [tsLab(x, s, m), x.it])); const phs = s.phs || []; if (phs.length || mn) nt.push([phs.length ? 'Phase: ' + phs.map(k => PHASEN[k].label).join(', ') : '', mn ? 'Zeit: ' + mn + ' Min.' + (tsCols(s) ? ' (Gruppen parallel)' : '') : ''].filter(Boolean).join(' · '));
         if (nt.length) sl.addNotes(nt.join('\n\n'));
       } else if (s.k === 'step') {
-        const b = s.b, ph = itPh(b), mn = itMin(b); const yv = s.fol === 'video' ? ytInfo(b) : null; const link = yv ? yv.watch : tfStr(b.link).trim(); const qrW = link ? 3.0 : 0; const tw = CW - (qrW ? qrW + 0.4 : 0);
+        const b = s.b, ph = itPh(b), mn = itMin(b); const yv = s.fol === 'video' ? ytInfo(b) : null; const link = yv ? yv.watch : tfStr(b.link).trim(); const qrW = link ? 3.0 : 0; const nbS = b.fimg && b.fimg.src && (s.fol === 'text' || s.fol === 'frage') ? b.fimg.src : '', nbW = nbS ? (CW - (qrW ? qrW + 0.4 : 0)) * 0.44 : 0; const tw = CW - (qrW ? qrW + 0.4 : 0) - (nbW ? nbW + 0.4 : 0);
+        if (nbS) await imgIn(sl, /^data:/.test(nbS) ? nbS : null, /^data:/.test(nbS) ? null : nbS, X + tw + 0.4, Y0, nbW, BH);
         const addQR = (y0, h0) => { if (!link) return; const sz = Math.min(2.7, h0 - 0.6); const qy = y0 + (h0 - sz - 0.45) / 2; sl.addImage({ data: QR.dataURL(link, 8), x: X + CW - qrW + (qrW - sz) / 2, y: qy, w: sz, h: sz }); sl.addText([{ text: linkShort(link), options: { hyperlink: { url: link } } }], { x: X + CW - qrW, y: qy + sz + 0.08, w: qrW, h: 0.32, fontFace: F, fontSize: 11, color: ACC, align: 'center', margin: 0, fit: 'shrink' }); };
         const head1 = tfStr(b.head).trim() ? plainText(b.head) : stepHeadDef(b);
         if (s.fol === 'video' && yv) {

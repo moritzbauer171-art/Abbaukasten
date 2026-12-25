@@ -401,6 +401,8 @@ function seiteCard() {
   window.__hdShow = () => set(false);
 })();
 function renderEditor(focusSel) {
+  // Folien-Editor: Läuft gerade ein Klick (etwa aus einem Zeitfeld auf einen Phasenknopf), wird erst danach neu gebaut, sonst verschwände der Knopf unter dem Zeiger
+  if (IB.down && ppOn() && document.getElementById('pp-strip')) { clearTimeout(PP.rT); PP.rT = setTimeout(function w() { if (IB.down) PP.rT = setTimeout(w, 40); else renderEditor(); }, 40); return; }
   try { crumbsRender(); } catch {}
   const ed = $('#editor'); const st = ed.scrollTop;
   const fa = document.activeElement; let focus = focusSel || null;

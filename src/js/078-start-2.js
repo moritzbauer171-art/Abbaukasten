@@ -2,9 +2,9 @@ let logoT = 0; // Logo: Klick = Startseite, Doppelklick = Board
 /* ================= Start ================= */
 function boot() {
   if (DG_VIEW) { dgViewer(DG_VIEW); return; }
-  document.addEventListener('keydown', e => { if (!ppOn() || !e.target.closest || !e.target.closest('.pp-th')) return; if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); ppSelect(PP.cur + 1); } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); ppSelect(PP.cur - 1); } else if (e.key === 'Enter' && e.shiftKey) { e.preventDefault(); openPres(PP.cur); } });
+  document.addEventListener('keydown', e => { if (!ppOn() || !e.target.closest || !e.target.closest('.pp-th')) return; if (e.altKey) return; if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); ppSelect(PP.cur + 1); } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); ppSelect(PP.cur - 1); } else if (e.key === 'Enter' && e.shiftKey) { e.preventDefault(); openPres(PP.cur); } });
   // Die Bearbeitung einer Folie (unter der großen Folie) nutzt dieselben Handgriffe wie die Karten links
-  { const E = $('#editor'), Pn = $('#pp-panel'); if (E && Pn) { const orig = E.addEventListener.bind(E); E.addEventListener = (t, f, o) => { orig(t, f, o); try { Pn.addEventListener(t, f, o); } catch {} }; } }
+  { const E = $('#editor'), Pn = $('#pp-panel'), Sd = $('#pp-side'); if (E && Pn) { const orig = E.addEventListener.bind(E); E.addEventListener = (t, f, o) => { orig(t, f, o); try { Pn.addEventListener(t, f, o); Sd.addEventListener(t, f, o); } catch {} }; } }
   // Verstecktes Kanban-Board: Doppelklick (oder Doppeltipp) aufs Logo
   document.addEventListener('dblclick', e => { const tb = e.target.closest && e.target.closest('#pages .blk-table[data-bid]'); if (tb && state.out === 'blatt' && !(ibOK() && e.target.closest('[data-ib]'))) { e.preventDefault(); try { getSelection().removeAllRanges(); } catch { } tbmOpen(tb.dataset.bid); return; } });
   document.addEventListener('dblclick', e => { if (e.target.closest && e.target.closest('.brand .logo')) { e.preventDefault(); clearTimeout(logoT); try { getSelection().removeAllRanges(); } catch {} if (isBasis()) { toast('Das Board gibt es im Modus „Experte“ (Einstellungen ⚙ → App).'); return; } openKanban(); } });
@@ -265,7 +265,7 @@ function boot() {
     if (!ok) { t.setRangeText(r.t, t.selectionStart, t.selectionEnd, 'end'); t.dispatchEvent(new Event('input', { bubbles: true })); }
     toast([r.hy ? `${r.hy} Trennstriche` : '', r.ln ? `${r.ln} Zeilennummern` : ''].filter(Boolean).join(' und ') + ' aus der Vorlage entfernt');
   };
-  ED_PASTE = edPaste; ed.addEventListener('paste', edPaste); ibInit(edPaste, trackField); tbInit(); bdInit(); vwDragInit();
+  ED_PASTE = edPaste; ed.addEventListener('paste', edPaste); ibInit(edPaste, trackField); feInit(); tbInit(); bdInit(); vwDragInit();
   document.addEventListener('keydown', e => {
     if ((e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey && (e.key === 's' || e.key === 'S')) { e.preventDefault(); if (!state.dlg) openSaveAs(); return; }
     if (e.key !== 'Escape') return;
@@ -284,6 +284,7 @@ function boot() {
     if (act === 'redo') histRedo();
     if (act === 'cmd') cmdOpen();
     if (act === 'pres-go') openPres(0);
+    if (act === 'pp-here') ppAct(act, a);
     if (act === 'lib-open') {
       state.libOpen = true; renderLib(); refreshLib().catch(() => {});
       const q = $('#lib-q'); if (q && !window.matchMedia('(max-width: 899px)').matches) q.focus();

@@ -179,9 +179,8 @@ def test_eigene_folie_fett(lw):
     lw.setup(pg, b)
     pg.locator('[data-act="area-set"][data-v="pres"]').first.click(); pg.wait_for_timeout(800)
     pg.locator('.pp-th').nth(1).click(); pg.wait_for_timeout(600)
-    f = pg.locator('.rtx[data-k="text"]')
-    assert f.count() == 1
-    f.click(); pg.keyboard.type('Achten Sie auf '); pg.keyboard.press('Control+b'); pg.keyboard.type('die Wortwahl'); pg.keyboard.press('Control+b'); pg.keyboard.type('.')
+    pg.locator('.pp-big .pr-fit.pr-task').dblclick(); pg.wait_for_timeout(300); assert pg.locator('.pp-big .fe-ed').count() == 1
+    pg.keyboard.type('Achten Sie auf '); pg.keyboard.press('Control+b'); pg.keyboard.type('die Wortwahl'); pg.keyboard.press('Control+b'); pg.keyboard.type('.')
     pg.wait_for_timeout(600)
     assert pg.evaluate("__S.sheet.blocks[1].text") == 'Achten Sie auf **die Wortwahl**.'
     h = pg.evaluate("__PS(true).find(s => s.b && s.b.id === 's1') ? 1 : 0")

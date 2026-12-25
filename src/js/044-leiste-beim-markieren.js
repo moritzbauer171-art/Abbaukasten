@@ -11,7 +11,7 @@ function rtMarked() {
 function rtBar() {
   const bar = $('#rt-bar'); if (!bar) return;
   const f = rtFieldSel(); const s = getSelection();
-  if (!f || s.isCollapsed || document.activeElement !== f || f.closest('.mw-word')) { bar.hidden = true; return; }
+  if (!f || s.isCollapsed || document.activeElement !== f || f.closest('.mw-word') || f.classList.contains('fe-ed')) { bar.hidden = true; return; }
   bar.dataset.mode = f.dataset.rt; bar.dataset.hd = f.dataset.hd ? '1' : ''; { const tb = f === IB.el && IB.k === 'text' ? target(IB.bid) : null; bar.dataset.gl = tb && (tb.type === 'material' || tb.type === 'info') ? '1' : ''; bar.dataset.lk = tb && tb.type === 'material' ? '1' : ''; }
   { let fb = ''; try { fb = document.queryCommandValue('formatBlock'); } catch {} const hb = bar.querySelector('[data-rt="h"]'); if (hb) hb.setAttribute('aria-pressed', /^h\d$/i.test(fb) ? 'true' : 'false'); }
   for (const [k, c] of Object.entries({ b: 'bold', i: 'italic', u: 'underline', ul: 'insertUnorderedList', ol: 'insertOrderedList' })) {

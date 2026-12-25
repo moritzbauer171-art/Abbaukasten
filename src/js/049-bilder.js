@@ -41,6 +41,7 @@ document.addEventListener('paste', e => {
   const f = clipImage(e.clipboardData); if (!f) return;
   const t = e.target; const ed = t && t.closest && t.closest('input,textarea,[contenteditable="true"],[contenteditable=""]');
   if (ed && ((e.clipboardData.getData('text/plain') || '').trim())) return; // Text mit Bild (z. B. aus Word) bleibt Text
+  if (ppOn()) { e.preventDefault(); ppBild(f); return; }
   if ((state.area || 'blatt') !== 'blatt' && !(state.sel && (state.sheet.blocks.find(b => b.id === state.sel) || {}).type === 'image')) return;
   e.preventDefault(); pasteImage(f);
 });

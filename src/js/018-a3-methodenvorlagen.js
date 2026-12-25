@@ -363,6 +363,10 @@ const prLinesRaw = (it, m) => String(taskText(it, m) || '').replace(/\r/g, '').t
 const prLinesOf = (it, m) => prLinesRaw(it, m).map(x => prRefs(prSie(inlineHTML(prImp(x)))));
 // Aufgaben mit Spiegelstrichen oder a)/1.-Unterpunkten: Einleitung als Absatz, Unterpunkte eingerückt wie auf dem Arbeitsblatt
 const PR_SUB_B = /^[-•*–]\s+/, PR_SUB_N = /^(\d{1,2}[.)]|[a-z][.)])\s+/i;
+// Schritt für Schritt: Der erste Teil steht gleich da, jeder weitere kommt mit „Weiter“ (data-st wie beim Quiz)
+const prStufig = (it, m) => { let n = 0; const st = () => (n++ ? ` data-st="${n - 1}"` : ''); const L = prLinesRaw(it, m);
+  if (L.length > 1 && L.some(x => PR_SUB_B.test(x) || PR_SUB_N.test(x))) return prTaskHTML(it, m).replace(/<(li|p class="pr-lead")>/g, (_, t) => `<${t}${st()}>`);
+  return (L.length > 1 ? prLinesOf(it, m) : prStepsOf(it, m)).map(z => `<p${st()}>${z}</p>`).join(''); };
 const prTaskHTML = (it, m) => {
   const L = String(taskText(it, m) || '').replace(/\r/g, '').trim().split(/\n+/).map(x => x.trim()).filter(Boolean);
   if (L.length > 1 && L.some(x => PR_SUB_B.test(x) || PR_SUB_N.test(x))) {
@@ -440,11 +444,11 @@ function presSlideHTML(s, bar) {
       return presHead(esc(s.tag), inlineHTML(matTitle(s.b) || '') + (s.of > 1 ? ` <small>${s.part}/${s.of}</small>` : ''), '') + `<div class="pr-body"><div class="pr-fit pr-lines${s.poem ? ' poem' : ''}">${h}</div></div>${s.part === s.of && s.b.source ? `<div class="pr-src">${inlineHTML(s.b.source)}</div>` : ''}`;
     }
     case 'tasks': {
-      const multi = s.items.length > 1; const mn = tsMin(s); const sz = tsSoz(s);
+      const multi = s.items.length > 1; const mn = tsMin(s); const sz = tsSoz(s); const stufig = !!(ppAnyBlock(s.bid) || {}).stufig; let stN = 0;
       const rkAb = rkStyle(m) === 'abschnitt';
       const item = (x, col, k, L) => { const meta = tsMeta(x, s, m, col); const sec = x.it.rk && rkAb && !(L && L[k - 1] && L[k - 1].it.rk) ? `<div class="pr-rksec">${RK_SVG}<span>${esc(rkHead(m))}</span><i></i></div>` : '';
         const wxh = x.wx === 'a' ? `<div class="pr-it wx-h"><span class="pr-no">${x.no}</span><div class="pr-itb pr-task"><b>Wahlaufgabe:</b> ${esc(x.wxi || '')}</div></div>` : '';
-        return `${sec}${wxh}<div class="pr-it${x.it.rk ? ' rk' : ''}${x.wx ? ' wx' : ''}">${multi ? `<span class="pr-no${x.no || itPh(x.it) === 'ha' || x.rkn ? '' : ' fo'}${x.rkn ? ' rk' : ''}${x.wx ? ' wx' : ''}"${x.rkn ? ' title="Raketenaufgabe"' : ''}>${itPh(x.it) === 'ha' ? 'HA' : x.rkn ? RK_SVG : x.wx ? x.wx + ')' : x.no || '•'}</span>` : ''}<div class="pr-itb pr-task">${x.rkn && !multi ? `<span class="pr-rk">${RK_SVG}Raketenaufgabe</span>` : ''}${x.wl ? `<span class="pr-wl" title="Schwierigkeit: ${x.wl.n}">${x.wl.s}</span>` : ''}${prTaskHTML(x.it, m)}${arbHints(x.it).map(h => `<div class="pr-ihint">${esc(h)}</div>`).join('')}${meta ? `<div class="pr-imeta">${esc(meta)}</div>` : ''}</div></div>`; };
+        return `${sec}${wxh}<div class="pr-it${x.it.rk ? ' rk' : ''}${x.wx ? ' wx' : ''}"${stufig && multi && stN++ ? ` data-st="${stN - 1}"` : ''}>${multi ? `<span class="pr-no${x.no || itPh(x.it) === 'ha' || x.rkn ? '' : ' fo'}${x.rkn ? ' rk' : ''}${x.wx ? ' wx' : ''}"${x.rkn ? ' title="Raketenaufgabe"' : ''}>${itPh(x.it) === 'ha' ? 'HA' : x.rkn ? RK_SVG : x.wx ? x.wx + ')' : x.no || '•'}</span>` : ''}<div class="pr-itb pr-task">${x.rkn && !multi ? `<span class="pr-rk">${RK_SVG}Raketenaufgabe</span>` : ''}${x.wl ? `<span class="pr-wl" title="Schwierigkeit: ${x.wl.n}">${x.wl.s}</span>` : ''}<div class="pr-tx" data-fei="${s.items.indexOf(x)}">${stufig && !multi ? prStufig(x.it, m) : prTaskHTML(x.it, m)}</div>${arbHints(x.it).map(h => `<div class="pr-ihint">${esc(h)}</div>`).join('')}${meta ? `<div class="pr-imeta">${esc(meta)}</div>` : ''}</div></div>`; };
       const body = s.segs.map(g => g.t === 'rows' ? `<div class="pr-rows">${g.items.map((x, k, L) => item(x, undefined, k, L)).join('')}</div>`
         : (() => { const n = g.cols.length, nc = n <= 3 ? n : n === 4 ? 2 : 3; return `<div class="pr-cols nc${nc}" style="--nc:${nc}">${g.cols.map(c => `<div class="pr-col"><div class="pr-col-h"><b>${esc(c.name)}</b>${c.sub ? `<span>${esc(c.sub)}</span>` : ''}</div>${c.items.map((x, k, L) => item(x, c, k, L)).join('')}</div>`).join('')}</div>`; })()).join('');
       const tips = []; s.items.forEach(x => tipsOf(x.it).forEach((t, j) => tips.push([tsLab(x, s, m), t, j + 1])));
@@ -462,6 +466,9 @@ function presSlideHTML(s, bar) {
       const b = s.b, ph = itPh(b), mn = itMin(b); const later = s.fol === 'quiz' && s.qi > 0; const chips = later ? '' : sozChip(b) + phChip(ph) + minChip(mn, b.timer); const pops = later ? '' : prPops([], [['', ehLines(b)]]);
       const qr = tfStr(b.link).trim() ? `<div class="pr-st-qr"><img src="${QR.dataURL(tfStr(b.link).trim(), 8)}" alt="QR-Code"><span>${esc(linkShort(b.link))}</span></div>` : ''; const hq = qr ? ' has-qr' : '';
       const head = tfStr(b.head).trim() ? inlineHTML(b.head) : esc(stepHeadDef(b));
+      if (s.leer) return presHead('', b.cap ? inlineHTML(b.cap) : s.leer === 'bild' ? 'Bild' : 'Video', chips) + `<div class="pr-body pr-leerb"><div class="pr-leer" data-leer="${s.leer}" role="button" tabindex="0">${proIc(s.leer === 'bild' ? 'bild' : 'gross', 120)}<b>${s.leer === 'bild' ? 'Bild hierher ziehen' : 'Link zum Video eintragen'}</b><span>${s.leer === 'bild' ? 'oder mit Strg+V einfügen, oder klicken und auswählen' : 'rechts unter „Video“'}</span></div></div>`;
+      // Bild neben dem Text (eigene Folien)
+      const nb = b.fimg && b.fimg.src && (s.fol === 'text' || s.fol === 'frage') ? `<div class="pr-nb"><img src="${esc(b.fimg.src)}" alt=""></div>` : '', nbk = nb ? ' hat-bild' : '';
       if (s.fol === 'titel') return (chips ? presHead('', '', chips) : '') + `<div class="pr-body pr-zw${hq}"><div class="pr-zw-h">${head}</div>${tfStr(b.text).trim() ? `<div class="pr-zw-t">${inlineHTML(b.text)}</div>` : ''}${qr}</div>` + pops;
       if (s.fol === 'zitat') return `<div class="pr-body st-zitat${hq}"><div class="pr-fit pr-quote"><div class="pr-q">${parasHTML(b.quote)}</div>${b.author ? `<div class="pr-auth">${inlineHTML(b.author)}</div>` : ''}</div>${qr}</div>` + pops;
       if (s.fol === 'video') { const v = ytInfo(b);
@@ -471,9 +478,9 @@ function presSlideHTML(s, bar) {
         const body = open ? `<div class="qz-q">${inlineHTML(x.q)}</div>${tfStr(x.a).trim() ? `<div class="qz-a" data-st="1"><small>Lösung</small>${parasHTML(x.a)}</div>` : ''}`
           : `<div class="qz-q">${inlineHTML(x.q)}</div><ol class="qz-o${O.length > 2 ? ' four' : ''}">${O.map(([o, j]) => `<li${j === x.ok ? ' class="ok"' : ''}><b>${QZ_L[j]}</b><span>${inlineHTML(o)}</span>${j === x.ok ? '<i class="qz-mark" data-st="1">✓</i>' : '<i class="qz-dim" data-st="1"></i>'}</li>`).join('')}</ol>`;
         return presHead(esc(`Frage ${s.qi + 1} von ${s.qn}`), head, chips) + `<div class="pr-body${hq}"><div class="pr-fit pr-qz">${body}</div>${s.qi === 0 ? qr : ''}</div>` + pops; }
-      if (s.fol === 'frage') { const q = tfStr(m.frage).trim(); return presHead('', head, chips) + `<div class="pr-body${hq}"><div class="pr-fit pr-sq"><div class="pr-sq-q${q ? '' : ' empty'}">${q ? inlineHTML(q) : 'Stundenfrage noch nicht eingetragen'}</div>${tfStr(b.text).trim() ? `<div class="pr-task pr-sq-t">${prTaskHTML(b, m)}</div>` : ''}</div>${qr}</div>` + pops; }
+      if (s.fol === 'frage') { const q = tfStr(m.frage).trim(); return presHead('', head, chips) + `<div class="pr-body${hq}${nbk}"><div class="pr-fit pr-sq"><div class="pr-sq-q${q ? '' : ' pr-ohne'}">${q ? inlineHTML(q) : 'Stundenfrage noch nicht eingetragen'}</div>${tfStr(b.text).trim() ? `<div class="pr-task pr-sq-t">${b.stufig ? prStufig(b, m) : prTaskHTML(b, m)}</div>` : ''}</div>${nb}${qr}</div>` + pops; }
       const xq = b.exit ? stepQs(b) : [];
-      return presHead('', head, chips) + `<div class="pr-body${hq}"><div class="pr-fit pr-task">${prTaskHTML(b, m)}${xq.length ? `<ol class="pr-xq">${xq.map(q => `<li>${inlineHTML(q)}</li>`).join('')}</ol>` : ''}</div>${qr}</div>` + pops;
+      return presHead('', head, chips) + `<div class="pr-body${hq}${nbk}"><div class="pr-fit pr-task">${b.stufig ? prStufig(b, m) : prTaskHTML(b, m)}${xq.length ? `<ol class="pr-xq">${xq.map(q => `<li>${inlineHTML(q)}</li>`).join('')}</ol>` : ''}</div>${nb}${qr}</div>` + pops;
     }
     case 'tafel': { const cl = tfTpl(s.b) === 'cluster' && !tfStr(s.b.center).trim(); return presHead('Tafelbild', !cl && tfStrip(s.b.title || '').trim() ? inlineHTML(tfStrip(s.b.title)) : '', '') + `<div class="pr-body"><div class="pr-fit pr-tafel">${tafelHTML(cl ? s.b : { ...s.b, title: '' }, { gaps: false, steps: true })}</div></div>`; }
     case 'info': return presHead(esc(s.b.kind === '-' ? '' : (s.b.kind || 'Info')), inlineHTML(s.b.title || ''), '') + `<div class="pr-body"><div class="pr-fit pr-info">${parasHTML(s.b.text || '')}</div></div>`;

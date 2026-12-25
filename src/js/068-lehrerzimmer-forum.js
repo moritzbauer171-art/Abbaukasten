@@ -493,6 +493,14 @@ const HELP = [
     ['Mappe', '⋯ am Ordner → „Als Mappe ausgeben“: alle Blätter des Ordners in einem PDF, mit Deckblatt, Inhaltsverzeichnis und durchgehenden Seitenzahlen.'],
     ['Standards der Reihe', '⋯ am Ordner zeigt, welche Standards die Blätter darin abdecken und wo Lücken sind. „Standards der Klasse“ unten fasst alle Blätter einer Klasse zusammen.'],
     ['Sicherung', '„Alle Blätter sichern“ lädt alles als Datei herunter, „Sicherung oder Datei laden“ spielt sie wieder ein.']]],
+  ['Folien bearbeiten', [
+    ['Schreiben', 'Doppelklick auf einen Text, dann schreibst du direkt auf der Folie. Tab springt zum nächsten Text, Esc beendet.'],
+    ['Folien vom Blatt', 'Eine Folie mit dem Ketten-Zeichen steht auch auf dem Arbeitsblatt: Was du änderst, ändert sich an beiden Stellen. „Nur diese Folie ändern“ macht daraus eine eigene Folie.'],
+    ['Neue Folie und Reihenfolge', '„+ Neue Folie“ fügt hinter der markierten Folie ein. Eigene Folien ziehst du links an jede Stelle; Aufgaben behalten die Reihenfolge des Blatts.'],
+    ['Bilder', 'Auf die Folie ziehen oder mit Strg+V einfügen. Neben einem Text rückt der Text zur Seite, sonst entsteht eine neue Folie.'],
+    ['Schritt für Schritt', 'Unter „Aussehen der Folie“ oder in der kleinen Leiste beim Schreiben. Beim Präsentieren kommt dann mit jedem „Weiter“ der nächste Teil.'],
+    ['Notizen und Impuls', 'Das gelbe Feld unter der Folie. Du siehst es in der Referentenansicht und auf dem iPad, die Klasse nie.'],
+    ['Weitere Befehle', 'Rechtsklick auf eine Folie links. PowerPoint-Datei, Zeitplan und Folienauswahl stehen über der Folie unter „Mehr“.']]],
   ['Präsentieren', [
     ['Leiste', 'Bewegst du die Maus, erscheinen unten die Leiste und oben rechts die Knöpfe. Ruht die Maus, ist nur die Folie zu sehen. „Weiter“ liegt unten rechts, darunter steht, was als Nächstes kommt.'],
     ['Zeigen und schreiben', 'Maustaste auf der Folie halten zeigt einen roten Punkt. Mit „Stift“ und „Marker“ schreibst du direkt auf die Folie, „Zeigen“ legt den Stift wieder weg.'],

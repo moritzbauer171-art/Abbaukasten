@@ -10,13 +10,12 @@ def setup(lw, other, basis=False):
     pg.locator('[data-act="area-set"][data-v="pres"]').first.click(); pg.wait_for_timeout(800)
     n = pg.evaluate("__PS(true).findIndex(s => s.k === 'info')"); assert n >= 0
     pg.locator('.pp-th').nth(n).click(); pg.wait_for_timeout(500)
-    pg.locator('#pp-panel [data-act="pp-unlink"]').first.click(); pg.wait_for_timeout(300)
-    pg.locator('.pp-cf [data-cf="ok"]').click(); pg.wait_for_timeout(800)
+    pg.locator('#pp-side [data-act="pp-unlink"]').first.click(); pg.wait_for_timeout(800)
     return pg
 
 def edit_check(pg):
-    assert pg.locator('#pp-panel').inner_text().find('anderen Arbeitsblatt') < 0, pg.locator('#pp-panel').inner_text()[:200]
-    f = pg.locator('#pp-panel .rtx[data-k="text"]'); assert f.count() == 1
+    assert pg.locator('#pp-side').inner_text().find('anderen Arbeitsblatt') < 0, pg.locator('#pp-side').inner_text()[:200]
+    pg.locator('.pp-big .pr-fit.pr-task').dblclick(); pg.wait_for_timeout(300); f = pg.locator('.pp-big .fe-ed'); assert f.count() == 1
     f.click(); pg.keyboard.press('End'); pg.keyboard.type(' Neu.'); pg.wait_for_timeout(700)
     txt = pg.evaluate("(() => { const all = [__S.sheet.blocks, ...(__S.sheet.abs || []).map(a => a.blocks || [])].flat(); const s = all.find(b => b.type === 'step' && b.pp); return s && s.text; })()")
     assert txt and txt.endswith('Neu.'), txt
@@ -45,8 +44,8 @@ def test_loesen_basis(lw):
 
 def test_felder_oben_und_schmal(lw):
     pg = setup(lw, True)
-    # Bearbeitungsfelder stehen vor Phase und Impuls
-    assert pg.evaluate("(() => { const p = document.getElementById('pp-panel'); const c = p.querySelector('.pp-card'), i = p.querySelector('.pp-imp'); return !!c && (!i || (c.compareDocumentPosition(i) & 4)); })()")
+    # Notizen unter der Folie, alles Übrige rechts daneben
+    assert pg.locator('#pp-side .pp-card').is_visible() and pg.locator('#pp-panel .pp-imp').is_visible()
     # schmaleres Fenster: Folienliste mit Bearbeitung statt leerer Leiste
     pg.set_viewport_size({'width': 820, 'height': 1180}); pg.wait_for_timeout(900)
     assert pg.locator('#editor .pp-th').count() == 0
