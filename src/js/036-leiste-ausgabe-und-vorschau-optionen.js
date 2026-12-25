@@ -1,6 +1,8 @@
 /* ================= Leiste: Ausgabe und Vorschau-Optionen ================= */
+// Kurze Namen für schmale Fenster und Tablets (css/18-tablet.css)
+const PV_KURZ = { Arbeitsblatt: 'Blatt', Tippkarten: 'Tipps', 'Schülerfassung': 'Schüler', 'Lehrerfassung': 'Lehrer', 'A4-Vorlagen': 'A4', 'A3-Vorlagen': 'A3', 'Exit-Tickets': 'Exit' };
 function segHTML(key, opts, cur, label) {
-  return `<div class="seg sm" role="group" aria-label="${label}">${opts.map(([v, l]) => `<button type="button" data-pv="${key}" data-v="${v}" aria-pressed="${String(cur) === String(v)}">${l}</button>`).join('')}</div>`;
+  return `<div class="seg sm" role="group" aria-label="${label}">${opts.map(([v, l]) => `<button type="button" data-pv="${key}" data-v="${v}" aria-pressed="${String(cur) === String(v)}"${PV_KURZ[l] ? ` data-kurz="${PV_KURZ[l]}"` : ''}>${l}</button>`).join('')}</div>`;
 }
 function renderOut() {
   const sh = state.sheet; const nT = tipCards().length; const nK = (sh.cards || []).length; const SB = stBlocks(); const nTf = SB.filter(x => x.type === 'tafel').length; const nA3 = SB.filter(x => x.type === 'a3' && a3Fmt(x) === 'a3').length; const nA4 = SB.filter(x => x.type === 'a3' && a3Fmt(x) === 'a4').length; const nE = exitSteps().length;
@@ -8,7 +10,7 @@ function renderOut() {
   const OL = (AREA_OUTS[state.area || 'blatt'] || AREA_OUTS.blatt).map(k => OUTS[k]).filter(([k, , n], i) => i === 0 || n || state.out === k || k === 'vp' || k === 'karten');
   $('#outsw').hidden = OL.length < 2;
   $('#outsw').innerHTML = OL
-    .map(([k, l, n]) => `<button type="button" data-out="${k}" aria-pressed="${state.out === k}">${l}${n ? `<span>${n}</span>` : ''}</button>`).join('');
+    .map(([k, l, n]) => `<button type="button" data-out="${k}" aria-pressed="${state.out === k}"${PV_KURZ[l] ? ` data-kurz="${PV_KURZ[l]}"` : ''}>${l}${n ? `<span>${n}</span>` : ''}</button>`).join('');
   let h = '';
   if (state.out === 'blatt') {
     // Basis: umschalten erst, wenn in der Lehrerfassung etwas steht

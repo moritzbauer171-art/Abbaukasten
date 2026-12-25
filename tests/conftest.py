@@ -41,7 +41,7 @@ def page_file():
         assert src.count(a) >= 1, f'Haken fehlt: {a[:50]}'
         src = src.replace(a, b, 1)
     p = OUT / 'lehrwerk-test.html'
-    p.write_text('<!doctype html><html lang="de"><head><meta charset="utf-8"><style>body{margin:0}[hidden]{display:none!important}</style></head><body>' + src + '</body></html>')
+    p.write_text('<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}[hidden]{display:none!important}</style></head><body>' + src + '</body></html>')
     return p
 
 FAKE = (FIX / 'fake_supabase.js').read_text()
@@ -68,7 +68,12 @@ def browser():
 class LW:
     """Eine geöffnete LehrWerk-Seite mit kleinen Hilfen."""
     def __init__(self, ctx, page_file):
-        self.ctx, self.file, self.errs = ctx, page_file, []
+        self.ctx, self.file, self.errs, self.extra = ctx, page_file, [], []
+    def tablet(self, w=1180, h=820, init=None):
+        """Eine Seite wie auf einem Tablet: Finger statt Maus."""
+        c = _ctx(self.browser, viewport={'width': w, 'height': h}, has_touch=True, is_mobile=True); self.extra.append(c); alt, self.ctx = self.ctx, c
+        try: return self.open(init=init)
+        finally: self.ctx = alt
     def open(self, url_suffix='', viewport=None, init=None):
         pg = self.ctx.new_page()
         if init: pg.add_init_script(init)
@@ -98,12 +103,16 @@ def blocks_standard():
         {'id': 'k2', 'type': 'tasks', 'title': '', 'restart': False, 'items': [{'text': 'Beurteilen Sie, ob kritisches Hinterfragen im Alltag realistisch ist.', 'soz': 'pl', 'ph': 'refl', 'min': '10'}]},
     ]
 
-@pytest.fixture
-def lw(browser, page_file):
-    ctx = browser.new_context(viewport={'width': 1440, 'height': 900}, accept_downloads=True)
+def _ctx(browser, **kw):
+    ctx = browser.new_context(accept_downloads=True, **kw)
     ctx.add_init_script("localStorage.setItem('abw.tips', '1'); localStorage.setItem('abw.start', '0'); localStorage.setItem('abw.news', JSON.stringify('kollegium-2026-11')); if (!localStorage.getItem('fakeuser')) localStorage.setItem('fakeuser', 'userA'); if (!localStorage.getItem('abw.umfang')) localStorage.setItem('abw.umfang', JSON.stringify('experte')); localStorage.setItem('abw.onecard', '1')" + ("" if os.environ.get('LW_BLATT') else "; if (localStorage.getItem('abw.textlinks') == null) localStorage.setItem('abw.textlinks', '1')"))
     ctx.add_init_script((FIX / 'init.js').read_text())
     ctx.route('**/*', _route)
+    return ctx
+
+@pytest.fixture
+def lw(browser, page_file):
+    ctx = _ctx(browser, viewport={'width': 1440, 'height': 900})
     # Live-Kanal zwischen den Seiten eines Tests (Rechner, iPad): kleiner Briefkasten hier im Test statt Speicher-Ereignisse,
     # die zwischen zwei file://-Seiten manchmal ausbleiben
     post = []
@@ -113,6 +122,6 @@ def lw(browser, page_file):
         n = int(req.url.split('n=')[1]); neu = post[n:] if n >= 0 else [x for x in post if x.startswith('{"db"')]   # am Anfang nur, was in der Datenbank steht
         route.fulfill(status=200, headers=kopf, body='{"n":%d,"m":[%s]}' % (len(post), ','.join(neu)))
     ctx.route('http://127.0.0.1:1/**', bc)
-    w = LW(ctx, page_file); yield w
-    ctx.close()
+    w = LW(ctx, page_file); w.browser = browser; yield w
+    ctx.close(); [c.close() for c in w.extra]
     assert not w.errs, 'Fehler auf der Seite: ' + ' | '.join(w.errs[:3])

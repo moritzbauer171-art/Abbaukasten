@@ -1,0 +1,33 @@
+/* ================= Tablet: ruhige Kopfzeile, eine Leiste, Knöpfe für Finger =================
+   quer (900–1279 px): eine Zeile, die Knöpfe sind beschriftet; RLP, Suche und Basis/Experte liegen hinter „⋯“
+   hochkant (641–899 px): zwei Zeilen, oben wer und was, darunter wo man gerade ist */
+@media (min-width:900px) and (max-width:1279px){
+  .bar{gap:8px;padding-block:8px 6px}
+  .bar .umfang-chip,.bar #btn-rlp,.bar #btn-cmd,.bar .brand-c,.bar .status{display:none!important}
+  .bar .hd-hist{display:flex!important;margin-right:auto}
+  .bar #btn-pres>span,.bar #btn-stunden>span{display:inline!important}
+  .bar .actions{gap:7px}.bar .actions .btn{padding-left:12px;padding-right:12px}
+  .bar .crumbs{flex:1 1 auto}.bar #cr-kl{flex:none;min-width:0;max-width:150px}.bar #cr-st{flex:0 1 auto;min-width:70px;max-width:420px}
+  .pv-bar{flex-wrap:nowrap;gap:8px}.pv-bar #pagecount{display:none}
+  .pv-bar .pv-opts{flex-wrap:nowrap;flex:1 1 auto;overflow-x:auto;scrollbar-width:none;padding:2px 0}.pv-bar .pv-opts::-webkit-scrollbar{display:none}.pv-bar .pv-opts>*{flex:none}
+  .pv-bar :is(#btn-wide,#btn-zoom,#outsw){flex:none}
+  .pv-bar button[data-kurz]{font-size:0}.pv-bar button[data-kurz]::before{content:attr(data-kurz);font-size:13px}.pv-bar button[data-kurz]>span{font-size:11px}
+}
+@media (min-width:900px) and (max-width:1099px){
+  .bar :is(.logo-l,.logo-w){display:none!important}.bar .logo .logo-i{width:26px;height:26px;margin:0}.bar :is(#btn-stunden,#btn-pres,#btn-out)>svg:first-child{display:none}.bar .actions{gap:6px}.area-bar.a2 .area-b em{display:none}.main{grid-template-columns:minmax(340px,408px) minmax(0,1fr)}
+}
+@media (min-width:641px) and (max-width:899px){
+  .bar{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"brand status actions actions" "crumbs crumbs crumbs hist";gap:6px 12px;align-items:center;padding-block:8px 6px}
+  .bar .brand{grid-area:brand;align-items:center}.bar .actions{grid-area:actions;flex-wrap:nowrap}.bar .status{grid-area:status;margin:0;justify-self:end;max-width:none}.bar .crumbs{grid-area:crumbs;margin-left:-8px}.bar .hd-hist{grid-area:hist;margin:0}
+  .bar .umfang-chip,.bar #btn-rlp,.bar #btn-cmd,.bar .brand-c{display:none!important}.bar #cr-st{max-width:460px}
+  .bar .tabs{grid-area:tabs;justify-self:end}
+  .area-bar{margin-left:0;margin-right:0;padding-left:8px;padding-right:8px;border-radius:12px;border-bottom:0}
+}
+@media (min-width:641px) and (max-width:899px) and (pointer:fine){.bar{grid-template-areas:"brand status actions actions" "crumbs crumbs tabs hist"}}
+/* Finger brauchen Platz: überall auf dem Tablet mindestens 44 Pixel hoch */
+@media (min-width:641px) and (pointer:coarse){
+  .bar .btn,.bar .ib-help{min-height:44px;min-width:44px}.bar .cr{height:44px;font-size:15px;padding:0 9px}.bar .cr-ab{font-size:12px;padding:4px 7px}.bar .hd-hist .ib{width:44px;height:44px}.bar .logo{min-height:44px;min-width:44px;display:inline-flex;align-items:center}.bar .logo-i{margin-right:6px}.bar .fach-btn{min-height:44px}
+  .area-bar.a2 .area-b,.area-bar.a2 .area-mb{min-height:44px}body:not(.pp-on) .area-bar.a2 :is(.area-b,.area-mb){font-size:14px}.qbar button{min-height:52px}
+  .pv-bar .seg.sm button,.pv-bar .btn{min-height:44px}.pv-bar #btn-wide{min-width:44px}
+  .pp-rib .pp-rb{min-height:44px}
+}
