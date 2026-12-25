@@ -74,7 +74,7 @@ def test_beschriftung_oben_unten_und_freies_ziel(lw):
     pg.evaluate("__RP()"); pg.wait_for_timeout(600)
     assert pg.locator('#pages .lb-row.o .lb-c').count() == 1 and pg.locator('#pages .lb-row.u .lb-c').count() == 1
     pg.locator('#editor [data-act="lb-free"][data-i="1"]').click(); pg.wait_for_timeout(600)
-    dot = pg.locator('#editor .lb-dot[data-lbdot="1"]'); assert dot.count() == 1
+    dot = pg.locator('#editor .lb-dot[data-lbdot="1"]'); assert dot.count() == 1; dot.scroll_into_view_if_needed(); pg.wait_for_timeout(300)
     bx = pg.locator('#editor [data-lbpick] img').bounding_box(); d = dot.bounding_box()
     pg.mouse.move(d['x'] + d['width'] / 2, d['y'] + d['height'] / 2); pg.mouse.down()
     pg.mouse.move(bx['x'] + bx['width'] * 0.8, bx['y'] + bx['height'] * 0.2, steps=6); pg.mouse.up(); pg.wait_for_timeout(700)
