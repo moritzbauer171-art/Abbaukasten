@@ -127,3 +127,8 @@ def test_bild_ohne_gespeicherte_masse(lw):
     pg = lw.open(); lw.new_lesson(pg); src = pg.evaluate("() => { const c = document.createElement('canvas'); c.width = 400; c.height = 700; c.getContext('2d').fillRect(0, 0, 400, 700); return c.toDataURL('image/jpeg'); }")
     lw.setup(pg, [{'id': 'b1', 'type': 'image', 'src': src, 'w': 0, 'h': 0, 'width': 70, 'caption': 'Hochformat'}, {'id': 't1', 'type': 'tasks', 'title': '', 'items': [{'text': f'Beschreiben Sie Teil {j} des Bildes genau.'} for j in range(9)]}])
     assert pg.locator('#pages .blk-img img').first.get_attribute('height') == '700' and pg.evaluate("document.querySelectorAll('#pages .page').length") == 2
+
+@pytest.mark.parametrize('vp', [{'width': 1440, 'height': 900}, {'width': 390, 'height': 800}])
+def test_rangfolge_word_pdf_foto(lw, vp):
+    pg = ruhig(lw, viewport=vp); oeffnen(pg); K = pg.locator('.vw-rang .vw-rk'); assert [t.split('\n')[1] for t in K.all_inner_texts()] == ['Word', 'PDF', 'Foto']
+    B = [K.nth(i).bounding_box() for i in range(3)]; assert B[0]['width'] > B[1]['width'] > B[2]['width'] and B[0]['height'] > B[1]['height'] > B[2]['height'] and B[2]['x'] + B[2]['width'] < vp['width'], B
