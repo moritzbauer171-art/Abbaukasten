@@ -1,0 +1,50 @@
+"""Szenen: ein Tipp stellt die Werkzeuge um; eigene Szenen liegen im Konto."""
+from test_werkzeuge_neben_der_folie import start, LAGE, schnitt
+from test_companion_bedienfeld import start as mit_pad
+
+ART = "[...document.querySelectorAll('.pr .tw')].map(e => e.className.match(/tw-(\\w+)/)[1]).join(' ')"
+def menue(pg, sel): pg.click('.pr [data-p="tools"]'); pg.click(f'.pr-tmenu {sel}'); pg.wait_for_timeout(600)
+
+def test_szene_an_und_wieder_aus(lw):
+    pg = start(lw); pg.hover('.pr .tw-timer'); pg.click('.pr .tw-timer [data-ta="set"][data-v="3"]'); pg.keyboard.press('Escape'); vorher = pg.evaluate(ART)
+    menue(pg, '[data-tsz="still"]'); assert pg.evaluate(ART) == 'symbol ampel timer' and pg.locator('.pr .tw-sy b').inner_text() == 'Ganz leise' and pg.locator('.pr .tw-am b').inner_text() == 'Nicht reden' and pg.locator('.pr .tw-tm.run').count() == 1
+    assert pg.evaluate("document.querySelector('.pr .tw-tm .teil').getAttribute('d').split('M').length - 1") == 10; L = pg.evaluate(LAGE); assert all(schnitt(w[1:], L['f']) < 4 for w in L['w'])
+    # Gemerkt wird die eigene Anordnung, nicht die Szene
+    pg.wait_for_timeout(500); assert [w['k'] for w in pg.evaluate("JSON.parse(localStorage.getItem('abw.tafel')).gk.w")] == ['symbol', 'timer']
+    menue(pg, '[data-tsz="still"]'); assert pg.evaluate(ART) == vorher and pg.locator('.pr .tw-tm.run').count() == 0 and pg.evaluate("document.querySelector('.pr .tw-tm .teil').getAttribute('d').split('M').length - 1") == 3
+    # Ohne Folie: groß über die ganze Fläche, „Weiter“ bringt zuerst die Folie zurück
+    n = pg.locator('.pr .pr-n').first.inner_text(); menue(pg, '[data-tsz="auf"]'); assert pg.locator('.pr.pr-ohnef').count() == 1 and not pg.locator('.pr .tfl-strip').is_visible() and pg.locator('.pr .tw-timer').bounding_box()['height'] > 500 and pg.locator('.pr [data-p="next"] b').inner_text() == 'Folie zeigen'
+    pg.keyboard.press('ArrowRight'); pg.wait_for_timeout(600); assert pg.locator('.pr.pr-ohnef').count() == 0 and pg.locator('.pr .pr-n').first.inner_text() == n and pg.evaluate(ART) == vorher
+    assert not lw.errs, lw.errs
+
+def test_eigene_szene_im_konto(lw):
+    pg = start(lw); menue(pg, '[data-tadd="uhr"]'); menue(pg, '[data-tszs]'); pg.keyboard.type('Lesezeit'); pg.click('.sz-dlg [data-szic="buch"]'); pg.check('.sz-dlg .sz-los input'); pg.click('.sz-dlg [data-szd="neu"]'); pg.wait_for_timeout(900)
+    P = pg.evaluate("__S.prefs.szenen.gk"); assert len(P) == 1 and P[0]['l'] == 'Lesezeit' and P[0]['ic'] == 'buch' and P[0]['los'] and [w['k'] for w in P[0]['w']] == ['symbol', 'timer', 'uhr']
+    menue(pg, '[data-tszx]'); assert pg.evaluate(ART) == 'symbol timer uhr'
+    menue(pg, '[data-tsz="still"]'); menue(pg, f'[data-tsz="{P[0]["id"]}"]'); assert pg.evaluate(ART) == 'symbol timer uhr' and pg.locator('.pr .tw-tm.run').count() == 1
+    # Vorlage anpassen: Stillarbeit mit 15 Minuten, dann wiederherstellen
+    menue(pg, '[data-tsz="still"]'); pg.hover('.pr .tw-timer'); pg.click('.pr .tw-timer [data-ta="set"][data-v="15"]'); pg.keyboard.press('Escape'); menue(pg, '[data-tszs]'); pg.click('.sz-dlg [data-szd="ueber"]'); pg.wait_for_timeout(300)
+    menue(pg, '[data-tszx]'); menue(pg, '[data-tsz="still"]'); MIN = "document.querySelector('.pr .tw-tm .teil').getAttribute('d').split('M').length - 1"; assert pg.evaluate(MIN) == 15
+    menue(pg, '[data-tszs]'); pg.click('.sz-dlg [data-szd="weg"]'); pg.wait_for_timeout(500); assert pg.evaluate(MIN) == 10
+    # Eigene löschen; nach dem Neuladen ist das Konto auf demselben Stand
+    menue(pg, f'[data-tsz="{P[0]["id"]}"]'); pg.wait_for_timeout(900); pg.reload(); pg.wait_for_function("__S.klReady && __S.prefs.szenen && __S.prefs.szenen.gk", timeout=15000); assert [s['l'] for s in pg.evaluate("__S.prefs.szenen.gk")] == ['Lesezeit']
+    assert not lw.errs, lw.errs
+
+def test_zeit_der_aufgabe_geht_vor(lw):
+    from test_companion_layout import T
+    pg = start(lw, bl=[{'id': 't1', 'type': 'tasks', 'title': '', 'min': 4, 'items': [T('Lies den Text.')]}]); n = pg.evaluate("document.querySelector('.pr .tw-tm .teil').getAttribute('d').split('M').length - 1"); menue(pg, '[data-tsz="partner"]'); assert n == 4 and pg.evaluate("document.querySelector('.pr .tw-tm .teil').getAttribute('d').split('M').length - 1") == 4 and pg.locator('.pr .tw-am b').inner_text() == 'Flüstern'
+
+def test_szenen_am_ipad(lw):
+    pg, pad = mit_pad(lw); assert [x.strip() for x in pad.locator('.lfc-bed .bed-c.sz').all_inner_texts()] == ['Morgenkreis', 'Stillarbeit', 'Partnerarbeit', 'Aufräumen']
+    pad.click('.lfc-bed [data-bsz="still"]'); pad.wait_for_timeout(1100); assert pg.evaluate(ART) == 'symbol ampel timer' and pg.locator('.pr .tw-tm.run').count() == 1 and pad.locator('.lfc-prw .tw-ampel i.r.on').count() == 1 and pad.locator('.lfc-bed [data-bsz="still"].an').count() == 1
+    pad.click('.lfc-bed [data-bsz="morgen"]'); pad.wait_for_timeout(1100); assert pg.locator('.pr.pr-ohnef').count() == 1 and pad.locator('.lfc-prw.pr-ohnef .tw-uh.ana').count() == 1 and pad.locator('.lfc-g.wei b').inner_text() == 'Folie zeigen'
+    # Schreiben geht erst wieder auf der Folie
+    pad.click('.lfc-bot [data-tool="pen"]'); pad.evaluate("__finger([[.2, .5, .5, .5]], 'pen')"); pad.wait_for_timeout(500); assert pad.evaluate("__LB().sl.ink.length") == 0; pad.click('.lfc-bot [data-tool="nav"]')
+    n = pg.locator('.pr .pr-n').first.inner_text(); pad.click('.lfc-g.wei'); pad.wait_for_timeout(1000); assert pg.locator('.pr.pr-ohnef').count() == 0 and pg.locator('.pr .pr-n').first.inner_text() == n and pg.evaluate(ART) == 'symbol timer' and pad.locator('.lfc-g.wei b').inner_text() == 'Weiter'
+    # Eigene Szene vom iPad aus
+    pad.click('.lfc-bed .neu[data-l="tmm"]'); pad.click('.lfc-sh [data-tmc*="wuerfel"]'); pad.wait_for_timeout(900); pad.click('.lfc-bed [data-bszs]'); pad.keyboard.type('Rechenspiel'); pad.click('.sz-dlg [data-szd="neu"]'); pad.wait_for_timeout(1500)
+    assert [s['l'] for s in pg.evaluate("__S.prefs.szenen.gk")] == ['Rechenspiel'] and 'Rechenspiel' in pad.locator('.lfc-bed .bed-c.sz.an').inner_text()
+    assert not lw.errs, lw.errs
+
+def test_oberschule_hat_eigene_vorlagen(lw):
+    pg = start(lw, gs=False); pg.click('.pr [data-p="tools"]'); assert pg.locator('.tm-sz [data-tsz]').all_inner_texts() == ['Einzelarbeit', 'Partnerarbeit', 'Gruppenarbeit', 'Plenum']; pg.click('[data-tsz="gruppe"]'); pg.wait_for_timeout(500); assert pg.locator('.pr .tw-tm b').inner_text() in ('15:00', '14:59') and pg.locator('.pr .tw-sy b').inner_text() == 'Gruppenarbeit'

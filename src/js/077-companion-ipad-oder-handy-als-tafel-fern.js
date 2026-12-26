@@ -94,9 +94,10 @@ function lfcStart(O = {}) {
   const undoB = () => kn('data-l="undo"', 'undo', 'Rückgängig', { cls: 'leise' });
   const farben = () => `<div class="lfc-farb" role="group" aria-label="Farbe und Strichstärke"><div class="lfc-cols">${INK_COLS.map((c, i) => `<button type="button" class="lfc-col" data-col="${c}" style="--cc:${c}" aria-pressed="${(T.col[T.tool] || T.col.pen) === c}" aria-label="${['Schwarz', 'Rot', 'Blau', 'Grün', 'Gelb', 'Weiß'][i] || 'Farbe'}"></button>`).join('')}</div><div class="lfc-ws">${Object.entries(INK_W).map(([k, w]) => `<button type="button" data-w="${k}" aria-pressed="${T.w === k}" aria-label="${({ s: 'Dünn', m: 'Mittel', l: 'Dick' })[k] || 'Stärke'}"><i style="width:${w + 5}px;height:${w + 5}px"></i></button>`).join('')}</div></div>`;
   const amEnde = () => PR.i >= PR.n - 1 && (PR.cur || 0) >= (PR.max || 0);
-  const danach = () => (PR.bl ? 'Beamer wieder an' : PR.board ? 'Folie wieder zeigen' : (PR.cur || 0) < (PR.max || 0) ? `Schritt ${(PR.cur || 0) + 1} von ${PR.max}` : amEnde() ? 'Letzte Folie' : esc(PR.nx || ''));
-  const zurB = () => `<button type="button" class="lfc-g zur" aria-label="Zurück" data-nav="prev"${PR.i <= 0 && !PR.cur && !PR.bl && !PR.board ? ' disabled' : ''}>${lfcIc('prev', 26)}<span class="lfc-gt"><b>Zurück</b></span></button>`;
-  const weiB = () => `<button type="button" class="lfc-g pri wei" data-nav="next"${amEnde() && !PR.bl && !PR.board ? ' disabled' : ''}><span class="lfc-gt"><b>Weiter</b><small>${danach()}</small></span>${lfcIc('next', 30)}</button>`;
+  const ohneF = () => !!PR && !!PR.of && !PR.bl && !PR.board;
+  const danach = () => (ohneF() ? esc(PR.lab || '') : PR.bl ? 'Beamer wieder an' : PR.board ? 'Folie wieder zeigen' : (PR.cur || 0) < (PR.max || 0) ? `Schritt ${(PR.cur || 0) + 1} von ${PR.max}` : amEnde() ? 'Letzte Folie' : esc(PR.nx || ''));
+  const zurB = () => `<button type="button" class="lfc-g zur" aria-label="Zurück" data-nav="prev"${PR.i <= 0 && !PR.cur && !PR.bl && !PR.board && !PR.of ? ' disabled' : ''}>${lfcIc('prev', 26)}<span class="lfc-gt"><b>Zurück</b></span></button>`;
+  const weiB = () => `<button type="button" class="lfc-g pri wei" data-nav="next"${amEnde() && !PR.bl && !PR.board && !PR.of ? ' disabled' : ''}><span class="lfc-gt"><b>${ohneF() ? 'Folie zeigen' : 'Weiter'}</b><small>${danach()}</small></span>${lfcIc('next', 30)}</button>`;
   const beamB = () => { const on = boardOn(tab); return `<button type="button" class="lfc-g lfc-fx${on ? ' an' : ' pri'}" data-l="beam" aria-pressed="${on}" title="${on ? 'Vom Beamer nehmen: Dort steht dann wieder die Folie' : 'Diese Tafel am Beamer zeigen'}">${lfcIc('tv', 24)}<span class="lfc-gt"><b>${on ? 'Am Beamer: an' : 'Am Beamer zeigen'}</b></span></button>`; };
   const folB = () => `<button type="button" class="lfc-g zurf" data-l="zurfolie">${lfcIc('fol', 24)}<span class="lfc-gt"><b>Zur Folie</b></span></button>`;
   const renderBot = () => {
@@ -204,7 +205,7 @@ function lfcStart(O = {}) {
   const KB = () => B[kOf()];
   const thr = (fn, ms) => { let t = 0, last = 0, a = null; return (...x) => { a = x; const now = Date.now(); if (now - last >= ms) { last = now; fn(...a); } else if (!t) t = setTimeout(() => { t = 0; last = Date.now(); fn(...a); }, ms - (now - last)); }; };
   // ---------- Bedienfeld für die Werkzeuge neben der Folie ----------
-  const BED = lfcBedienfeld({ tf: () => TF, da: () => an() && tab === 'fol' && !!PR.tm, ort: () => ORT(), main: () => main, send: m => send(m), drossel: thr, neu: () => { if (tab === 'fol' && an()) { renderMain(); renderTop(); } }, namen: () => namListe(), acc: () => (SL.sh ? withSh(() => pageAcc(state.sheet.meta).c) : '#1F4FA0') });
+  const BED = lfcBedienfeld({ tf: () => TF, da: () => an() && tab === 'fol' && !!PR.tm, ort: () => ORT(), main: () => main, send: m => send(m), drossel: thr, neu: () => { if (tab === 'fol' && an()) { renderMain(); renderTop(); } }, namen: () => namListe(), root: () => root, zu: () => { if (SHEET) sheet(''); }, acc: () => (SL.sh ? withSh(() => pageAcc(state.sheet.meta).c) : '#1F4FA0') });
   main.addEventListener('input', e => BED.input(e)); const bedT = setInterval(() => BED.bild(), 250); offs.push(() => clearInterval(bedT));
   // Namensliste: Sie liegt im Browser des Rechners. Hierher kommt sie nur zum Bearbeiten und nur über den Live-Kanal
   let namW = 0; const namListe = () => { if (FB.on) { toast('Über die Ersatzverbindung bleiben die Namen am Rechner. Trag sie bitte dort ein.'); return; } send({ t: 'tfn' }); clearTimeout(namW); namW = setTimeout(() => toast('Der Rechner antwortet gerade nicht. Versuch es noch einmal.'), 3000); };
@@ -243,7 +244,7 @@ function lfcStart(O = {}) {
   const zuFolie = (i, cur) => { PR = { ...PR, i, cur: cur === 'ende' ? 0 : cur, max: 0, lab: lab(i), nx: lab(i + 1), yt: '' }; if (tab === 'fol') { renderMain(); PR.max = stMax(); if (cur === 'ende' && PR.max) { PR.cur = PR.max; drawSl(); } } };
   const nav = a => {
     if (!live()) return;
-    const kann = (a === 'next' || a === 'prev') && tab === 'fol' && slOk() && !PR.bl && !PR.board && PR.yt !== 'on' && !T.live;
+    const kann = (a === 'next' || a === 'prev') && tab === 'fol' && slOk() && !PR.bl && !PR.board && !PR.of && PR.yt !== 'on' && !T.live;
     if (kann) {
       if (a === 'next' && (PR.cur || 0) < (PR.max || 0)) { PR = { ...PR, cur: (PR.cur || 0) + 1 }; drawSl(); }
       else if (a === 'prev' && PR.cur > 0) { PR = { ...PR, cur: PR.cur - 1 }; drawSl(); }
@@ -253,6 +254,7 @@ function lfcStart(O = {}) {
       OPT = { i: PR.i, cur: PR.cur || 0, t: Date.now() }; leisten();
     } else if (PR.bl && (a === 'black' || a === 'next' || a === 'prev' || a === 'slide')) { PR = { ...PR, bl: '', ...(a === 'slide' ? { board: '' } : {}) }; leisten(); }
     else if (a === 'black') { PR = { ...PR, bl: 's' }; leisten(); }
+    else if (ohneF() && (a === 'next' || a === 'prev' || a === 'slide')) { PR = { ...PR, of: 0 }; leisten(); }
     else if (PR.board && (a === 'next' || a === 'prev' || a === 'slide')) { PR = { ...PR, board: '' }; leisten(); }
     send({ t: 'nav', a });
   };
@@ -284,6 +286,7 @@ function lfcStart(O = {}) {
       const L = KB().ink, n = L.length; KB().ink = L.filter(x => x.k !== k); if (KB().ink.length !== n) { send({ t: 'bop', key: kOf(), op: 'rm', ks: [k] }); const U = T.undo[kOf()]; const i = U.findIndex(h => h.t === 'add' && h.k === k); if (i >= 0) U.splice(i, 1); drawInk(); } };
     const tool = e => (e.pointerType === 'pen' && (e.buttons & 32 || e.button === 5) ? 'er' : e.pointerType === 'pen' && T.tool === 'nav' ? (tab === 'fol' ? 'laser' : T.btool) : T.tool); // Radiererende bzw. Radiertaste des Stifts (z. B. OnePlus Stylo, Surface Pen)
     const startDraw = e => {
+      if (ohneF() && tab === 'fol') { toast('Geschrieben wird auf der Folie. Tippe zuerst auf „Folie zeigen“.'); return; }
       const tl0 = tool(e); drawId = e.pointerId; T.liveType = e.pointerType; T.cur = tl0; const [x, y] = auf(e);
       if (tl0 === 'laser') { T.las = [x, y]; sendLas(x, y); drawInk(); return; }
       if (tl0 === 'er') { er = []; eraseAt(x, y, er); return; }
@@ -389,7 +392,8 @@ function lfcStart(O = {}) {
     SHEET = kind || ''; shEl.hidden = !kind; if (!kind) { shEl.innerHTML = ''; return; }
     const it = (attr, label, cls) => `<button type="button" ${attr}${cls ? ` class="${cls}"` : ''} role="menuitem"><span>${label}</span></button>`;
     let g1 = '';
-    if (kind === 'tmm') g1 = (PR.tm ? `<div class="lfc-shh">Werkzeug dazunehmen</div><div class="lfc-tmg">${Object.entries(TW_KINDS).map(([k, x]) => `<button type="button" data-tmc='[data-tadd="${k}"]'><i>${x.ic}</i><span>${esc(x.t)}</span></button>`).join('')}</div>
+    if (kind === 'szs') g1 = '<div class="lfc-shh">Szenen</div>' + BED.szBlatt();
+    else if (kind === 'tmm') g1 = (PR.tm ? `<div class="lfc-shh">Werkzeug dazunehmen</div><div class="lfc-tmg">${Object.entries(TW_KINDS).map(([k, x]) => `<button type="button" data-tmc='[data-tadd="${k}"]'><i>${x.ic}</i><span>${esc(x.t)}</span></button>`).join('')}</div>
         <div class="lfc-shh">Hintergrund</div><div class="lfc-tmg bg">${Object.entries(TB_BG).map(([k, x]) => `<button type="button" data-tmc='[data-tbg="${k}"]'><i style="background:${esc(x.c)}"></i><span>${esc(x.l)}</span></button>`).join('')}</div>`
         + it(`data-tmc='[data-tdef]'`, 'Standard-Werkzeuge') + it(`data-tmc='[data-tclear]'`, 'Alle Werkzeuge entfernen', 'red') : '') + it('data-nav="mode"', PR.tm ? 'Nur die Folie zeigen' : 'Folie mit Timer zeigen');
     else if (kind === 'tpls') g1 = it('data-l="pats"', '‹ Zurück') + Object.entries(INK_TPLS).map(([p, t]) => it(`data-pat="${p}"`, t.l, B.tafel.pat === p ? 'strong' : '')).join('');
@@ -447,6 +451,7 @@ function lfcStart(O = {}) {
     else if (a === 'menu') sheet('menu');
     else if (a === 'pats') sheet(SHEET === 'pats' ? '' : 'pats');
     else if (a === 'tpls') sheet('tpls');
+    else if (a === 'szs') sheet(SHEET === 'szs' ? '' : 'szs');
     else if (a === 'tmm') sheet(SHEET === 'tmm' ? '' : 'tmm');
     else if (a === 'nomenu') sheet('');
     else if (a === 'clr') { sheet(''); const k = kOf(); if (!B[k].ink.length || !confirm(tab === 'fol' ? 'Alles löschen, was auf dieser Folie geschrieben wurde? Das sieht man sofort auch am Beamer.' : 'Alles auf dieser Tafel löschen? Das sieht man sofort auch am Beamer.')) return; T.undo[k].push({ t: 'rm', L: B[k].ink.slice() }); send({ t: 'bop', key: k, op: 'clr' }); B[k].ink = []; drawInk(); }
