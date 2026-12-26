@@ -30,6 +30,7 @@ HOOKS = [('const state = {', 'const state = window.__S = {'),
          ("const kOf = () => (tab === 'fol' ? 'sl' : tab);", "const kOf = () => (tab === 'fol' ? 'sl' : tab); window.__LB = () => B;"),
          ('async function foShow(items, v) {', 'window.__FS = (...a) => foShow(...a); async function foShow(items, v) {'),
          ('function chatLineAt(c, mEl, y) {', 'window.__CZ = { ln: () => CHAT_LN, lf: () => lastField, close: () => closeZl() }; function chatLineAt(c, mEl, y) {'),
+         ('function savePrefs() {', 'window.__PF = () => savePrefs(); function savePrefs() {'),
          ('function applyKlassen() {', 'window.__AK = () => applyKlassen(); function applyKlassen() {'),
          ('const FILM_CATS = Object.keys(FILM_CAT);', 'const FILM_CATS = Object.keys(FILM_CAT); window.__FM = { cats: () => FILM_CATS, n: () => FILM_CATS.reduce((a, c) => a + FILM_CAT[c].items.length, 0), sum: b => filmSummary(b), pal: () => paletteFor().map(x => x.k), pb: (k, t) => paletteBlock(k, t), svg: (k, a) => filmSVG(k, a), keys: () => FILM_CATS.flatMap(c => FILM_CAT[c].items.map(i => [c + "_" + i[0], i[1]])) };'),
          ('function lfcFull(key) {', 'window.__PCT = () => INK.remote.keyed(BOARD.s.id).length;\n  function lfcFull(key) {')]
@@ -81,6 +82,9 @@ class LW:
         pg.on('pageerror', lambda e: self.errs.append(str(e)))
         pg.goto('file://' + str(self.file) + url_suffix); pg.wait_for_timeout(1800)
         return pg
+    def grundschule(self, pg, jg=2, name='2a'):
+        """Die offene Klasse zur Grundschulklasse machen (im Konto gespeichert, gilt also auch auf dem Companion-Gerät)."""
+        pg.evaluate("([jg, l]) => { const K = JSON.parse(JSON.stringify(__S.prefs.klassen || [])), i = Math.max(0, K.findIndex(k => k.id === __S.klasse)); Object.assign(K[i], { stufe: 'gs', jg, label: l, course: 'Deutsch' }); __S.prefs.klassen = K; __AK(); __PF(); }", [jg, name]); pg.wait_for_timeout(700)
     def new_lesson(self, pg):
         pg.click('#btn-stunden'); pg.click('#mmore-pop [data-mm="btn-lib"]'); pg.wait_for_timeout(300)
         pg.click('#lib-root [data-act="lib-new"]'); pg.wait_for_timeout(250)

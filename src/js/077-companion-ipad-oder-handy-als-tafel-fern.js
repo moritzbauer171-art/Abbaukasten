@@ -213,8 +213,10 @@ function lfcStart(O = {}) {
   const zmGanz = () => zmFahr(null);
   // Andere Folie oder anderer Bereich: alles zeigen, und den alten Ausschnitt am Beamer aufheben
   const zmNeu = () => { if (zmK === zmWo()) return; if (ZM.z > 1 && !NUR && live()) sendZm({ t: 'bzm', key: zmK.startsWith('fol') ? 'sl' : zmK, i: +zmK.slice(3) || 0, z: 1, x: 0, y: 0 }); zmK = zmWo(); zmN++; ZM = zoomOk(); };
-  const drawInk = () => { const c = main.querySelector('.lfc-cv'); if (!c) return; const g = c.getContext('2d'), zz = 1.5 * ZM.z; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.setTransform(zz, 0, 0, zz, -zz * ZM.x, -zz * ZM.y); g.translate(0, -(KB().sy || 0)); KB().ink.forEach(s => inkDraw(g, s)); if (T.live) inkDraw(g, T.live);
-    const d = main.querySelector('.lfc-dot'); if (d) { d.hidden = !T.las; if (T.las) { const b = brd().getBoundingClientRect(); d.style.transform = `translate(${(T.las[0] - ZM.x) * ZM.z / 1600 * b.width}px,${(T.las[1] - (KB().sy || 0) - ZM.y) * ZM.z / 900 * b.height}px)`; } } };
+  // Neben Timer und Ampel ist die Folie kleiner: Stift und Laser gelten für die Folie, nicht für die ganze Fläche (s = Größe, x/y = Ecke)
+  const FL = () => (tab === 'fol' && PR && PR.tm && TF ? { s: TF.sk, x: 800 + TF.ox - 800 * TF.sk, y: 450 + TF.oy - 450 * TF.sk } : { s: 1, x: 0, y: 0 });
+  const drawInk = () => { const c = main.querySelector('.lfc-cv'); if (!c) return; const g = c.getContext('2d'), zz = 1.5 * ZM.z, f = FL(); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.setTransform(zz * f.s, 0, 0, zz * f.s, zz * (f.x - ZM.x), zz * (f.y - ZM.y)); g.translate(0, -(KB().sy || 0)); KB().ink.forEach(s => inkDraw(g, s)); if (T.live) inkDraw(g, T.live);
+    const d = main.querySelector('.lfc-dot'); if (d) { d.hidden = !T.las; if (T.las) { const b = brd().getBoundingClientRect(); d.style.transform = `translate(${(f.x + T.las[0] * f.s - ZM.x) * ZM.z / 1600 * b.width}px,${(f.y + (T.las[1] - (KB().sy || 0)) * f.s - ZM.y) * ZM.z / 900 * b.height}px)`; } } };
   const sendLive = thr(s => send({ t: 'bop', key: kOf(), op: 'live', s }), 40);
   const sendLas = thr((x, y) => send({ t: 'blas', key: kOf(), x: Math.round(x), y: Math.round(y) }), 25);
   const sendSy = thr(sy => send({ t: 'bsy', key: kOf(), sy: Math.round(sy) }), 50);
@@ -247,6 +249,7 @@ function lfcStart(O = {}) {
     // Pencil schreibt, der Finger blättert (Folie) oder verschiebt mit zwei Fingern (Tafel). Ohne Pencil: Werkzeug „Blättern“ oder Zeichnen mit dem Finger.
     const b = brd(); const TP = new Map(); let pan = null, er = null, drawId = null, penDown = false, penUpT = 0, lastTouch = null, sw = null;
     const pt = e => { const r = b.getBoundingClientRect(); return [ZM.x + (e.clientX - r.left) / r.width * 1600 / ZM.z, ZM.y + (e.clientY - r.top) / r.height * 900 / ZM.z + (KB().sy || 0)]; };
+    const auf = e => { const [x, y] = pt(e), f = FL(); return [(x - f.x) / f.s, (y - f.y) / f.s]; };
     const r1 = v => Math.round(v * 10) / 10;
     // Zwei Finger: auseinanderziehen vergrößert, gemeinsam bewegen verschiebt. Der Punkt unter den Fingern bleibt unter den Fingern
     const mitte = () => { const L = [...TP.values()], n = L.length || 1, x = L.reduce((a, p) => a + p.x, 0) / n, y = L.reduce((a, p) => a + p.y, 0) / n; return { clientX: x, clientY: y, d: L.length > 1 ? L.reduce((a, p) => a + Math.hypot(p.x - x, p.y - y), 0) / n : 0 }; };
@@ -267,7 +270,7 @@ function lfcStart(O = {}) {
       const L = KB().ink, n = L.length; KB().ink = L.filter(x => x.k !== k); if (KB().ink.length !== n) { send({ t: 'bop', key: kOf(), op: 'rm', ks: [k] }); const U = T.undo[kOf()]; const i = U.findIndex(h => h.t === 'add' && h.k === k); if (i >= 0) U.splice(i, 1); drawInk(); } };
     const tool = e => (e.pointerType === 'pen' && (e.buttons & 32 || e.button === 5) ? 'er' : e.pointerType === 'pen' && T.tool === 'nav' ? (tab === 'fol' ? 'laser' : T.btool) : T.tool); // Radiererende bzw. Radiertaste des Stifts (z. B. OnePlus Stylo, Surface Pen)
     const startDraw = e => {
-      const tl0 = tool(e); drawId = e.pointerId; T.liveType = e.pointerType; T.cur = tl0; const [x, y] = pt(e);
+      const tl0 = tool(e); drawId = e.pointerId; T.liveType = e.pointerType; T.cur = tl0; const [x, y] = auf(e);
       if (tl0 === 'laser') { T.las = [x, y]; sendLas(x, y); drawInk(); return; }
       if (tl0 === 'er') { er = []; eraseAt(x, y, er); return; }
       const pr = e.pointerType === 'pen' && e.pressure > 0 && tl0 === 'pen';
@@ -314,7 +317,7 @@ function lfcStart(O = {}) {
       if (e.pointerType === 'touch') TP.set(e.pointerId, { x: e.clientX, y: e.clientY });
       const fingerNav = tab === 'fol' && (T.pen || T.tool === 'nav');
       if (fingerNav) { const z = TP.size <= 1; swWeg(); if (z) { const id = e.pointerId, ex = e.clientX, ey = e.clientY; sw = { x: ex, y: ey, t: Date.now(), h: setTimeout(() => { // Finger halten: Laserpunkt am Beamer
-          if (!sw) return; sw = null; if (tbrHit(ex, ey)) return; drawId = id; T.liveType = 'touch'; T.cur = 'laser'; const [x, y] = pt({ clientX: ex, clientY: ey }); T.las = [x, y]; sendLas(x, y); drawInk(); }, 320) }; } else { cancelLive(); panStart(); } return; }
+          if (!sw) return; sw = null; if (tbrHit(ex, ey)) return; drawId = id; T.liveType = 'touch'; T.cur = 'laser'; const [x, y] = auf({ clientX: ex, clientY: ey }); T.las = [x, y]; sendLas(x, y); drawInk(); }, 320) }; } else { cancelLive(); panStart(); } return; }
       if (e.pointerType === 'touch') { if (T.pen) { swWeg(); if (TP.size >= 2) panStart(); else if (ZM.z > 1) sw = { x: e.clientX, y: e.clientY, t: Date.now(), h: 0 }; return; } if (TP.size >= 2) { cancelLive(); panStart(); return; } }
       startDraw(e);
     });
@@ -326,11 +329,11 @@ function lfcStart(O = {}) {
       if (TP.has(e.pointerId)) { const q = TP.get(e.pointerId); q.x = e.clientX; q.y = e.clientY;
         if (pan) { panGeh(); return; } }
       if (e.pointerId !== drawId) return;
-      if (T.cur === 'laser' && T.las) { const [x, y] = pt(e); T.las = [x, y]; sendLas(x, y); drawInk(); return; }
-      if (er) { const [x, y] = pt(e); eraseAt(x, y, er); return; }
+      if (T.cur === 'laser' && T.las) { const [x, y] = auf(e); T.las = [x, y]; sendLas(x, y); drawInk(); return; }
+      if (er) { const [x, y] = auf(e); eraseAt(x, y, er); return; }
       const s = T.live; if (!s) return; const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
       { const [, yy] = pt(e); if (tab !== 'fol' && yy > (KB().h || 900) - 110) extend(false); }
-      (evs.length ? evs : [e]).forEach(ev => { const [x, y] = pt(ev); const st2 = s.pr ? 3 : 2; const lx = s.p[s.p.length - st2], ly = s.p[s.p.length - st2 + 1]; if (Math.hypot(x - lx, y - ly) < 1.5) return; s.p.push(r1(x), r1(y)); if (s.pr) s.p.push(Math.round((ev.pressure || 0.5) * 100)); });
+      (evs.length ? evs : [e]).forEach(ev => { const [x, y] = auf(ev); const st2 = s.pr ? 3 : 2; const lx = s.p[s.p.length - st2], ly = s.p[s.p.length - st2 + 1]; if (Math.hypot(x - lx, y - ly) < 1.5) return; s.p.push(r1(x), r1(y)); if (s.pr) s.p.push(Math.round((ev.pressure || 0.5) * 100)); });
       drawInk(); sendLive(s);
     });
     const up = e => {
@@ -354,7 +357,7 @@ function lfcStart(O = {}) {
     // Solange ein Finger oder Stift aufliegt, treten die Zoomknöpfe zurück
     const dran = new Set(); b.addEventListener('pointerdown', e => { dran.add(e.pointerId); b.parentElement.classList.add('tut'); }); ['pointerup', 'pointercancel'].forEach(t => b.addEventListener(t, e => { dran.delete(e.pointerId); if (!dran.size) b.parentElement.classList.remove('tut'); }));
   };
-  const eraseAt = (x, y, out) => { const L = KB().ink; for (let i = L.length - 1; i >= 0; i--) if (inkHit(L[i], x, y, 14 / ZM.z)) { if (!L[i].k) L[i].k = lfcKey(); out.push(L[i]); L.splice(i, 1); } drawInk(); };
+  const eraseAt = (x, y, out) => { const L = KB().ink; for (let i = L.length - 1; i >= 0; i--) if (inkHit(L[i], x, y, 14 / ZM.z / FL().s)) { if (!L[i].k) L[i].k = lfcKey(); out.push(L[i]); L.splice(i, 1); } drawInk(); };
   const undo = () => { const k = kOf(); const h = T.undo[k].pop(); if (!h) return; const L = B[k].ink;
     if (h.t === 'add') { B[k].ink = L.filter(x => x.k !== h.k); send({ t: 'bop', key: k, op: 'rm', ks: [h.k] }); }
     else (h.L || []).forEach(s => { L.push(s); send({ t: 'bop', key: k, op: 'add', s }); });
@@ -463,7 +466,7 @@ function lfcStart(O = {}) {
     if (m.t === 'pres') takePres(m);
     else if (m.sid && PR && m.sid !== PR.sid) return;
     else if (m.t === 'presend') { lastHb = 0; OPT = null; ENDE = true; if (!page) { close(false); toast('Die Präsentation wurde beendet.'); } else render(); }
-    else if (m.t === 'tfl') { const had = !!TF; const wasTm = PR && PR.tm; TF = m.off ? null : m; if (tab === 'fol' && an()) { if (!TF || !had || !tflUpd()) drawSl(); } if (!!TF !== !!had) leisten(); }
+    else if (m.t === 'tfl') { const had = !!TF; const wasTm = PR && PR.tm; TF = m.off ? null : m; if (tab === 'fol' && an()) { if (!TF || !had || !tflUpd()) drawSl(); if (!T.live) drawInk(); } if (!!TF !== !!had) leisten(); }
     else if (m.t === 'bfull' && m.key === 'sl' && Array.isArray(m.ink)) { if (PR && (m.i == null || m.i === PR.i)) { B.sl = { ink: merge('sl', m.ink), h: 900, sy: 0, i: PR.i }; if (tab === 'fol' && !T.live) drawInk(); } }
     else if (m.t === 'bfull' && B[m.key] && Array.isArray(m.ink)) { B[m.key].ink = merge(m.key, m.ink); if (tab === m.key && !T.live) drawInk(); }
   }));
