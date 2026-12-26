@@ -307,7 +307,7 @@ function boot() {
   });
   $('#btn-wide').addEventListener('click', () => { state.wide = !state.wide; applyResponsive(); });
   $('#btn-fit').addEventListener('click', fitGo);
-  $('#btn-zoom').addEventListener('click', () => { state.zoom = state.zoom === 'fit' ? 'full' : 'fit'; applyScale(); });
+  $('#btn-zoom').addEventListener('click', () => { if (handy()) { hzKnopf(); return; } state.zoom = state.zoom === 'fit' ? 'full' : 'fit'; applyScale(); });
   $('#gl-root').addEventListener('submit', onGlossSubmit);
   $('#gl-root').addEventListener('keydown', e => { if (e.target.id === 'gl-text' && e.key === 'Enter' && !e.isComposing) { e.preventDefault(); const fm = $('#gl-form'); if (fm) fm.requestSubmit(); } });
   $('#gl-root').addEventListener('input', e => { if (e.target.id === 'gl-text') glFit(); if (e.target.id === 'gl-term') { updOcc(); clearTimeout(glWbT); const v = e.target.value; glWbT = setTimeout(() => glWbRun(v), 600); } });
@@ -336,7 +336,7 @@ function boot() {
     const c = document.querySelector(`#editor .card[data-bid="${bid}"]`); if (c) c.classList.add('sel');
   };
   $('#pages').addEventListener('click', e => {
-    if (ibClick(e)) return;
+    if (hbTipp(e) || ibClick(e)) return;
     const lnno = e.target.closest('.ln-no');
     if (lnno && lnno.dataset.n) {
       const blk = lnno.closest('.blk-mat');

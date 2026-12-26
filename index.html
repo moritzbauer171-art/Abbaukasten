@@ -5212,10 +5212,10 @@ body.handy .hm-hh{padding:16px;border-radius:20px;display:block}.hm-hh .hm-date{
 body.handy .hm :is(.link,.btn){min-height:44px;display:inline-flex;align-items:center}body.handy .hm-kl-acts .link{min-height:48px}body.handy .hm-sec-h{min-height:44px}
 /* ---------- Ein Baustein füllt den Bildschirm (js/054b) ---------- */
 #hb-kopf,#hb-fuss{display:none}
-body.hb-an :is(.bar,.tabrow,#mbar){display:none!important}
+body.hb-an :is(.bar,.tabrow,#mbar),body.hb-bl .pv-bar{display:none!important}
 body.hb-an #editor>:not(.hb-cur){display:none!important}
 body.hb-an #editor{padding:0 0 28px!important;background:none}
-body.hb-an #hb-kopf{display:block;flex:none;margin:0 -16px;padding:max(4px, env(safe-area-inset-top, 0px)) 8px 0;background:var(--card);border-bottom:1px solid var(--line);z-index:3}
+body.hb-an #hb-kopf{display:block}body.hb-voll #hb-kopf{flex:none;margin:0 -16px;padding:max(4px, env(safe-area-inset-top, 0px)) 8px 0;background:var(--card);border-bottom:1px solid var(--line);z-index:3}
 .hb-r{display:flex;align-items:center;gap:2px;min-height:52px}
 .hb-b{display:inline-grid;place-items:center;width:44px;height:44px;flex:none;border:0;border-radius:12px;background:none;color:var(--ink);cursor:pointer}.hb-b svg{width:23px;height:23px}.hb-b:active{background:var(--panel)}.hb-b:disabled{opacity:.3}
 .hb-alle{display:inline-flex;align-items:center;width:auto;padding:0 10px 0 2px;color:var(--tinte);font:inherit;font-size:16px;font-weight:600}.hb-alle svg{width:26px;height:26px}
@@ -5228,7 +5228,7 @@ body.hb-an #editor .hb-cur :is(.rtx,textarea){font-size:17px;line-height:1.45;pa
 .hb-tk .neu{border-style:dashed;color:var(--tinte);background:none}.hb-tk .neu:has(span){display:inline-flex;align-items:center;gap:8px;font-size:15px;padding:0 16px 0 12px}
 body.hb-an .hb-cur :is(.task-ed.zu,.tk-z,.card-b>[data-act="task-add"]){display:none}body.hb-an .hb-cur .task-ed{padding:0;border:0;background:none}
 body.hb-an .hb-cur .tk-meta .soz button,body.hb-an .hb-cur .tk-meta .soz.arb button{min-height:58px}
-#hb-fuss{position:fixed;left:0;right:0;bottom:0;z-index:35;height:calc(var(--mbar-h) + env(safe-area-inset-bottom, 0px));padding:6px 8px env(safe-area-inset-bottom, 0px);grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:4px;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -6px 18px -12px rgba(20,30,60,.35)}body.hb-an #hb-fuss{display:grid}
+#hb-fuss{position:fixed;left:0;right:0;bottom:0;z-index:35;height:calc(var(--mbar-h) + env(safe-area-inset-bottom, 0px));padding:6px 8px env(safe-area-inset-bottom, 0px);grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:4px;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -6px 18px -12px rgba(20,30,60,.35)}body.hb-voll #hb-fuss{display:grid}
 #hb-fuss button{display:flex;align-items:center;gap:8px;min-width:0;border:0;border-radius:14px;background:none;color:var(--ink);font:inherit;text-align:left;padding:0 8px;cursor:pointer}#hb-fuss button:active{background:var(--panel)}#hb-fuss button:disabled{visibility:hidden}#hb-fuss svg{width:24px;height:24px;flex:none;color:var(--tinte)}
 #hb-fuss span{min-width:0;display:flex;flex-direction:column;line-height:1.25}#hb-fuss :is(small,b){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#hb-fuss small{font-size:11.5px;color:var(--muted)}#hb-fuss b{font-size:14.5px}
 #hb-fuss .hb-n{justify-content:flex-end;text-align:right}#hb-fuss .hb-m{flex-direction:column;justify-content:center;gap:3px;padding:0 12px;font-size:11.5px;font-weight:600;color:var(--muted)}#hb-fuss .hb-m svg{color:inherit}
@@ -5240,6 +5240,18 @@ body.hb-an .mw-wpg{padding:0}body.hb-an .mw-word .rtx.mw-wp{border:0;box-shadow:
 /* Bildschirmtastatur offen */
 body.handy.kb-an{padding-bottom:0}body.handy.kb-an :is(#mbar,#hb-fuss){display:none!important}body.handy.kb-an #app{position:relative;top:var(--vvt,0px);height:var(--vvh,100%)}
 body.handy .km{min-height:48px}
+/* ---------- Vorschau: der angetippte Baustein als Blatt von unten, zwei Finger zoomen nur das Arbeitsblatt ---------- */
+body.handy #preview-scroll{touch-action:pan-x pan-y}body.handy #pages{width:max-content;min-width:100%}body.handy #btn-zoom svg{width:23px;height:23px}
+body.hb-bl{--hbs:58vh;--hbo:calc(100vh - var(--hbs));--hbz:0px}@supports (height:1dvh){body.hb-bl{--hbs:58dvh;--hbo:calc(100dvh - var(--hbs))}}
+body.hb-bl #hb-kopf{position:fixed;left:0;right:0;top:var(--hbo);z-index:41;padding:0 6px;background:var(--card);border-bottom:1px solid var(--line);border-radius:20px 20px 0 0;box-shadow:0 -12px 34px rgba(15,20,40,.2);transform:translateY(var(--hbz));animation:hdHoch .2s ease-out}
+.hb-g{display:block;width:100%;height:20px;border:0;background:none;padding:0;touch-action:none;cursor:grab}.hb-g::before{content:"";display:block;width:40px;height:5px;margin:2px auto 0;border-radius:3px;background:var(--line-strong)}
+body.hb-bl .hb-r{min-height:46px;touch-action:none}body.hb-bl .hb-t{padding-left:10px}
+body.hb-bl #editor{position:fixed;left:0;right:0;top:calc(var(--hbo) + var(--hbk));bottom:0;z-index:40;margin:0;padding:0 16px calc(24px + env(safe-area-inset-bottom, 0px))!important;background:var(--desk);transform:translateY(var(--hbz));animation:hdHoch .2s ease-out}
+body.hb-bl #preview-scroll{padding-bottom:64vh}
+body.hb-bl #dz.hb{top:calc(var(--hbo) + var(--hbk));bottom:0;z-index:42}
+body.hb-bl .mw-word .rtx.mw-wp{max-height:none;min-height:0}
+body.hb-bl.kb-an #hb-kopf{top:var(--vvt,0px);border-radius:0;animation:none}body.hb-bl.kb-an .hb-g{display:none}body.hb-bl.kb-an #editor{top:calc(var(--vvt,0px) + var(--hbk));bottom:auto;height:calc(var(--vvh) - var(--hbk));animation:none}
+body.handy #dz:not(.hb){inset:auto 0 0 0!important;width:auto!important;max-height:72vh;border-radius:20px 20px 0 0;z-index:121;padding-bottom:env(safe-area-inset-bottom, 0px);box-shadow:0 -12px 40px rgba(15,20,40,.28);animation:hdHoch .2s ease-out}body.handy #dz:not(.hb) .dzp-h{min-height:52px}body.handy #dz .dzp-h .ib{width:44px;height:44px}body.handy #dz :is(.seg button,select,.btn,.sw){min-height:44px}
 </style>
 </head>
 <body>
@@ -5344,7 +5356,7 @@ body.handy .km{min-height:48px}
 (() => {
 'use strict';
 
-const LW_BUILD = '6154efa401';
+const LW_BUILD = '94841433d1';
 /* ================= Grundlagen ================= */
 const MMPX = 96 / 25.4;
 // Digitale Fassung per Link (…/#d=ID): Die Seite zeigt nur das Blatt für Schülerinnen und Schüler
@@ -14939,10 +14951,11 @@ function applyScale() {
   const slots = [...document.querySelectorAll('#pages .slot')];
   const dims = sl => [(+sl.firstChild.dataset.w || 210) * MMPX, (+sl.firstChild.dataset.h || 297) * MMPX];
   const maxW = Math.max(210 * MMPX, ...slots.map(sl => dims(sl)[0]));
-  let sc = state.zoom === 'fit' ? Math.min(state.wide ? 1.6 : 1.1, w / maxW) : 1;
+  let sc = state.zoom === 'fit' ? Math.min(state.wide ? 1.6 : 1.1, w / maxW) * (handy() ? HZ.z : 1) : 1;
   if (!(sc > 0.2)) sc = 0.2;
   slots.forEach(sl => { const [pw, ph] = dims(sl); sl.style.width = pw * sc + 'px'; sl.style.height = ph * sc + 'px'; sl.firstChild.style.transform = `scale(${sc})`; });
-  $('#btn-zoom').textContent = state.zoom === 'fit' ? '100 %' : 'Einpassen';
+  if (handy()) $('#btn-zoom').innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" role="img" aria-label="${hzAn() ? 'Ganze Seite zeigen' : 'Blatt vergrößern'}"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.8-4.8M7.8 10.5h5.4${hzAn() ? '' : 'M10.5 7.8v5.4'}"/></svg>`;
+  else $('#btn-zoom').textContent = state.zoom === 'fit' ? '100 %' : 'Einpassen';
 }
 // Design-Popup: Aussehen der Seite (Knopf über der Vorschau) oder eines Bausteins (Klick in der Vorschau)
 const DZ_TYPES = new Set(['material', 'info', 'text']);
@@ -15866,7 +15879,7 @@ function seiteCard() {
 (() => {
   const mq = window.matchMedia('(max-width: 640px)'); let last = {}, hidden = false;
   const set = on => { if (on === hidden) return; hidden = on; if (on) { const b = document.querySelector('header.bar'); if (b) document.body.style.setProperty('--hdh', b.offsetHeight + 'px'); } document.body.classList.toggle('hd-hide', on); };
-  const onScroll = e => { const t = e.target; if (!mq.matches || !t || (t.id !== 'editor' && t.id !== 'preview-scroll')) return; const y = t.scrollTop, p = last[t.id] || 0; last[t.id] = y;
+  const onScroll = e => { const t = e.target; if (!mq.matches || !t || (t.id !== 'editor' && t.id !== 'preview-scroll')) return; const y = t.scrollTop, p = last[t.id] || 0; last[t.id] = y; if (Date.now() - (HZ.still || 0) < 400) return; // Zoomen ist kein Blättern
     if (y < 30) set(false); else if (y - p > 6) set(true); else if (p - y > 10) set(false); };
   document.addEventListener('scroll', onScroll, { capture: true, passive: true });
   mq.addEventListener('change', () => set(false));
@@ -18686,8 +18699,8 @@ function handySicht() {
 }
 const handyKl = () => { const c = document.body.classList; c.toggle('handy', handy()); c.toggle('quer', handyQuer()); };
 function handyInit() {
-  const um = () => { const vor = document.body.className; handyKl(); if (vor === document.body.className) return; applyResponsive(); renderEditor(); clearTimeout(renderTimer); renderPreview(); };
-  handyKl(); MQ_HOCH.addEventListener('change', um); MQ_QUER.addEventListener('change', um);
+  const um = () => { const vor = document.body.className; handyKl(); if (vor === document.body.className) return; HZ.z = 1; hzInit(); applyResponsive(); renderEditor(); clearTimeout(renderTimer); renderPreview(); };
+  handyKl(); hzInit(); MQ_HOCH.addEventListener('change', um); MQ_QUER.addEventListener('change', um);
   // Bildschirmtastatur: Die App nimmt nur noch den Platz darüber ein, die untere Leiste geht weg und die Schreibstelle bleibt zu sehen
   const vv = window.visualViewport; if (vv) {
     const kb = () => { const f = document.activeElement, an = !!(handy() && vv.scale < 1.1 && window.innerHeight - vv.height > 120 && f && (f.isContentEditable || /^(INPUT|TEXTAREA)$/.test(f.tagName))), B = document.body;
@@ -18700,8 +18713,9 @@ function handyInit() {
 }
 /* ================= Handy: ein Baustein füllt den Bildschirm =================
    Die Liste zeigt alle Bausteine geschlossen. Ein Tipp öffnet einen; er steht dann allein da, unten geht es zum vorigen und nächsten.
+   In der Vorschau öffnet ein Tipp auf den Baustein dieselbe Karte als Blatt von unten (HB.art 'blatt'); darüber bleibt das Arbeitsblatt zu sehen.
    Gezeigt wird die gewöhnliche Karte aus dem Editor: Alles andere blendet css/20-handy.css aus, so gelten dieselben Handgriffe wie am Rechner. */
-const HB = { bid: '', sid: '', wunsch: '', tab: 'text', nr: '' };
+const HB = { bid: '', art: 'voll', sid: '', wunsch: '', tab: 'text', nr: '' };
 const HB_IC = { vor: '<path d="M14.5 5 8 12l6.5 7"/>', nach: '<path d="M9.5 5 16 12l-6.5 7"/>', zu: '<path d="M6 6l12 12M18 6 6 18"/>', plus: '<path d="M12 5v14M5 12h14"/>', undo: '<path d="M9 5 4.5 9.5 9 14"/><path d="M5 9.5h9a5 5 0 0 1 0 10h-3"/>', mehr: '<path d="M5.5 12h.01M12 12h.01M18.5 12h.01" stroke-width="3.5"/>', blatt: '<rect x="5" y="2.8" width="14" height="18.4" rx="1.6"/><path d="M8.5 7.5h7M8.5 11h7M8.5 14.5h4.5"/>' };
 const hbI = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${HB_IC[k]}</svg>`;
 // Wird irgendwo ein Baustein geöffnet (neu eingefügt, „hin“ in „Noch offen“ …), steht er am Handy nach dem nächsten Aufbau allein da
@@ -18718,29 +18732,31 @@ function hbStelle(L) { const b = HB.bid !== 'meta' && target(HB.bid), i = b && b
 function hbOeffne(bid, i = -1) {
   const f = document.activeElement; if (f && f !== document.body && f.blur) f.blur();
   if (i >= 0) (state.taskAct = state.taskAct || {})[bid] = i; state.bkOpen = false; state.sel = bid; HB.wunsch = bid; const neu = HB.bid !== bid; if (neu && HB.tab === 'dz') { const b = target(bid); if (!b || !DZ_TYPES.has(b.type)) HB.tab = 'text'; }
-  renderEditor(); $('#editor').scrollTop = 0; markSel();
+  renderEditor(); $('#editor').scrollTop = 0; markSel(); if (HB.art === 'blatt') hbZeig(neu);
 }
 // Zurück zur Liste; der Baustein, an dem gerade gearbeitet wurde, bleibt im Blick
 function hbZu() {
   const bid = HB.bid, f = document.activeElement; if (f && f !== document.body && f.blur) f.blur(); if (hist.timer) histCommit();
-  HB.bid = HB.wunsch = ''; HB.tab = 'text'; if (state.dz) dzClose(); renderEditor(); const c = $(`#editor .card[data-bid="${bid}"]`); if (c) c.scrollIntoView({ block: 'center' });
+  const bl = HB.art === 'blatt'; HB.bid = HB.wunsch = ''; HB.tab = 'text'; if (state.dz) dzClose(); renderEditor(); if (bl) return; const c = $(`#editor .card[data-bid="${bid}"]`); if (c) c.scrollIntoView({ block: 'center' });
 }
 function hbGehe(d) { const L = hbStellen(), k = hbStelle(L) + d; if (L[k]) hbOeffne(L[k].bid, L[k].i); else if (d > 0) { HB.bid = HB.wunsch = ''; bkOpen(); } }
 // Vor dem Aufbau des Editors: In der Liste sind alle Karten zu, sonst ist genau die eine offen
 function hbVor() {
-  if (HB.wunsch && handy() && (state.area || 'blatt') === 'blatt' && !state.bkOpen) { HB.bid = HB.wunsch; HB.sid = state.sheet.id; } HB.wunsch = '';
-  if (!handy() || (state.area || 'blatt') !== 'blatt' || state.bkOpen || HB.sid !== state.sheet.id || state.view === 'preview' || HB.bid !== 'meta' && !state.sheet.blocks.some(b => b.id === HB.bid)) HB.bid = '';
+  if (HB.wunsch && handy() && (state.area || 'blatt') === 'blatt' && !state.bkOpen) { HB.bid = HB.wunsch; HB.sid = state.sheet.id; HB.art = state.view === 'preview' ? 'blatt' : 'voll'; } HB.wunsch = '';
+  if (!handy() || (state.area || 'blatt') !== 'blatt' || state.bkOpen || HB.sid !== state.sheet.id || state.view === 'preview' && HB.art !== 'blatt' || state.out !== 'blatt' || HB.bid !== 'meta' && !state.sheet.blocks.some(b => b.id === HB.bid)) HB.bid = '';
   if (handy() && (state.area || 'blatt') === 'blatt') { state.allOpen = false; state.closed = new Set(cardIds().filter(x => x !== HB.bid)); }
 }
 // Nach dem Aufbau: Kopf und Fuß zeigen, bei mehreren Aufgaben die Reiter 1, 2, 3
 function hbNach() {
   const ed = $('#editor'), an = !!HB.bid, B = document.body.classList; let k = $('#hb-kopf'), u = $('#hb-fuss'); ed.querySelectorAll('.hb-cur').forEach(c => c.classList.remove('hb-cur'));
-  B.toggle('hb-an', an); if (!an) { if (k) { k.remove(); u.remove(); } if (state.dz && state.dz.hb) dzClose(); return; }
+  const bl = an && HB.art === 'blatt'; B.toggle('hb-an', an); B.toggle('hb-voll', an && !bl); B.toggle('hb-bl', bl); if (handy()) ed.hidden = state.view !== 'edit' && !bl; if (!an) { if (k) { k.remove(); u.remove(); } if (state.dz && state.dz.hb) dzClose(); return; }
   const c = ed.querySelector(`.card[data-bid="${HB.bid}"]`); if (!c) { HB.bid = ''; hbNach(); return; } c.classList.add('hb-cur');
-  if (!k) { k = el('<div id="hb-kopf"></div>'); u = el('<nav id="hb-fuss" aria-label="Zum vorigen oder nächsten Baustein"></nav>'); $('.main').before(k); $('#mbar').after(u); [k, u].forEach(n => n.addEventListener('click', hbKlick)); }
+  if (!k) { k = el('<div id="hb-kopf"></div>'); u = el('<nav id="hb-fuss" aria-label="Zum vorigen oder nächsten Baustein"></nav>'); $('.main').before(k); $('#mbar').after(u); [k, u].forEach(n => n.addEventListener('click', hbKlick)); hbZiehen(k); }
   const L = hbStellen(), n = hbStelle(L), b = HB.bid !== 'meta' && target(HB.bid), dz = !!(b && DZ_TYPES.has(b.type) && state.out === 'blatt'), v = L[n - 1], w = L[n + 1];
   const art = b ? typeLabel(b) : 'Kopf', titel = b ? (b.type === 'tasks' && L[n] ? L[n].t : summary(b, numbering(state.sheet))) : state.sheet.meta.title || 'Ohne Titel';
-  k.innerHTML = `<div class="hb-r"><button type="button" class="hb-b hb-alle" data-hb="zu" aria-label="Zurück zu allen Bausteinen">${hbI('vor')}<span>Alle</span></button><div class="hb-t"><small>${esc(art)} · ${n + 1} von ${L.length}</small><b>${esc(plainText(titel))}</b></div><button type="button" class="hb-b" data-act="undo" data-hb="undo" aria-label="Rückgängig">${hbI('undo')}</button>${b ? `<button type="button" class="hb-b" data-hb="menu" aria-label="Weitere Aktionen">${hbI('mehr')}</button>` : ''}</div>`
+  const tit = `<div class="hb-t"><small>${esc(art)} · ${n + 1} von ${L.length}</small><b>${esc(plainText(titel))}</b></div>`;
+  k.innerHTML = (bl ? `<button type="button" class="hb-g" data-hb="gross" aria-label="Ganz öffnen"></button><div class="hb-r">${tit}<button type="button" class="hb-b" data-hb="vor" aria-label="Voriger Baustein"${v ? '' : ' disabled'}>${hbI('vor')}</button><button type="button" class="hb-b" data-hb="nach" aria-label="Nächster Baustein"${w ? '' : ' disabled'}>${hbI('nach')}</button><button type="button" class="hb-b" data-hb="zu" aria-label="Schließen">${hbI('zu')}</button></div>`
+    : `<div class="hb-r"><button type="button" class="hb-b hb-alle" data-hb="zu" aria-label="Zurück zu allen Bausteinen">${hbI('vor')}<span>Alle</span></button>${tit}<button type="button" class="hb-b" data-act="undo" data-hb="undo" aria-label="Rückgängig">${hbI('undo')}</button>${b ? `<button type="button" class="hb-b" data-hb="menu" aria-label="Weitere Aktionen">${hbI('mehr')}</button>` : ''}</div>`)
     + (dz ? `<div class="hb-tabs" role="tablist">${[['text', b.type === 'material' ? 'Text' : 'Inhalt'], ['dz', 'Gestaltung']].map(([t, l]) => `<button type="button" role="tab" data-hb="tab" data-v="${t}" aria-selected="${HB.tab === t}">${l}</button>`).join('')}</div>` : '');
   u.innerHTML = `<button type="button" class="hb-v" data-hb="vor"${v ? '' : ' disabled'}>${hbI('vor')}<span><small>Voriger</small><b>${v ? esc(plainText(v.t)) : ''}</b></span></button><button type="button" class="hb-m" data-hb="blatt">${hbI('blatt')}<span>Im Blatt</span></button><button type="button" class="hb-n" data-hb="nach"><span><small>${w ? 'Nächster' : 'Neu'}</small><b>${w ? esc(plainText(w.t)) : 'Baustein'}</b></span>${hbI(w ? 'nach' : 'plus')}</button>`;
   hbUndo(); document.body.style.setProperty('--hbk', k.offsetHeight + 'px');
@@ -18754,7 +18770,52 @@ function hbKlick(e) {
   const a = e.target.closest('[data-hb]'); if (!a || a.disabled) return; const k = a.dataset.hb;
   if (k === 'zu') hbZu(); else if (k === 'vor') hbGehe(-1); else if (k === 'nach') hbGehe(1); else if (k === 'undo') histUndo(); else if (k === 'menu') openMenu(HB.bid, a);
   else if (k === 'tab') { HB.tab = a.dataset.v; const f = document.activeElement; if (f && f.blur) f.blur(); hbNach(); }
-  else if (k === 'blatt') { const bid = HB.bid; hbZu(); state.sel = bid; setView('preview'); markSel(); const n = document.querySelector(`#pages [data-bid="${bid}"]`); if (n) n.scrollIntoView({ block: 'center' }); }
+  else if (k === 'blatt') { HB.art = 'blatt'; if (hist.timer) histCommit(); clearTimeout(renderTimer); setView('preview'); renderPreview(); hbNach(); hbZeig(true); }
+  else if (k === 'gross') { HB.art = 'voll'; setView('edit'); hbNach(); }
+}
+/* ---------- In der Vorschau: Blatt von unten ---------- */
+// Tipp auf das Arbeitsblatt. true: erledigt
+function hbTipp(e) {
+  if (!handy() || state.out !== 'blatt' || state.gapEdit || MAPPE_LOCK || DG_VIEW || (state.area || 'blatt') !== 'blatt') return false; if (Date.now() - (HZ.zuletzt || 0) < 350) return true;
+  if (HZ.z >= 1.8 && e.target.closest('.ln-no,.ch-lnn')) return false; // groß genug, um eine Zeilennummer zu treffen
+  const n = e.target.closest('[data-bid]'); if (!n) { if (HB.bid) hbZu(); return true; } const bid = n.dataset.bid, b = bid !== 'meta' && state.sheet.blocks.find(x => x.id === bid); if (bid !== 'meta' && (!b || !inArea(b, 'blatt'))) return false;
+  const f = e.target.closest('[data-ib]'), t = e.target.closest('.task'), m = /^items\.(\d+)\./.exec(f ? f.dataset.ib : t && t.querySelector('[data-ib]') ? t.querySelector('[data-ib]').dataset.ib : ''); hbOeffne(bid, b && b.type === 'tasks' && m ? +m[1] : -1); return true;
+}
+// Den Baustein in den freien Teil über dem Fenster holen
+function hbZeig(weich) {
+  const b = HB.bid !== 'meta' && target(HB.bid), i = b && b.type === 'tasks' && b.items.length > 1 ? tkOffen(b) : -1, n = i >= 0 && document.querySelector(`#pages [data-bid="${HB.bid}"] [data-ib="items.${i}.text"]`) || document.querySelector(`#pages [data-bid="${HB.bid}"]`), k = $('#hb-kopf'), sc = $('#preview-scroll'); if (!n || !k) return;
+  const r = n.getBoundingClientRect(), S = sc.getBoundingClientRect(), u = handyQuer() ? S.bottom : Math.min(S.bottom, innerHeight - (k.offsetHeight + $('#editor').offsetHeight)), h = u - S.top; sc.scrollTo({ top: sc.scrollTop + r.top - S.top - (r.height < h - 32 ? (h - r.height) / 2 : 16), left: sc.scrollLeft, behavior: weich ? 'smooth' : 'auto' });
+}
+// Am Kopf ziehen: nach unten schließt, nach oben füllt der Baustein den Bildschirm
+function hbZiehen(k) {
+  let g = null; const setz = y => document.body.style.setProperty('--hbz', y + 'px');
+  k.addEventListener('pointerdown', e => { if (HB.art !== 'blatt' || handyQuer() || e.target.closest('.hb-b,.hb-tabs')) return; g = { y: e.clientY, d: 0 }; try { k.setPointerCapture(e.pointerId); } catch {} });
+  k.addEventListener('pointermove', e => { if (!g) return; g.d = e.clientY - g.y; setz(Math.max(-30, g.d)); });
+  const aus = e => { if (!g) return; const d = g.d; g = null; setz(0); if (e.type === 'pointercancel') return; if (d > 80) hbZu(); else if (d < -45) hbKlick({ target: k.querySelector('.hb-g') }); }; k.addEventListener('pointerup', aus); k.addEventListener('pointercancel', aus);
+}
+/* ================= Handy: Zwei Finger zoomen nur das Blatt =================
+   HZ.z ist die Vergrößerung gegenüber „Seite passt in die Breite“ (applyScale in 040 rechnet damit). Leisten und Fenster bleiben, wie sie sind. */
+const HZ = { z: 1, g: null, da: false };
+const hzAn = () => handy() && HZ.z > 1.02;
+// Die Stelle auf dem Blatt unter einem Punkt, damit sie beim Zoomen unter den Fingern bleibt
+function hzStelle(x, y) {
+  const S = [...document.querySelectorAll('#pages .slot')].map(s => [s, s.getBoundingClientRect()]); if (!S.length) return null; const ab = r => Math.max(r.top - y, y - r.bottom, 0), [s, r] = S.reduce((a, b) => (ab(b[1]) < ab(a[1]) ? b : a));
+  return { s, fx: (x - r.left) / r.width, fy: (y - r.top) / r.height };
+}
+function hzSetz(z, x, y, st) {
+  const sc = $('#preview-scroll'), f = st || hzStelle(x, y); HZ.still = Date.now(); HZ.z = Math.max(1, Math.min(5, z)); if (HZ.z < 1.06) HZ.z = 1; state.zoom = 'fit'; applyScale(); if (!f || !f.s.isConnected) return;
+  const r = f.s.getBoundingClientRect(); sc.scrollLeft += r.left + f.fx * r.width - x; sc.scrollTop += r.top + f.fy * r.height - y;
+}
+// Knopf über der Vorschau: doppelt so groß, noch einmal: wieder die ganze Seite
+function hzKnopf() { const R = $('#preview-scroll').getBoundingClientRect(), x = R.left + R.width * .12, y = R.top + 40; hzSetz(hzAn() ? 1 : 2, x, y); }
+function hzInit() {
+  if (HZ.da || !handy()) return; HZ.da = true; const sc = $('#preview-scroll'), pg = $('#pages'), P = e => { const [a, b] = e.touches; return { x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2, d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) }; };
+  sc.addEventListener('touchstart', e => { if (!handy() || e.touches.length !== 2) return; e.preventDefault(); const p = P(e), r = pg.getBoundingClientRect(); HZ.g = { ...p, z0: HZ.z, z: HZ.z, ox: p.x - r.left, oy: p.y - r.top, st: hzStelle(p.x, p.y), nx: p.x, ny: p.y }; }, { passive: false });
+  sc.addEventListener('touchmove', e => { const g = HZ.g; if (!g) { if (e.touches.length > 1 && handy()) e.preventDefault(); return; } e.preventDefault(); if (e.touches.length < 2) return; const p = P(e); g.z = Math.max(.9, Math.min(5, g.z0 * p.d / g.d)); g.nx = p.x; g.ny = p.y;
+    pg.style.transformOrigin = `${g.ox}px ${g.oy}px`; pg.style.transform = `translate(${p.x - g.x}px, ${p.y - g.y}px) scale(${g.z / g.z0})`; }, { passive: false });
+  const aus = () => { const g = HZ.g; if (!g) return; HZ.g = null; HZ.zuletzt = Date.now(); pg.style.transform = pg.style.transformOrigin = ''; hzSetz(g.z, g.nx, g.ny, g.st); };
+  sc.addEventListener('touchend', e => { if (HZ.g && e.touches.length < 2) aus(); }); sc.addEventListener('touchcancel', aus);
+  ['gesturestart', 'gesturechange'].forEach(t => sc.addEventListener(t, e => { if (handy()) e.preventDefault(); })); // Safari
 }
 /* ---------- Status ---------- */
 const STATUS = {
@@ -24597,11 +24658,11 @@ function setView(v) {
 }
 function applyResponsive() {
   const narrow = isNarrow();
-  $('#editor').hidden = narrow ? state.view !== 'edit' : !!state.wide;
+  $('#editor').hidden = narrow ? state.view !== 'edit' && !(HB.bid && HB.art === 'blatt') : !!state.wide;
   $('.main').classList.toggle('wide', !narrow && !!state.wide);
   const wb = $('#btn-wide'); if (wb) { wb.setAttribute('aria-pressed', String(!!state.wide)); wb.title = state.wide ? 'Karten wieder einblenden' : 'Vorschau groß: Karten ausblenden'; }
   $('#preview').hidden = narrow && state.view !== 'preview';
-  if (HB.bid && state.view === 'preview') { HB.bid = ''; hbNach(); }
+  if (HB.bid && HB.art === (state.view === 'preview' ? 'voll' : 'blatt')) { if (state.view === 'preview') HB.bid = ''; else HB.art = 'voll'; hbNach(); }
   applyScale();
 }
 function doPrint() {
@@ -26086,7 +26147,7 @@ function boot() {
   });
   $('#btn-wide').addEventListener('click', () => { state.wide = !state.wide; applyResponsive(); });
   $('#btn-fit').addEventListener('click', fitGo);
-  $('#btn-zoom').addEventListener('click', () => { state.zoom = state.zoom === 'fit' ? 'full' : 'fit'; applyScale(); });
+  $('#btn-zoom').addEventListener('click', () => { if (handy()) { hzKnopf(); return; } state.zoom = state.zoom === 'fit' ? 'full' : 'fit'; applyScale(); });
   $('#gl-root').addEventListener('submit', onGlossSubmit);
   $('#gl-root').addEventListener('keydown', e => { if (e.target.id === 'gl-text' && e.key === 'Enter' && !e.isComposing) { e.preventDefault(); const fm = $('#gl-form'); if (fm) fm.requestSubmit(); } });
   $('#gl-root').addEventListener('input', e => { if (e.target.id === 'gl-text') glFit(); if (e.target.id === 'gl-term') { updOcc(); clearTimeout(glWbT); const v = e.target.value; glWbT = setTimeout(() => glWbRun(v), 600); } });
@@ -26115,7 +26176,7 @@ function boot() {
     const c = document.querySelector(`#editor .card[data-bid="${bid}"]`); if (c) c.classList.add('sel');
   };
   $('#pages').addEventListener('click', e => {
-    if (ibClick(e)) return;
+    if (hbTipp(e) || ibClick(e)) return;
     const lnno = e.target.closest('.ln-no');
     if (lnno && lnno.dataset.n) {
       const blk = lnno.closest('.blk-mat');

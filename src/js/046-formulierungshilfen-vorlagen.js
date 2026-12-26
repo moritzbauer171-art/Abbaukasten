@@ -391,7 +391,7 @@ function seiteCard() {
 (() => {
   const mq = window.matchMedia('(max-width: 640px)'); let last = {}, hidden = false;
   const set = on => { if (on === hidden) return; hidden = on; if (on) { const b = document.querySelector('header.bar'); if (b) document.body.style.setProperty('--hdh', b.offsetHeight + 'px'); } document.body.classList.toggle('hd-hide', on); };
-  const onScroll = e => { const t = e.target; if (!mq.matches || !t || (t.id !== 'editor' && t.id !== 'preview-scroll')) return; const y = t.scrollTop, p = last[t.id] || 0; last[t.id] = y;
+  const onScroll = e => { const t = e.target; if (!mq.matches || !t || (t.id !== 'editor' && t.id !== 'preview-scroll')) return; const y = t.scrollTop, p = last[t.id] || 0; last[t.id] = y; if (Date.now() - (HZ.still || 0) < 400) return; // Zoomen ist kein Blättern
     if (y < 30) set(false); else if (y - p > 6) set(true); else if (p - y > 10) set(false); };
   document.addEventListener('scroll', onScroll, { capture: true, passive: true });
   mq.addEventListener('change', () => set(false));

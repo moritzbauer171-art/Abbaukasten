@@ -13,8 +13,8 @@ function handySicht() {
 }
 const handyKl = () => { const c = document.body.classList; c.toggle('handy', handy()); c.toggle('quer', handyQuer()); };
 function handyInit() {
-  const um = () => { const vor = document.body.className; handyKl(); if (vor === document.body.className) return; applyResponsive(); renderEditor(); clearTimeout(renderTimer); renderPreview(); };
-  handyKl(); MQ_HOCH.addEventListener('change', um); MQ_QUER.addEventListener('change', um);
+  const um = () => { const vor = document.body.className; handyKl(); if (vor === document.body.className) return; HZ.z = 1; hzInit(); applyResponsive(); renderEditor(); clearTimeout(renderTimer); renderPreview(); };
+  handyKl(); hzInit(); MQ_HOCH.addEventListener('change', um); MQ_QUER.addEventListener('change', um);
   // Bildschirmtastatur: Die App nimmt nur noch den Platz darüber ein, die untere Leiste geht weg und die Schreibstelle bleibt zu sehen
   const vv = window.visualViewport; if (vv) {
     const kb = () => { const f = document.activeElement, an = !!(handy() && vv.scale < 1.1 && window.innerHeight - vv.height > 120 && f && (f.isContentEditable || /^(INPUT|TEXTAREA)$/.test(f.tagName))), B = document.body;

@@ -6,11 +6,11 @@ function setView(v) {
 }
 function applyResponsive() {
   const narrow = isNarrow();
-  $('#editor').hidden = narrow ? state.view !== 'edit' : !!state.wide;
+  $('#editor').hidden = narrow ? state.view !== 'edit' && !(HB.bid && HB.art === 'blatt') : !!state.wide;
   $('.main').classList.toggle('wide', !narrow && !!state.wide);
   const wb = $('#btn-wide'); if (wb) { wb.setAttribute('aria-pressed', String(!!state.wide)); wb.title = state.wide ? 'Karten wieder einblenden' : 'Vorschau groß: Karten ausblenden'; }
   $('#preview').hidden = narrow && state.view !== 'preview';
-  if (HB.bid && state.view === 'preview') { HB.bid = ''; hbNach(); }
+  if (HB.bid && HB.art === (state.view === 'preview' ? 'voll' : 'blatt')) { if (state.view === 'preview') HB.bid = ''; else HB.art = 'voll'; hbNach(); }
   applyScale();
 }
 function doPrint() {

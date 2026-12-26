@@ -57,10 +57,10 @@ body.handy .hm-hh{padding:16px;border-radius:20px;display:block}.hm-hh .hm-date{
 body.handy .hm :is(.link,.btn){min-height:44px;display:inline-flex;align-items:center}body.handy .hm-kl-acts .link{min-height:48px}body.handy .hm-sec-h{min-height:44px}
 /* ---------- Ein Baustein füllt den Bildschirm (js/054b) ---------- */
 #hb-kopf,#hb-fuss{display:none}
-body.hb-an :is(.bar,.tabrow,#mbar){display:none!important}
+body.hb-an :is(.bar,.tabrow,#mbar),body.hb-bl .pv-bar{display:none!important}
 body.hb-an #editor>:not(.hb-cur){display:none!important}
 body.hb-an #editor{padding:0 0 28px!important;background:none}
-body.hb-an #hb-kopf{display:block;flex:none;margin:0 -16px;padding:max(4px, env(safe-area-inset-top, 0px)) 8px 0;background:var(--card);border-bottom:1px solid var(--line);z-index:3}
+body.hb-an #hb-kopf{display:block}body.hb-voll #hb-kopf{flex:none;margin:0 -16px;padding:max(4px, env(safe-area-inset-top, 0px)) 8px 0;background:var(--card);border-bottom:1px solid var(--line);z-index:3}
 .hb-r{display:flex;align-items:center;gap:2px;min-height:52px}
 .hb-b{display:inline-grid;place-items:center;width:44px;height:44px;flex:none;border:0;border-radius:12px;background:none;color:var(--ink);cursor:pointer}.hb-b svg{width:23px;height:23px}.hb-b:active{background:var(--panel)}.hb-b:disabled{opacity:.3}
 .hb-alle{display:inline-flex;align-items:center;width:auto;padding:0 10px 0 2px;color:var(--tinte);font:inherit;font-size:16px;font-weight:600}.hb-alle svg{width:26px;height:26px}
@@ -73,7 +73,7 @@ body.hb-an #editor .hb-cur :is(.rtx,textarea){font-size:17px;line-height:1.45;pa
 .hb-tk .neu{border-style:dashed;color:var(--tinte);background:none}.hb-tk .neu:has(span){display:inline-flex;align-items:center;gap:8px;font-size:15px;padding:0 16px 0 12px}
 body.hb-an .hb-cur :is(.task-ed.zu,.tk-z,.card-b>[data-act="task-add"]){display:none}body.hb-an .hb-cur .task-ed{padding:0;border:0;background:none}
 body.hb-an .hb-cur .tk-meta .soz button,body.hb-an .hb-cur .tk-meta .soz.arb button{min-height:58px}
-#hb-fuss{position:fixed;left:0;right:0;bottom:0;z-index:35;height:calc(var(--mbar-h) + env(safe-area-inset-bottom, 0px));padding:6px 8px env(safe-area-inset-bottom, 0px);grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:4px;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -6px 18px -12px rgba(20,30,60,.35)}body.hb-an #hb-fuss{display:grid}
+#hb-fuss{position:fixed;left:0;right:0;bottom:0;z-index:35;height:calc(var(--mbar-h) + env(safe-area-inset-bottom, 0px));padding:6px 8px env(safe-area-inset-bottom, 0px);grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:4px;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -6px 18px -12px rgba(20,30,60,.35)}body.hb-voll #hb-fuss{display:grid}
 #hb-fuss button{display:flex;align-items:center;gap:8px;min-width:0;border:0;border-radius:14px;background:none;color:var(--ink);font:inherit;text-align:left;padding:0 8px;cursor:pointer}#hb-fuss button:active{background:var(--panel)}#hb-fuss button:disabled{visibility:hidden}#hb-fuss svg{width:24px;height:24px;flex:none;color:var(--tinte)}
 #hb-fuss span{min-width:0;display:flex;flex-direction:column;line-height:1.25}#hb-fuss :is(small,b){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#hb-fuss small{font-size:11.5px;color:var(--muted)}#hb-fuss b{font-size:14.5px}
 #hb-fuss .hb-n{justify-content:flex-end;text-align:right}#hb-fuss .hb-m{flex-direction:column;justify-content:center;gap:3px;padding:0 12px;font-size:11.5px;font-weight:600;color:var(--muted)}#hb-fuss .hb-m svg{color:inherit}
@@ -85,3 +85,15 @@ body.hb-an .mw-wpg{padding:0}body.hb-an .mw-word .rtx.mw-wp{border:0;box-shadow:
 /* Bildschirmtastatur offen */
 body.handy.kb-an{padding-bottom:0}body.handy.kb-an :is(#mbar,#hb-fuss){display:none!important}body.handy.kb-an #app{position:relative;top:var(--vvt,0px);height:var(--vvh,100%)}
 body.handy .km{min-height:48px}
+/* ---------- Vorschau: der angetippte Baustein als Blatt von unten, zwei Finger zoomen nur das Arbeitsblatt ---------- */
+body.handy #preview-scroll{touch-action:pan-x pan-y}body.handy #pages{width:max-content;min-width:100%}body.handy #btn-zoom svg{width:23px;height:23px}
+body.hb-bl{--hbs:58vh;--hbo:calc(100vh - var(--hbs));--hbz:0px}@supports (height:1dvh){body.hb-bl{--hbs:58dvh;--hbo:calc(100dvh - var(--hbs))}}
+body.hb-bl #hb-kopf{position:fixed;left:0;right:0;top:var(--hbo);z-index:41;padding:0 6px;background:var(--card);border-bottom:1px solid var(--line);border-radius:20px 20px 0 0;box-shadow:0 -12px 34px rgba(15,20,40,.2);transform:translateY(var(--hbz));animation:hdHoch .2s ease-out}
+.hb-g{display:block;width:100%;height:20px;border:0;background:none;padding:0;touch-action:none;cursor:grab}.hb-g::before{content:"";display:block;width:40px;height:5px;margin:2px auto 0;border-radius:3px;background:var(--line-strong)}
+body.hb-bl .hb-r{min-height:46px;touch-action:none}body.hb-bl .hb-t{padding-left:10px}
+body.hb-bl #editor{position:fixed;left:0;right:0;top:calc(var(--hbo) + var(--hbk));bottom:0;z-index:40;margin:0;padding:0 16px calc(24px + env(safe-area-inset-bottom, 0px))!important;background:var(--desk);transform:translateY(var(--hbz));animation:hdHoch .2s ease-out}
+body.hb-bl #preview-scroll{padding-bottom:64vh}
+body.hb-bl #dz.hb{top:calc(var(--hbo) + var(--hbk));bottom:0;z-index:42}
+body.hb-bl .mw-word .rtx.mw-wp{max-height:none;min-height:0}
+body.hb-bl.kb-an #hb-kopf{top:var(--vvt,0px);border-radius:0;animation:none}body.hb-bl.kb-an .hb-g{display:none}body.hb-bl.kb-an #editor{top:calc(var(--vvt,0px) + var(--hbk));bottom:auto;height:calc(var(--vvh) - var(--hbk));animation:none}
+body.handy #dz:not(.hb){inset:auto 0 0 0!important;width:auto!important;max-height:72vh;border-radius:20px 20px 0 0;z-index:121;padding-bottom:env(safe-area-inset-bottom, 0px);box-shadow:0 -12px 40px rgba(15,20,40,.28);animation:hdHoch .2s ease-out}body.handy #dz:not(.hb) .dzp-h{min-height:52px}body.handy #dz .dzp-h .ib{width:44px;height:44px}body.handy #dz :is(.seg button,select,.btn,.sw){min-height:44px}

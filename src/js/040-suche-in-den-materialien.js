@@ -104,10 +104,11 @@ function applyScale() {
   const slots = [...document.querySelectorAll('#pages .slot')];
   const dims = sl => [(+sl.firstChild.dataset.w || 210) * MMPX, (+sl.firstChild.dataset.h || 297) * MMPX];
   const maxW = Math.max(210 * MMPX, ...slots.map(sl => dims(sl)[0]));
-  let sc = state.zoom === 'fit' ? Math.min(state.wide ? 1.6 : 1.1, w / maxW) : 1;
+  let sc = state.zoom === 'fit' ? Math.min(state.wide ? 1.6 : 1.1, w / maxW) * (handy() ? HZ.z : 1) : 1;
   if (!(sc > 0.2)) sc = 0.2;
   slots.forEach(sl => { const [pw, ph] = dims(sl); sl.style.width = pw * sc + 'px'; sl.style.height = ph * sc + 'px'; sl.firstChild.style.transform = `scale(${sc})`; });
-  $('#btn-zoom').textContent = state.zoom === 'fit' ? '100 %' : 'Einpassen';
+  if (handy()) $('#btn-zoom').innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" role="img" aria-label="${hzAn() ? 'Ganze Seite zeigen' : 'Blatt vergrößern'}"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.8-4.8M7.8 10.5h5.4${hzAn() ? '' : 'M10.5 7.8v5.4'}"/></svg>`;
+  else $('#btn-zoom').textContent = state.zoom === 'fit' ? '100 %' : 'Einpassen';
 }
 // Design-Popup: Aussehen der Seite (Knopf über der Vorschau) oder eines Bausteins (Klick in der Vorschau)
 const DZ_TYPES = new Set(['material', 'info', 'text']);
