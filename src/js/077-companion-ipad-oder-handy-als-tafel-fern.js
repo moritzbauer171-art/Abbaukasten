@@ -43,10 +43,15 @@ function lfcStart(O = {}) {
   const onFs = () => { renderTop(); setTimeout(lay, 80); }; ['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, onFs));
   let fsTried = false; root.addEventListener('pointerdown', () => { if (!fsTried && fsCan() && !fsEl()) { fsTried = true; try { if (localStorage.getItem('abw.camfs') !== '0') fsGo(true); } catch { fsGo(true); } } }, { capture: true });
   let DEV = ''; try { DEV = sessionStorage.getItem('abw.lfcdev') || ''; if (!DEV) { DEV = Math.random().toString(36).slice(2, 10); sessionStorage.setItem('abw.lfcdev', DEV); } } catch { DEV = Math.random().toString(36).slice(2, 10); }
-  const PEND = [];
-  const send = m => { m.d = DEV; if (PR && m.t !== 'hi') m.to = PR.sid; if (m.t === 'bop' && (m.op === 'add' || m.op === 'rm')) { PEND.push({ t: Date.now(), key: m.key, op: m.op, s: m.s, ks: m.ks }); if (PEND.length > 300) PEND.shift(); } fotoSend(m); };
+  // Striche und Löschen gehen so lange noch einmal an den Rechner, bis er sie quittiert (n = laufende Nummer dieses Geräts)
+  let PEND = [], NR = Date.now(); const FR = {};
+  const send = m => { m.d = DEV; if (PR && m.t !== 'hi') m.to = PR.sid; if (m.t === 'hi') FR.hi = Date.now(); if (m.t === 'bop' && m.op !== 'live') { NR = Math.max(NR + 1, Date.now()); m.n = NR; if (m.key === 'sl') m.i = B.sl.i; PEND.push({ t: Date.now(), z: Date.now(), v: 0, m }); if (PEND.length > 600) PEND.shift(); } fotoSend(m); };
+  const nachsenden = setInterval(() => { if (!PR || !PEND.length) return; const now = Date.now(); if (!PR.dg) { PEND = PEND.filter(x => now - x.t < 5000); return; } PEND = PEND.filter(x => x.m.to === PR.sid && now - x.t < 600000); if (!live()) return;
+    PEND.filter(x => now - x.z > Math.min(8000, (FB.on ? 4000 : 1200) * 1.5 ** x.v)).slice(0, 40).forEach(x => { x.z = now; x.v++; const m = { ...x.m }; delete m._i; fotoSend(m); }); }, 400);
   // Komplettstand vom Rechner mit eigenen, noch unterwegs befindlichen Strichen zusammenführen (zwei schreiben gleichzeitig)
-  const merge = (key, ink) => { const now = Date.now(); while (PEND.length && now - PEND[0].t > 5000) PEND.shift(); let L = ink.slice(); PEND.forEach(x => { if (x.key !== key) return; if (x.op === 'add' && x.s && !L.some(y => y.k === x.s.k)) L.push(x.s); else if (x.op === 'rm') { const R = new Set(x.ks || []); L = L.filter(y => !R.has(y.k)); } }); return L; };
+  const merge = (key, ink) => { let L = ink.slice(); PEND.forEach(({ m }) => { if (m.key !== key || key === 'sl' && PR && m.i !== PR.i) return; if (m.op === 'add' && m.s && !L.some(y => y.k === m.s.k)) L.push(m.s); else if (m.op === 'rm') { const R = new Set(m.ks || []); L = L.filter(y => !R.has(y.k)); } else if (m.op === 'clr') L = []; }); return L; };
+  // Zeigen beide dasselbe? Sonst den Stand vom Rechner holen; ist hier nichts mehr unterwegs, gilt seiner
+  const abgleich = m => { if (!m.dg || !PR || PR.sid !== m.sid || T.live || Date.now() - (FR.hi || 0) < 1500) return; ['sl', 'tafel', ...(m.gp ? ['pk'] : [])].forEach(k => { if (PEND.some(x => x.m.key === k) || k === 'sl' && (B.sl.i !== m.i || PR.i !== m.i)) return; const f = FR[k] = FR[k] || { t: 0, z: '', n: 0 }; if (inkZahl(B[k].ink) === m.dg[k]) { f.n = 0; return; } if (f.z !== m.dg[k]) { f.z = m.dg[k]; f.n = 0; } if (f.n > 3 || Date.now() - f.t < 1500) return; f.t = Date.now(); f.n++; send({ t: 'bq', key: k }); }); };
   // Blättern wirkt hier sofort; OPT merkt sich den Stand, bis der Rechner ihn bestätigt
   let OPT = null;
   const live = () => !!PR && Date.now() - lastHb < 15000 && !(OPT && lastHb < OPT.t && Date.now() - OPT.t > (FB.on ? 6000 : 4000));
@@ -203,7 +208,7 @@ function lfcStart(O = {}) {
       const W = b ? b.clientWidth : 800; if (PR.tm && TF) slPaintTm(s, PR.i, W, PR.cur || 0); else slPaint(s, PR.i, W, PR.cur || 0); return; }
     const o = slideObj(tab); s.innerHTML = `<div class="pr-slide pr-k-blank">${presSlideHTML(o, [])}</div>`; const vs = main.querySelector('.lfc-vs'); const H = o.h || 900; vs.hidden = H <= 900; if (!vs.hidden) { vs.firstChild.style.height = (900 / H * 100) + '%'; vs.firstChild.style.top = ((o.sy || 0) / H * 100) + '%'; } };
   const KB = () => B[kOf()];
-  const thr = (fn, ms) => { let t = 0, last = 0, a = null; return (...x) => { a = x; const now = Date.now(); if (now - last >= ms) { last = now; fn(...a); } else if (!t) t = setTimeout(() => { t = 0; last = Date.now(); fn(...a); }, ms - (now - last)); }; };
+  const thr = (fn, ms) => { let t = 0, last = 0, a = null; const f = (...x) => { a = x; const now = Date.now(); if (now - last >= ms) { last = now; fn(...a); } else if (!t) t = setTimeout(() => { t = 0; last = Date.now(); fn(...a); }, ms - (now - last)); }; f.halt = () => { clearTimeout(t); t = 0; }; return f; };
   // ---------- Bedienfeld für die Werkzeuge neben der Folie ----------
   const BED = lfcBedienfeld({ tf: () => TF, da: () => an() && tab === 'fol' && !!PR.tm, ort: () => ORT(), main: () => main, send: m => send(m), drossel: thr, neu: () => { if (tab === 'fol' && an()) { renderMain(); renderTop(); } }, namen: () => namListe(), root: () => root, zu: () => { if (SHEET) sheet(''); }, acc: () => (SL.sh ? withSh(() => pageAcc(state.sheet.meta).c) : '#1F4FA0') });
   main.addEventListener('input', e => BED.input(e)); const bedT = setInterval(() => BED.bild(), 250); offs.push(() => clearInterval(bedT));
@@ -362,15 +367,16 @@ function lfcStart(O = {}) {
       if (TP.has(e.pointerId)) { TP.delete(e.pointerId); if (pan) { if (TP.size && (TP.size > 1 || ZM.z > 1 || tab !== 'fol' && !T.pen)) panStart(); else panEnde(); return; } }
       if (e.pointerId !== drawId) return; drawId = null;
       if (T.las) { T.las = null; drawInk(); }
-      if (er) { if (er.length) { T.undo[kOf()].push({ t: 'rm', L: er }); send({ t: 'bop', key: kOf(), op: 'rm', ks: er.map(x => x.k) }); } er = null; return; }
-      const s = T.live; if (!s) return; T.live = null; KB().ink.push(s); T.undo[kOf()].push({ t: 'add', k: s.k }); send({ t: 'bop', key: kOf(), op: 'add', s }); drawInk();
+      if (er) { er = null; return; }
+      const s = T.live; if (!s) return; T.live = null; sendLive.halt(); KB().ink.push(s); T.undo[kOf()].push({ t: 'add', k: s.k }); send({ t: 'bop', key: kOf(), op: 'add', s }); drawInk();
       if (e.pointerType === 'touch') lastTouch = { k: s.k, t: Date.now() };
     };
     b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
     // Solange ein Finger oder Stift aufliegt, treten die Zoomknöpfe zurück
     const dran = new Set(); b.addEventListener('pointerdown', e => { dran.add(e.pointerId); b.parentElement.classList.add('tut'); }); ['pointerup', 'pointercancel'].forEach(t => b.addEventListener(t, e => { dran.delete(e.pointerId); if (!dran.size) b.parentElement.classList.remove('tut'); }));
   };
-  const eraseAt = (x, y, out) => { const L = KB().ink; for (let i = L.length - 1; i >= 0; i--) if (inkHit(L[i], x, y, 14 / ZM.z / FL().s)) { if (!L[i].k) L[i].k = lfcKey(); out.push(L[i]); L.splice(i, 1); } drawInk(); };
+  // Jeder getroffene Strich geht sofort hinaus, nicht erst beim Absetzen: Kommt ein zweiter Finger dazu, blieb er sonst am Beamer stehen
+  const eraseAt = (x, y, out) => { const L = KB().ink, weg = []; for (let i = L.length - 1; i >= 0; i--) if (inkHit(L[i], x, y, 14 / ZM.z / FL().s)) { if (!L[i].k) L[i].k = lfcKey(); out.push(L[i]); weg.push(L[i].k); L.splice(i, 1); } if (!weg.length) return; if (!out.gemerkt) { out.gemerkt = true; T.undo[kOf()].push({ t: 'rm', L: out }); } send({ t: 'bop', key: kOf(), op: 'rm', ks: weg }); drawInk(); };
   const undo = () => { const k = kOf(); const h = T.undo[k].pop(); if (!h) return; const L = B[k].ink;
     if (h.t === 'add') { B[k].ink = L.filter(x => x.k !== h.k); send({ t: 'bop', key: k, op: 'rm', ks: [h.k] }); }
     else (h.L || []).forEach(s => { L.push(s); send({ t: 'bop', key: k, op: 'add', s }); });
@@ -454,7 +460,7 @@ function lfcStart(O = {}) {
     else if (a === 'szs') sheet(SHEET === 'szs' ? '' : 'szs');
     else if (a === 'tmm') sheet(SHEET === 'tmm' ? '' : 'tmm');
     else if (a === 'nomenu') sheet('');
-    else if (a === 'clr') { sheet(''); const k = kOf(); if (!B[k].ink.length || !confirm(tab === 'fol' ? 'Alles löschen, was auf dieser Folie geschrieben wurde? Das sieht man sofort auch am Beamer.' : 'Alles auf dieser Tafel löschen? Das sieht man sofort auch am Beamer.')) return; T.undo[k].push({ t: 'rm', L: B[k].ink.slice() }); send({ t: 'bop', key: k, op: 'clr' }); B[k].ink = []; drawInk(); }
+    else if (a === 'clr') { sheet(''); const k = kOf(); if (!B[k].ink.length || !confirm(tab === 'fol' ? 'Alles löschen, was auf dieser Folie geschrieben wurde? Das sieht man sofort auch am Beamer.' : 'Alles auf dieser Tafel löschen? Das sieht man sofort auch am Beamer.')) return; T.undo[k].push({ t: 'rm', L: B[k].ink.slice() }); send({ t: 'bop', key: k, op: 'clr', ks: B[k].ink.map(x => x.k).filter(Boolean) }); B[k].ink = []; drawInk(); }
   });
   let rsT = 0; const onRs = () => { clearTimeout(rsT); rsT = setTimeout(() => { if (!an()) return; leisten(); if (tab !== 'cam') renderMain(); }, 150); };
   window.addEventListener('resize', onRs);
@@ -480,11 +486,12 @@ function lfcStart(O = {}) {
   // Zwei Mal beim Start: was der Finger auf der Folie kann
   const hinweis = () => { if (!matchMedia('(pointer: coarse)').matches) return; let n = 0; try { n = +localStorage.getItem('abw.lfctip2') || 0; localStorage.setItem('abw.lfctip2', n + 1); } catch {} if (n < 2) toast('Auf der Folie: Wischen blättert, zwei Finger vergrößern, Finger halten zeigt als Laserpunkt.'); };
   offs.push(fotoListen(m => {
-    if (m.t === 'pres') takePres(m);
+    if (m.t === 'pres') { takePres(m); abgleich(m); }
     else if (m.sid && PR && m.sid !== PR.sid) return;
     else if (m.t === 'presend') { lastHb = 0; OPT = null; ENDE = true; if (!page) { close(false); toast('Die Präsentation wurde beendet.'); } else render(); }
     else if (m.t === 'tfn' && Array.isArray(m.L) && m.sid) namZeig(m.L);
     else if (m.t === 'tfl') { const had = !!TF; TF = m.off ? null : Object.assign(m, { at: Date.now() }); BED.neu(); if (tab === 'fol' && an()) { if (!!TF !== had) { if (!T.live) renderMain(); } else if (TF && tflUpd()) { BED.bild(); BED.zeichne(); if (!T.live) drawInk(); } else drawSl(); } if (!!TF !== had) leisten(); }
+    else if (m.t === 'bok') { if (m.zu === DEV && Array.isArray(m.n)) { const N = new Set(m.n); PEND = PEND.filter(x => !N.has(x.m.n)); } }
     else if (m.t === 'bfull' && m.key === 'sl' && Array.isArray(m.ink)) { if (PR && (m.i == null || m.i === PR.i)) { B.sl = { ink: merge('sl', m.ink), h: 900, sy: 0, i: PR.i }; if (tab === 'fol' && !T.live) drawInk(); } }
     else if (m.t === 'bfull' && B[m.key] && Array.isArray(m.ink)) { B[m.key].ink = merge(m.key, m.ink); if (tab === m.key && !T.live) drawInk(); }
   }));
@@ -492,7 +499,7 @@ function lfcStart(O = {}) {
   const hello = setInterval(() => { if (!live()) send({ t: 'hi' }); }, 3000);
   const ping = setInterval(() => { if (live()) send({ t: 'ping' }); }, 20000);
   send({ t: 'hi' }); render();
-  function close(manual) { if (ZM.z > 1 && !NUR && PR) send({ t: 'bzm', key: kOf(), i: PR.i, z: 1, x: 0, y: 0 }); clearInterval(hbChk); clearInterval(hello); clearInterval(ping); clearTimeout(rsT); offs.forEach(f => f()); if (cam) cam.destroy(); wake(); ['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.removeEventListener(ev, onFs)); window.removeEventListener('resize', onRs);
+  function close(manual) { if (ZM.z > 1 && !NUR && PR) send({ t: 'bzm', key: kOf(), i: PR.i, z: 1, x: 0, y: 0 }); clearInterval(hbChk); clearInterval(nachsenden); clearInterval(hello); clearInterval(ping); clearTimeout(rsT); offs.forEach(f => f()); if (cam) cam.destroy(); wake(); ['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.removeEventListener(ev, onFs)); window.removeEventListener('resize', onRs);
     if (page) { location.href = location.pathname; return; }
     root.remove(); document.body.classList.remove('lfc-on'); if (fsEl()) fsGo(false); if (manual && PR) lfcBan.skip = PR.sid; }
   return { close };

@@ -78,6 +78,8 @@ function inkHit(s, x, y, r) {
   if (s.t === 'rect') return [[x0, y0, x1, y0], [x1, y0, x1, y1], [x1, y1, x0, y1], [x0, y1, x0, y0]].some(q => seg(...q) < rr);
   const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, rx = Math.abs(x1 - x0) / 2 || 1, ry = Math.abs(y1 - y0) / 2 || 1; const d = Math.hypot((x - cx) / rx, (y - cy) / ry); return Math.abs(d - 1) * Math.min(rx, ry) < rr;
 }
+// Kennzahl aller Striche einer Fläche: Rechner und Companion-Gerät vergleichen damit, ob sie dasselbe zeigen
+const inkZahl = L => { let h = 0; (L || []).forEach(s => { let q = 7; const k = String(s.k || ''); for (let i = 0; i < k.length; i++) q = (q * 31 + k.charCodeAt(i)) | 0; h = (h + q) | 0; }); return `${(L || []).length}.${(h >>> 0).toString(36)}`; };
 function inkLayer(X) {
   const RS = 1.5; // Auflösung der Zeichenfläche
   const store = X.store; const hist = {};
@@ -190,11 +192,18 @@ function inkLayer(X) {
     // Striche vom Companion (iPad): hinzufügen, entfernen, leeren, laufender Strich, Laser
     remote: {
       keyed: k => { const L = store[k] || []; L.forEach(x => { if (!x.k) x.k = Math.random().toString(36).slice(2, 9); }); return L; },
-      op: (k, m) => { const L = (store[k] = store[k] || []);
-        const dv = String(m.d || '-'); st.rl = st.rl || {}; if (m.op === 'live') { if (m.s && Array.isArray(m.s.p)) st.rl[dv] = { key: k, s: m.s }; else delete st.rl[dv]; draw(); return; }
-        if (m.op === 'add' && m.s && Array.isArray(m.s.p) && m.s.p.length < 20000) { if (!L.some(x => x.k && x.k === m.s.k)) L.push(m.s); delete st.rl[dv]; }
-        else if (m.op === 'rm') { const ks = new Set(m.ks || []); store[k] = L.filter(x => !ks.has(x.k)); }
-        else if (m.op === 'clr') { if (L.length) H().push({ t: 'clr', L: L.slice() }); store[k] = []; }
+      // Nachrichten können verloren gehen, doppelt oder in falscher Reihenfolge kommen. n zählt je Gerät hoch: Jede wirkt einmal, und ein gelöschter Strich kommt nicht zurück
+      op: (k, m) => { const L = (store[k] = store[k] || []), dv = String(m.d || '-'), n = +m.n || 0, fort = st.fort = st.fort || new Map(), neu = st.neu = st.neu || new Map(), da = st.da = st.da || {}; st.rl = st.rl || {};
+        if (m.op === 'live') { const s = m.s && Array.isArray(m.s.p) ? m.s : null, r = st.rl[dv];
+          // Nachzügler eines schon fertigen oder gelöschten Strichs: Er bliebe sonst als Geisterstrich am Beamer stehen
+          if (s && s.k && (fort.has(s.k) || L.some(x => x.k === s.k))) { if (r && r.s.k === s.k) delete st.rl[dv]; } else if (s) st.rl[dv] = { key: k, s }; else delete st.rl[dv];
+          clearTimeout(st.rlT); if (Object.keys(st.rl).length) st.rlT = setTimeout(() => { st.rl = {}; draw(); }, 8000); draw(); return; }
+        if (n) { const D = da[dv] = da[dv] || { s: new Set(), q: [] }; if (D.s.has(n)) return; D.s.add(n); D.q.push(n); if (D.q.length > 1500) D.s.delete(D.q.shift()); }
+        const weg = x => { fort.set(x, { dv, n }); Object.keys(st.rl).forEach(d => { if (st.rl[d].s.k === x) delete st.rl[d]; }); };
+        if (m.op === 'add' && m.s && Array.isArray(m.s.p) && m.s.p.length < 20000) { const f = m.s.k && fort.get(m.s.k), r = st.rl[dv]; if (r && (!r.s.k || r.s.k === m.s.k)) delete st.rl[dv];
+          if (!(f && f.dv === dv && f.n > n)) { if (!L.some(x => x.k && x.k === m.s.k)) L.push(m.s); fort.delete(m.s.k); neu.set(m.s.k, { dv, n }); } }
+        else if (m.op === 'rm') { const ks = new Set(m.ks || []); ks.forEach(weg); store[k] = L.filter(x => !ks.has(x.k)); }
+        else if (m.op === 'clr') { (m.ks || []).forEach(weg); const bleibt = L.filter(x => { const b = n && neu.get(x.k); return b && b.dv === dv && b.n > n; }), W = L.filter(x => !bleibt.includes(x)); W.forEach(x => x.k && weg(x.k)); if (W.length) (hist[k] = hist[k] || []).push({ t: 'clr', L: W }); store[k] = bleibt; }
         draw(); sync(); X.saved(true); },
       laser: (k, x, y) => { if (k === st.key) punkt(x, y); }
     },
@@ -596,8 +605,11 @@ function openPres(start, opts = {}) {
   function foPan() { return $p('.lf-pan'); }
   // Zustand für das Companion-Gerät
   var LFC = LFC || { sid: Math.random().toString(36).slice(2, 10), t0: Date.now(), t: 0, pt: 0 };
-  function lfcState() { const pk = BOARD.pk; return { t: 'pres', v: LW_BUILD, sid: LFC.sid, t0: LFC.t0, sheet: state.sheet.id, title: plainText(state.sheet.meta.title || '') || 'Stunde', gp: !!pkOn, i: P.i, n: S.length, lab: S[P.i] ? tbStripLab(S[P.i]) : '', nx: S[P.i + 1] ? tbStripLab(S[P.i + 1]) : '', yt: slide && slide.querySelector('.pr-yt') && !BOARD.open ? (ytOn === P.i ? 'on' : 'ready') : '', ytbig: ytBig, ytauf: ytAuf, ythas: !!(slide && slide.querySelector('.pr-yt-auf')), tm: !!TBo.isOn(), of: TBo.ohneF() ? 1 : 0, cur: P.cur, max: P.max, tbr: tbrState(), up: +state.sheet.updatedAt || 0, board: BOARD.open ? BOARD.kind : '', bl: BL, tafel: { h: BOARD.s.h || 900, sy: BOARD.s.sy || 0, pat: BOARD.s.pat || 'kariert' }, pk: pkOn ? { q: pk.q, lab: pk.lab, either: !!pk.either, h: pk.h || 900, sy: pk.sy || 0 } : null }; }
+  function lfcState() { const pk = BOARD.pk; return { t: 'pres', v: LW_BUILD, sid: LFC.sid, t0: LFC.t0, sheet: state.sheet.id, title: plainText(state.sheet.meta.title || '') || 'Stunde', gp: !!pkOn, i: P.i, n: S.length, lab: S[P.i] ? tbStripLab(S[P.i]) : '', nx: S[P.i + 1] ? tbStripLab(S[P.i + 1]) : '', yt: slide && slide.querySelector('.pr-yt') && !BOARD.open ? (ytOn === P.i ? 'on' : 'ready') : '', ytbig: ytBig, ytauf: ytAuf, ythas: !!(slide && slide.querySelector('.pr-yt-auf')), dg: { sl: inkZahl(INK.remote.keyed(inkKey(S[P.i]))), tafel: inkZahl(INK.remote.keyed(BOARD.s.id)), ...(pkOn ? { pk: inkZahl(INK.remote.keyed('pk')) } : {}) }, tm: !!TBo.isOn(), of: TBo.ohneF() ? 1 : 0, cur: P.cur, max: P.max, tbr: tbrState(), up: +state.sheet.updatedAt || 0, board: BOARD.open ? BOARD.kind : '', bl: BL, tafel: { h: BOARD.s.h || 900, sy: BOARD.s.sy || 0, pat: BOARD.s.pat || 'kariert' }, pk: pkOn ? { q: pk.q, lab: pk.lab, either: !!pk.either, h: pk.h || 900, sy: pk.sy || 0 } : null }; }
   function lfcHb() { if (!foOn || !LFC) return; clearTimeout(LFC.t); LFC.t = setTimeout(() => { if (document.body.contains(ov)) { fotoSend(lfcState()); lfcTfl(); } }, 120); }
+  // Quittung: Das Gerät schickt jeden Strich und jedes Löschen so lange noch einmal, bis es hier angekommen ist
+  const AK = {}; let akT = 0;
+  const quitt = (d, n) => { if (!d || !n) return; (AK[d] = AK[d] || []).push(n); if (!akT) akT = setTimeout(() => { akT = 0; Object.keys(AK).forEach(k => { fotoSend({ t: 'bok', sid: LFC.sid, zu: k, n: AK[k] }); delete AK[k]; }); }, 60); };
   function lfcFull(key) { if (!foOn) return; if (key === 'sl') { const sl0 = S[P.i]; if (sl0) fotoSend({ t: 'bfull', sid: LFC.sid, key, i: P.i, ink: INK.remote.keyed(inkKey(sl0)) }); return; } fotoSend({ t: 'bfull', sid: LFC.sid, key, ink: INK.remote.keyed(key === 'pk' ? 'pk' : BOARD.s.id) }); }
   function lfcTfl(force) { if (!foOn || !LFC || !LFC.peer || Date.now() - LFC.peer > 600000) return; const now = Date.now(); if (!force && now - (LFC.tt || 0) < 1500) { clearTimeout(LFC.tq); LFC.tq = setTimeout(() => lfcTfl(), 1500 - (now - (LFC.tt || 0)) + 20); return; }
     LFC.tt = now; const sn = TBo.snap(FB.on); const key = sn ? TBo.snapKey(sn) : ''; if (key === LFC.tk && !force) return; LFC.tk = key; fotoSend(sn ? { t: 'tfl', sid: LFC.sid, ...sn } : { t: 'tfl', sid: LFC.sid, off: 1 }); }
@@ -629,13 +641,14 @@ function openPres(start, opts = {}) {
     // Companion (iPad/Handy mit demselben Konto): Lebenszeichen der Präsentation, Tafel-Striche, Fernbedienung
     const offL = fotoListen(m => {
       if (!document.body.contains(ov) || m.to && m.to !== LFC.sid) return;
-      if (['hi', 'ping', 'board', 'bop', 'blas', 'bsy', 'bmore', 'bpat', 'bzm', 'nav'].includes(m.t)) { LFC.peer = Date.now(); if (m.d) (LFC.devs = LFC.devs || {})[m.d] = Date.now(); }
-      const slk = m.key === 'sl'; const key = m.key === 'pk' && pkOn ? 'pk' : 'tafel', bk = key === 'pk' ? BOARD.pk : BOARD.s, ik = slk ? inkKey(S[P.i]) : key === 'pk' ? 'pk' : BOARD.s.id, cur = BOARD.open && BOARD.kind === key;
+      if (['hi', 'ping', 'board', 'bop', 'blas', 'bsy', 'bmore', 'bpat', 'bzm', 'bq', 'nav'].includes(m.t)) { LFC.peer = Date.now(); if (m.d) (LFC.devs = LFC.devs || {})[m.d] = Date.now(); }
+      const slk = m.key === 'sl'; const key = m.key === 'pk' && pkOn ? 'pk' : 'tafel', bk = key === 'pk' ? BOARD.pk : BOARD.s, ik = slk ? inkKey(S[m.t === 'bop' && Number.isInteger(m.i) && S[m.i] ? m.i : P.i]) : key === 'pk' ? 'pk' : BOARD.s.id, cur = BOARD.open && BOARD.kind === key;
       if (slk && (m.t === 'bsy' || m.t === 'bmore')) return;
       if (m.t === 'hi') { fotoSend(lfcState()); lfcFull('tafel'); lfcFull('sl'); if (pkOn) lfcFull('pk'); LFC.tk = ''; lfcTfl(true); }
       else if (m.t === 'board') { if (m.kind === 'pk' && !pkOn) return; const k2 = m.kind === 'pk' ? 'pk' : 'tafel'; if (m.on && !(BOARD.open && BOARD.kind === k2)) boardSet(true, k2); else if (!m.on && BOARD.open && BOARD.kind === k2) boardSet(false); else lfcHb(); }
-      else if (m.t === 'bop' && slk && TBo.ohneF() && !BOARD.open) return;
-      else if (m.t === 'bop') { INK.remote.op(ik, m); if (!slk && key === 'pk' && m.op !== 'live') pkSave(); }
+      else if (m.t === 'bop' && m.op === 'live' && slk && TBo.ohneF() && !BOARD.open) return;
+      else if (m.t === 'bq') { if (slk || m.key === 'tafel' || m.key === 'pk' && pkOn) lfcFull(m.key); }
+      else if (m.t === 'bop') { quitt(m.d, +m.n || 0); INK.remote.op(ik, m); if (!slk && key === 'pk' && m.op !== 'live') pkSave(); }
       else if (m.t === 'blas') INK.remote.laser(ik, +m.x || 0, +m.y || 0);
       else if (m.t === 'bzm') { if (slk ? !BOARD.open && +m.i === P.i : cur) ZP.setz(m); }
       else if (m.t === 'bsy') { const y = Math.round(Math.max(0, Math.min((bk.h || 900) - 900, +m.sy || 0))); if (cur) blankScroll(y); else { bk.sy = y; lfcHb(); } }
