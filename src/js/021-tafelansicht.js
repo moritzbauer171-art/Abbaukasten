@@ -28,14 +28,14 @@ const TW_KINDS = {
 };
 // Sitzkreis von oben: acht Kinder um einen Teppich
 const TW_KREIS = `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="19" fill="#FFE9A8" stroke="#F2C94C" stroke-width="2"/>${['#E5484D', '#2F6FDB', '#30A46C', '#F08C00', '#8E4EC6', '#12A5A0', '#E54B9A', '#5B6CFF'].map((c, i) => { const a = i * 45, t = ['#5B3A29', '#1C1F27', '#C98B4B', '#3A2A20'][i % 4]; return `<g transform="rotate(${a} 50 50)"><ellipse cx="50" cy="14.500" rx="11" ry="6.800" fill="${c}"/><circle cx="50" cy="16.500" r="6.200" fill="${t}"/></g>`; }).join('')}</svg>`.replace(/(\.\d*?[1-9])0+(?=\D)/g, '$1');
-// Leise arbeiten und Flüstern als freundliche Szene statt als Verbot: Kinder von oben am Tisch, in ruhigen Farben
+// Stillarbeit als freundliches Bild: Kinder von oben am Tisch, in ruhigen Farben. An der Wand stehen keine Anweisungen zum Leisesein
 const twKind = (x, y, rot, s, kleid, haar) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})"><path d="M-9 1C-11 6-9 10-5 12M9 1C11 6 9 10 5 12" fill="none" stroke="${kleid}" stroke-width="4.4" stroke-linecap="round"/><circle cx="-4.4" cy="12.4" r="2.2" fill="#E9BE98"/><circle cx="4.4" cy="12.4" r="2.2" fill="#E9BE98"/><ellipse rx="11.5" ry="6.8" fill="${kleid}"/><circle cy="1.6" r="6.6" fill="${haar}"/></g>`;
 const twTisch = t => `<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="6" y="16" width="88" height="44" rx="9" fill="#F8ECD6" stroke="#EAD7B4" stroke-width="1.6"/>${t}</svg>`;
 const TW_ALLEIN = twTisch(`<g transform="translate(50 40) rotate(-3)"><rect x="-17" y="-13" width="34" height="25" rx="2" fill="#fff" stroke="#D9DEE7"/><path d="M-12-7.5H12M-12-2.5H9M-12 2.5H4" stroke="#BFC8D6" stroke-width="1.6" stroke-linecap="round"/></g><path d="M61 46l7-10" stroke="#E9A94F" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="31" r="5" fill="#D3E9DC" stroke="#A9D0B9" stroke-width="1.2"/><rect x="75" y="28" width="11" height="6.6" rx="2.2" fill="#F3C9C4" stroke="#E3AAA3" stroke-width="1.2" transform="rotate(24 80 31)"/>${twKind(50, 74, 180, 1.8, '#7FAEDB', '#5B4133')}`);
 const TW_ZWEI = twTisch(`<path d="M50 29C45 26 38 26 31 28V50C38 48 45 48 50 51 55 48 62 48 69 50V28C62 26 55 26 50 29z" fill="#fff" stroke="#D9DEE7"/><path d="M50 29V51M36 34h9M36 39h9M55 34h9M55 39h9" stroke="#BFC8D6" stroke-width="1.6" stroke-linecap="round" fill="none"/>${twKind(31, 74, 192, 1.6, '#86C3A2', '#2F3340')}${twKind(69, 74, 168, 1.6, '#F0B98A', '#B98650')}`);
 const TW_SYM = {
   ea: { l: 'Einzelarbeit' }, pa: { l: 'Partnerarbeit' }, tps: { l: 'Think-Pair-Share' }, ga: { l: 'Gruppenarbeit' }, pl: { l: 'Alle zusammen' },
-  zuhoeren: { l: 'Zuhören', e: '👂' }, melden: { l: 'Melden', e: '✋' }, fluestern: { l: 'Flüstern', e: TW_ZWEI }, leise: { l: 'Leise arbeiten', e: TW_ALLEIN },
+  zuhoeren: { l: 'Zuhören', e: '👂' }, melden: { l: 'Melden', e: '✋' }, fluestern: { l: 'Flüstern', e: TW_ZWEI, alt: 1 }, leise: { l: 'Stillarbeit', e: TW_ALLEIN },
   kreis: { l: 'Sitzkreis', e: TW_KREIS }, aufr: { l: 'Aufräumen', e: '🧹' }, pause: { l: 'Pause', e: '🍎' }
 };
 // Oberschule: sachliche Arbeitsformen mit den Piktogrammen der Arbeitsblätter statt Emojis
@@ -125,7 +125,7 @@ function tafelBoard(X) {
     },
     ampel: {
       def: os ? { v: 'g' } : { v: 'g', art: 'l' },
-      view: w => `<div class="tw-am${w.c.art === 'l' ? ' al' : ''}"><div class="lamps">${['r', 'y', 'g'].map(k => `<i class="${k}${w.c.v === k ? ' on' : ''}" data-ta="am" data-v="${k}" role="button" aria-label="${twAmpelT(w.c)[k]}">${w.c.art === 'l' ? `<svg viewBox="0 0 24 24" aria-hidden="true">${TW_AMPEL_IC[k]}</svg>` : ''}</i>`).join('')}</div><b>${twAmpelT(w.c)[w.c.v]}</b></div>`,
+      view: w => `<div class="tw-am${w.c.art === 'l' ? ' al' : ''}"><div class="lamps">${['r', 'y', 'g'].map(k => `<i class="${k}${w.c.v === k ? ' on' : ''}" data-ta="am" data-v="${k}" role="button" aria-label="${twAmpelT(w.c)[k]}">${w.c.art === 'l' ? `<svg viewBox="0 0 24 24" aria-hidden="true">${TW_AMPEL_IC[k]}</svg>` : ''}</i>`).join('')}</div></div>`,
       act: (w, r, a, v) => { if (a === 'am' && TW_AMPEL[v]) w.c.v = v; else if (a === 'art') w.c.art = w.c.art === 'l' ? 's' : 'l'; }
     },
     symbol: {
@@ -135,8 +135,8 @@ function tafelBoard(X) {
     },
     laut: {
       def: { th: 60 },
-      view: (w, r) => { const s = r.on ? r.state || 'ok' : 'off'; const face = { off: '🎤', ok: '🙂', warn: '😌', loud: '😌' }[s]; const txt = { off: 'Mikrofon ist aus', ok: 'Schön so', warn: 'Etwas leiser', loud: 'Bitte leiser' }[s];
-        return `<div class="tw-lm ${s}"><span class="tw-lm-f">${face}</span><div class="tw-lm-bar"><i style="width:${(r.on ? r.lvl || 0 : 0).toFixed(1)}%"></i><s style="left:${w.c.th}%"></s></div><b>${txt}</b></div>`; },
+      view: (w, r) => { const s = r.on ? r.state || 'ok' : 'off'; const face = { off: '🎤', ok: '🙂', warn: '😌', loud: '😌' }[s];
+        return `<div class="tw-lm ${s}"><span class="tw-lm-f">${face}</span><div class="tw-lm-bar"><i style="width:${(r.on ? r.lvl || 0 : 0).toFixed(1)}%"></i><s style="left:${w.c.th}%"></s></div>${s === 'off' ? '<b>Mikrofon ist aus</b>' : ''}</div>`; },
       act: (w, r, a) => { if (a === 'mic') { if (r.on) micOff(r); else micOn(w, r); } },
       input: (w, r, a, t) => { if (a === 'th') w.c.th = +t.value; },
       stop: (w, r) => micOff(r)

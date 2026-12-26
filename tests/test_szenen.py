@@ -7,7 +7,7 @@ def menue(pg, sel): pg.click('.pr [data-p="tools"]'); pg.click(f'.pr-tmenu {sel}
 
 def test_szene_an_und_wieder_aus(lw):
     pg = start(lw); pg.hover('.pr .tw-timer'); pg.click('.pr .tw-timer [data-ta="set"][data-v="3"]'); pg.keyboard.press('Escape'); vorher = pg.evaluate(ART)
-    menue(pg, '[data-tsz="still"]'); assert pg.evaluate(ART) == 'symbol timer' and pg.locator('.pr .tw-sy b').inner_text() == 'Leise arbeiten' and pg.locator('.pr .tw-sy svg').count() == 1 and pg.locator('.pr .tw-tm.run').count() == 1
+    menue(pg, '[data-tsz="still"]'); assert pg.evaluate(ART) == 'symbol timer' and pg.locator('.pr .tw-sy b').inner_text() == 'Stillarbeit' and pg.locator('.pr .tw-sy svg').count() == 1 and pg.locator('.pr .tw-tm.run').count() == 1
     assert pg.evaluate("document.querySelector('.pr .tw-tm .teil').getAttribute('d').split('M').length - 1") == 10; L = pg.evaluate(LAGE); assert all(schnitt(w[1:], L['f']) < 4 for w in L['w'])
     # Gemerkt wird die eigene Anordnung, nicht die Szene
     pg.wait_for_timeout(500); assert [w['k'] for w in pg.evaluate("JSON.parse(localStorage.getItem('abw.tafel')).gk.w")] == ['symbol', 'timer']
@@ -31,11 +31,11 @@ def test_eigene_szene_im_konto(lw):
     assert not lw.errs, lw.errs
 
 def test_ampel_ist_freundlich(lw):
-    """Kein Verbot: blau statt rot, freundliche Worte, Bilder in den Lampen; nichts ragt aus der Karte."""
+    """Kein Verbot: blau statt rot, Bilder in den Lampen und keine Anweisung an der Wand; nichts ragt aus der Karte."""
     pg = start(lw); menue(pg, '[data-tadd="ampel"]'); W = lambda: [x for x in pg.locator('.pr .tw-am i').evaluate_all('e => e.map(i => i.getAttribute("aria-label"))')]
-    assert W() == ['Leise', 'Flüstern', 'Reden'] and pg.locator('.pr .tw-am i svg').count() == 3 and pg.locator('.pr .tw-am b').inner_text() == 'Reden'
-    pg.click('.pr .tw-am i.r'); pg.wait_for_timeout(500); r, g, b = pg.locator('.pr .tw-am i.r.on').evaluate("e => getComputedStyle(e).backgroundColor.match(/\\d+/g).map(Number)"); assert b > r and pg.locator('.pr .tw-am b').inner_text() == 'Leise'
-    pg.hover('.pr .tw-ampel'); pg.click('.pr .tw-ampel [data-ta="art"]'); pg.wait_for_timeout(300); assert W() == ['Warten', 'Leise', 'Los']; pg.keyboard.press('Escape')
+    assert W() == ['Leise', 'Flüstern', 'Reden'] and pg.locator('.pr .tw-am i svg').count() == 3 and pg.locator('.pr .tw-am').inner_text().strip() == ''
+    pg.click('.pr .tw-am i.r'); pg.wait_for_timeout(500); r, g, b = pg.locator('.pr .tw-am i.r.on').evaluate("e => getComputedStyle(e).backgroundColor.match(/\\d+/g).map(Number)"); assert b > r
+    pg.hover('.pr .tw-ampel'); pg.click('.pr .tw-ampel [data-ta="art"]'); pg.wait_for_timeout(300); assert W() == ['Warten', 'Leise', 'Los'] and pg.locator('.pr .tw-am').inner_text().strip() == ''; pg.keyboard.press('Escape')
     menue(pg, '[data-tsz="partner"]'); menue(pg, '[data-tadd="ampel"]'); assert pg.evaluate("[...document.querySelectorAll('.pr .tw-sy-i > *')].every(e => { const a = e.getBoundingClientRect(), b = e.closest('.tw').getBoundingClientRect(); return a.left >= b.left - 1 && a.right <= b.right + 1; })")
     assert not lw.errs, lw.errs
 
