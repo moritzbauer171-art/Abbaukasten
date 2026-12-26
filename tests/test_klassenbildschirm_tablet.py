@@ -5,7 +5,7 @@ from test_companion_regiepult import bilddatei, GELADEN, FARBE
 DA = "() => [...document.querySelectorAll('.lfc-prw .tw')].map(e => e.className.match(/tw-(\\w+)/)[1]).join(' ')"
 def tt(pg, sel, dx=.5, dy=.5): r = pg.evaluate("s => { const r = document.querySelector(s).getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; }", sel); pg.touchscreen.tap(r[0] + r[2] * dx, r[1] + r[3] * dy); pg.wait_for_timeout(500)
 def auf(lw, w=1180, h=820):
-    pg = lw.tablet(w, h, init="localStorage.setItem('abw.lfctip3', '5')"); lw.grundschule(pg); pg.evaluate("__S.prefs.twLaut = true; __PF()"); pg.evaluate("document.querySelector('.brand .logo').click()"); pg.wait_for_timeout(800); pg.tap('.hm-hero-a [data-hm="ks"]'); pg.wait_for_selector('.lfc-prw .tw', timeout=6000); pg.wait_for_timeout(500); return pg
+    pg = lw.tablet(w, h, init="localStorage.setItem('abw.lfctip3', '5')"); lw.grundschule(pg); pg.evaluate("__S.prefs.twLaut = true; __PF()"); pg.evaluate("document.querySelector('.brand .logo').click()"); pg.wait_for_timeout(800); pg.tap('.hm-hero-a [data-hm="ks"], .hm-kas [data-hm="ks"]'); pg.wait_for_selector('.lfc-prw .tw', timeout=6000); pg.wait_for_timeout(500); return pg
 
 @pytest.mark.parametrize('g', [(1180, 820), (820, 1180), (390, 844)])
 def test_bedienen_auf_demselben_geraet(lw, g):
@@ -20,7 +20,7 @@ def test_bedienen_auf_demselben_geraet(lw, g):
     pg.tap('.lfc-purx'); pg.wait_for_timeout(400); assert pg.locator('.lfc-top').is_visible()
     # Schließen führt auf die Startseite, wieder öffnen geht
     pg.tap('.lfc-x'); pg.wait_for_timeout(500); assert pg.locator('.pr').count() == 0 and pg.locator('#lfc-root').count() == 0 and pg.locator('.hm').is_visible() and pg.evaluate("document.body.classList.contains('lfc-on')") is False
-    pg.tap('.hm-hero-a [data-hm="ks"]'); pg.wait_for_selector('.lfc-prw .tw', timeout=6000); assert pg.evaluate(DA) == 'symbol timer'
+    pg.tap('.hm-hero-a [data-hm="ks"], .hm-kas [data-hm="ks"]'); pg.wait_for_selector('.lfc-prw .tw', timeout=6000); assert pg.evaluate(DA) == 'symbol timer'
     assert not lw.errs, lw.errs
 
 def test_foto_schreiben_und_klasse_wechseln(lw):

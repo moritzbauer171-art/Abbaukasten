@@ -178,11 +178,11 @@ def test_basis_kopf_suche_und_grosse_vorschau_im_menue(lw):
     pg.set_viewport_size({'width': 1024, 'height': 768}); pg.wait_for_timeout(400); assert vis(pg, '.hd-hist [data-act="undo"]') == 1   # iPad quer: Rückgängig bleibt erreichbar
     assert not lw.errs, lw.errs
 
-def test_basis_handy_rueckgaengig_hinter_mehr(lw):
-    pg = lw.open(init=BASIS + LI, viewport={'width': 390, 'height': 844}); lw.new_lesson(pg); lw.setup(pg, karten()); K = auf(pg, 'm1'); W = K + '.mw-wt '
-    assert pg.locator(W).bounding_box()['height'] < 50 and vis(pg, W + '[data-mwc="undo"]') == 0
-    pg.click(W + '.mw-mehr'); pg.wait_for_timeout(200); assert vis(pg, W + '[data-mwc="undo"]') == 1 and vis(pg, W + '.mw-sel-font') == 1
-    pg.screenshot(path='/tmp/basis_handy_mehr.png'); assert pg.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+def test_basis_handy_alle_knoepfe_in_einer_zeile(lw):
+    """Am Handy füllt das Material den Bildschirm: eine Zeile zum Wischen statt „Mehr …“, Schrift und Größe unter „Gestaltung“."""
+    pg = lw.open(init=BASIS + LI, viewport={'width': 390, 'height': 844}); lw.new_lesson(pg); lw.setup(pg, karten()); pg.click('#editor .card[data-bid="m1"] .card-h'); pg.wait_for_timeout(300); K = '#editor .card[data-bid="m1"] '; W = K + '.mw-wt '
+    assert pg.locator(W).bounding_box()['height'] < 56 and vis(pg, W + '[data-mwc="undo"]') == 1 and vis(pg, W + '.mw-mehr') == 0 and vis(pg, W + '.mw-sel-font') == 0
+    pg.click('#hb-kopf [data-v="dz"]'); pg.wait_for_timeout(300); assert vis(pg, '#dz [data-fmtsel="font"]') == 1; assert pg.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
 
 def test_experte_unveraendert(lw):
     pg = lw.open(init=LI); lw.new_lesson(pg); lw.setup(pg, karten()); K = auf(pg, 'm1')

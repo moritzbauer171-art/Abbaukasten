@@ -5265,8 +5265,7 @@ body.quer:not(.hb-an) #editor{display:grid;grid-template-columns:repeat(2,minmax
 /* Vorschau: Schalter schweben über dem Blatt und weichen beim Blättern */
 body.quer #preview{position:relative}body.quer .pv-bar{position:absolute;right:6px;top:8px;z-index:5;width:auto;padding:3px!important;border-radius:15px;background:var(--card);box-shadow:0 3px 14px rgba(15,20,40,.2);transition:opacity .2s,transform .2s}body.quer.hd-hide .pv-bar{opacity:0;transform:translateY(-14px);pointer-events:none}
 /* Baustein ganz: alles in einer Kopfzeile */
-body.quer.hb-an{padding-left:max(16px, var(--ql))!important}body.quer #hb-fuss{display:none!important}body.quer.hb-voll #hb-kopf{display:flex;align-items:center;margin:0 calc(-1*max(12px, env(safe-area-inset-right, 0px))) 0 calc(-1*max(16px, var(--ql)));padding:0 max(8px, env(safe-area-inset-right, 0px)) 0 max(8px, var(--ql))}body.quer.hb-voll .hb-r{flex:1;min-width:0;min-height:46px}body.quer.hb-voll .hb-tabs{flex:none;width:230px;order:-1;margin:0 0 0 4px;display:none}
-body.quer.hb-voll #hb-kopf:has(.hb-tabs){flex-wrap:wrap}body.quer.hb-voll #hb-kopf .hb-tabs{display:grid;order:2;width:100%;margin:0}body.quer.hb-voll .hb-tabs button{min-height:36px}
+body.quer.hb-an{padding-left:max(16px, var(--ql))!important}body.quer #hb-fuss{display:none!important}body.quer.hb-voll #hb-kopf{display:flex;align-items:center;margin:0 calc(-1*max(12px, env(safe-area-inset-right, 0px))) 0 calc(-1*max(16px, var(--ql)));padding:0 max(8px, env(safe-area-inset-right, 0px)) 0 max(8px, var(--ql))}body.quer.hb-voll .hb-r{flex:1;min-width:0;min-height:46px}body.quer.hb-voll .hb-tabs{flex:none;width:230px;margin:0 0 0 8px}
 body.quer.hb-voll #dz.hb{bottom:0;left:0;padding-left:max(8px, var(--ql))}
 /* Vorschau mit Baustein: das Fenster steht rechts, das Blatt links */
 body.quer.hb-bl{--hbw:54vw}body.quer.hb-bl .main{margin-right:calc(var(--hbw) - 4px)}body.quer.hb-bl #hb-kopf{left:auto;right:0;top:0;width:var(--hbw);border-radius:0;border-left:1px solid var(--line);box-shadow:-10px 0 30px rgba(15,20,40,.14);padding-right:max(6px, env(safe-area-inset-right, 0px))}body.quer .hb-g{display:none}
@@ -5278,6 +5277,7 @@ body.quer .dlg{left:0;right:0;margin:0 auto;width:min(660px,100%)!important;max-
 body.quer #dz:not(.hb){inset:0 0 0 auto!important;width:min(460px,58vw)!important;max-height:none;border-radius:0}body.quer .drawer{width:min(560px,100%)}
 body.quer .hm-hh{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px;padding:12px 14px}body.quer .hm-hh .hm-date{grid-column:1/-1;margin-bottom:8px}body.quer .hm-kas{margin-top:0}body.quer .hm-hh>.hm-kas:last-child:nth-child(2){grid-column:1/-1}
 body.handy .bar .actions>:not(#btn-mmore),body.handy :is(.area-bar .qbar,.pv-bar #pagecount,.pv-bar #btn-wide,.hm-auto){display:none!important}
+body.handy .ab-bar button{min-height:44px}
 </style>
 </head>
 <body>
@@ -5382,7 +5382,7 @@ body.handy .bar .actions>:not(#btn-mmore),body.handy :is(.area-bar .qbar,.pv-bar
 (() => {
 'use strict';
 
-const LW_BUILD = 'dc989d3408';
+const LW_BUILD = 'ef2f1f0210';
 /* ================= Grundlagen ================= */
 const MMPX = 96 / 25.4;
 // Digitale Fassung per Link (…/#d=ID): Die Seite zeigt nur das Blatt für Schülerinnen und Schüler
@@ -15951,7 +15951,7 @@ function renderEditor(focusSel) {
 function refreshSummaries() {
   const num = numbering(state.sheet);
   state.sheet.blocks.forEach(b => { const s = document.querySelector(`#editor [data-bid="${b.id}"] [data-sum]`); if (s) s.textContent = summary(b, num); const s2 = document.querySelector(`#editor [data-bid="${b.id}"] [data-sum2]`); if (s2) s2.textContent = sumDetail(b); });
-  dcSync();
+  dcSync(); hbTitel();
   const ms = document.querySelector('#editor [data-bid="meta"] .sum'); const m = state.sheet.meta;
   if (ms) ms.textContent = (m.nr ? 'AB ' + m.nr + ' · ' : '') + (m.title || 'Ohne Titel');
   const tb = document.querySelector('#editor .ab-tab[aria-selected="true"] span'); if (tb) tb.textContent = plainText(m.title || '') || 'ohne Titel';
@@ -18438,7 +18438,7 @@ const TL = { S: new Set(), ids: new Set(), mq: window.matchMedia('(min-width: 90
 const TL_FELD = { material: ['text'], text: ['text'], info: ['text'], quote: ['text'], heading: ['text'], tasks: ['items.0.text'], table: ['cols.0', 'rows.0.0'] };
 const tlLinks = () => { try { return localStorage.getItem('abw.textlinks') === '1'; } catch { return false; } };
 function tlLinksSet(on) { try { if (on) localStorage.setItem('abw.textlinks', '1'); else localStorage.removeItem('abw.textlinks'); } catch {} renderEditor(); toast(on ? 'Textfelder stehen jetzt auch links.' : 'Geschrieben wird jetzt auf dem Blatt.'); }
-const tlOn = () => state.out === 'blatt' && !MAPPE_LOCK && !DG_VIEW && TL.mq.matches && !tlLinks();
+const tlOn = () => state.out === 'blatt' && !MAPPE_LOCK && !DG_VIEW && TL.mq.matches && !handy() && !tlLinks();
 const TL_STIFT = '<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l.7-3L10.8 2.9a1.4 1.4 0 0 1 2 2L5.8 12z"/></svg>';
 function tlInhalt(b, k) {
   if (b.type === 'table') return `${TL_STIFT}<span>Zellen auf dem Blatt ausfüllen</span>`;
@@ -18506,18 +18506,20 @@ setTimeout(() => cupWiggleMaybe(), 25000);
 document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('.hd-coffee, .donate .donate-b'); if (!a) return; e.preventDefault(); e.stopPropagation(); donateOpen(); }, true);
 const donateHTML = (lead = 'Gefällt dir das LehrWerk?') => `<div class="donate"><span>${lead} Mit einem Kaffee unterstützt du die Weiterentwicklung.</span><a class="btn donate-b" href="${DONATE_URL}" target="_blank" rel="noopener noreferrer">${CUP_SVG}Einen Kaffee spendieren</a></div>`;
 // Die Tour wechselt selbst zwischen Arbeitsblatt und Präsentation; am Ende steht man wieder dort, wo man war
-const tourBlatt = () => { if ((state.area || 'blatt') !== 'blatt') setArea('blatt'); };
+const tourBlatt = () => { if ((state.area || 'blatt') !== 'blatt') setArea('blatt'); if (HB.bid) hbZu(); };
+// Handy: Klasse, Stunde und Fach liegen hinter dem Titel oben, quer gehalten hinter den drei Punkten
+const tourWo = pc => () => (!handy() ? pc : handyQuer() ? '#btn-mmore' : '#hd-wo');
 const TOUR = [
-  { t: 'Willkommen beim LehrWerk', d: () => 'Links baust du die Stunde aus Bausteinen, rechts entsteht das fertige Arbeitsblatt. Ein altes Blatt baut es dir nach (noch Beta): ' + (isPhone() ? 'Tipp oben auf den Ordner, dann „Vorhandenes Blatt verwandeln“.' : 'Zieh die Word-Datei, das PDF oder ein Foto einfach auf die Seite.') },
-  { sel: '#cr-kl', t: 'Deine Klassen und Fächer', d: 'Hier wechselst du die Klasse und legst neue an. Jede hat eigene Stunden, Farbe und Anrede (du oder Sie). Das Fach wechselst du mit der roten Randnotiz neben „LehrWerk“.' },
+  { t: 'Willkommen beim LehrWerk', d: () => (handy() ? 'Unter „Bearbeiten“ baust du die Stunde aus Bausteinen, unter „Vorschau“ entsteht das fertige Arbeitsblatt.' : 'Links baust du die Stunde aus Bausteinen, rechts entsteht das fertige Arbeitsblatt.') + ' Ein altes Blatt baut es dir nach (noch Beta): ' + (isPhone() ? 'Tipp oben auf den Titel, dann „Blatt verwandeln“.' : 'Zieh die Word-Datei, das PDF oder ein Foto einfach auf die Seite.') },
+  { sel: tourWo('#cr-kl'), prep: () => { if (handy()) tourBlatt(); }, t: 'Deine Klassen und Fächer', d: () => handy() ? 'Oben steht, wo du gerade bist. Ein Tipp darauf wechselt Arbeitsblatt, Stunde, Klasse und Fach und legt Neues an.' + (handyQuer() ? ' Quer gehalten liegt das hinter den drei Punkten.' : '') : 'Hier wechselst du die Klasse und legst neue an. Jede hat eigene Stunden, Farbe und Anrede (du oder Sie). Das Fach wechselst du mit der roten Randnotiz neben „LehrWerk“.' },
   { sel: () => { const b = document.getElementById('btn-rlp'); return b && b.getClientRects().length ? '#btn-rlp' : '#btn-mmore'; }, t: 'Der Rahmenlehrplan ist eingebaut', d: () => '„RLP“ öffnet den Berliner Rahmenlehrplan passend zur Klasse, ohne Hochladen und mit Suche. In Deutsch sind Klasse 1–10 und die Oberstufe dabei.' + (knopfWeg('btn-rlp') ? ' Auf Handy und Tablet liegt er hinter den drei Punkten.' : '') },
-  { sel: '#editor .qbar', prep: tourBlatt, t: 'Bausteine einfügen', d: 'Material, Aufgaben, Infokasten und mehr: Ein Klick fügt den Baustein ein, „+ Baustein“ zeigt alle mit Suche. Darüber schaltest du zwischen Arbeitsblatt und Präsentation um.' },
-  { sel: '#preview-scroll', prep: tourBlatt, t: 'Direkt auf dem Blatt arbeiten', d: () => isNarrow() ? 'Auf dem Handy schreibst du in den Karten, verschiebst sie über ⋯ und siehst das Ergebnis in der Vorschau. Am Rechner und am Tablet geht beides direkt auf dem Blatt.' : 'Ein Klick wählt einen Baustein aus, ein Doppelklick schreibt, Esc beendet. Ziehst du ihn an eine andere Stelle, machen die anderen Platz. Links stehen die Einstellungen dazu, etwa Sozialform, Arbeitsform und Rakete.' },
+  { sel: () => handy() ? '#mbar .mb-add' : '#editor .qbar', prep: tourBlatt, t: 'Bausteine einfügen', d: () => handy() ? 'Material, Aufgaben, Infokasten und mehr: „+ Baustein“ zeigt alle mit Suche. Ein Tipp auf eine Karte öffnet den Baustein ganz, mit „Voriger“ und „Nächster“ gehst du weiter.' : 'Material, Aufgaben, Infokasten und mehr: Ein Klick fügt den Baustein ein, „+ Baustein“ zeigt alle mit Suche. Darüber schaltest du zwischen Arbeitsblatt und Präsentation um.' },
+  { sel: () => handy() ? '#mbar [data-mb="preview"]' : '#preview-scroll', prep: tourBlatt, t: 'Direkt auf dem Blatt arbeiten', d: () => handy() ? 'In der Vorschau öffnet ein Tipp auf einen Baustein ihn von unten, mit Text und Gestaltung. Zwei Finger vergrößern das Blatt. Am Rechner und am Tablet schreibst du direkt auf dem Blatt.' : isNarrow() ? 'Auf dem Handy schreibst du in den Karten, verschiebst sie über ⋯ und siehst das Ergebnis in der Vorschau. Am Rechner und am Tablet geht beides direkt auf dem Blatt.' : 'Ein Klick wählt einen Baustein aus, ein Doppelklick schreibt, Esc beendet. Ziehst du ihn an eine andere Stelle, machen die anderen Platz. Links stehen die Einstellungen dazu, etwa Sozialform, Arbeitsform und Rakete.' },
   { sel: '#preview-scroll', prep: tourBlatt, t: 'Wörter und Phrasen erklären', d: () => isNarrow() ? 'Markier in der Materialkarte ein Wort oder eine Phrase und tipp auf „Erklären“. Die Fußnote entsteht von selbst.' : 'Doppelklick auf ein Wort im Material, dann „Erklären“ in der Leiste darüber. Für eine Phrase markierst du die Wörter vorher. Die Fußnote entsteht von selbst. Ein Klick auf eine Zeilennummer ergibt eine Zeilenangabe.' },
   { sel: () => ppOn() ? '#pp-strip' : '#editor .area-b[data-v="pres"]', prep: () => setArea('pres'), t: 'Die Präsentation entsteht mit', d: () => ppOn() ? 'Titel, Aufgaben und Unterrichtsschritte werden von selbst zu Folien. Material, Bilder und anderes kommen dazu, wenn du an der Karte „Auf die Folie“ wählst. Eigene Folien ziehst du hier an die richtige Stelle.' : 'Titel, Aufgaben und Unterrichtsschritte werden von selbst zu Folien. Darunter stehen sie der Reihe nach, mit Phase und Zeit. „+ Zwischenfolie“ fügt eine eigene ein.' },
   { sel: () => ppOn() ? '.pp-big' : '#editor .fm-top', prep: () => setArea('pres'), t: 'Folien bearbeiten wie in PowerPoint', d: () => ppOn() ? 'Doppelklick auf einen Text, und du schreibst direkt auf der Folie. Darüber stehen Layout, Bild und Zeit, links „+ Neue Folie“. Folien mit Ketten-Zeichen stehen auch auf dem Arbeitsblatt und ändern sich dort mit.' : 'Am Rechner und am Tablet schreibst du direkt auf der Folie, mit Layouts, Farben und Tabellen. Auf dem Handy bearbeitest du die Karten und siehst die Folien in der Vorschau.' },
   { sel: () => getComputedStyle(document.getElementById('mbar')).display !== 'none' ? '#mbar [data-mb="out"]' : '#btn-out', mit: '#btn-pres', prep: () => setArea('pres'), t: 'Präsentieren und ausgeben', d: '„Präsentieren“ zeigt die Folien, mit zwei Bildschirmen auch mit Referentenansicht. „Ausgeben“ macht aus dem Blatt PDF, Word oder einen Ausdruck, aus den Folien PowerPoint oder PDF, auch als Handzettel zum Mitschreiben.' },
-  { sel: '#btn-stunden', prep: tourBlatt, t: 'Meine Stunden', d: () => 'Alles wird von selbst gespeichert. Hier liegen deine Stunden, die Startseite und die geteilten Stunden aus dem Kollegium.' + (isBasis() ? '' : ' Über „Teilen“ gibst du eigene weiter, der Kalender am Ordner plant eine ganze Reihe mit Terminen.') },
+  { sel: tourWo('#btn-stunden'), prep: tourBlatt, t: 'Meine Stunden', d: () => 'Alles wird von selbst gespeichert. Hier liegen deine Stunden, die Startseite und die geteilten Stunden aus dem Kollegium.' + (isBasis() ? '' : ' Über „Teilen“ gibst du eigene weiter, der Kalender am Ordner plant eine ganze Reihe mit Terminen.') },
   { sel: '#btn-mmore', t: 'Fertig!', d: () => 'Hinter den drei Punkten stehen „Hilfe und häufige Fragen“' + (isBasis() ? '' : ' und das Lehrerzimmer, das Forum fürs Kollegium') + '. In der Hilfe kannst du diese Tour jederzeit noch einmal starten. Viel Freude beim Bauen!' }
 ];
 const tour = { i: -1 };
@@ -18630,6 +18632,7 @@ function backClose() {
   if (document.getElementById('don-ov')) { document.getElementById('don-ov').remove(); return true; }
   if (typeof tour !== 'undefined' && tour.i >= 0) { tourEnd(); return true; }
   if (!$('#mmore-pop').hidden) { mmoreToggle(false); return true; }
+  if (menu.open) { closeMenu(); return true; }
   if (!$('#fach-pop').hidden) { toggleFachPop(false); return true; }
   if (PVT && PVT.ins != null) { pvInsClose(); return true; }
   if (rlpv.open) { rlpClose(); return true; }
@@ -18781,8 +18784,8 @@ function hbNach() {
   const c = ed.querySelector(`.card[data-bid="${HB.bid}"]`); if (!c) { HB.bid = ''; hbNach(); return; } c.classList.add('hb-cur');
   if (!k) { k = el('<div id="hb-kopf"></div>'); u = el('<nav id="hb-fuss" aria-label="Zum vorigen oder nächsten Baustein"></nav>'); $('.main').before(k); $('#mbar').after(u); [k, u].forEach(n => n.addEventListener('click', hbKlick)); hbZiehen(k); }
   const L = hbStellen(), n = hbStelle(L), b = HB.bid !== 'meta' && target(HB.bid), dz = !!(b && DZ_TYPES.has(b.type) && state.out === 'blatt'), v = L[n - 1], w = L[n + 1];
-  const art = b ? typeLabel(b) : 'Kopf', titel = b ? (b.type === 'tasks' && L[n] ? L[n].t : summary(b, numbering(state.sheet))) : state.sheet.meta.title || 'Ohne Titel';
-  const tit = `<div class="hb-t"><small>${esc(art)} · ${n + 1} von ${L.length}</small><b>${esc(plainText(titel))}</b></div>`;
+  const art = b ? typeLabel(b) : 'Kopf';
+  const tit = `<div class="hb-t"><small>${esc(art)} · ${n + 1} von ${L.length}</small><b>${esc(hbName(b, L[n]))}</b></div>`;
   k.innerHTML = (bl ? `<button type="button" class="hb-g" data-hb="gross" aria-label="Ganz öffnen"></button><div class="hb-r">${tit}<button type="button" class="hb-b" data-hb="vor" aria-label="Voriger Baustein"${v ? '' : ' disabled'}>${hbI('vor')}</button><button type="button" class="hb-b" data-hb="nach" aria-label="Nächster Baustein"${w ? '' : ' disabled'}>${hbI('nach')}</button><button type="button" class="hb-b" data-hb="zu" aria-label="Schließen">${hbI('zu')}</button></div>`
     : `<div class="hb-r"><button type="button" class="hb-b hb-alle" data-hb="zu" aria-label="Zurück zu allen Bausteinen">${hbI('vor')}<span>Alle</span></button>${tit}${handyQuer() ? `<button type="button" class="hb-b" data-hb="vor" aria-label="Voriger Baustein"${v ? '' : ' disabled'}>${hbI('vor')}</button><button type="button" class="hb-b" data-hb="nach" aria-label="${w ? 'Nächster Baustein' : 'Neuer Baustein'}">${hbI(w ? 'nach' : 'plus')}</button><button type="button" class="hb-b" data-hb="blatt" aria-label="Im Blatt zeigen">${hbI('blatt')}</button>` : ''}<button type="button" class="hb-b" data-act="undo" data-hb="undo" aria-label="Rückgängig">${hbI('undo')}</button>${b ? `<button type="button" class="hb-b" data-hb="menu" aria-label="Weitere Aktionen">${hbI('mehr')}</button>` : ''}</div>`)
     + (dz ? `<div class="hb-tabs" role="tablist">${[['text', b.type === 'material' ? 'Text' : 'Inhalt'], ['dz', 'Gestaltung']].map(([t, l]) => `<button type="button" role="tab" data-hb="tab" data-v="${t}" aria-selected="${HB.tab === t}">${l}</button>`).join('')}</div>` : '');
@@ -18793,6 +18796,9 @@ function hbNach() {
   if (dz && HB.tab === 'dz') { if (!state.dz || !state.dz.hb || state.dz.bid !== HB.bid) { state.dz = { k: 'block', bid: HB.bid, hb: true }; dzRender(); } } else if (state.dz && state.dz.hb) dzClose();
   if (HB.nr !== HB.bid) { HB.nr = HB.bid; ed.scrollTop = 0; }
 }
+const hbName = (b, st) => plainText(b ? (b.type === 'tasks' && st ? st.t : summary(b, numbering(state.sheet))) : state.sheet.meta.title || 'Ohne Titel');
+// Beim Tippen in „Titel“ schreibt der Kopf mit
+function hbTitel() { const n = HB.bid && $('#hb-kopf .hb-t b'); if (!n) return; const L = hbStellen(), t = hbName(HB.bid !== 'meta' && target(HB.bid), L[hbStelle(L)]); if (n.textContent !== t) n.textContent = t; }
 const hbUndo = () => { const n = $('#hb-kopf [data-hb="undo"]'); if (n) n.disabled = !hist.past.length && !hist.timer; };
 function hbKlick(e) {
   const a = e.target.closest('[data-hb]'); if (!a || a.disabled) return; const k = a.dataset.hb;
@@ -20467,7 +20473,7 @@ const HELP = [
   ['Häufige Fragen', [
     ['Auf Seite 2 stehen nur noch ein paar Zeilen. Was tun?', 'Über der Vorschau erscheint dann „Auf 1 Seite einpassen“. LehrWerk nimmt zuerst engere Abstände, dann eine etwas kleinere Schrift (nie unter 9,5 pt, in der Mittelstufe 10 pt) und erst danach Schreibplatz. Der Knopf kommt nur, wenn es klappt; „Rückgängig“ stellt alles wieder her.'],
     ['Was zeigt der „Didaktische Blick“?', 'Er steht unter den Karten: Anforderungsbereich je Aufgabe, verplante Zeit und Hinweise, etwa auf eine fehlende Sicherung oder zu wenig Lesezeit. Es sind Anregungen, keine Fehler. Mit × blendest du einen Hinweis für dieses Blatt aus. Verweise ins Leere, etwa auf ein M3, das es nicht gibt, stehen unter „Noch offen“.'],
-    ['Wo finde ich in „Basis“ Schriftart, Erwartung oder Nummer?', 'Einen Klick tiefer. An der Aufgabenkarte unter ⋯: „Erwartungen eintragen“ und „Überschrift, Zeit, Wahlaufgabe …“. Am Material unten in der Karte: Nummer und Text aus Foto oder PDF. Schrift und Größe: am Rechner über den Pinsel „Gestaltung“ am Material, auf Handy und Tablet hochkant über „Mehr …“ am Schreibfenster. Suche und große Vorschau stehen hinter den drei Punkten oben. Was du benutzt, bleibt danach sichtbar: Sobald eine Erwartung eingetragen ist, erscheint über der Vorschau auch „Lehrerfassung“. Die Liste „Noch offen“ gibt es nur in „Experte“; Hinweise kommen in „Basis“ vor dem Ausgeben.'],
+    ['Wo finde ich in „Basis“ Schriftart, Erwartung oder Nummer?', 'Einen Klick tiefer. An der Aufgabenkarte unter ⋯: „Erwartungen eintragen“ und „Überschrift, Zeit, Wahlaufgabe …“. Am Material unten in der Karte: Nummer und Text aus Foto oder PDF. Schrift und Größe: am Rechner über den Pinsel „Gestaltung“ am Material, auf dem Handy am Material unter „Gestaltung“, auf dem Tablet hochkant über „Mehr …“ am Schreibfenster. Suche und große Vorschau stehen hinter den drei Punkten oben. Was du benutzt, bleibt danach sichtbar: Sobald eine Erwartung eingetragen ist, erscheint über der Vorschau auch „Lehrerfassung“. Die Liste „Noch offen“ gibt es nur in „Experte“; Hinweise kommen in „Basis“ vor dem Ausgeben.'],
     ['Wo sind die Textfelder links geblieben?', 'Am Rechner schreibst du jetzt nur noch auf dem Blatt, links stehen die Einstellungen. So gibt es jeden Text nur einmal. Wer lieber links tippt: Einstellungen → App → „Textfelder zusätzlich links zeigen“ (oder Strg+K, „Textfelder“). Auf dem Handy, in der Präsentation und bei Zuordnen, Chat und Formulierungshilfen schreibst du wie bisher in den Karten.'],
     ['Warum schreibt ein einfacher Klick nicht mehr?', 'So landest du nicht aus Versehen im Text, wenn du einen Baustein nur auswählen oder ziehen willst. Überall gilt: Klick wählt aus, Doppelklick schreibt, Ziehen verschiebt.'],
     ['Wie erkläre ich mehrere Wörter zusammen?', 'Text mit Doppelklick öffnen, die Wörter markieren, „Erklären“. Unten auf dem Blatt steht dann „Phrase: Erklärung“.'],
@@ -20476,7 +20482,7 @@ const HELP = [
     ['Ich ändere den Text. Was wird aus den Erklärungen?', 'Sie bleiben am Wort, auch wenn davor Text dazukommt oder du einen Tippfehler im Wort korrigierst. Löschst du das Wort, bleibt die Erklärung in der Materialkarte stehen, bis du sie entfernst.'],
     ['Wie verschiebe ich ein langes Material?', 'Irgendwo anfassen und ziehen. Beim Ziehen klappt es zusammen und faltet sich beim Loslassen wieder auf. Am oberen und unteren Rand scrollt die Vorschau von selbst.'],
     ['Ich habe etwas falsch verschoben.', 'Strg+Z oder der Pfeil oben holt die alte Reihenfolge zurück.'],
-    ['Wie geht das auf Tablet und Handy?', 'Auf dem Tablet schreibst du mit einem Doppeltipp auf den Text. Auf dem Handy schreibst und erklärst du in den Karten: Wort markieren, dann „Erklären“. Bausteine verschiebst du über ⋯ an der Karte.']]],
+    ['Wie geht das auf Tablet und Handy?', 'Auf dem Tablet schreibst du mit einem Doppeltipp auf den Text. Auf dem Handy öffnet ein Tipp in der Vorschau den Baustein von unten, unter „Bearbeiten“ füllt er den Bildschirm: Dort schreibst und erklärst du (Wort markieren, dann „Erklären“). Zwei Finger vergrößern das Blatt. Bausteine verschiebst du über ⋯.']]],
   ['Bausteine', [
     ['„+ Neue Stunde“ oben', 'fragt Klasse, Vorlage, Nummer, Titel, Thema, Papier und Ordner ab und öffnet danach gleich den ersten Text.'],
     ['„+“ zwischen zwei Karten', 'fügt einen Baustein genau dort ein.'],
@@ -20504,7 +20510,7 @@ const HELP = [
   ['Vorhandenes Blatt verwandeln', [
     ['Was heißt Beta?', 'Die Funktion ist noch in Erprobung. Word-Dateien und PDFs gelingen meist sehr gut. Bei Fotos ist etwa jedes dritte Blatt nicht ganz fehlerfrei, meist wegen einzelner Wörter oder Satzzeichen. Vieles davon meldet LehrWerk selbst, aber nicht alles. Sieh das neue Blatt deshalb vor dem Übernehmen kurz durch.'],
     ['Word vor PDF vor Foto', 'Am genauesten wird es mit der Word-Datei (.docx), fast genauso gut mit einem PDF. Ein Foto geht auch, dort liest LehrWerk aber eher einmal ein Wort falsch. Lässt sich der Text im PDF nicht markieren, ist es eingescannt und zählt wie ein Foto.'],
-    ['Datei auf die Seite ziehen', 'Word (.docx), PDF oder Foto. Das alte Blatt wird vor deinen Augen zerlegt und im eigenen Design neu gesetzt: Titel, Materialien mit Zeilennummern, Gedichte, Fußnoten, Aufgaben mit Sozialform und Zeit, Kästen, Tabellen, Bilder, Schreiblinien. Weitere Wege: „Stunden“ → „Vorhandenes Blatt verwandeln“ (auf dem Handy das Ordner-Symbol, dort auch direkt mit der Kamera), Startseite, „Neue Stunde“ und Strg+K. Text aus Word oder Google Docs fügst du im Fenster mit Strg+V ein.'],
+    ['Datei auf die Seite ziehen', 'Word (.docx), PDF oder Foto. Das alte Blatt wird vor deinen Augen zerlegt und im eigenen Design neu gesetzt: Titel, Materialien mit Zeilennummern, Gedichte, Fußnoten, Aufgaben mit Sozialform und Zeit, Kästen, Tabellen, Bilder, Schreiblinien. Weitere Wege: „Stunden“ → „Vorhandenes Blatt verwandeln“ (auf dem Handy oben auf den Titel tippen, dort auch direkt mit der Kamera), Startseite, „Neue Stunde“ und Strg+K. Text aus Word oder Google Docs fügst du im Fenster mit Strg+V ein.'],
     ['Prüfen und ändern', 'Links liegt das alte Blatt mit farbigen Reitern, rechts das neue. Klick auf einen Teil: andere Art wählen, teilen, mit dem Teil darüber verbinden, weglassen oder als Titel nehmen. Strg+Z nimmt das zurück. Klasse und Design wechselst du gleich mit.'],
     ['Selbstkontrolle', 'LehrWerk vergleicht das alte Blatt mit dem neuen. Es meldet sich, wenn etwas auf dem Papier nicht gelesen wurde, Text im neuen Blatt fehlt, eine Aufgabennummer übersprungen ist, ein Satz abbricht oder eine Aufgabe ein Material nennt, das es nicht gibt. Tippe unten auf „Selbstkontrolle“: Du siehst den Ausschnitt vom alten Blatt und kannst den Text gleich nachtragen. Auf dem alten Blatt links ist Übernommenes blass, Vermisstes bleibt schwarz; mit der Maus darüber wird alles wieder kräftig. Ein kurzer eigener Blick bleibt trotzdem sinnvoll.'],
     ['Passt nicht?', 'Das Fähnchen oben packt das alte Blatt, das Ergebnis und deine Notiz in eine PDF-Datei. Damit lässt sich der Fehler nachstellen und beheben. LehrWerk verschickt nichts von selbst. Bitte keine Blätter mit Schülernamen weitergeben.'],

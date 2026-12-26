@@ -10,7 +10,9 @@ it = lambda pg, i=0: pg.evaluate("i => __S.sheet.blocks[0].items[i]", i)
 
 @pytest.mark.parametrize('w,h,touch', [(1366, 900, False), (1180, 820, True), (390, 844, True)])
 def test_wenig_gross_und_beschriftet(lw, w, h, touch):
-    pg = auf(lw, w, h, touch); B = pg.evaluate("q => [...document.querySelectorAll(q)].filter(b => b.offsetWidth && !b.closest('.fmtbar')).map(b => { const r = b.getBoundingClientRect(), s = b.querySelector('span'); return [b.dataset.act, b.textContent.trim(), r.width, r.height, s ? s.scrollWidth - s.clientWidth : 0]; })", K + 'button, ' + K + 'select')
+    pg = auf(lw, w, h, touch)
+    if w < 640: pg.click('#editor .card[data-bid="t1"] .card-h'); pg.wait_for_timeout(300)  # Handy: Der Baustein füllt den Bildschirm
+    B = pg.evaluate("q => [...document.querySelectorAll(q)].filter(b => b.offsetWidth && !b.closest('.fmtbar')).map(b => { const r = b.getBoundingClientRect(), s = b.querySelector('span'); return [b.dataset.act, b.textContent.trim(), r.width, r.height, s ? s.scrollWidth - s.clientWidth : 0]; })", K + 'button, ' + K + 'select')
     A = [b[0] for b in B]; assert A.count('soz') == 5 and A.count('arb') == 9 and A.count('it-rk') == 1 and A.count('tk-mehr') == 1 and not set(A) & {'tx', 'op', 'task-del', 'it-fo'}, A
     # jedes Symbol hat ein Wort, keins ist abgeschnitten, alles ist gut zu treffen
     S = [b for b in B if b[0] in ('soz', 'arb')]; assert all(b[1] for b in S) and all(b[4] <= 1 for b in S), S; assert min(min(b[2], b[3]) for b in B) >= (44 if touch else 36), B

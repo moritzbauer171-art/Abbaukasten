@@ -71,6 +71,7 @@ function backClose() {
   if (document.getElementById('don-ov')) { document.getElementById('don-ov').remove(); return true; }
   if (typeof tour !== 'undefined' && tour.i >= 0) { tourEnd(); return true; }
   if (!$('#mmore-pop').hidden) { mmoreToggle(false); return true; }
+  if (menu.open) { closeMenu(); return true; }
   if (!$('#fach-pop').hidden) { toggleFachPop(false); return true; }
   if (PVT && PVT.ins != null) { pvInsClose(); return true; }
   if (rlpv.open) { rlpClose(); return true; }

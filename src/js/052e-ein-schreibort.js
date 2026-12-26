@@ -8,7 +8,7 @@ const TL = { S: new Set(), ids: new Set(), mq: window.matchMedia('(min-width: 90
 const TL_FELD = { material: ['text'], text: ['text'], info: ['text'], quote: ['text'], heading: ['text'], tasks: ['items.0.text'], table: ['cols.0', 'rows.0.0'] };
 const tlLinks = () => { try { return localStorage.getItem('abw.textlinks') === '1'; } catch { return false; } };
 function tlLinksSet(on) { try { if (on) localStorage.setItem('abw.textlinks', '1'); else localStorage.removeItem('abw.textlinks'); } catch {} renderEditor(); toast(on ? 'Textfelder stehen jetzt auch links.' : 'Geschrieben wird jetzt auf dem Blatt.'); }
-const tlOn = () => state.out === 'blatt' && !MAPPE_LOCK && !DG_VIEW && TL.mq.matches && !tlLinks();
+const tlOn = () => state.out === 'blatt' && !MAPPE_LOCK && !DG_VIEW && TL.mq.matches && !handy() && !tlLinks();
 const TL_STIFT = '<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13l.7-3L10.8 2.9a1.4 1.4 0 0 1 2 2L5.8 12z"/></svg>';
 function tlInhalt(b, k) {
   if (b.type === 'table') return `${TL_STIFT}<span>Zellen auf dem Blatt ausfüllen</span>`;

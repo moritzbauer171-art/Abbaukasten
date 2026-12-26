@@ -40,8 +40,8 @@ function hbNach() {
   const c = ed.querySelector(`.card[data-bid="${HB.bid}"]`); if (!c) { HB.bid = ''; hbNach(); return; } c.classList.add('hb-cur');
   if (!k) { k = el('<div id="hb-kopf"></div>'); u = el('<nav id="hb-fuss" aria-label="Zum vorigen oder nächsten Baustein"></nav>'); $('.main').before(k); $('#mbar').after(u); [k, u].forEach(n => n.addEventListener('click', hbKlick)); hbZiehen(k); }
   const L = hbStellen(), n = hbStelle(L), b = HB.bid !== 'meta' && target(HB.bid), dz = !!(b && DZ_TYPES.has(b.type) && state.out === 'blatt'), v = L[n - 1], w = L[n + 1];
-  const art = b ? typeLabel(b) : 'Kopf', titel = b ? (b.type === 'tasks' && L[n] ? L[n].t : summary(b, numbering(state.sheet))) : state.sheet.meta.title || 'Ohne Titel';
-  const tit = `<div class="hb-t"><small>${esc(art)} · ${n + 1} von ${L.length}</small><b>${esc(plainText(titel))}</b></div>`;
+  const art = b ? typeLabel(b) : 'Kopf';
+  const tit = `<div class="hb-t"><small>${esc(art)} · ${n + 1} von ${L.length}</small><b>${esc(hbName(b, L[n]))}</b></div>`;
   k.innerHTML = (bl ? `<button type="button" class="hb-g" data-hb="gross" aria-label="Ganz öffnen"></button><div class="hb-r">${tit}<button type="button" class="hb-b" data-hb="vor" aria-label="Voriger Baustein"${v ? '' : ' disabled'}>${hbI('vor')}</button><button type="button" class="hb-b" data-hb="nach" aria-label="Nächster Baustein"${w ? '' : ' disabled'}>${hbI('nach')}</button><button type="button" class="hb-b" data-hb="zu" aria-label="Schließen">${hbI('zu')}</button></div>`
     : `<div class="hb-r"><button type="button" class="hb-b hb-alle" data-hb="zu" aria-label="Zurück zu allen Bausteinen">${hbI('vor')}<span>Alle</span></button>${tit}${handyQuer() ? `<button type="button" class="hb-b" data-hb="vor" aria-label="Voriger Baustein"${v ? '' : ' disabled'}>${hbI('vor')}</button><button type="button" class="hb-b" data-hb="nach" aria-label="${w ? 'Nächster Baustein' : 'Neuer Baustein'}">${hbI(w ? 'nach' : 'plus')}</button><button type="button" class="hb-b" data-hb="blatt" aria-label="Im Blatt zeigen">${hbI('blatt')}</button>` : ''}<button type="button" class="hb-b" data-act="undo" data-hb="undo" aria-label="Rückgängig">${hbI('undo')}</button>${b ? `<button type="button" class="hb-b" data-hb="menu" aria-label="Weitere Aktionen">${hbI('mehr')}</button>` : ''}</div>`)
     + (dz ? `<div class="hb-tabs" role="tablist">${[['text', b.type === 'material' ? 'Text' : 'Inhalt'], ['dz', 'Gestaltung']].map(([t, l]) => `<button type="button" role="tab" data-hb="tab" data-v="${t}" aria-selected="${HB.tab === t}">${l}</button>`).join('')}</div>` : '');
@@ -52,6 +52,9 @@ function hbNach() {
   if (dz && HB.tab === 'dz') { if (!state.dz || !state.dz.hb || state.dz.bid !== HB.bid) { state.dz = { k: 'block', bid: HB.bid, hb: true }; dzRender(); } } else if (state.dz && state.dz.hb) dzClose();
   if (HB.nr !== HB.bid) { HB.nr = HB.bid; ed.scrollTop = 0; }
 }
+const hbName = (b, st) => plainText(b ? (b.type === 'tasks' && st ? st.t : summary(b, numbering(state.sheet))) : state.sheet.meta.title || 'Ohne Titel');
+// Beim Tippen in „Titel“ schreibt der Kopf mit
+function hbTitel() { const n = HB.bid && $('#hb-kopf .hb-t b'); if (!n) return; const L = hbStellen(), t = hbName(HB.bid !== 'meta' && target(HB.bid), L[hbStelle(L)]); if (n.textContent !== t) n.textContent = t; }
 const hbUndo = () => { const n = $('#hb-kopf [data-hb="undo"]'); if (n) n.disabled = !hist.past.length && !hist.timer; };
 function hbKlick(e) {
   const a = e.target.closest('[data-hb]'); if (!a || a.disabled) return; const k = a.dataset.hb;

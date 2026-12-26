@@ -1,6 +1,6 @@
 """Neue Stunde: erst der Titel, dann gleich in den Text; Seltenes liegt hinter einer Zeile."""
 import pytest
-def neu(lw, pg): pg.click('#btn-stunden'); pg.click('#mmore-pop [data-mm="btn-new"]'); pg.wait_for_timeout(400)
+def neu(lw, pg): lw.stunden(pg); pg.click('#mmore-pop [data-mm="btn-new"]'); pg.wait_for_timeout(400)
 AKT = "(() => { const a = document.activeElement, c = a.closest('.card'); return [c ? c.dataset.bid === 'meta' ? 'meta' : __S.sheet.blocks.find(b => b.id === c.dataset.bid).type : '', a.dataset.k || '', a.classList.contains('rtx') || a.tagName === 'TEXTAREA']; })()"
 
 @pytest.mark.parametrize('vp', [(1366, 768), (390, 844)])
