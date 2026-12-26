@@ -86,11 +86,17 @@ function homeRenderNow() {
     ${canShare() && state.shared ? rankLine(nMine, true) : ''}</div>
     <div class="hm-give-bs"><button type="button" class="btn hm-give-b" data-hm="${canShare() ? 'give' : 'login'}">${hmI('share')}${canShare() ? 'Eine Stunde teilen' : 'Anmelden und teilen'}</button>${canShare() ? `<button type="button" class="link hm-fame" data-fame-open="1">${trophyI}Wall of Fame</button>` : ''}</div></div>`;
   const nNew = canShare() && state.shared ? sharedVis().filter(x => !x.mine && +new Date(x.updatedAt) > hmS.seen).length : 0;
+  // Handy: Das Weiterarbeiten steht groß ganz oben, darunter vier Wege als Kacheln
+  const wt = cur && !cur.example ? { id: '', t: curT, k: KL(cur.klasse || state.klasse), z: (lib.find(d => d.id === cur.id) || {}).updatedAt } : lib[0] ? { id: lib[0].id, t: lib[0].title, k: KL(lib[0].klasse), z: lib[0].updatedAt } : null;
+  const kachel = (hm, ic, t, k, z = '') => `<button type="button" class="hm-ka" data-hm="${hm}"${k ? ` data-k="${esc(state.klasse)}"` : ''}>${ic}<span>${t}</span>${z}</button>`;
+  const heroHandy = () => `<section class="hm-hero hm-hh"><p class="hm-date" id="hm-t">${greet}${autor ? `, ${esc(autor)}` : ''}<span>${esc(now.toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'long' }))}</span></p>
+      ${wt ? `<button type="button" class="hm-wt" data-hm="${wt.id ? 'open' : 'x'}"${wt.id ? ` data-id="${esc(wt.id)}"` : ''}><span><small>Weiterarbeiten</small><b>${esc(plainText(wt.t || '') || 'Ohne Titel')}</b><em>${esc([wt.k.label, wt.z ? relTime(wt.z) : ''].filter(Boolean).join(' · '))}</em></span>${hmI('go')}</button>` : ''}
+      <div class="hm-kas${wt ? '' : ' erst'}">${kachel('new', hmI('plus'), 'Neue Stunde', 1)}${isBasis() ? '' : kachel('ks', hmI('ks'), 'Klassen\u00adbildschirm', 1)}${kachel('vw', vwIc('zau'), 'Blatt verwandeln')}${canShare() ? kachel('shared', hmI('share'), 'Geteilte Stunden', 0, nNew ? `<b class="hm-new">${nNew} neu</b>` : '') : ''}</div></section>`;
   const html = `<div class="hm-top"><div class="hm-brand"><b class="logo" aria-label="LehrWerk"><svg class="logo-i" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5" fill="currentColor"/><path d="M7.2 16.8 13.9 10.1M13.9 10.1l2.6-2.6a1.3 1.3 0 0 1 1.8 0l.0 0a1.3 1.3 0 0 1 0 1.8l-2.6 2.6M7.2 16.8l-.6 1.9 1.9-.6" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="17.6" cy="6.4" r="1.6" fill="#F5B400"/></svg><span class="logo-l">Lehr</span><span class="logo-w">Werk</span></b><small>Startseite</small></div>
-      <div class="hm-top-a">${cur ? `<button type="button" class="btn" data-hm="x">${hmI('go')}<span>Weiter${curT ? `<i>: ${esc(curT.length > 34 ? curT.slice(0, 32) + ' …' : curT)}</i>` : ''}</span></button>` : ''}
+      <div class="hm-top-a">${cur && !handy() ? `<button type="button" class="btn" data-hm="x">${hmI('go')}<span>Weiter${curT ? `<i>: ${esc(curT.length > 34 ? curT.slice(0, 32) + ' …' : curT)}</i>` : ''}</span></button>` : ''}
       ${isBasis() ? '' : `<label class="hm-auto"><span>Von selbst zeigen</span><select data-hm="auto" aria-label="Startseite von selbst zeigen">${HOME_MODES.map(([v, l]) => `<option value="${v}"${homeMode() === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`}</div></div>
     <div class="hm-wrap">
-      <section class="hm-hero">
+      ${handy() ? heroHandy() : `<section class="hm-hero">
         <svg class="hm-art" viewBox="0 0 400 200" aria-hidden="true"><g fill="none" stroke="#fff" stroke-linecap="round">
           <path d="M40 60h150M40 84h190M40 108h120M40 132h170" stroke-opacity=".16" stroke-width="6"/>
           <rect x="250" y="34" width="110" height="140" rx="10" stroke-opacity=".55" stroke-width="3" fill="#fff" fill-opacity=".08"/>
@@ -101,7 +107,7 @@ function homeRenderNow() {
           <p class="hm-lead">${lib.length ? `${lib.length} ${lib.length === 1 ? 'Stunde' : 'Stunden'} in ${KLASSEN.length} ${KLASSEN.length === 1 ? 'Klasse' : 'Klassen'}${nNew ? ` · <b>${nNew} neu geteilt</b>` : ''}` : `Leg deine erste Stunde an${nNew ? ` · <b>${nNew} neu geteilt</b>` : '.'}`}</p>
           <div class="hm-hero-a"><button type="button" class="btn hm-cta" data-hm="new" data-k="${esc(state.klasse)}">${hmI('plus')}Neue Stunde in ${esc(KL(state.klasse).label)}</button><button type="button" class="btn hm-ghost" data-hm="vw" title="Am besten Word, sonst PDF oder Foto. LehrWerk baut das Blatt in Bausteinen nach">${vwIc('zau')}Blatt verwandeln${VW_BETA}</button>${isBasis() ? '' : `<button type="button" class="btn hm-ghost" data-hm="ks" data-k="${esc(state.klasse)}" title="Timer, Tagesplan, Gruppen und Szenen am Beamer, ohne eine Stunde zu öffnen">${hmI('ks')}Klassenbildschirm</button>`}${cur ? `<button type="button" class="btn hm-ghost" data-hm="x">${hmI('go')}Weiterarbeiten</button>` : ''}${canShare() ? `<button type="button" class="btn hm-ghost" data-hm="shared">${hmI('share')}Geteilte Stunden${state.shared ? ` <span class="hm-cnt">${sharedVis().filter(x => !x.mine).length}</span>` : ''}${nNew ? ` <span class="hm-new">${nNew} neu</span>` : ''}</button>` : ''}</div></div>
         ${isBasis() ? '' : giveH('hm-give-hero')}
-      </section>
+      </section>`}
       ${rpHomeHTML()}<section class="hm-sec" aria-labelledby="hm-kt"><div class="hm-sec-h"><h2 id="hm-kt">Fächer und Klassen</h2><button type="button" class="link" data-hm="klassen">Klassen bearbeiten</button></div>
         ${fachs.map(f => `<div class="hm-fach"><h3>${esc((FAECHER[f] || FAECHER.deutsch).label)}</h3><div class="hm-kls">${KLASSEN.filter(k => (k.fach || 'deutsch') === f).map(klCard).join('')}</div></div>`).join('')}
       </section>

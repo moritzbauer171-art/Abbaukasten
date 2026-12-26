@@ -5198,9 +5198,18 @@ body.handy .bk.open .bk-list{flex:1;min-height:0;max-height:none;padding-bottom:
 /* Dialoge kommen von unten, der wichtigste Knopf bleibt sichtbar */
 body.handy .dlg{inset:auto 0 0 0;transform:none;width:100%!important;max-width:none;max-height:92vh;max-height:92dvh;border-radius:20px 20px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom, 0px))}
 body.handy .out-2{grid-template-columns:minmax(0,1fr);gap:14px}body.handy .out-what{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px;gap:8px;border:0;position:static}
-body.handy .out-what :is(.ow-g,.ow:disabled,.ow small){display:none}body.handy .out-what .ow{flex:none;min-height:44px;padding:0 14px;border-color:var(--line-strong);border-radius:12px;background:var(--card)}body.handy .out-what .ow[aria-pressed="true"]{background:var(--tinte-soft)}body.handy .out-what .ow-all{order:9}
+body.handy .out-what :is(.ow-g,.ow:disabled,.ow small){display:none}body.handy .out-what .ow{flex:none;min-height:44px;padding:0 14px;border-color:var(--line-strong);border-radius:12px;background:var(--card)}body.handy .out-what .ow[aria-pressed="true"]{background:var(--tinte-soft)}body.handy .out-what .ow-all{order:9;justify-content:center}
 body.handy .dlg-out .out-how>.row:last-child{position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom, 0px));margin:0 -16px;padding:10px 16px calc(14px + env(safe-area-inset-bottom, 0px));background:var(--panel);border-top:1px solid var(--line)}body.handy .dlg-out .out-how>.row:last-child .btn{min-height:50px;font-size:16px}body.handy .dlg-out .out-how>.row:last-child .btn.primary{flex:1 1 auto;justify-content:center}
 body.handy .drawer{width:100%}body.handy .lib-item .t{min-height:40px;align-items:center;font-size:16px}
+/* Startseite: Weiterarbeiten zuerst, dann vier Kacheln */
+body.handy .hm-top{padding-top:max(8px, env(safe-area-inset-top, 0px));padding-bottom:8px;min-height:52px}body.handy .hm-wrap{padding-top:12px}
+body.handy .hm-hh{padding:16px;border-radius:20px;display:block}.hm-hh .hm-date{display:flex;justify-content:space-between;gap:10px;margin:0 2px 12px;font-size:14px;letter-spacing:0;text-transform:none;opacity:1;font-weight:600}.hm-hh .hm-date span{opacity:.75;font-weight:500}
+.hm-wt{display:flex;align-items:center;gap:12px;width:100%;min-height:88px;padding:14px 16px;border:0;border-radius:15px;background:#fff;color:#1B2F86;font:inherit;text-align:left;cursor:pointer}.hm-wt:active{background:#EEF1FB}.hm-wt>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.hm-wt small{font-size:13px;font-weight:700}.hm-wt b{font-size:19px;line-height:1.25;color:#1C1F27;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.hm-wt em{font-style:normal;font-size:13px;color:#5B6271}.hm-wt svg{width:24px;height:24px;flex:none}
+.hm-kas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}.hm-kas.erst{margin-top:0}
+.hm-ka{position:relative;display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 12px;border:1px solid rgba(255,255,255,.3);border-radius:13px;background:rgba(255,255,255,.1);color:#fff;font:inherit;font-size:14.5px;font-weight:600;line-height:1.2;text-align:left;cursor:pointer}.hm-ka:active{background:rgba(255,255,255,.22)}.hm-ka svg{width:22px;height:22px;flex:none}.hm-ka span{min-width:0}.hm-kas.erst .hm-ka:first-child{grid-column:1/-1;background:#fff;color:#1B2F86;font-size:17px;min-height:64px}
+.hm-ka .hm-new{position:absolute;right:8px;top:-7px}
+body.handy .hm :is(.link,.btn){min-height:44px;display:inline-flex;align-items:center}body.handy .hm-kl-acts .link{min-height:48px}body.handy .hm-sec-h{min-height:44px}
 </style>
 </head>
 <body>
@@ -5305,7 +5314,7 @@ body.handy .drawer{width:100%}body.handy .lib-item .t{min-height:40px;align-item
 (() => {
 'use strict';
 
-const LW_BUILD = '4a03bb9c1d';
+const LW_BUILD = '888abc7de1';
 /* ================= Grundlagen ================= */
 const MMPX = 96 / 25.4;
 // Digitale Fassung per Link (…/#d=ID): Die Seite zeigt nur das Blatt für Schülerinnen und Schüler
@@ -17384,11 +17393,17 @@ function homeRenderNow() {
     ${canShare() && state.shared ? rankLine(nMine, true) : ''}</div>
     <div class="hm-give-bs"><button type="button" class="btn hm-give-b" data-hm="${canShare() ? 'give' : 'login'}">${hmI('share')}${canShare() ? 'Eine Stunde teilen' : 'Anmelden und teilen'}</button>${canShare() ? `<button type="button" class="link hm-fame" data-fame-open="1">${trophyI}Wall of Fame</button>` : ''}</div></div>`;
   const nNew = canShare() && state.shared ? sharedVis().filter(x => !x.mine && +new Date(x.updatedAt) > hmS.seen).length : 0;
+  // Handy: Das Weiterarbeiten steht groß ganz oben, darunter vier Wege als Kacheln
+  const wt = cur && !cur.example ? { id: '', t: curT, k: KL(cur.klasse || state.klasse), z: (lib.find(d => d.id === cur.id) || {}).updatedAt } : lib[0] ? { id: lib[0].id, t: lib[0].title, k: KL(lib[0].klasse), z: lib[0].updatedAt } : null;
+  const kachel = (hm, ic, t, k, z = '') => `<button type="button" class="hm-ka" data-hm="${hm}"${k ? ` data-k="${esc(state.klasse)}"` : ''}>${ic}<span>${t}</span>${z}</button>`;
+  const heroHandy = () => `<section class="hm-hero hm-hh"><p class="hm-date" id="hm-t">${greet}${autor ? `, ${esc(autor)}` : ''}<span>${esc(now.toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'long' }))}</span></p>
+      ${wt ? `<button type="button" class="hm-wt" data-hm="${wt.id ? 'open' : 'x'}"${wt.id ? ` data-id="${esc(wt.id)}"` : ''}><span><small>Weiterarbeiten</small><b>${esc(plainText(wt.t || '') || 'Ohne Titel')}</b><em>${esc([wt.k.label, wt.z ? relTime(wt.z) : ''].filter(Boolean).join(' · '))}</em></span>${hmI('go')}</button>` : ''}
+      <div class="hm-kas${wt ? '' : ' erst'}">${kachel('new', hmI('plus'), 'Neue Stunde', 1)}${isBasis() ? '' : kachel('ks', hmI('ks'), 'Klassen\u00adbildschirm', 1)}${kachel('vw', vwIc('zau'), 'Blatt verwandeln')}${canShare() ? kachel('shared', hmI('share'), 'Geteilte Stunden', 0, nNew ? `<b class="hm-new">${nNew} neu</b>` : '') : ''}</div></section>`;
   const html = `<div class="hm-top"><div class="hm-brand"><b class="logo" aria-label="LehrWerk"><svg class="logo-i" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5" fill="currentColor"/><path d="M7.2 16.8 13.9 10.1M13.9 10.1l2.6-2.6a1.3 1.3 0 0 1 1.8 0l.0 0a1.3 1.3 0 0 1 0 1.8l-2.6 2.6M7.2 16.8l-.6 1.9 1.9-.6" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="17.6" cy="6.4" r="1.6" fill="#F5B400"/></svg><span class="logo-l">Lehr</span><span class="logo-w">Werk</span></b><small>Startseite</small></div>
-      <div class="hm-top-a">${cur ? `<button type="button" class="btn" data-hm="x">${hmI('go')}<span>Weiter${curT ? `<i>: ${esc(curT.length > 34 ? curT.slice(0, 32) + ' …' : curT)}</i>` : ''}</span></button>` : ''}
+      <div class="hm-top-a">${cur && !handy() ? `<button type="button" class="btn" data-hm="x">${hmI('go')}<span>Weiter${curT ? `<i>: ${esc(curT.length > 34 ? curT.slice(0, 32) + ' …' : curT)}</i>` : ''}</span></button>` : ''}
       ${isBasis() ? '' : `<label class="hm-auto"><span>Von selbst zeigen</span><select data-hm="auto" aria-label="Startseite von selbst zeigen">${HOME_MODES.map(([v, l]) => `<option value="${v}"${homeMode() === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`}</div></div>
     <div class="hm-wrap">
-      <section class="hm-hero">
+      ${handy() ? heroHandy() : `<section class="hm-hero">
         <svg class="hm-art" viewBox="0 0 400 200" aria-hidden="true"><g fill="none" stroke="#fff" stroke-linecap="round">
           <path d="M40 60h150M40 84h190M40 108h120M40 132h170" stroke-opacity=".16" stroke-width="6"/>
           <rect x="250" y="34" width="110" height="140" rx="10" stroke-opacity=".55" stroke-width="3" fill="#fff" fill-opacity=".08"/>
@@ -17399,7 +17414,7 @@ function homeRenderNow() {
           <p class="hm-lead">${lib.length ? `${lib.length} ${lib.length === 1 ? 'Stunde' : 'Stunden'} in ${KLASSEN.length} ${KLASSEN.length === 1 ? 'Klasse' : 'Klassen'}${nNew ? ` · <b>${nNew} neu geteilt</b>` : ''}` : `Leg deine erste Stunde an${nNew ? ` · <b>${nNew} neu geteilt</b>` : '.'}`}</p>
           <div class="hm-hero-a"><button type="button" class="btn hm-cta" data-hm="new" data-k="${esc(state.klasse)}">${hmI('plus')}Neue Stunde in ${esc(KL(state.klasse).label)}</button><button type="button" class="btn hm-ghost" data-hm="vw" title="Am besten Word, sonst PDF oder Foto. LehrWerk baut das Blatt in Bausteinen nach">${vwIc('zau')}Blatt verwandeln${VW_BETA}</button>${isBasis() ? '' : `<button type="button" class="btn hm-ghost" data-hm="ks" data-k="${esc(state.klasse)}" title="Timer, Tagesplan, Gruppen und Szenen am Beamer, ohne eine Stunde zu öffnen">${hmI('ks')}Klassenbildschirm</button>`}${cur ? `<button type="button" class="btn hm-ghost" data-hm="x">${hmI('go')}Weiterarbeiten</button>` : ''}${canShare() ? `<button type="button" class="btn hm-ghost" data-hm="shared">${hmI('share')}Geteilte Stunden${state.shared ? ` <span class="hm-cnt">${sharedVis().filter(x => !x.mine).length}</span>` : ''}${nNew ? ` <span class="hm-new">${nNew} neu</span>` : ''}</button>` : ''}</div></div>
         ${isBasis() ? '' : giveH('hm-give-hero')}
-      </section>
+      </section>`}
       ${rpHomeHTML()}<section class="hm-sec" aria-labelledby="hm-kt"><div class="hm-sec-h"><h2 id="hm-kt">Fächer und Klassen</h2><button type="button" class="link" data-hm="klassen">Klassen bearbeiten</button></div>
         ${fachs.map(f => `<div class="hm-fach"><h3>${esc((FAECHER[f] || FAECHER.deutsch).label)}</h3><div class="hm-kls">${KLASSEN.filter(k => (k.fach || 'deutsch') === f).map(klCard).join('')}</div></div>`).join('')}
       </section>
