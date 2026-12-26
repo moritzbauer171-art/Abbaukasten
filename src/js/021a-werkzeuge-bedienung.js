@@ -15,14 +15,21 @@ const twGr = (h, l, c = '') => `<span class="tg${c ? ' ' + c : ''}" role="group"
 const twNur = (a, ic, l, t, o = {}) => twK(a, '', `${twIc(ic)}<span class="lb">${l}</span>`, { ...o, c: 'nur', t });
 const twMitIc = (ic, l) => `${twIc(ic)}<span>${l}</span>`;
 // Stand eines Werkzeugs, so wie ihn Anzeige und Companion brauchen (l = Restzeit in Sekunden)
-const twStand = (k, r, c, n) => (k === 'timer' ? { l: r.run ? Math.max(0, (r.end - Date.now()) / 1000) : r.left, f: r.full, u: !!r.run, z: r.run ? r.end : 0 } : k === 'laut' ? { on: !!r.on } : k === 'namen' ? { n } : k === 'gruppen' ? { n, da: !!r.gr } : k === 'zeichnen' ? { col: r.col, er: !!r.er } : {});
+const twStand = (k, r, c, n) => (k === 'timer' ? { ...(r.dreh ? { d: r.dreh } : {}), l: r.run ? Math.max(0, (r.end - Date.now()) / 1000) : r.left, f: r.full, u: !!r.run, z: r.run ? r.end : 0 } : k === 'laut' ? { on: !!r.on } : k === 'namen' ? { n } : k === 'gruppen' ? { n, da: !!r.gr } : k === 'zeichnen' ? { col: r.col, er: !!r.er } : {});
 // Scheibe (Grundschule): Die farbige Fläche ist die Restzeit und schrumpft im Uhrzeigersinn, jede Minute ist ein Stück. Ring: wie bisher mit Ziffern
 const twScheibe = (c, r, f, low, end, sek) => {
   const n = Math.max(1, Math.round(r.f / 60)), C = 2 * Math.PI * 22, w = (1 - f) * 360, s = n === 1 ? .25 : n <= 20 ? 1 : 5, P = (a, q) => { const b = (a - 90) * Math.PI / 180; return [(50 + q * Math.cos(b)).toFixed(2), (50 + q * Math.sin(b)).toFixed(2)]; }, strich = (a, i, k) => { const [x, y] = P(a, i), [u, v] = P(a, k); return `M${x} ${y}L${u} ${v}`; };
   let t = '', g = ''; for (let i = 0; i < n; i += s) { const a = 360 - i / n * 360; t += strich(a, 45.4, i % 1 ? 47.4 : 49); if (n > 1) g += strich(a, 0, 44); }
   return `<div class="tw-tm scheibe${r.u ? ' run' : ''}${low ? ' low' : ''}${end ? ' end' : ''}${c.zi ? ' zi' : ''}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" class="feld"/>${end ? '' : `<circle cx="50" cy="50" r="22" class="rest" stroke-dasharray="${(C * f).toFixed(2)} ${C.toFixed(2)}" transform="rotate(${(w - 90).toFixed(2)} 50 50)"/>`}<path d="${g}" class="teil"/><path d="${t}" class="strich"/>${end || c.zi ? '' : `<path d="${strich(w, 0, 44)}" class="zeiger"/><circle cx="50" cy="50" r="4" class="nabe"/>`}</svg>${end ? `<b>${twIc('ton', 48)}Zeit um!</b>` : c.zi ? `<b>${twMmss(sek)}</b>` : ''}</div>`;
 };
+// Zeit stellen wie an einer Küchenuhr: ganze Runde = 60 Minuten, m = gerade gewählte Minuten. Erscheint, solange jemand am iPad dreht
+const twWaehl = m => {
+  const C = 2 * Math.PI * 22, w = 360 - 6 * m, P = (a, q) => { const b = (a - 90) * Math.PI / 180; return [(50 + q * Math.cos(b)).toFixed(2), (50 + q * Math.sin(b)).toFixed(2)]; }; let t = '', z = '';
+  for (let i = 0; i < 60; i++) { const [x, y] = P(-i * 6, 45.4), [u, v] = P(-i * 6, i % 5 ? 47 : 49.2); t += `M${x} ${y}L${u} ${v}`; if (i % 5 === 0) { const [a, b] = P(-i * 6, 37.5); z += `<text x="${a}" y="${b}">${i}</text>`; } } const [gx, gy] = P(w, 41);
+  return `<div class="tw-tm scheibe waehl"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" class="feld"/><circle cx="50" cy="50" r="22" class="rest" stroke-dasharray="${(C * m / 60).toFixed(2)} ${C.toFixed(2)}" transform="rotate(${w - 90} 50 50)"/><path d="${t}" class="strich"/>${z}<path d="M50 50L${gx} ${gy}" class="zeiger"/><circle cx="${gx}" cy="${gy}" r="4.6" class="griff"/><circle cx="50" cy="50" r="19" class="mitte"/></svg><b>${m}<small>${m === 1 ? 'Minute' : 'Minuten'}</small></b></div>`;
+};
 const twTimerHTML = (c, r) => {
+  if (r.d) return twWaehl(r.d);
   const sek = Math.round(r.l), f = r.f ? Math.max(0, Math.min(1, r.l / r.f)) : 1, C = 2 * Math.PI * 44, end = r.f && sek <= 0 && !r.u, low = !end && r.l <= r.f * .3 && sek < r.f;
   if (c.art === 's') return twScheibe(c, r, f, low, end, sek);
   return `<div class="tw-tm${r.u ? ' run' : ''}${low ? ' low' : ''}${end ? ' end' : ''}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" class="bg"/><circle cx="50" cy="50" r="44" class="fg" style="stroke-dasharray:${C.toFixed(2)};stroke-dashoffset:${(C * (1 - f)).toFixed(2)}"/></svg><b>${end ? 'Zeit um!' : twMmss(sek)}</b></div>`;
@@ -62,8 +69,10 @@ function twOrdnung(L, folie) {
     if (n === 1) { const w = gr.length ? X1 - X0 : 1080; P[L[0].id] = [(1600 - w) / 2, Y0, w, H]; return { s: .74, P }; }
     if (gr.length) { S = gr.map(o => [mass(o.k)[3] || 1.55, [o]]); const sp = Math.max(1, Math.ceil(kl.length / 3)); if (kl.length) for (let i = 0; i < sp; i++) S.unshift([1, kl.filter((o, j) => j % sp === i)]); }
     else { const sp = n <= 3 ? n : Math.ceil(n / 2); S = Array.from({ length: sp }, (_, i) => [1, kl.filter((o, j) => j % sp === i)]); }
+    // Gleich viele Werkzeuge in jeder Spalte: Die Reihen liegen auf einer Höhe
+    const n0 = S[0][1].length, reihen = !gr.length && n0 > 1 && S.every(q => q[1].length === n0) ? S[0][1].map((_, i) => Math.max(...S.map(q => mass(q[1][i].k)[1]))) : null;
     const sum = S.reduce((a, q) => a + q[0], 0), W = X1 - X0 - (S.length - 1) * G; let x = X0;
-    S.forEach(([g, q]) => { const w = W * g / sum, t = q.reduce((a, o) => a + mass(o.k)[1], 0), h = H - (q.length - 1) * G; let y = Y0; q.forEach(o => { const hh = q.length > 1 ? h * mass(o.k)[1] / t : h; P[o.id] = [x, y, w, hh]; y += hh + G; }); x += w + G; });
+    S.forEach(([g, q]) => { const w = W * g / sum, t = reihen ? reihen.reduce((a, v) => a + v, 0) : q.reduce((a, o) => a + mass(o.k)[1], 0), h = H - (q.length - 1) * G; let y = Y0; q.forEach((o, i) => { const hh = q.length > 1 ? h * (reihen ? reihen[i] : mass(o.k)[1]) / t : h; P[o.id] = [x, y, w, hh]; y += hh + G; }); x += w + G; });
     return { s: .74, P };
   }
   const Y1 = 690; let best = null;

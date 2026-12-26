@@ -87,8 +87,14 @@ function tafelBoard(X) {
   let mausT = 0; X.ov.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; ws.classList.add('maus'); clearTimeout(mausT); mausT = setTimeout(() => { if (!ws.querySelector('.tw-c:hover')) ws.classList.remove('maus'); }, 2600); }); // Ruht die Maus, sind nur die Werkzeuge zu sehen
   let K = 1, dirty = 0, svT = 0, drag = null, akt = '', letzt = null; const R = {};
   const bgCss = () => (st.bg === 'bild' && st.img ? `center/cover no-repeat url("${st.img}"),#20242C` : TB_BG[st.bg].c);
-  const save = () => { clearTimeout(svT); svT = setTimeout(() => { const all = lsGet('abw.tafel') || {}; all[kid] = { bg: st.bg, w: st.vor || st.w.map(sichern), sz: X.ohne ? st.sz : ((all[kid] || {}).sz || '') }; lsSet('abw.tafel', all); }, 300); };
+  const save = () => { clearTimeout(svT); svT = setTimeout(() => { const all = lsGet('abw.tafel') || {}; all[kid] = { bg: st.bg, w: st.vor || alle(), sz: X.ohne ? st.sz : ((all[kid] || {}).sz || '') }; lsSet('abw.tafel', all); }, 300); };
   const sichern = w => ({ k: w.k, ...(w.f ? { f: 1, x: Math.round(w.x), y: Math.round(w.y), w: Math.round(w.w), h: Math.round(w.h) } : { f: 0 }), c: { ...w.c } });
+  // Getauschte Plätze: w.pl = Werkzeug, dessen Platz es beim Einordnen bekommt; gespeichert als Nummer in der Reihe (s)
+  const alle = () => st.w.map(w => { const o = sichern(w), i = !w.f && w.pl && w.pl !== w.id ? st.w.findIndex(q => q.id === w.pl) : -1; if (i >= 0) o.s = i; return o; });
+  const platzLaden = (L2, W) => L2.forEach((o, i) => { W[i].pl = !o.f && Number.isInteger(o.s) && W[o.s] ? W[o.s].id : ''; });
+  const tausch = (a, b) => { [a.pl, b.pl] = [b.pl || b.id, a.pl || a.id]; };
+  // Rückgängig für alles, was Werkzeuge, Szene oder Hintergrund verändert; ein entfernter Timer läuft dabei weiter
+  const HIST = []; const merke = () => { HIST.push({ w: st.w.map(w => ({ id: w.id, k: w.k, c: { ...w.c }, f: w.f, pl: w.pl, x: w.x, y: w.y, w: w.w, h: w.h, r: { ...R[w.id] } })), sz: st.sz, vor: st.vor, fo: st.fo, bg: st.bg, gross: st.gross }); if (HIST.length > 30) HIST.shift(); };
   const names = () => { const n = (lsGet('abw.namen') || {})[kid]; return Array.isArray(n) ? n : []; };
   const sync = () => { if (dirty) return; dirty = requestAnimationFrame(() => { dirty = 0; mirror(); if (X.onSync) X.onSync(); }); };
   const stand = w => (w.k === 'plan' ? { n: (plVon(kid)[plHeute()] || []).length, i: plStand(kid) } : twStand(w.k, R[w.id], w.c, names().length));
@@ -218,14 +224,15 @@ function tafelBoard(X) {
   const folR = () => [24, 357 - 450 * slZ, 1600 * slZ, 900 * slZ];
   const ordnen = sofort => {
     const g = st.w.find(w => w.id === st.gross); if (!g) st.gross = '';
-    const O = twOrdnung(st.w.filter(w => !w.f && w !== g), st.fo); st.w.forEach(w => { const p = O.P[w.id]; if (p) [w.x, w.y, w.w, w.h] = p; }); slFahr(O.s, sofort);
+    const A = st.w.filter(w => !w.f && w !== g), pl = new Set(A.map(w => w.pl || w.id)), gut = pl.size === A.length && A.every(w => pl.has(w.id)); if (!gut && !g) A.forEach(w => { w.pl = ''; });
+    const O = twOrdnung(A, st.fo); A.forEach(w => { const p = O.P[gut ? w.pl || w.id : w.id]; if (p) [w.x, w.y, w.w, w.h] = p; }); slFahr(O.s, sofort);
     if (g) { const r = st.fo ? folR() : [24, 24, 1552, 852]; if (g._r == null) g._r = [g.x, g.y, g.w, g.h]; [g.x, g.y, g.w, g.h] = r; }
     st.w.forEach(w => { pos(w); bed(w); grFit(w); }); if (st.w.some(w => w.k === 'zeichnen')) setTimeout(() => st.w.forEach(cvFit), 340);
     tb.classList.toggle('ohnef', !st.fo); X.ov.classList.toggle('pr-ohnef', st.on && !st.fo);
   };
   const add = (k, o = {}) => {
     const D = TW_KINDS[k]; if (!D) return null;
-    const w = { id: 'tw' + (++st.seq), k, f: o.f ? 1 : 0, x: o.x || 24, y: o.y || 24, w: o.w || D.w, h: o.h || D.h, c: { ...KW[k].def, ...(o.c || {}) } };
+    const w = { id: o.id || 'tw' + (++st.seq), k, pl: '', f: o.f ? 1 : 0, x: o.x || 24, y: o.y || 24, w: o.w || D.w, h: o.h || D.h, c: { ...KW[k].def, ...(o.c || {}) } };
     const r = R[w.id] = {}; if (KW[k].init) KW[k].init(w, r);
     w.el = el(`<div class="tw tw-${k}" data-tw="${w.id}" role="group" aria-label="${esc(D.t)}" tabindex="0"><div class="tw-b"><div class="tw-v"></div></div><div class="tw-c twb tw-ctl"></div><span class="tw-rs tw-ctl" aria-hidden="true"></span></div>`);
     w._v = KW[k].view(w, r); w.el.querySelector('.tw-v').innerHTML = w._v; ws.appendChild(w.el); st.w.push(w);
@@ -236,27 +243,32 @@ function tafelBoard(X) {
   const zurueckDa = () => { const b = mn.querySelector('[data-tundo]'); b.hidden = !letzt; if (letzt) b.textContent = `${TW_KINDS[letzt.k].t} zurückholen`; };
   const zurueck = () => { if (!letzt) return; const w = add(letzt.k, letzt); st.w = st.w.filter(x => x !== w); st.w.splice(Math.min(letzt.i, st.w.length), 0, w); letzt = null; zurueckDa(); return w; };
   // ---------- Szenen: vorhandene Werkzeuge derselben Art bleiben stehen und gleiten an ihren neuen Platz ----------
+  const txNeu = w => { if (w.k !== 'text') return; const t = w.el.querySelector('.tw-tx'); if (t.innerText !== w.c.t) t.innerText = w.c.t; t.style.fontSize = w.c.fs + 'px'; };
   const besetze = (L2, zeit) => {
     const frei = st.w.slice(), neu = [];
     L2.forEach(o => { const i = frei.findIndex(w => w.k === o.k); let w;
-      if (i >= 0) { w = frei.splice(i, 1)[0]; const r = R[w.id]; if (KW[w.k].stop && w.k !== 'laut') KW[w.k].stop(w, r); w.c = { ...KW[w.k].def, ...(o.c || {}) }; w.f = o.f ? 1 : 0; if (o.f) [w.x, w.y, w.w, w.h] = [o.x, o.y, o.w, o.h]; w._r = null; if (w.k === 'timer' || w.k === 'wuerfel' && r.vals.length !== w.c.n) KW[w.k].init(w, r); if (w.k === 'text') { const t = w.el.querySelector('.tw-tx'); t.innerText = w.c.t; t.style.fontSize = w.c.fs + 'px'; } if (w.k === 'symbol' && w.c.auto) { const z = tbSoz(X.S[X.idx()]); if (z) w.c.v = z; } }
+      if (i >= 0) { w = frei.splice(i, 1)[0]; const r = R[w.id]; if (KW[w.k].stop && w.k !== 'laut') KW[w.k].stop(w, r); w.c = { ...KW[w.k].def, ...(o.c || {}) }; w.f = o.f ? 1 : 0; if (o.f) [w.x, w.y, w.w, w.h] = [o.x, o.y, o.w, o.h]; w._r = null; if (w.k === 'timer' || w.k === 'wuerfel' && r.vals.length !== w.c.n) KW[w.k].init(w, r); txNeu(w); if (w.k === 'symbol' && w.c.auto) { const z = tbSoz(X.S[X.idx()]); if (z) w.c.v = z; } }
       else w = add(o.k, o);
       if (w.k === 'timer' && zeit) { const r = R[w.id]; w.c.min = zeit; r.run = false; r.full = r.left = zeit * 60; }
       neu.push(w); });
-    const l0 = letzt; st.w.filter(w => !neu.includes(w)).forEach(remove); letzt = l0; zurueckDa(); st.w = neu; neu.forEach(w => { ws.appendChild(w.el); upd(w); });
+    const l0 = letzt; st.w.filter(w => !neu.includes(w)).forEach(remove); letzt = l0; zurueckDa(); st.w = neu; platzLaden(L2, neu); neu.forEach(w => { ws.appendChild(w.el); upd(w); });
   };
+  const rueck = () => { const h = HIST.pop(); if (!h) return false; const da = new Map(st.w.map(w => [w.id, w])), l0 = letzt; waehle('');
+    const neu = h.w.map(o => { let w = da.get(o.id); if (w) da.delete(o.id); else w = add(o.k, o); w.c = { ...o.c }; [w.x, w.y, w.w, w.h, w.f, w.pl, w._r] = [o.x, o.y, o.w, o.h, o.f, o.pl, null]; if (o.k !== 'laut') Object.assign(R[w.id], o.r, { dreh: 0, spin: false, roll: false }); txNeu(w); return w; });
+    da.forEach(w => remove(w)); letzt = l0; zurueckDa(); st.w = neu; Object.assign(st, { sz: h.sz, vor: h.vor, fo: h.fo, gross: h.gross }); if (st.bg !== h.bg && (h.bg !== 'bild' || st.img)) { st.bg = h.bg; applyBg(); }
+    neu.forEach(w => { ws.appendChild(w.el); upd(w); }); ordnen(); mnSz(); save(); sync(); if (X.ui) X.ui(); return true; };
   const szenen = () => szListe(kid, !os);
   const szene = (id, still) => {
-    const s = szenen().find(x => x.id === id); if (!s) return; if (!st.vor) st.vor = st.w.map(sichern); const m2 = X.S[X.idx()] ? prMin(X.S[X.idx()]) : 0;
+    const s = szenen().find(x => x.id === id); if (!s) return; if (!still) merke(); if (!st.vor) st.vor = alle(); const m2 = X.S[X.idx()] ? prMin(X.S[X.idx()]) : 0;
     st.sz = id; st.gross = ''; st.fo = !X.ohne && s.fo !== false; waehle(''); ws.classList.remove('maus'); besetze(s.w, s.vor && !s.neu && st.fo && m2 ? m2 : 0); ordnen();
     if (s.los && !still) st.w.forEach(w => { if (w.k === 'timer') { KW.timer.act(w, R[w.id], 'go'); upd(w); bed(w); } }); mnSz(); save(); sync(); if (X.ui) X.ui();
   };
   // Szene beenden: wieder die eigene Anordnung der Klasse, die Folie ist wieder da
-  const szEnde = () => { if (!st.sz && (st.fo || X.ohne)) return; st.sz = ''; st.fo = !X.ohne; st.gross = ''; waehle(''); if (st.vor) { const v = st.vor; st.vor = null; besetze(v); } ordnen(); mnSz(); save(); sync(); if (X.ui) X.ui(); };
+  const szEnde = () => { if (!st.sz && (st.fo || X.ohne)) return; merke(); st.sz = ''; st.fo = !X.ohne; st.gross = ''; waehle(''); if (st.vor) { const v = st.vor; st.vor = null; besetze(v); } ordnen(); mnSz(); save(); sync(); if (X.ui) X.ui(); };
   const szSichern = o => {
     if (o.a === 'weg') { const id = st.sz; if (!id) return; szWeg(kid, id); if (szenen().some(x => x.id === id)) szene(id); else szEnde(); return; }
-    const id = o.a === 'ueber' && st.sz ? st.sz : 's' + uid().slice(0, 12), n = szMerke(kid, { id, l: o.l, ic: o.ic, fo: st.fo, los: !!o.los, w: st.w.map(sichern) }); if (!n) { toast(`Mehr als ${SZ_MAX} eigene Szenen gehen nicht. Lösche zuerst eine.`); return; }
-    if (!st.vor) st.vor = st.w.map(sichern); st.sz = id; mnSz(); save(); sync();
+    const id = o.a === 'ueber' && st.sz ? st.sz : 's' + uid().slice(0, 12), n = szMerke(kid, { id, l: o.l, ic: o.ic, fo: st.fo, los: !!o.los, w: alle() }); if (!n) { toast(`Mehr als ${SZ_MAX} eigene Szenen gehen nicht. Lösche zuerst eine.`); return; }
+    if (!st.vor) st.vor = alle(); st.sz = id; mnSz(); save(); sync();
   };
   const szFrage = () => { const s = szenen().find(x => x.id === st.sz) || null, t = st.w.find(w => w.k === 'timer'); return { l: s ? s.l : '', ic: s ? s.ic : 'stern', timer: !!t, los: s ? !!s.los : false, da: s ? s.l : '', eigen: !!(s && s.eigen), neu: !!(s && s.neu) }; };
   const mnSz = () => { const br = X.ov.querySelector('.pro-szn'); if (br) br.innerHTML = szenen().map(s => `<button type="button" class="pro-t" data-tsz="${esc(s.id)}" aria-pressed="${s.id === st.sz}">${szIc(s.ic, 26)}<span>${esc(s.l)}</span></button>`).join('');
@@ -264,7 +276,7 @@ function tafelBoard(X) {
   const defLayout = () => [{ k: 'symbol' }, { k: 'timer' }];
   // Ältere Anordnungen: Was die Folie verdeckt oder in der Standardspalte steht, ordnet sich jetzt selbst ein
   const alt = o => { if (o.f != null) return o; const dx = Math.min(1208, o.x + o.w) - Math.max(24, o.x), dy = Math.min(690, o.y + o.h) - Math.max(24, o.y), ov = dx > 0 && dy > 0 ? dx * dy / (o.w * o.h) : 0; return { ...o, f: ov > .2 || Math.abs(o.x - 1232) < 2 && o.y < 690 ? 0 : 1 }; };
-  (L && Array.isArray(L.w) ? L.w.map(alt) : defLayout()).forEach(o => add(o.k, o));
+  { const L2 = L && Array.isArray(L.w) ? L.w.map(alt).filter(o => TW_KINDS[o.k]) : defLayout(); platzLaden(L2, L2.map(o => add(o.k, o))); }
   // ---------- Ablaufleiste: Bausteine der Stunde, „Wir sind hier“, Erledigtes abgehakt ----------
   const stripRender = i => {
     const items = []; X.S.forEach((s, j) => { if (s.k === 'title' || s.k === 'abhead') return; const key = s.b ? 'b:' + s.b.id : s.bid ? 'b:' + s.bid : 'i' + j; const last = items[items.length - 1]; if (last && last.key === key) { last.i1 = j; return; } items.push({ key, i0: j, i1: j, s }); });
@@ -315,14 +327,18 @@ function tafelBoard(X) {
     if (!drag) return;
     if (drag.draw) { const q = drag.p(e), g = drag.cv.getContext('2d'); g.globalCompositeOperation = drag.r.er ? 'destination-out' : 'source-over'; g.strokeStyle = drag.r.col; g.lineWidth = drag.r.er ? 40 : 8; g.lineCap = g.lineJoin = 'round'; g.beginPath(); g.moveTo(drag.last[0], drag.last[1]); g.lineTo(q[0], q[1]); g.stroke(); drag.last = q; sync(); return; }
     const kz = K * (X.zoom ? X.zoom() : 1), dx = (e.clientX - drag.sx) / kz, dy = (e.clientY - drag.sy) / kz, w = drag.w;
-    if (!drag.los) { if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 6) return; drag.los = zog = true; try { drag.el.setPointerCapture(drag.id); } catch {} drag.el.classList.add('zieht'); w.f = 1; }
+    if (!drag.los) { if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 6) return; drag.los = zog = true; merke(); drag.auto = !drag.rs && !w.f; try { drag.el.setPointerCapture(drag.id); } catch {} drag.el.classList.add('zieht'); w.f = 1; }
     if (drag.rs) { w.w = Math.max(150, Math.min(1600, drag.ww + dx)); w.h = Math.max(110, Math.min(900, drag.hh + dy)); }
     else { w.x = Math.max(-w.w + 90, Math.min(1600 - 90, drag.x + dx)); w.y = Math.max(0, Math.min(900 - 44, drag.y + dy)); }
-    pos(w); sync();
+    ziel(drag.auto ? unter(w, e.clientX, e.clientY) : null); pos(w); sync();
   });
-  const up = () => { if (!drag) return; const d = drag; drag = null; if (!d.draw && d.los) { d.el.classList.remove('zieht'); if (ws.lastElementChild !== d.el) { ws.appendChild(d.el); st.w = st.w.filter(x => x !== d.w).concat(d.w); } waehle(d.w.id); ordnen(); save(); setTimeout(() => { zog = false; }, 60); } sync(); };
+  // Auf ein anderes Werkzeug gezogen: Die beiden tauschen den Platz. Sonst bleibt es frei liegen, wo es losgelassen wurde
+  const unter = (w, cx, cy) => st.w.find(q => { if (q === w || q.f || st.gross === q.id) return false; const b = q.el.getBoundingClientRect(); return cx > b.left && cx < b.right && cy > b.top && cy < b.bottom; }) || null;
+  const ziel = q => ws.querySelectorAll('.tw').forEach(e => e.classList.toggle('ziel', !!q && e === q.el));
+  const up = () => { if (!drag) return; const d = drag; drag = null; const zl = d.los && d.auto ? st.w.find(q => q.el.classList.contains('ziel')) : null; ziel(null); if (zl) { d.el.classList.remove('zieht'); d.w.f = 0; tausch(d.w, zl); waehle(''); ordnen(); save(); sync(); setTimeout(() => { zog = false; }, 60); return; } if (!d.draw && d.los) { d.el.classList.remove('zieht'); if (ws.lastElementChild !== d.el) { ws.appendChild(d.el); st.w = st.w.filter(x => x !== d.w).concat(d.w); } waehle(d.w.id); ordnen(); save(); setTimeout(() => { zog = false; }, 60); } sync(); };
   X.ov.addEventListener('pointerup', up); X.ov.addEventListener('pointercancel', up);
   const tun = (w, a, v) => {
+    if (/^(x|gross|ein)$/.test(a)) merke();
     if (a === 'x') remove(w); else if (a === 'gross') { if (st.gross === w.id) { st.gross = ''; if (w.f && w._r) [w.x, w.y, w.w, w.h] = w._r; w._r = null; } else { const g = st.w.find(q => q.id === st.gross); if (g && g.f && g._r) { [g.x, g.y, g.w, g.h] = g._r; g._r = null; } st.gross = w.id; w._r = null; } } else if (a === 'ein') w.f = 0;
     else { if (KW[w.k].act) KW[w.k].act(w, R[w.id], a, v); upd(w); bed(w); grFit(w); }
     if (/^(x|gross|ein)$/.test(a)) ordnen(); save(); sync();
@@ -337,14 +353,14 @@ function tafelBoard(X) {
     if (pb) { if (pb.dataset.p === 'mode') { setOn(!st.on); setPresMode(st.on ? 'tafel' : 'folien'); } else menu(mn.hidden); return true; }
     if (t.closest('.pr-tmenu')) {
       const a = t.closest('[data-tadd]'), g = t.closest('[data-tbg]');
-      if (a) { const w = add(a.dataset.tadd); ordnen(); menu(false); if (e.isTrusted) waehle(w.id); save(); sync(); if (w.k === 'text' && e.isTrusted) setTimeout(() => w.el.querySelector('.tw-tx').focus(), 30); }
-      else if (g) { if (g.dataset.tbg === 'bild') { if (st.img) { st.bg = 'bild'; applyBg(); save(); sync(); } mn.querySelector('.tm-file').click(); } else { st.bg = g.dataset.tbg; applyBg(); save(); sync(); } }
-      else if (t.closest('[data-tclear]')) { st.w.slice().forEach(remove); ordnen(); save(); sync(); menu(false); }
-      else if (t.closest('[data-tdef]')) { st.w.slice().forEach(remove); defLayout().forEach(o => add(o.k, o)); ordnen(); save(); sync(); menu(false); }
+      if (a) { merke(); const w = add(a.dataset.tadd); ordnen(); menu(false); if (e.isTrusted) waehle(w.id); save(); sync(); if (w.k === 'text' && e.isTrusted) setTimeout(() => w.el.querySelector('.tw-tx').focus(), 30); }
+      else if (g) { if (g.dataset.tbg === 'bild') { if (st.img) { st.bg = 'bild'; applyBg(); save(); sync(); } mn.querySelector('.tm-file').click(); } else { merke(); st.bg = g.dataset.tbg; applyBg(); save(); sync(); } }
+      else if (t.closest('[data-tclear]')) { merke(); st.w.slice().forEach(remove); ordnen(); save(); sync(); menu(false); }
+      else if (t.closest('[data-tdef]')) { merke(); st.w.slice().forEach(remove); defLayout().forEach(o => add(o.k, o)); ordnen(); save(); sync(); menu(false); }
       else if (t.closest('[data-tsz]')) { const id = t.closest('[data-tsz]').dataset.tsz; if (id === st.sz) szEnde(); else szene(id); menu(false); }
       else if (t.closest('[data-tszx]')) { szEnde(); menu(false); }
       else if (t.closest('[data-tszs]')) { menu(false); szDialog(X.ov, 'am-pc', szFrage(), szSichern); }
-      else if (t.closest('[data-tein]')) { st.w.forEach(w => { w.f = 0; }); st.gross = ''; ordnen(); save(); sync(); menu(false); }
+      else if (t.closest('[data-tein]')) { merke(); st.w.forEach(w => { w.f = 0; }); st.gross = ''; ordnen(); save(); sync(); menu(false); }
       else if (t.closest('[data-tundo]')) { zurueck(); ordnen(); save(); sync(); menu(false); }
       return true;
     }
@@ -390,9 +406,9 @@ function tafelBoard(X) {
       if (ohneNamen) t.querySelectorAll('.tw-nm b:not(.sm), .tw-gr span').forEach(e => { e.textContent = '•••'; });
       // Laufende Uhren zählt das Gerät selbst weiter: So muss nicht jede Sekunde etwas hinübergehen
       t.querySelectorAll('.tw-timer .tw-v, .tw-uhr .tw-v').forEach(e => { e.innerHTML = ''; });
-      return { cls: t.className, html: t.innerHTML, bg: st.bg === 'bild' ? TB_BG.papier.c : bgCss(), os, ox, oy, sk: slZ, fo: st.fo, sa: st.sz, sz: szenen().map(s => ({ id: s.id, l: s.l, ic: s.ic })), fr: szFrage(), zur: letzt ? TW_KINDS[letzt.k].t : '', tw: st.w.map(w => ({ id: w.id, k: w.k, c: w.c, r: stand(w), g: st.gross === w.id ? 1 : 0, f: w.f })) }; },
+      return { cls: t.className, html: t.innerHTML, bg: st.bg === 'bild' ? TB_BG.papier.c : bgCss(), os, ox, oy, sk: slZ, fo: st.fo, sa: st.sz, sz: szenen().map(s => ({ id: s.id, l: s.l, ic: s.ic })), fr: szFrage(), zur: letzt ? TW_KINDS[letzt.k].t : '', un: HIST.length ? 1 : 0, bgk: st.bg, tw: st.w.map(w => ({ id: w.id, k: w.k, c: w.c, r: stand(w), g: st.gross === w.id ? 1 : 0, f: w.f })) }; },
     // Nur echte Änderungen zählen, nicht das Weiterlaufen des Timers
-    snapKey: s => s.cls + s.bg + s.html + s.sk + s.fo + s.zur + s.sa + JSON.stringify([s.sz, s.fr]) + JSON.stringify(s.tw.map(w => (w.k === 'timer' && w.r.u ? { ...w, r: { ...w.r, l: 0 } } : w))),
+    snapKey: s => s.cls + s.bg + s.html + s.sk + s.fo + s.zur + s.sa + s.un + s.bgk + JSON.stringify([s.sz, s.fr]) + JSON.stringify(s.tw.map(w => (w.k === 'timer' && w.r.u ? { ...w, r: { ...w.r, l: 0 } } : w))),
     // Bedienung vom Companion-Gerät: Tippen auf ein Bedienelement, Werte setzen, Werkzeuge verschieben
     remote: m => {
       const SEL = /^(\[data-tw="tw\d{1,4}"\] )?\[data-(ta|tfl-go|tadd|tbg|tsz|p)="[\w-]{1,24}"\](\[data-v="[\w.#-]{1,24}"\])?$|^\[data-(tclear|tdef|tein|tundo|tszx)\]$/;
@@ -403,7 +419,15 @@ function tafelBoard(X) {
         if (e.isContentEditable || e.classList.contains('tw-tx')) { e.innerText = v; e.dispatchEvent(new Event('input', { bubbles: true })); }
         else if (e.tagName === 'INPUT') { e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); }
         return true; }
-      if (m.t === 'tfd') { const w = st.w.find(x => x.id === m.id); if (!w) return false; const n = (v, a, b) => Math.max(a, Math.min(b, +v || 0)); w.f = 1;
+      // Direkt im Bild: dazunehmen, tauschen, Zeit am Rad stellen, rückgängig
+      if (m.t === 'tfa') { const o = String(m.o || ''), w = st.w.find(x => x.id === m.id);
+        if (o === 'rueck') return rueck(); if (o === 'dazu') { if (!TW_KINDS[m.k]) return false; merke(); add(m.k); ordnen(); save(); sync(); return true; }
+        if (!w) return false;
+        if (o === 'tausch') { const q = st.w.find(x => x.id === m.mit); if (!q || q === w || w.f || q.f) return false; merke(); tausch(w, q); st.gross = ''; ordnen(); save(); sync(); return true; }
+        if (w.k === 'timer' && (o === 'dreh' || o === 'stell')) { const r = R[w.id], v = Math.max(1, Math.min(60, Math.round(+m.v || 0))); clearTimeout(r.drT); if (o === 'dreh') { r.dreh = v; r.drT = setTimeout(() => { r.dreh = 0; upd(w); sync(); }, 5000); upd(w); mirror(); return false; }
+          const lief = r.run; r.dreh = 0; KW.timer.act(w, r, 'set', v); if (lief) KW.timer.act(w, r, 'go'); upd(w); bed(w); save(); sync(); return true; }
+        return false; }
+      if (m.t === 'tfd') { const w = st.w.find(x => x.id === m.id); if (!w) return false; merke(); const n = (v, a, b) => Math.max(a, Math.min(b, +v || 0)); w.f = 1;
         if (m.w != null) { w.w = n(m.w, 150, 1600); w.h = n(m.h, 110, 900); } if (m.x != null) { w.x = n(m.x, -w.w + 90, 1600 - 90); w.y = n(m.y, 0, 900 - 44); }
         ws.appendChild(w.el); st.w = st.w.filter(x => x !== w).concat(w); ordnen(); save(); sync(); return true; }
       if (m.t === 'tfs') { szSichern({ a: ['neu', 'ueber', 'weg'].includes(m.a) ? m.a : 'neu', l: String(m.l || ''), ic: String(m.ic || ''), los: !!m.los }); return true; }
