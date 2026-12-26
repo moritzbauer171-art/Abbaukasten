@@ -35,7 +35,7 @@ def test_ampel_direkt_und_werkzeuge_wechseln(lw):
     # Entfernen und zurückholen
     pad.locator('.lfc-bed [data-bw]').nth(2).click(); pad.click('.lfc-bed [data-ta="x"]'); pad.wait_for_timeout(700); assert pg.locator('.pr .tw-ampel').count() == 0; pad.click('.lfc-bed .zur'); pad.wait_for_timeout(800); assert pg.locator('.pr .tw-ampel i.y.on').count() == 1
     # Arbeitsform
-    tippe(pad, 'symbol'); pad.click('.lfc-bed [data-ta="sym"][data-v="leise"]'); pad.wait_for_timeout(600); assert pg.locator('.pr .tw-sy b').inner_text() == 'Ganz leise' and 'Ganz leise' in pad.locator('.lfc-prw .tw-sy').inner_text()
+    tippe(pad, 'symbol'); pad.click('.lfc-bed [data-ta="sym"][data-v="leise"]'); pad.wait_for_timeout(600); assert pg.locator('.pr .tw-sy b').inner_text() == 'Leise arbeiten' and 'Leise arbeiten' in pad.locator('.lfc-prw .tw-sy').inner_text()
     assert not lw.errs, lw.errs
 
 def test_namen_am_ipad_eintragen(lw):

@@ -9,6 +9,7 @@ def ks(lw, szene='still', groesse=(1180, 820), gs=True):
     pg = lw.open(); lw.grundschule(pg) if gs else None; pg.click('.brand .logo'); pg.wait_for_timeout(600); pg.click('.hm-hero-a [data-hm="ks"]'); pg.wait_for_timeout(600)
     pad = lw.open('?tafel', viewport={'width': groesse[0], 'height': groesse[1]}); pad.wait_for_selector('.lfc-prw .tw', timeout=10000); pad.evaluate(FING); pad.wait_for_timeout(500)
     if szene: pad.click(f'[data-bsz="{szene}"]'); pad.wait_for_timeout(900)
+    if szene == 'still': assert pg.evaluate(DA) == 'symbol timer'; pad.click('[data-bdk="ampel"]'); pad.wait_for_timeout(800)
     return pg, pad
 def mitte(pad, sel, dx=.5, dy=.5): r = pad.evaluate("s => { const r = document.querySelector(s).getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; }", sel); return r[0] + r[2] * dx, r[1] + r[3] * dy
 def tipp(pad, sel, dx=.5, dy=.5): x, y = mitte(pad, sel, dx, dy); pad.evaluate("([x, y]) => { __f('pointerdown', 1, x, y); __f('pointerup', 1, x, y); }", [x, y]); pad.wait_for_timeout(500)
@@ -17,14 +18,14 @@ def zieh(pad, a, b, los=True, warten=0):
     if los: pad.evaluate("([x, y]) => __f('pointerup', 1, x, y)", list(b)); pad.wait_for_timeout(900)
 
 def test_leiste_ein_tipp_dazu_ein_tipp_weg_und_zurueck(lw):
-    pg, pad = ks(lw); assert pg.evaluate(DA) == 'symbol ampel timer' and pad.locator('.dock .bed-c.da').count() == 3
-    pad.click('[data-bdk="wuerfel"]'); pad.wait_for_timeout(700); assert pg.evaluate(DA) == 'symbol ampel timer wuerfel' and pad.locator('[data-bdk="wuerfel"].da').count() == 1
+    pg, pad = ks(lw); assert pg.evaluate(DA) == 'symbol timer ampel' and pad.locator('.dock .bed-c.da').count() == 3
+    pad.click('[data-bdk="wuerfel"]'); pad.wait_for_timeout(700); assert pg.evaluate(DA) == 'symbol timer ampel wuerfel' and pad.locator('[data-bdk="wuerfel"].da').count() == 1
     # Der laufende Timer fliegt raus und kommt mit „Zurück“ laufend wieder
     assert pg.locator('.pr .tw-tm.run').count() == 1; pad.click('[data-bdk="timer"]'); pad.wait_for_timeout(700); assert pg.evaluate(DA) == 'symbol ampel wuerfel'
-    pad.click('[data-l="rueck"]'); pad.wait_for_timeout(800); assert pg.evaluate(DA) == 'symbol ampel timer wuerfel' and pg.locator('.pr .tw-tm.run').count() == 1
-    pad.click('[data-l="rueck"]'); pad.wait_for_timeout(800); assert pg.evaluate(DA) == 'symbol ampel timer'
+    pad.click('[data-l="rueck"]'); pad.wait_for_timeout(800); assert pg.evaluate(DA) == 'symbol timer ampel wuerfel' and pg.locator('.pr .tw-tm.run').count() == 1
+    pad.click('[data-l="rueck"]'); pad.wait_for_timeout(800); assert pg.evaluate(DA) == 'symbol timer ampel'
     # Szene wechseln und zurück; Hintergrund
-    pad.click('.lfc-szt [data-bsz="auf"]'); pad.wait_for_timeout(700); assert pg.evaluate(DA) == 'symbol timer'; pad.click('[data-l="rueck"]'); pad.wait_for_timeout(800); assert pg.evaluate(DA) == 'symbol ampel timer' and pad.locator('.lfc-szt [data-bsz="still"].an').count() == 1
+    pad.click('.lfc-szt [data-bsz="auf"]'); pad.wait_for_timeout(700); assert pg.evaluate(DA) == 'symbol timer'; pad.click('[data-l="rueck"]'); pad.wait_for_timeout(800); assert pg.evaluate(DA) == 'symbol timer ampel' and pad.locator('.lfc-szt [data-bsz="still"].an').count() == 1
     vor = pg.evaluate("document.querySelector('.pr').style.getPropertyValue('--tbg')"); pad.click('[data-bdk="@bg"]'); pad.click('[data-bhg="nacht"]'); pad.wait_for_timeout(700); assert pg.evaluate("document.querySelector('.pr').style.getPropertyValue('--tbg')") != vor and pad.locator('[data-bhg="nacht"][aria-pressed="true"]').count() == 1
     assert not lw.errs, lw.errs
 
@@ -41,17 +42,17 @@ def test_tippen_und_drehen_am_timer(lw):
     pad.evaluate("([x, y, r]) => __f('pointerup', 1, x + r * .5, y - r * .87)", [x, y, r]); pad.wait_for_timeout(300)
 
 def test_ziehen_tauscht_und_entfernt(lw):
-    pg, pad = ks(lw); vor = pg.evaluate(ORT, '.pr'); assert vor == 'symbol ampel timer'
-    zieh(pad, mitte(pad, '.lfc-prw .tw-ampel', .5, .04), mitte(pad, '.lfc-prw .tw-symbol')); assert pg.evaluate(ORT, '.pr') == 'ampel symbol timer' == pad.evaluate(ORT, '.lfc-prw') and pg.evaluate(DA) == 'symbol ampel timer'
+    pg, pad = ks(lw); vor = pg.evaluate(ORT, '.pr'); assert vor == 'symbol timer ampel'
+    zieh(pad, mitte(pad, '.lfc-prw .tw-ampel', .5, .04), mitte(pad, '.lfc-prw .tw-symbol')); assert pg.evaluate(ORT, '.pr') == 'ampel timer symbol' == pad.evaluate(ORT, '.lfc-prw') and pg.evaluate(DA) == 'symbol timer ampel'
     # Der Timer lässt sich nach kurzem Halten auch an der Scheibe ziehen
-    zieh(pad, mitte(pad, '.lfc-prw .tw-tm', .5, .2), mitte(pad, '.lfc-prw .tw-ampel'), warten=520); assert pg.evaluate(ORT, '.pr') == 'timer symbol ampel'
-    pad.click('[data-l="rueck"]'); pad.wait_for_timeout(800); assert pg.evaluate(ORT, '.pr') == 'ampel symbol timer'
+    zieh(pad, mitte(pad, '.lfc-prw .tw-tm', .5, .2), mitte(pad, '.lfc-prw .tw-ampel'), warten=520); assert pg.evaluate(ORT, '.pr') == 'timer ampel symbol'
+    pad.click('[data-l="rueck"]'); pad.wait_for_timeout(800); assert pg.evaluate(ORT, '.pr') == 'ampel timer symbol'
     # Neben die anderen gezogen: gleitet zurück. Nach unten hinaus: weg
-    zieh(pad, mitte(pad, '.lfc-prw .tw-ampel', .5, .04), mitte(pad, '.lfc-prw .tw-ampel', .6, .3)); assert pg.evaluate(ORT, '.pr') == 'ampel symbol timer'
+    zieh(pad, mitte(pad, '.lfc-prw .tw-ampel', .5, .04), mitte(pad, '.lfc-prw .tw-ampel', .6, .3)); assert pg.evaluate(ORT, '.pr') == 'ampel timer symbol'
     zieh(pad, mitte(pad, '.lfc-prw .tw-ampel', .5, .04), (500, 790), los=False); assert pad.locator('.lfc-weg.an').count() == 1; pad.evaluate("__f('pointerup', 1, 500, 790)"); pad.wait_for_timeout(800); assert pg.evaluate(DA) == 'symbol timer' and pad.locator('.lfc-weg').count() == 0
     # Die Anordnung übersteht das Speichern als Szene
     pad.click('[data-l="rueck"]'); pad.wait_for_timeout(700); pad.click('.lfc-szt [data-bszs]'); pad.fill('.sz-dlg input[type=text]', 'Lesen'); pad.click('.sz-dlg [data-szd="neu"]'); pad.wait_for_timeout(900); pad.click('.lfc-szt [data-bsz="auf"]'); pad.wait_for_timeout(700)
-    pad.locator('.lfc-szt .sz', has_text='Lesen').click(); pad.wait_for_timeout(900); assert pg.evaluate(ORT, '.pr') == 'ampel symbol timer'
+    pad.locator('.lfc-szt .sz', has_text='Lesen').click(); pad.wait_for_timeout(900); assert pg.evaluate(ORT, '.pr') == 'ampel timer symbol'
     assert not lw.errs, lw.errs
 
 def test_zwei_finger_zeigen_ein_werkzeug_gross(lw):
@@ -69,7 +70,7 @@ def test_alles_erreichbar_auf_jedem_geraet(lw, g):
     if flach: pad.click('[data-l="tmm"]'); pad.wait_for_timeout(300)
     pad.click('[data-bdk="wuerfel"]'); pad.wait_for_timeout(800); assert 'wuerfel' in pg.evaluate(DA)
     if flach: pad.locator('.lfc-sh [data-l="nomenu"]').last.click(); pad.click('[data-l="szs"]'); pad.wait_for_timeout(200)
-    pad.click('[data-bsz="partner"]'); pad.wait_for_timeout(900); assert pg.evaluate(DA) == 'symbol ampel timer'
+    pad.click('[data-bsz="partner"]'); pad.wait_for_timeout(900); assert pg.evaluate(DA) == 'symbol timer'
     if g[0] > 1000: assert pad.evaluate("() => ['.lfc-szt', '.dock'].every(s => { const r = document.querySelector(s); return r.scrollWidth <= r.clientWidth + 2; })"), 'Szenen und Werkzeuge ohne Schieben zu sehen'
     assert not lw.errs, lw.errs
 
@@ -80,7 +81,7 @@ def strich(pad, art='touch', y=.3): a, b = mitte(pad, '.lfc-board', .1, y), mitt
 def test_ueberall_schreiben_je_szene(lw):
     pg, pad = ks(lw)
     # Der Pencil schreibt sofort über die Werkzeuge, ohne dass etwas gewählt ist; der Finger bedient weiter
-    strich(pad, 'pen'); assert vorn(pg) > 400 and hier(pad) > 400 and pg.evaluate(DA) == 'symbol ampel timer' and float(pg.locator('.pr .pr-stage > .pr-ink').evaluate('e => getComputedStyle(e).opacity')) == 1
+    strich(pad, 'pen'); assert vorn(pg) > 400 and hier(pad) > 400 and pg.evaluate(DA) == 'symbol timer ampel' and float(pg.locator('.pr .pr-stage > .pr-ink').evaluate('e => getComputedStyle(e).opacity')) == 1
     # Gleiche Stelle auf beiden Geräten
     LAGE = "s => { const c = document.querySelector(s), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let x0 = 1e9, x1 = 0, y0 = 1e9, y1 = 0; for (let y = 0; y < c.height; y += 3) for (let x = 0; x < c.width; x += 3) if (d[(y * c.width + x) * 4 + 3] > 20) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } return [x0 / c.width, x1 / c.width, y0 / c.height, y1 / c.height]; }"
     a, b = pg.evaluate(LAGE, '.pr .pr-stage > .pr-ink'), pad.evaluate(LAGE, '.lfc-cv'); assert all(abs(p - q) < .01 for p, q in zip(a, b)), (a, b); assert abs(a[0] - .1) < .02 and abs(a[2] - .3) < .02, a
@@ -90,7 +91,7 @@ def test_ueberall_schreiben_je_szene(lw):
     n = vorn(pg); pad.click('[data-bdk="@st"]'); strich(pad, 'pen', y=.6); assert vorn(pg) > n + 300; pad.click('.lfc-bed [data-bz0]'); pad.click('[data-bdk="wuerfel"]'); pad.wait_for_timeout(700); assert 'wuerfel' in pg.evaluate(DA)
     pad.click('[data-l="rueck"]'); pad.wait_for_timeout(700); assert 'wuerfel' not in pg.evaluate(DA) and vorn(pg) > n + 300; pad.click('[data-l="rueck"]'); pad.wait_for_timeout(500); assert abs(vorn(pg) - n) < 60
     # Der Finger bedient danach wieder
-    tipp(pad, '.lfc-prw .tw-ampel i.g'); assert pg.locator('.pr .tw-ampel i.g.on').count() == 1
+    pad.click('[data-bdk="ampel"]'); pad.wait_for_timeout(700); tipp(pad, '.lfc-prw .tw-ampel i.g'); assert pg.locator('.pr .tw-ampel i.g.on').count() == 1
     # Alles weg, ohne Nachfrage, und zurück; am Rechner zugemacht und wieder auf: noch da
     pad.click('.lfc-board', position={'x': 5, 'y': 5}); pad.click('[data-bdk="@st"]'); pad.click('.lfc-bed [data-l="clr"]'); pad.wait_for_timeout(500); assert vorn(pg) == 0; pad.click('.lfc-bed [data-l="undo"]'); pad.wait_for_timeout(1300); assert vorn(pg) > 400
     pg.click('.pr [data-p="close"]'); pg.wait_for_timeout(400); pg.click('.hm-hero-a [data-hm="ks"]'); pg.wait_for_timeout(900); assert vorn(pg) > 400
@@ -101,7 +102,7 @@ def test_am_rechner_ueber_die_werkzeuge_schreiben(lw):
     pg.click('.pr [data-p="laser"]'); pg.click('.pr .tw-ampel i.y'); pad.wait_for_timeout(300); assert pg.locator('.pr .tw-ampel i.y.on').count() == 1
 
 def test_mit_dem_finger_schreiben_und_radieren(lw):
-    pg, pad = ks(lw, groesse=(820, 1180)); pad.click('[data-bdk="@st"]'); pad.click('.lfc-bed .lfc-col >> nth=1'); strich(pad); assert vorn(pg) > 400 and pg.evaluate(DA) == 'symbol ampel timer'
+    pg, pad = ks(lw, groesse=(820, 1180)); pad.click('[data-bdk="@st"]'); pad.click('.lfc-bed .lfc-col >> nth=1'); strich(pad); assert vorn(pg) > 400 and pg.evaluate(DA) == 'symbol timer ampel'
     assert pg.evaluate("() => { const c = document.querySelector('.pr .pr-stage > .pr-ink'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (let i = 3; i < d.length; i += 4) if (d[i] > 200) return d[i - 3] > 180 && d[i - 1] < 120; }"), 'rot'
     pad.click('.lfc-bed [data-tool="er"]'); strich(pad); assert vorn(pg) == 0; pad.click('[data-bdk="@st"]'); tipp(pad, '.lfc-prw .tw-ampel i.g'); assert pg.locator('.pr .tw-ampel i.g.on').count() == 1
 
@@ -116,7 +117,7 @@ GELADEN = "s => { const i = document.querySelector(s); return !!i && i.complete 
 def test_foto_vom_ipad_steht_vorn(lw):
     pg, pad = ks(lw)
     with pad.expect_file_chooser() as fc: pad.click('[data-bdk="bild"]')
-    fc.value.set_files(bilddatei()); pad.wait_for_function(GELADEN, arg='.lfc-prw .tw-bild img', timeout=25000); assert pg.evaluate(GELADEN, '.pr .tw-bild img') == [1700, 1133] and pg.evaluate(DA) == 'symbol ampel timer bild'
+    fc.value.set_files(bilddatei()); pad.wait_for_function(GELADEN, arg='.lfc-prw .tw-bild img', timeout=25000); assert pg.evaluate(GELADEN, '.pr .tw-bild img') == [1700, 1133] and pg.evaluate(DA) == 'symbol timer ampel bild'
     # Drehen, füllen, groß; ersetzen behält den Platz
     tipp(pad, '.lfc-prw .tw-bild'); pad.click('.lfc-bed [data-ta="dr"]'); pad.wait_for_timeout(600); assert pg.locator('.pr .tw-bi[data-dr="1"]').count() == 1 and pad.locator('.lfc-prw .tw-bi[data-dr="1"] img').evaluate('e => e.naturalWidth') == 1700
     alt = pg.locator('.pr .tw-bild img').get_attribute('data-bild')

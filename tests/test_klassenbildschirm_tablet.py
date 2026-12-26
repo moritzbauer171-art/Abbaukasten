@@ -10,17 +10,17 @@ def auf(lw, w=1180, h=820):
 @pytest.mark.parametrize('g', [(1180, 820), (820, 1180), (390, 844)])
 def test_bedienen_auf_demselben_geraet(lw, g):
     pg = auf(lw, *g); assert pg.locator('.lfc-st').first.is_hidden() and not pg.locator('.pr .pro-top').is_visible()
-    pg.tap('#lfc-root [data-bsz="still"]'); pg.wait_for_timeout(700); assert pg.evaluate(DA) == 'symbol ampel timer' and pg.locator('.lfc-prw .tw-tm.run').count() == 1
+    pg.tap('#lfc-root [data-bsz="still"]'); pg.wait_for_timeout(700); assert pg.evaluate(DA) == 'symbol timer'; pg.tap('[data-bdk="ampel"]'); pg.wait_for_timeout(700); assert pg.evaluate(DA) == 'symbol timer ampel' and pg.locator('.lfc-prw .tw-tm.run').count() == 1
     tt(pg, '.lfc-prw .tw-timer'); assert pg.locator('.lfc-prw .tw-tm.run').count() == 0; tt(pg, '.lfc-prw .tw-ampel i.g'); assert pg.locator('.lfc-prw .tw-ampel i.g.on').count() == 1 == pg.locator('.pr-unten .tw-ampel i.g.on').count()
     if g[0] == 1180: pg.tap('.lfc-bed [data-bz0]')
-    pg.tap('[data-bdk="wuerfel"]'); pg.wait_for_timeout(600); assert pg.evaluate(DA) == 'symbol ampel timer wuerfel'; pg.locator('[data-l="rueck"]').first.tap(); pg.wait_for_timeout(600); assert pg.evaluate(DA) == 'symbol ampel timer'
+    pg.tap('[data-bdk="wuerfel"]'); pg.wait_for_timeout(600); assert pg.evaluate(DA) == 'symbol timer ampel wuerfel'; pg.locator('[data-l="rueck"]').first.tap(); pg.wait_for_timeout(600); assert pg.evaluate(DA) == 'symbol timer ampel'
     # Nur das Bild: keine Leisten; ein Tipp ins Bild wirkt, die Knöpfe gehen von selbst wieder weg
     pg.locator('.lfc-top [data-l="pur"], .lfc-bot [data-l="pur"]').first.tap(); pg.wait_for_timeout(500); assert pg.locator('.lfc-top').is_hidden() and pg.locator('.lfc-bed .bed-c').count() == 0 and pg.locator('.lfc-board').bounding_box()['width'] > g[0] * .95
     tt(pg, '.lfc-prw .tw-ampel i.r'); assert pg.locator('.lfc-prw .tw-ampel i.r.on').count() == 1 and pg.locator('.lfc-bed .licht').count() == 3; pg.wait_for_timeout(5400); assert pg.locator('.lfc-bed .licht').count() == 0
     pg.tap('.lfc-purx'); pg.wait_for_timeout(400); assert pg.locator('.lfc-top').is_visible()
     # Schließen führt auf die Startseite, wieder öffnen geht
     pg.tap('.lfc-x'); pg.wait_for_timeout(500); assert pg.locator('.pr').count() == 0 and pg.locator('#lfc-root').count() == 0 and pg.locator('.hm').is_visible() and pg.evaluate("document.body.classList.contains('lfc-on')") is False
-    pg.tap('.hm-hero-a [data-hm="ks"]'); pg.wait_for_selector('.lfc-prw .tw', timeout=6000); assert pg.evaluate(DA) == 'symbol ampel timer'
+    pg.tap('.hm-hero-a [data-hm="ks"]'); pg.wait_for_selector('.lfc-prw .tw', timeout=6000); assert pg.evaluate(DA) == 'symbol timer'
     assert not lw.errs, lw.errs
 
 def test_foto_schreiben_und_klasse_wechseln(lw):

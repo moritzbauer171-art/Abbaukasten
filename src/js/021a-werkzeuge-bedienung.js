@@ -44,7 +44,7 @@ const TW_BED = {
     return twGr(twK('adj', -1, '−1', { t: 'Eine Minute weniger' }) + twK('go', '', twMitIc(r.u ? 'pause' : 'start', r.u ? 'Pause' : neu ? 'Weiter' : 'Start'), { c: 'haupt' }) + twK('adj', 1, '+1', { t: 'Eine Minute mehr' }), 'Timer')
       + twGr([1, 2, 3, 5, 10, 15, 20].map(n => twK('set', n, n, { c: 'rund', on: Math.round(r.f / 60) === n, t: `${n} ${n === 1 ? 'Minute' : 'Minuten'}` })).join(''), 'Minuten', 'min')
       + twGr(twNur('reset', 'neu', 'Von vorn', 'Von vorn') + twNur('snd', 'ton', 'Ton', 'Klang am Ende', { on: c.snd }) + twNur('art', 'scheibe', 'Scheibe', c.art === 's' ? 'Als Ring mit Ziffern zeigen' : 'Als Scheibe zeigen, die kleiner wird', { on: c.art === 's' }) + (c.art === 's' ? twNur('zi', 'ziffer', 'Ziffern', 'Restzeit auch als Zahl zeigen', { on: !!c.zi }) : ''), ''); },
-  ampel: c => twGr(['r', 'y', 'g'].map(k => twK('am', k, `<i></i><span>${twAmpelT(c)[k]}</span>`, { c: 'licht ' + k, on: c.v === k })).join(''), 'Ampel', 'gr3') + twGr(twNur('art', 'sprech', 'Reden', 'Bedeutung wechseln: Stopp, Leise, Los oder Nicht reden, Flüstern, Reden', { on: c.art === 'l' }), ''),
+  ampel: c => twGr(['r', 'y', 'g'].map(k => twK('am', k, `<i></i><span>${twAmpelT(c)[k]}</span>`, { c: 'licht ' + k + (c.art === 'l' ? ' al' : ''), on: c.v === k })).join(''), 'Ampel', 'gr3') + twGr(twNur('art', 'sprech', 'Reden', 'Bedeutung wechseln: Warten, Leise, Los oder Leise, Flüstern, Reden', { on: c.art === 'l' }), ''),
   symbol: (c, r, X) => twGr(twK('auto', '', twMitIc('auto', 'Automatisch'), { on: c.auto, t: 'Folgt der Sozialform der Aufgabe auf der Folie' }), '') + twGr(Object.entries(X.SYM).map(([k, x]) => twK('sym', k, `<i>${X.sym(k)}</i><span>${esc(x.l)}</span>`, { c: 'bildk', on: !c.auto && c.v === k })).join(''), 'Arbeitsform', 'bilder'),
   laut: (c, r) => twGr(twK('mic', '', twMitIc('mik', r.on ? 'Mikrofon aus' : 'Mikrofon an'), { c: 'haupt' }), '') + twGr(`<label class="regler"><span>Grenze</span><input type="range" min="15" max="95" value="${c.th}" data-ta="th" aria-label="Grenze für zu laut"></label>`, '') + '<small class="tnote">Misst nur die Lautstärke, nimmt nichts auf.</small>',
   wuerfel: c => twGr(twK('roll', '', twMitIc('wurf', 'Würfeln'), { c: 'haupt' }), '') + twGr([1, 2, 3].map(n => twK('n', n, n, { c: 'rund', on: c.n === n, t: `${n} Würfel` })).join(''), 'Anzahl der Würfel'),
@@ -69,6 +69,8 @@ function twOrdnung(L, folie) {
     const Y1 = 876, n = L.length, H = Y1 - Y0; if (!n) return { s: .74, P };
     const gr = L.filter(o => mass(o.k)[2] || mass(o.k)[3]), kl = L.filter(o => !gr.includes(o)); let S; // Spalten: [Gewicht, Werkzeuge]
     if (n === 1) { const w = gr.length ? X1 - X0 : 1080; P[L[0].id] = [(1600 - w) / 2, Y0, w, H]; return { s: .74, P }; }
+    // Zwei oder drei kleine Werkzeuge: mit Luft in der Mitte, statt die Wand zu füllen
+    if (!gr.length && n < 4) { const g = 28, w = Math.min(620, (1400 - (n - 1) * g) / n), h = 700; L.forEach((o, i) => { P[o.id] = [(1600 - n * w - (n - 1) * g) / 2 + i * (w + g), (900 - h) / 2, w, h]; }); return { s: .74, P }; }
     if (gr.length) { S = gr.map(o => [mass(o.k)[3] || 1.55, [o]]); const sp = Math.max(1, Math.ceil(kl.length / 3)); if (kl.length) for (let i = 0; i < sp; i++) S.unshift([1, kl.filter((o, j) => j % sp === i)]); }
     else { const sp = n <= 3 ? n : Math.ceil(n / 2); S = Array.from({ length: sp }, (_, i) => [1, kl.filter((o, j) => j % sp === i)]); }
     // Gleich viele Werkzeuge in jeder Spalte: Die Reihen liegen auf einer Höhe
