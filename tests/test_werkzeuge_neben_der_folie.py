@@ -6,14 +6,15 @@ BL = [{'id': 't1', 'type': 'tasks', 'title': '', 'items': [T('Lies den Text.'), 
 LAGE = """() => { const q = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }; return { f: q(document.querySelector('.pr .pr-stage > .pr-slide')), s: q(document.querySelector('.pr .tfl-strip')), w: [...document.querySelectorAll('.pr .tw')].map(e => [e.dataset.tw, ...q(e)]) }; }"""
 schnitt = lambda a, b: max(0, min(a[2], b[2]) - max(a[0], b[0])) * max(0, min(a[3], b[3]) - max(a[1], b[1]))
 
-def start(lw, bl=None, gs=True):
-    pg = lw.open(); lw.grundschule(pg) if gs else None; lw.new_lesson(pg); lw.setup(pg, bl or BL, title='Der Igel'); pg.evaluate("__SV()"); pg.wait_for_timeout(300); pg.evaluate("__OP(1)"); pg.wait_for_timeout(500)
+def start(lw, bl=None, gs=True, laut=False):
+    """laut: Ampel und Lautstärke sind in den Einstellungen eingeschaltet."""
+    pg = lw.open(); lw.grundschule(pg) if gs else None; pg.evaluate("__S.prefs.twLaut = true; __PF()") if laut else None; lw.new_lesson(pg); lw.setup(pg, bl or BL, title='Der Igel'); pg.evaluate("__SV()"); pg.wait_for_timeout(300); pg.evaluate("__OP(1)"); pg.wait_for_timeout(500)
     if not gs: pg.click('.pr [data-p="menu"]'); pg.click('.pr [data-p="mode"]'); pg.wait_for_timeout(400)
     return pg
 def dazu(pg, k): pg.click('.pr [data-p="tools"]'); pg.click(f'.pr-tmenu [data-tadd="{k}"]'); pg.wait_for_timeout(450)
 
 def test_nichts_verdeckt_die_folie(lw):
-    pg = start(lw)
+    pg = start(lw, laut=True)
     for k in ['ampel', 'namen', 'wuerfel', 'uhr', 'text', 'gruppen', 'laut']:
         dazu(pg, k); L = pg.evaluate(LAGE); W = L['w']
         for i, a in enumerate(W):

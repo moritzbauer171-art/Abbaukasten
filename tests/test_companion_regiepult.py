@@ -6,7 +6,7 @@ DA = "() => [...document.querySelectorAll('.pr .tw')].map(e => e.className.match
 ORT = "s => [...document.querySelectorAll(s + ' .tw')].sort((a, b) => a.offsetTop - b.offsetTop > 60 ? 1 : b.offsetTop - a.offsetTop > 60 ? -1 : a.offsetLeft - b.offsetLeft).map(e => e.className.match(/tw-(\\w+)/)[1]).join(' ')"
 
 def ks(lw, szene='still', groesse=(1180, 820), gs=True):
-    pg = lw.open(); lw.grundschule(pg) if gs else None; pg.click('.brand .logo'); pg.wait_for_timeout(600); pg.click('.hm-hero-a [data-hm="ks"]'); pg.wait_for_timeout(600)
+    pg = lw.open(); lw.grundschule(pg) if gs else None; pg.evaluate("__S.prefs.twLaut = true; __PF()"); pg.click('.brand .logo'); pg.wait_for_timeout(600); pg.click('.hm-hero-a [data-hm="ks"]'); pg.wait_for_timeout(600)
     pad = lw.open('?tafel', viewport={'width': groesse[0], 'height': groesse[1]}); pad.wait_for_selector('.lfc-prw .tw', timeout=10000); pad.evaluate(FING); pad.wait_for_timeout(500)
     if szene: pad.click(f'[data-bsz="{szene}"]'); pad.wait_for_timeout(900)
     if szene == 'still': assert pg.evaluate(DA) == 'symbol timer'; pad.click('[data-bdk="ampel"]'); pad.wait_for_timeout(800)

@@ -28,6 +28,9 @@ const TW_KINDS = {
 };
 // Sitzkreis von oben: acht Kinder um einen Teppich
 const TW_KREIS = `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="19" fill="#FFE9A8" stroke="#F2C94C" stroke-width="2"/>${['#E5484D', '#2F6FDB', '#30A46C', '#F08C00', '#8E4EC6', '#12A5A0', '#E54B9A', '#5B6CFF'].map((c, i) => { const a = i * 45, t = ['#5B3A29', '#1C1F27', '#C98B4B', '#3A2A20'][i % 4]; return `<g transform="rotate(${a} 50 50)"><ellipse cx="50" cy="14.500" rx="11" ry="6.800" fill="${c}"/><circle cx="50" cy="16.500" r="6.200" fill="${t}"/></g>`; }).join('')}</svg>`.replace(/(\.\d*?[1-9])0+(?=\D)/g, '$1');
+// Ampel und Lautstärke sagen der Klasse, wie laut sie sein soll. Sie stehen nur zur Auswahl, wenn sie in den Einstellungen (Präsentation) eingeschaltet sind;
+// was in einer gespeicherten Anordnung oder Szene schon steht, bleibt bedienbar
+const TW_LAUT = ['ampel', 'laut'], twLautOn = () => !!(state.prefs && state.prefs.twLaut === true), twWahl = an => Object.keys(TW_KINDS).filter(k => an || !TW_LAUT.includes(k));
 // Stillarbeit als freundliches Bild: Kinder von oben am Tisch, in ruhigen Farben. An der Wand stehen keine Anweisungen zum Leisesein
 const twKind = (x, y, rot, s, kleid, haar) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})"><path d="M-9 1C-11 6-9 10-5 12M9 1C11 6 9 10 5 12" fill="none" stroke="${kleid}" stroke-width="4.4" stroke-linecap="round"/><circle cx="-4.4" cy="12.4" r="2.2" fill="#E9BE98"/><circle cx="4.4" cy="12.4" r="2.2" fill="#E9BE98"/><ellipse rx="11.5" ry="6.8" fill="${kleid}"/><circle cy="1.6" r="6.6" fill="${haar}"/></g>`;
 const twTisch = t => `<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="6" y="16" width="88" height="44" rx="9" fill="#F8ECD6" stroke="#EAD7B4" stroke-width="1.6"/>${t}</svg>`;
@@ -90,7 +93,7 @@ function tafelBoard(X) {
   const tb = el('<div class="tfl"><div class="tfl-ws ruhig"></div><div class="tfl-strip" role="navigation" aria-label="Ablauf der Stunde"></div></div>');
   X.stage.appendChild(tb);
   const ws = tb.querySelector('.tfl-ws'), strip = tb.querySelector('.tfl-strip');
-  const mn = el(`<div class="pr-tmenu" hidden role="dialog" aria-label="Werkzeuge für die Tafel"><h3>Szenen</h3><div class="tm-sz"></div><h3>Werkzeug dazunehmen</h3><div class="tm-g">${Object.entries(TW_KINDS).map(([k, x]) => `<button type="button" data-tadd="${k}"><i>${x.ic}</i>${esc(x.t)}</button>`).join('')}</div>
+  const mn = el(`<div class="pr-tmenu" hidden role="dialog" aria-label="Werkzeuge für die Tafel"><h3>Szenen</h3><div class="tm-sz"></div><h3>Werkzeug dazunehmen</h3><div class="tm-g">${twWahl(twLautOn()).map(k => `<button type="button" data-tadd="${k}"><i>${TW_KINDS[k].ic}</i>${esc(TW_KINDS[k].t)}</button>`).join('')}</div>
     <h3>Hintergrund</h3><div class="tm-bg">${Object.entries(TB_BG).map(([k, x]) => `<button type="button" data-tbg="${k}" style="background:${x.c};color:${x.dark ? '#fff' : '#1C1F27'}">${esc(x.l)}</button>`).join('')}<button type="button" data-tbg="bild" class="tm-img">Eigenes Bild …</button></div><input type="file" accept="image/*" hidden class="tm-file">
     <div class="tm-row"><button type="button" data-tundo hidden>Entferntes zurückholen</button><button type="button" data-tein>Alles einordnen</button><button type="button" data-tdef>Nur Arbeitsform und Timer</button><button type="button" data-tclear>Alle entfernen</button></div><p class="tm-note">Werkzeuge ordnen sich selbst neben der Folie an. Ziehen verschiebt sie, die Ecke unten rechts ändert die Größe. Die Auswahl wird je Klasse gemerkt.</p></div>`);
   X.ov.appendChild(mn);
@@ -319,7 +322,7 @@ function tafelBoard(X) {
     if (was !== st.on) X.rescale();
   }
   const menu = on => { mn.hidden = !on; const b = X.ov.querySelector('[data-p="tools"]'); if (b) b.setAttribute('aria-expanded', String(on)); };
-  const modeBtn = () => { const b = X.ov.querySelector('[data-p="mode"]'); if (b) { b.querySelector('b').textContent = st.on ? 'Nur die Folie' : 'Folie mit Timer'; const x = b.querySelector('small'); if (x) x.textContent = st.on ? 'Folie groß, ohne Ablauf und Werkzeuge · je Klasse gemerkt' : 'Folie etwas kleiner, daneben Timer, Ampel, Würfel … · je Klasse gemerkt'; } };
+  const modeBtn = () => { const b = X.ov.querySelector('[data-p="mode"]'); if (b) { b.querySelector('b').textContent = st.on ? 'Nur die Folie' : 'Folie mit Timer'; const x = b.querySelector('small'); if (x) x.textContent = st.on ? 'Folie groß, ohne Ablauf und Werkzeuge · je Klasse gemerkt' : 'Folie etwas kleiner, daneben Timer, Arbeitsform, Würfel … · je Klasse gemerkt'; } };
   const setOn = on => { if (st.sz || !st.fo) szEnde(); st.on = on; X.ov.classList.toggle('pr-tafel', on); modeBtn(); if (!on) { menu(false); waehle(''); } ordnen(true); X.rescale(); stripRender(X.idx()); sync(); };
   const bgFile = f => {
     if (!f || !/^image\//.test(f.type)) return; const rd = new FileReader();
@@ -429,9 +432,9 @@ function tafelBoard(X) {
       if (ohneNamen) t.querySelectorAll('.tw-nm b:not(.sm), .tw-gr span').forEach(e => { e.textContent = '•••'; });
       // Laufende Uhren zählt das Gerät selbst weiter: So muss nicht jede Sekunde etwas hinübergehen
       t.querySelectorAll('.tw-timer .tw-v, .tw-uhr .tw-v').forEach(e => { e.innerHTML = ''; });
-      return { cls: t.className, html: t.innerHTML, bg: st.bg === 'bild' ? TB_BG.papier.c : bgCss(), os, ox, oy, sk: slZ, fo: st.fo, sa: st.sz, sz: szenen().map(s => ({ id: s.id, l: s.l, ic: s.ic })), fr: szFrage(), zur: letzt ? TW_KINDS[letzt.k].t : '', un: HIST.length ? 1 : 0, bgk: st.bg, bgb: hgKenn(), tw: st.w.map(w => ({ id: w.id, k: w.k, c: w.c, r: stand(w), g: st.gross === w.id ? 1 : 0, f: w.f })) }; },
+      return { cls: t.className, html: t.innerHTML, bg: st.bg === 'bild' ? TB_BG.papier.c : bgCss(), os, ox, oy, sk: slZ, fo: st.fo, sa: st.sz, sz: szenen().map(s => ({ id: s.id, l: s.l, ic: s.ic })), fr: szFrage(), zur: letzt ? TW_KINDS[letzt.k].t : '', un: HIST.length ? 1 : 0, la: twLautOn() ? 1 : 0, bgk: st.bg, bgb: hgKenn(), tw: st.w.map(w => ({ id: w.id, k: w.k, c: w.c, r: stand(w), g: st.gross === w.id ? 1 : 0, f: w.f })) }; },
     // Nur echte Änderungen zählen, nicht das Weiterlaufen des Timers
-    snapKey: s => s.cls + s.bg + s.html + s.sk + s.fo + s.zur + s.sa + s.un + s.bgk + s.bgb + JSON.stringify([s.sz, s.fr]) + JSON.stringify(s.tw.map(w => (w.k === 'timer' && w.r.u ? { ...w, r: { ...w.r, l: 0 } } : w))),
+    snapKey: s => s.cls + s.bg + s.html + s.sk + s.fo + s.zur + s.sa + s.un + s.la + s.bgk + s.bgb + JSON.stringify([s.sz, s.fr]) + JSON.stringify(s.tw.map(w => (w.k === 'timer' && w.r.u ? { ...w, r: { ...w.r, l: 0 } } : w))),
     // Bedienung vom Companion-Gerät: Tippen auf ein Bedienelement, Werte setzen, Werkzeuge verschieben
     remote: m => {
       const SEL = /^(\[data-tw="tw\d{1,4}"\] )?\[data-(ta|tfl-go|tadd|tbg|tsz|p)="[\w-]{1,24}"\](\[data-v="[\w.#-]{1,24}"\])?$|^\[data-(tclear|tdef|tein|tundo|tszx)\]$/;

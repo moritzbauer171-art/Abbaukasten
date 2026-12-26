@@ -32,11 +32,25 @@ def test_eigene_szene_im_konto(lw):
 
 def test_ampel_ist_freundlich(lw):
     """Kein Verbot: blau statt rot, Bilder in den Lampen und keine Anweisung an der Wand; nichts ragt aus der Karte."""
-    pg = start(lw); menue(pg, '[data-tadd="ampel"]'); W = lambda: [x for x in pg.locator('.pr .tw-am i').evaluate_all('e => e.map(i => i.getAttribute("aria-label"))')]
+    pg = start(lw, laut=True); menue(pg, '[data-tadd="ampel"]'); W = lambda: [x for x in pg.locator('.pr .tw-am i').evaluate_all('e => e.map(i => i.getAttribute("aria-label"))')]
     assert W() == ['Leise', 'Flüstern', 'Reden'] and pg.locator('.pr .tw-am i svg').count() == 3 and pg.locator('.pr .tw-am').inner_text().strip() == ''
     pg.click('.pr .tw-am i.r'); pg.wait_for_timeout(500); r, g, b = pg.locator('.pr .tw-am i.r.on').evaluate("e => getComputedStyle(e).backgroundColor.match(/\\d+/g).map(Number)"); assert b > r
     pg.hover('.pr .tw-ampel'); pg.click('.pr .tw-ampel [data-ta="art"]'); pg.wait_for_timeout(300); assert W() == ['Warten', 'Leise', 'Los'] and pg.locator('.pr .tw-am').inner_text().strip() == ''; pg.keyboard.press('Escape')
     menue(pg, '[data-tsz="partner"]'); menue(pg, '[data-tadd="ampel"]'); assert pg.evaluate("[...document.querySelectorAll('.pr .tw-sy-i > *')].every(e => { const a = e.getBoundingClientRect(), b = e.closest('.tw').getBoundingClientRect(); return a.left >= b.left - 1 && a.right <= b.right + 1; })")
+    assert not lw.errs, lw.errs
+
+def test_ampel_und_lautstaerke_nur_auf_wunsch(lw):
+    """Von Haus aus fehlen beide in jeder Auswahl; der Haken in den Einstellungen bringt sie zurück und bleibt gespeichert."""
+    K = "s => [...document.querySelectorAll(s)].map(e => ([e.dataset.tadd, e.dataset.bdk, e.dataset.tmc].join(' ').match(/ampel|laut/) || [])[0]).filter(Boolean)"
+    pg, pad = mit_pad(lw); assert pg.locator('.pr-tmenu [data-tadd]').count() == 11 and pg.evaluate(K, '.pr-tmenu [data-tadd]') == []
+    pad.click('.lfc-bed .neu[data-l="tmm"]'); pad.wait_for_timeout(300); assert pad.locator('.lfc-sh [data-tmc*="wuerfel"]').count() == 1 and pad.evaluate(K, '.lfc-sh [data-tmc*="tadd"]') == []; pad.close()
+    pg.click('.pr [data-p="close"]'); pg.wait_for_timeout(300); pg.evaluate("document.querySelector('[data-act=\"settings\"]').click()"); pg.click('#editor [data-act="set-tab"][data-v="pres"]'); h = pg.locator('#editor [data-pref="twLaut"]'); assert not h.is_checked(); h.check(); pg.wait_for_timeout(1500)
+    pg.reload(); pg.wait_for_function("__S.klReady && __S.prefs.twLaut === true", timeout=15000)
+    pg.click('.brand .logo'); pg.wait_for_timeout(600); pg.click('.hm-hero-a [data-hm="ks"]'); pg.wait_for_timeout(700); assert pg.evaluate(K, '.pr-tmenu [data-tadd]') == ['ampel', 'laut']
+    pad = lw.open('?tafel', viewport={'width': 1180, 'height': 820}); pad.wait_for_selector('.dock .bed-c', timeout=10000); assert pad.evaluate(K, '.dock [data-bdk]') == ['ampel', 'laut']
+    # Wieder aus: Was schon dasteht, lässt sich weiter bedienen und wegnehmen
+    pad.click('[data-bdk="ampel"]'); pad.wait_for_timeout(700); pg.evaluate("__S.prefs.twLaut = false; __PF()"); pad.click('[data-bdk="wuerfel"]'); pad.wait_for_timeout(900); assert pad.evaluate(K, '.dock [data-bdk]') == ['ampel']
+    pad.click('[data-bdk="ampel"]'); pad.wait_for_timeout(900); assert pad.evaluate(K, '.dock [data-bdk]') == [] and pg.locator('.pr .tw-ampel').count() == 0
     assert not lw.errs, lw.errs
 
 def test_zeit_der_aufgabe_geht_vor(lw):

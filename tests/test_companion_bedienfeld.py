@@ -4,8 +4,8 @@ from test_companion_layout import VP, T
 from test_companion_zoomen import FINGER
 
 BL = [{'id': 't1', 'type': 'tasks', 'title': '', 'items': [T('Lies den Text.'), T('Kreise alle Tiere ein.', 'pa')]}, {'id': 't2', 'type': 'tasks', 'title': '', 'items': [T('Schreibe einen Satz über den Igel.')]}]
-def start(lw, g='quer', init=None):
-    pg = lw.open(init=init); lw.grundschule(pg); lw.new_lesson(pg); lw.setup(pg, BL, title='Der Igel'); pg.evaluate("__SV()"); pg.wait_for_timeout(500); pg.evaluate("__OP(1)"); pg.wait_for_timeout(500)
+def start(lw, g='quer', init=None, laut=False):
+    pg = lw.open(init=init); lw.grundschule(pg); pg.evaluate("__S.prefs.twLaut = true; __PF()") if laut else None; lw.new_lesson(pg); lw.setup(pg, BL, title='Der Igel'); pg.evaluate("__SV()"); pg.wait_for_timeout(500); pg.evaluate("__OP(1)"); pg.wait_for_timeout(500)
     pad = lw.open('?tafel', viewport={'width': VP[g][0], 'height': VP[g][1]}); pad.wait_for_selector('.lfc-prw .tw-timer .tw-tm', timeout=15000); pad.evaluate(FINGER); pad.wait_for_timeout(700); return pg, pad
 def tippe(pad, k, x=.5, y=.5):
     b = pad.locator(f'.lfc-prw .tw-{k}').bounding_box(); pad.mouse.click(b['x'] + b['width'] * x, b['y'] + b['height'] * y); pad.wait_for_timeout(350)
@@ -25,7 +25,7 @@ def test_grosse_knoepfe_auf_jedem_geraet(lw, g):
     assert not lw.errs, lw.errs
 
 def test_ampel_direkt_und_werkzeuge_wechseln(lw):
-    pg, pad = start(lw); assert pad.locator('.lfc-bed [data-bw]').count() == 2
+    pg, pad = start(lw, laut=True); assert pad.locator('.lfc-bed [data-bw]').count() == 2
     pad.click('.lfc-bed .neu[data-l="tmm"]'); pad.click('.lfc-sh [data-tmc*="ampel"]'); pad.wait_for_selector('.lfc-prw .tw-ampel', timeout=8000); pad.wait_for_timeout(600)
     b = pad.locator('.lfc-prw .tw-ampel i.r').bounding_box(); pad.mouse.click(b['x'] + b['width'] / 2, b['y'] + b['height'] / 2); pad.wait_for_timeout(700)
     assert pg.locator('.pr .tw-ampel i.r.on').count() == 1 and pad.locator('.lfc-bed .licht.r[aria-pressed="true"]').count() == 1

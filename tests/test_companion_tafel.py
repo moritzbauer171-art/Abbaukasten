@@ -5,7 +5,7 @@ def center(loc):
     b = loc.bounding_box(); return b['x'] + b['width'] / 2, b['y'] + b['height'] / 2
 
 def test_tafelansicht_vom_tablet(lw):
-    pg = lw.open(); lw.new_lesson(pg); lw.setup(pg, blocks_standard())
+    pg = lw.open(); pg.evaluate("__S.prefs.twLaut = true; __PF()"); lw.new_lesson(pg); lw.setup(pg, blocks_standard())
     pg.evaluate("__SV()"); pg.wait_for_timeout(800)
     pg.evaluate("__OP(0)"); pg.wait_for_timeout(1200)
     pg.click('.pr [data-p="menu"]'); pg.click('.pr [data-p="mode"]'); pg.wait_for_timeout(800)
