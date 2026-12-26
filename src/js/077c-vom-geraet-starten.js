@@ -8,11 +8,11 @@ const vgName = () => { const u = navigator.userAgent; return /Windows/.test(u) ?
 function vgHoer() {
   ['pointerdown', 'keydown', 'wheel'].forEach(t => document.addEventListener(t, () => { VG.akt = Date.now(); }, { capture: true, passive: true }));
   const tick = setInterval(() => { if (!fotoOK()) return; clearInterval(tick);
-    fotoListen(m => { if (m.t === 'wer') { if (!vgRechner()) return; const s = state.sheet; fotoSend({ t: 'da', pc: VG.id, n: vgName(), kl: state.klasse, id: s && !s.example && s.id || '', ti: s && !s.example ? stTitle(s) || 'Ohne Titel' : '', akt: Math.round((Date.now() - VG.akt) / 1000), weg: document.hidden ? 1 : 0, an: document.querySelector('.pr') ? 1 : 0 }); }
+    fotoListen(m => { if (m.t === 'wer') { if (!vgRechner()) return; const s = state.sheet; fotoSend({ t: 'da', pc: VG.id, n: vgName(), kl: state.klasse, id: s && !s.example && s.id || '', ti: s && !s.example ? stTitle(s) || 'Ohne Titel' : '', akt: Math.round((Date.now() - VG.akt) / 1000), weg: document.hidden ? 1 : 0, an: document.querySelector('.pr:not(.lfc-prw)') ? 1 : 0 }); }
       else if (m.t === 'los' && m.pc === VG.id) vgLos(m); }); }, 1500);
 }
 async function vgLos(m) {
-  const fehl = w => fotoSend({ t: 'losfehl', pc: VG.id, w }), P = document.querySelector('.pr'); if (P) P.dispatchEvent(new Event('lw-zu')); if (m.was === 'ende') return;
+  const fehl = w => fotoSend({ t: 'losfehl', pc: VG.id, w }), P = document.querySelector('.pr:not(.lfc-prw)'); if (P) P.dispatchEvent(new Event('lw-zu')); if (m.was === 'ende') return;
   closeMenu(); if (state.dlg) { state.dlg = null; renderDlg(); } homeClose();
   try {
     if (m.was === 'ks') ksOpen(KLASSEN.some(k => k.id === m.kl) ? m.kl : state.klasse);
@@ -20,7 +20,7 @@ async function vgLos(m) {
         if (savePending) await saveNow(); if (d.klasse && d.klasse !== state.klasse) { state.klasse = d.klasse; lsSet(LS.klasse, d.klasse); state.libQuery = ''; renderTabs(); } if (!await openById(id)) return fehl('Der Rechner konnte die Stunde nicht laden.'); }
       openPres(0); }
   } catch (err) { console.error(err); return fehl('Am Rechner ist etwas schiefgegangen.'); }
-  const ov = document.querySelector('.pr'); if (!ov) return fehl('Diese Stunde hat noch keine Folien.');
+  const ov = document.querySelector('.pr:not(.lfc-prw)'); if (!ov) return fehl('Diese Stunde hat noch keine Folien.');
   // Vollbild erlaubt der Browser nur nach einem Klick am Rechner selbst
   if (!document.fullscreenElement && document.documentElement.requestFullscreen) ov.addEventListener('pointerdown', () => { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); }, { once: true, capture: true });
 }

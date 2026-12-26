@@ -11,7 +11,7 @@ function lfcBedienfeld(X) {
   // wahl = angetipptes Werkzeug; auf = Leiste quer sichtbar (gemerkt)
   let wahl = '', auf = true, weg = 0, tippT = 0; try { auf = localStorage.getItem('abw.lfcbed') !== '0'; } catch {}
   const TF = () => X.tf(), L = () => (TF() && TF().tw) || [], von = id => L().find(w => w.id === id), da = () => X.da() && !!TF();
-  const art = () => { const o = X.ort(); return !da() ? '' : o === 'hoch' || o === 'handy' ? 'feld' : o === 'quer' ? (auf ? 'leiste' : wahl ? 'ueber' : '') : wahl ? 'ueber' : ''; };
+  const art = () => { const o = X.ort(); return !da() ? '' : X.pur() ? (wahl ? 'ueber' : '') : o === 'hoch' || o === 'handy' ? 'feld' : o === 'quer' ? (auf ? 'leiste' : wahl ? 'ueber' : '') : wahl ? 'ueber' : ''; };
   const SYM = () => (TF() && TF().os ? TW_SYM_OS : TW_SYM);
   const sym = k => (SOZ[k] ? `<img src="${sozURI(k, X.acc(), '#fff')}" alt="">` : ARB[k] ? `<img src="${arbURI(k, X.acc())}" alt="">` : (SYM()[k] && SYM()[k].e) || '');
   // Restzeit läuft hier selbst weiter
@@ -46,7 +46,9 @@ function lfcBedienfeld(X) {
   // Ein Behälter je Lage; er steht schon im Gerüst der Bühne (siehe renderMain)
   const zeichne = () => { const n = X.main().querySelector('.lfc-bed'); if (!n) return; const a = art(), w = gewaehlt(); n.hidden = !a; n.dataset.art = a; if (!a) { n._h = ''; n.innerHTML = ''; } else setz(n, X.oh() && a === 'feld' ? `<div class="bed-r szr">${szenen()}</div>${X.ort() === 'handy' ? (wahl === ST ? stFeld() : wahl === HG ? hgFeld() : wahl && w ? feld(w) : '') : ''}<div class="bed-g">${dockH()}</div>${X.ort() === 'handy' ? '' : wahl === ST ? stFeld() : wahl === HG ? hgFeld() : w ? feld(w) : ''}` : wahl === ST ? stFeld() : wahl === HG ? hgFeld() : X.oh() && a === 'leiste' && !w ? `<div class="bed-r dock">${dockH()}</div>` : a === 'feld' ? `<div class="bed-r szr">${szenen()}</div><div class="bed-r"><button type="button" class="bed-c szk" data-l="szs"><i>${szIc('stern', 24)}</i><span>Szenen</span></button>${chips()}</div>${w ? feld(w) : ''}` : w ? feld(w) : `<div class="bed-r">${szenen()}<i class="bed-sp"></i>${chips()}</div>`);
     X.main().querySelectorAll('.lfc-prw .tw').forEach(e => e.classList.toggle('gew', e.dataset.tw === wahl)); };
-  const waehle = id => { const a = art(); const st0 = wahl === ST; wahl = id && (von(id) || id === HG || id === ST) ? id : ''; if (st0 !== (wahl === ST)) X.malen(wahl === ST); if (a !== art()) X.neu(); else zeichne(); };
+  // „Nur das Bild“: Die Knöpfe verschwinden nach ein paar Sekunden von selbst, damit die Klasse nur das Bild sieht
+  let ruhT = 0; const ruh = () => { clearTimeout(ruhT); if (X.pur() && wahl && wahl !== ST) ruhT = setTimeout(() => { const f = document.activeElement; if (f && f.closest && f.closest('.lfc-bed')) { ruh(); return; } if (X.pur() && wahl && wahl !== ST) waehle(''); }, 5000); };
+  const waehle = id => { const a = art(); const st0 = wahl === ST; wahl = id && (von(id) || id === HG || id === ST) ? id : ''; if (st0 !== (wahl === ST)) X.malen(wahl === ST); ruh(); if (a !== art()) X.neu(); else zeichne(); };
   // Bild am Gerät: Timer und Uhr selbst zeichnen
   const bild = () => { if (!da()) return; L().forEach(w => { if (w.k !== 'timer' && w.k !== 'uhr') return; const v = X.main().querySelector(`.lfc-prw [data-tw="${w.id}"] .tw-v`); if (!v) return; let h; if (w.k === 'timer') h = twTimerHTML(w.c, jetzt(w)); else h = twUhrHTML(w.c); if (v._h !== h || !v.firstChild) { v._h = h; v.innerHTML = h; }
       if (w.k === 'timer') { const z = zeit(w); X.main().querySelectorAll(`.lfc-bed [data-bz="${w.id}"]`).forEach(b => { if (b.textContent !== z) b.textContent = z; }); if (w.r.u && rest(w) <= 0) { w.r = { ...w.r, u: false, l: 0 }; zeichne(); } } }); };
@@ -73,7 +75,7 @@ function lfcBedienfeld(X) {
     auf: () => auf, klapp: () => { auf = !auf; wahl = ''; try { localStorage.setItem('abw.lfcbed', auf ? '1' : '0'); } catch {} X.neu(); },
     tun: (id, a, v) => { const w = von(id); if (w) tun(w, a, v); },
     szBlatt: () => `<div class="lfc-tmg sz">${szenen()}</div>`,
-    click: e => { const dk = e.target.closest('[data-bdk]'); if (dk) { dockTipp(dk.dataset.bdk); return true; } const hg = e.target.closest('[data-bhg]'); if (hg) { hgTipp(hg.dataset.bhg); return true; }
+    click: e => { if (e.target.closest('.lfc-bed')) ruh(); const dk = e.target.closest('[data-bdk]'); if (dk) { dockTipp(dk.dataset.bdk); return true; } const hg = e.target.closest('[data-bhg]'); if (hg) { hgTipp(hg.dataset.bhg); return true; }
       const s1 = e.target.closest('[data-bsz]'); if (s1) { X.zu(); szTipp(s1.dataset.bsz); return true; } if (e.target.closest('[data-bszs]')) { X.zu(); szFrag(); return true; }
       const k = e.target.closest('.lfc-bed'); if (!k) return false; const c = e.target.closest('[data-bw]'); if (c) { waehle(c.dataset.bw); return true; } if (e.target.closest('[data-bz0]')) { waehle(''); return true; }
       const b = e.target.closest('[data-ta]'), h = e.target.closest('[data-bk]'); if (!b || !h) return false; if (/^(INPUT|TEXTAREA)$/.test(b.tagName)) return true; const w = von(h.dataset.bk); if (w) tun(w, b.dataset.ta, b.dataset.v); return true; },

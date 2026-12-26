@@ -20,7 +20,10 @@ function fotoHand(m) {
   if (m && m._i) { if (fotoSeen.s.has(m._i)) return; fotoSeen.s.add(m._i); fotoSeen.q.push(m._i); if (fotoSeen.q.length > 1500) fotoSeen.s.delete(fotoSeen.q.shift()); }
   fotoCh.h.forEach(f => { try { f(m || {}); } catch (e) { console.error(e); } });
 }
-const fotoSend = msg => { if (!msg._i) msg._i = Math.random().toString(36).slice(2, 11); const ch = fotoChannel(); if (ch) try { ch.send({ type: 'broadcast', event: 'f', payload: msg }); } catch {} if (FB.on) fbQueue(msg); };
+// Klassenbildschirm direkt auf dem iPad: Anzeige und Bedienung laufen auf derselben Seite. Dann gehen die Nachrichten hier im Kreis (als Kopie),
+// nur der Stand der Anzeige geht zusätzlich hinaus, falls noch ein Gerät mitsteuert
+const VORORT = { on: false }; const fbAn = () => FB.on && !VORORT.on;
+const fotoSend = msg => { if (VORORT.on) { const m = JSON.parse(JSON.stringify(msg)); setTimeout(() => fotoHand(m), 0); if (!msg.sid) return; } if (!msg._i) msg._i = Math.random().toString(36).slice(2, 11); const ch = fotoChannel(); if (ch) try { ch.send({ type: 'broadcast', event: 'f', payload: msg }); } catch {} if (FB.on) fbQueue(msg); };
 const fotoListen = f => { fotoChannel(); fotoCh.h.add(f); return () => fotoCh.h.delete(f); };
 /* ---------- Ersatzverbindung über die Tabelle ab_relay ----------
    Sperrt ein Netz den Live-Kanal (WebSocket), laufen die Nachrichten über normale Web-Anfragen:

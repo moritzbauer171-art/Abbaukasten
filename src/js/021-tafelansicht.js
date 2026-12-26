@@ -47,16 +47,19 @@ const twMmss = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 // Ansicht beim Präsentieren je Klasse: Grundschule startet mit der Tafel
 function presModeOf(klasse) { const k = KL(klasse); const p = state.prefs && state.prefs.presMode; return p && p[k.id] ? p[k.id] : k.stufe === 'gs' ? 'tafel' : 'folien'; }
 function setPresMode(v) { const id = KL(state.sheet.klasse).id; if (!state.prefs.presMode) state.prefs.presMode = {}; state.prefs.presMode[id] = v; savePrefs(); }
+// Ein gemeinsamer Tonausgang, beim ersten Antippen geweckt: Safari auf dem iPad lässt Töne sonst nicht zu, wenn der Timer später klingelt
+const TON = { ac: null }; const tonAn = () => { try { TON.ac = TON.ac || new (window.AudioContext || window.webkitAudioContext)(); if (TON.ac.state !== 'running') TON.ac.resume().catch(() => {}); } catch {} return TON.ac; };
+document.addEventListener('pointerup', e => { if (document.querySelector('.pr')) tonAn(); }, { capture: true, passive: true });
 // Dezenter Hinweiston, wenn ein Timer unter 30 % Restzeit fällt: ein weicher, leiser Doppelton
 function tbSoft() {
-  try { const ac = new (window.AudioContext || window.webkitAudioContext)();
+  try { const ac = tonAn();
     [784, 1175].forEach((f, i) => { const t = ac.currentTime + i * 0.16; const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.09, t + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.7); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + 0.75); });
-    setTimeout(() => { try { ac.close(); } catch {} }, 1400); } catch {}
+  } catch {}
 }
 function tbChime() {
-  try { const ac = new (window.AudioContext || window.webkitAudioContext)();
+  try { const ac = tonAn();
     [660, 880, 1046].forEach((f, i) => { const t = ac.currentTime + i * 0.24; const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.3, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.7); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + 0.75); });
-    setTimeout(() => { try { ac.close(); } catch {} }, 1800); } catch {}
+  } catch {}
 }
 const tbStripLab = s => {
   switch (s.k) {

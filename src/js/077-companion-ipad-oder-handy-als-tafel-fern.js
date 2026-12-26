@@ -28,13 +28,13 @@ function lfcStart(O = {}) {
   if (document.getElementById('lfc-root')) return;
   // Companion: Oben steht, wo man ist (Reiter Folie, Tafel, Fotos), unten, was man tut. Die Leisten bleiben stehen:
   // „Weiter“ liegt immer unten rechts am Daumen, „Zurück“ links, die Stifte in der Mitte. Seltenes steht unter „⋯“.
-  const page = !!O.page; let PR = O.pres || null, lastHb = PR ? Date.now() : 0, tab = 'fol', cam = null;
+  const page = !!O.page, VO = !!O.vorort; let PR = O.pres || null, lastHb = PR ? Date.now() : 0, tab = 'fol', cam = null;
   const wake = keepAwake(); const offs = [];
   const B = { sl: { ink: [], h: 900, sy: 0, i: -1 }, tafel: { ink: [], h: 900, sy: 0, pat: 'kariert' }, pk: { ink: [], h: 900, sy: 0, q: '', lab: ['Pro', 'Contra'], either: false } };
   const T = { tool: 'nav', btool: 'pen', col: { pen: INK_COLS[0], hl: INK_COLS[4] }, w: 'm', pen: false, live: null, las: null, panT: 0, undo: { sl: [], tafel: [], pk: [] } };
   let REF = false; try { REF = localStorage.getItem('abw.lfcref') === '1'; } catch {}
   let OV = false, SHEET = '';
-  const root = el(`<div id="lfc-root" class="lfc2 ${page ? 'lfc-page' : ''}"><nav class="lfc-top"><div class="lfc-tl"></div><div class="lfc-tc"></div><div class="lfc-tr"></div></nav><main class="lfc-m"></main><footer class="lfc-bot"></footer><div class="lfc-ovl" hidden></div><div class="lfc-sh" hidden></div></div>`);
+  const root = el(`<div id="lfc-root" class="lfc2 ${page ? 'lfc-page' : ''}${VO ? ' vorort' : ''}"><nav class="lfc-top"><div class="lfc-tl"></div><div class="lfc-tc"></div><div class="lfc-tr"></div></nav><main class="lfc-m"></main><footer class="lfc-bot"></footer><div class="lfc-ovl" hidden></div><div class="lfc-sh" hidden></div></div>`);
   document.body.appendChild(root); document.body.classList.add('lfc-on');
   const main = root.querySelector('.lfc-m'), bot = root.querySelector('.lfc-bot'), tl = root.querySelector('.lfc-tl'), tc = root.querySelector('.lfc-tc'), tr = root.querySelector('.lfc-tr'), ovl = root.querySelector('.lfc-ovl'), shEl = root.querySelector('.lfc-sh');
   const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
@@ -49,14 +49,14 @@ function lfcStart(O = {}) {
   let SKA = 'frei', ZR = false; const WEGE = [];
   const send = m => { m.d = DEV; if (PR && m.t !== 'hi') m.to = PR.sid; if (m.t === 'hi') FR.hi = Date.now(); if (m.t === 'bop' && m.op !== 'live') { NR = Math.max(NR + 1, Date.now()); m.n = NR; if (m.key === 'sl') { m.i = B.sl.i; if (oh()) m.sk = SKA; if (!ZR) WEGE.push('i'); } PEND.push({ t: Date.now(), z: Date.now(), v: 0, m }); if (PEND.length > 600) PEND.shift(); } fotoSend(m); };
   const nachsenden = setInterval(() => { if (!PR || !PEND.length) return; const now = Date.now(); if (!PR.dg) { PEND = PEND.filter(x => now - x.t < 5000); return; } PEND = PEND.filter(x => x.m.to === PR.sid && now - x.t < 600000); if (!live()) return;
-    PEND.filter(x => now - x.z > Math.min(8000, (FB.on ? 4000 : 1200) * 1.5 ** x.v)).slice(0, 40).forEach(x => { x.z = now; x.v++; const m = { ...x.m }; delete m._i; fotoSend(m); }); }, 400);
+    PEND.filter(x => now - x.z > Math.min(8000, (fbAn() ? 4000 : 1200) * 1.5 ** x.v)).slice(0, 40).forEach(x => { x.z = now; x.v++; const m = { ...x.m }; delete m._i; fotoSend(m); }); }, 400);
   // Komplettstand vom Rechner mit eigenen, noch unterwegs befindlichen Strichen zusammenführen (zwei schreiben gleichzeitig)
   const merge = (key, ink) => { let L = ink.slice(); PEND.forEach(({ m }) => { if (m.key !== key || key === 'sl' && PR && (m.i !== PR.i || oh() && m.sk !== SKA)) return; if (m.op === 'add' && m.s && !L.some(y => y.k === m.s.k)) L.push(m.s); else if (m.op === 'rm') { const R = new Set(m.ks || []); L = L.filter(y => !R.has(y.k)); } else if (m.op === 'clr') L = []; }); return L; };
   // Zeigen beide dasselbe? Sonst den Stand vom Rechner holen; ist hier nichts mehr unterwegs, gilt seiner
   const abgleich = m => { if (!m.dg || !PR || PR.sid !== m.sid || T.live || Date.now() - (FR.hi || 0) < 1500) return; ['sl', 'tafel', ...(m.gp ? ['pk'] : [])].forEach(k => { if (PEND.some(x => x.m.key === k) || k === 'sl' && (B.sl.i !== m.i || PR.i !== m.i)) return; const f = FR[k] = FR[k] || { t: 0, z: '', n: 0 }; if (inkZahl(B[k].ink) === m.dg[k] && (k !== 'sl' || !m.oh || m.sk === SKA)) { f.n = 0; return; } if (f.z !== m.dg[k]) { f.z = m.dg[k]; f.n = 0; } if (f.n > 3 || Date.now() - f.t < 1500) return; f.t = Date.now(); f.n++; send({ t: 'bq', key: k }); }); };
   // Blättern wirkt hier sofort; OPT merkt sich den Stand, bis der Rechner ihn bestätigt
   let OPT = null;
-  const live = () => !!PR && Date.now() - lastHb < 15000 && !(OPT && lastHb < OPT.t && Date.now() - OPT.t > (FB.on ? 6000 : 4000));
+  const live = () => !!PR && Date.now() - lastHb < 15000 && !(OPT && lastHb < OPT.t && Date.now() - OPT.t > (fbAn() ? 6000 : 4000));
   // Bricht die Verbindung ab, bleibt der letzte Stand stehen (höchstens zehn Minuten); beendet = lastHb 0
   const an = () => !!PR && lastHb > 0 && Date.now() - lastHb < 600000;
   const boardOn = k => !!PR && PR.board === k;
@@ -71,7 +71,7 @@ function lfcStart(O = {}) {
   // Nur bei Änderung neu schreiben, sonst ginge ein Tipp verloren, wenn gerade ein Lebenszeichen ankommt
   const setH = (n, h) => { if (n._h !== h) { n._h = h; n.innerHTML = h; } };
   const zeichnet = () => T.tool === 'pen' || T.tool === 'hl' || T.tool === 'er';
-  const mitSeite = () => { const o = ORT(); return tab === 'fol' && (o === 'hoch' || o === 'handy' || o === 'quer' && REF); };
+  const mitSeite = () => { const o = ORT(); return !(PUR && VO) && tab === 'fol' && (o === 'hoch' || o === 'handy' || o === 'quer' && REF); };
   const BEAM = { tafel: 'Die Tafel', pk: 'Pro/Contra', foto: 'Ein Foto' };
   // Steht am Beamer etwas anderes als hier, sagt es ein Knopf über der Leiste; ein Tipp holt die Folie zurück
   const backSync = () => {
@@ -84,14 +84,14 @@ function lfcStart(O = {}) {
   const topB = (attr, ic, label, o = {}) => `<button type="button" class="lfc-b${o.on ? ' on' : ''}${o.cls ? ' ' + o.cls : ''}" ${attr}${o.on != null ? ` aria-pressed="${!!o.on}"` : ''} aria-label="${o.t || label}" title="${o.t || label}">${lfcIc(ic, 20)}<span>${label}</span></button>`;
   const renderTop = () => {
     const o = ORT(), da = an(); root.dataset.ort = o; root.classList.toggle('links', LINKS); root.classList.toggle('weg', da && !live()); root.classList.toggle('wartet', !da); root.classList.toggle('voll', da && tab === 'fol' && !!PR.tm); backSync();
-    const st = !da && page && VW.da() ? ['ok', 'Rechner bereit'] : !da ? ['wart', 'Wartet auf den Rechner'] : !live() ? ['weg', 'Verbinde neu …'] : FB.on ? ['fb', 'Ersatzverbindung'] : ['ok', 'Verbunden'];
+    const st = VO ? ['ok', ''] : !da && page && VW.da() ? ['ok', 'Rechner bereit'] : !da ? ['wart', 'Wartet auf den Rechner'] : !live() ? ['weg', 'Verbinde neu …'] : fbAn() ? ['fb', 'Ersatzverbindung'] : ['ok', 'Verbunden'];
     const wo = !da ? '' : tab === 'fol' ? (oh() ? (ORT() === 'flach' ? '' : 'Klassenbildschirm') : `${PR.i + 1} von ${PR.n}`) : tab === 'cam' ? '' : boardOn(tab) ? 'Am Beamer sichtbar' : 'Nur hier sichtbar';
     setH(tl, `<button type="button" class="lfc-x" data-l="exit" aria-label="Companion verlassen" title="Companion verlassen">${lfcIc('back', 22)}</button><span class="lfc-st ${st[0]}" role="status"${st[0] === 'fb' ? ' title="Dieses Netz sperrt den Live-Kanal. Die Verbindung läuft über normale Web-Anfragen, mit etwas Verzögerung."' : ''}><i></i><span>${st[1]}</span></span><b class="lfc-wo">${wo}</b>`);
     if (!da) { setH(tc, ''); setH(tr, ''); return; }
     root.classList.toggle('ksb', oh()); const sz = oh() && tab === 'fol' && o === 'quer' && TF; setH(tc, `<div class="lfc-seg n${modes().length}" role="tablist" aria-label="Bereich">${modes().map(([k, l]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${k === tab}">${lfcIc(k, 20)}<span>${l}</span></button>`).join('')}</div>${sz ? `<div class="lfc-szt" role="group" aria-label="Szenen">${BED.szOben()}</div>` : ''}`);
     const gr = o === 'quer' || o === 'hoch', imp = tab === 'fol' && o === 'quer' && !REF && impOf(PR.i);
     setH(tr, (gr && tab === 'fol' && PR.tm && TF && (TF.un || oh() && T.undo.sl.length) ? topB('data-l="rueck"', 'undo', 'Zurück', { cls: 'lfc-rk', t: 'Letzte Änderung an den Werkzeugen zurücknehmen' }) : '') + (o === 'quer' && tab === 'fol' && PR.tm && !oh() ? topB('data-l="bed"', 'tools', 'Werkzeuge', { on: BED.auf(), cls: 'lfc-tmb', t: 'Leiste für Timer, Ampel und Co. ein- oder ausblenden' }) : '') + (imp ? topB('data-l="imp"', 'imp', 'Impuls', { cls: 'gelb' }) : '')
-      + (gr ? topB('data-nav="black"', 'black', PR.bl ? 'Wieder an' : 'Schwarz', { on: PR.bl ? 1 : 0, cls: 'lfc-blk', t: PR.bl ? 'Beamer wieder einschalten' : 'Beamer schwarz schalten' }) : '')
+      + (VO ? gr && tab === 'fol' ? topB('data-l="pur"', 'fs', 'Nur das Bild', { cls: 'lfc-blk', t: 'Alle Leisten ausblenden, die Klasse sieht nur noch das Bild' }) : '' : gr ? topB('data-nav="black"', 'black', PR.bl ? 'Wieder an' : 'Schwarz', { on: PR.bl ? 1 : 0, cls: 'lfc-blk', t: PR.bl ? 'Beamer wieder einschalten' : 'Beamer schwarz schalten' }) : '')
       + (o === 'quer' && tab === 'fol' && !oh() ? topB('data-l="ref"', 'note', 'Notizen', { on: REF, t: 'Notizen und nächste Folie, nur auf diesem Gerät' }) : '') + (gr && tab === 'tafel' ? topB('data-l="pats"', 'pat', 'Papier', { t: 'Papier und Vorlagen' }) : '')
       + `<button type="button" class="lfc-b nur" data-l="menu" aria-label="Mehr" title="Mehr">${lfcIc('more', 22)}</button>`);
   };
@@ -107,10 +107,11 @@ function lfcStart(O = {}) {
   const danach = () => (oh() ? '' : ohneF() ? esc(PR.lab || '') : PR.bl ? 'Beamer wieder an' : PR.board ? 'Folie wieder zeigen' : (PR.cur || 0) < (PR.max || 0) ? `Schritt ${(PR.cur || 0) + 1} von ${PR.max}` : amEnde() ? 'Letzte Folie' : esc(PR.nx || ''));
   const zurB = () => `<button type="button" class="lfc-g zur" aria-label="Zurück" data-nav="prev"${PR.i <= 0 && !PR.cur && !PR.bl && !PR.board && !PR.of ? ' disabled' : ''}>${lfcIc('prev', 26)}<span class="lfc-gt"><b>Zurück</b></span></button>`;
   const weiB = () => `<button type="button" class="lfc-g pri wei" data-nav="next"${amEnde() && !PR.bl && !PR.board && !PR.of ? ' disabled' : ''}><span class="lfc-gt"><b>${oh() ? 'Tafel zu' : ohneF() ? 'Folie zeigen' : 'Weiter'}</b><small>${danach()}</small></span>${lfcIc('next', 30)}</button>`;
-  const beamB = () => { const on = boardOn(tab); return `<button type="button" class="lfc-g lfc-fx${on ? ' an' : ' pri'}" data-l="beam" aria-pressed="${on}" title="${on ? 'Vom Beamer nehmen: Dort steht dann wieder die Folie' : 'Diese Tafel am Beamer zeigen'}">${lfcIc('tv', 24)}<span class="lfc-gt"><b>${on ? 'Am Beamer: an' : 'Am Beamer zeigen'}</b></span></button>`; };
+  const beamB = () => { if (VO) return ''; const on = boardOn(tab); return `<button type="button" class="lfc-g lfc-fx${on ? ' an' : ' pri'}" data-l="beam" aria-pressed="${on}" title="${on ? 'Vom Beamer nehmen: Dort steht dann wieder die Folie' : 'Diese Tafel am Beamer zeigen'}">${lfcIc('tv', 24)}<span class="lfc-gt"><b>${on ? 'Am Beamer: an' : 'Am Beamer zeigen'}</b></span></button>`; };
   const folB = () => `<button type="button" class="lfc-g zurf" data-l="zurfolie">${lfcIc('fol', 24)}<span class="lfc-gt"><b>${oh() ? 'Zu den Werkzeugen' : 'Zur Folie'}</b></span></button>`;
   const renderBot = () => {
     const o = ORT(); if (!an() || tab === 'cam') { setH(bot, ''); return; }
+    if (oh() && tab === 'fol' && VO && PR && !PR.board) { BED.zeichne(); setH(bot, o === 'flach' || o === 'handy' ? `<div class="lfc-r gr oh">${o === 'flach' ? `<button type="button" class="lfc-g" data-l="szs">${szIc('stern', 24)}<span class="lfc-gt"><b>Szenen</b></span></button><button type="button" class="lfc-g" data-l="tmm">${lfcIc('tools', 24)}<span class="lfc-gt"><b>Werkzeuge</b></span></button>` : TF && (TF.un || T.undo.sl.length) ? `<button type="button" class="lfc-g" data-l="rueck">${lfcIc('undo', 24)}<span class="lfc-gt"><b>Zurück</b></span></button>` : ''}<button type="button" class="lfc-g" data-l="pur">${lfcIc('fs', 24)}<span class="lfc-gt"><b>Nur das Bild</b></span></button></div>` : ''); return; }
     if (oh() && tab === 'fol') { BED.zeichne(); setH(bot, PR.board || PR.bl || o === 'handy' || o === 'flach' ? `<div class="lfc-r gr oh">${PR.board ? weiB() : `${o === 'flach' ? `<button type="button" class="lfc-g" data-l="szs">${szIc('stern', 24)}<span class="lfc-gt"><b>Szenen</b></span></button><button type="button" class="lfc-g" data-l="tmm">${lfcIc('tools', 24)}<span class="lfc-gt"><b>Werkzeuge</b></span></button>` : TF && (TF.un || T.undo.sl.length) ? `<button type="button" class="lfc-g" data-l="rueck">${lfcIc('undo', 24)}<span class="lfc-gt"><b>Zurück</b></span></button>` : ''}` + `<button type="button" class="lfc-g" data-nav="black">${lfcIc('black', 24)}<span class="lfc-gt"><b>${PR.bl ? 'Beamer wieder an' : 'Schwarz'}</b></span></button>`}</div>` : ''); return; }
     const kl = o === 'handy' || o === 'flach', reihe = (h, c = '') => `<div class="lfc-r${c}">${h}</div>`; let h = '';
     if (tab === 'fol') {
@@ -189,7 +190,7 @@ function lfcStart(O = {}) {
   const brd = () => main.querySelector('.lfc-board');
   // Kurztext der nächsten Folie fürs Handy (dort ist kein Platz für ein Bild)
   const kurz = i => { const x = slOk() && SL.S[i]; if (!x) return esc(PR.nx || ''); const t = x.k === 'tasks' ? plainText(tfStr((x.items[0] || { it: {} }).it.text)).trim() : ''; return `<b>${esc(withSh(() => tbStripLab(x)) || '')}</b>${t ? ' ' + esc(t.length > 90 ? t.slice(0, 88).replace(/\s+\S*$/, '') + ' …' : t) : ''}`; };
-  const bedS = () => { const o = ORT(); return o === 'hoch' || o === 'handy'; };
+  const bedS = () => { const o = ORT(); return !(PUR && VO) && (o === 'hoch' || o === 'handy'); };
   const seiteHTML2 = () => {
     if (oh()) return `<aside class="lfc-side">${bedS() ? BED.html() : ''}</aside>`;
     const o = ORT(), notes = notesOf(PR.i), imp = impOf(PR.i), ende = PR.i + 1 >= PR.n;
@@ -203,6 +204,7 @@ function lfcStart(O = {}) {
     if (tab === 'fol') { slLoad(); if (B.sl.i !== PR.i) { B.sl = { ink: [], h: 900, sy: 0, i: PR.i }; T.undo.sl = []; } }
     const o = ORT(), seite = mitSeite();
     main.innerHTML = `<div class="lfc-wrap${seite ? ' ref' : ''}"><div class="lfc-stage"><div class="lfc-board${tab === 'fol' ? ' fol' : ''}"><div class="lfc-sl"></div><canvas class="lfc-cv" width="2400" height="1350"></canvas><i class="lfc-dot" hidden></i><div class="lfc-vs" hidden><i></i></div></div>${tab === 'fol' && PR.yt && (o === 'quer' || o === 'flach') ? `<div class="lfc-ytf">${ytBtns()}</div>` : ''}</div>${seite ? seiteHTML2() : tab !== 'fol' && o === 'handy' ? '<p class="lfc-hin">Quer halten macht die Tafel groß.</p>' : ''}</div>${bedS() ? '' : BED.html()}`;
+    main.style.background = PUR && VO && TF && tab === 'fol' ? TF.bg : '';
     BED.neu(); BED.zeichne(); lay(); bindBoard(); drawSl(); zmBild(); BED.bild(); BED.zeichne();
     { const n = main.querySelector('.lfc-nxs'); if (n && slOk() && !oh()) slPaint(n, PR.i + 1, n.clientWidth || 260, 99); }
     if (IMPO && tab === 'fol') impShow();
@@ -218,20 +220,20 @@ function lfcStart(O = {}) {
   const KB = () => B[kOf()];
   const thr = (fn, ms) => { let t = 0, last = 0, a = null; const f = (...x) => { a = x; const now = Date.now(); if (now - last >= ms) { last = now; fn(...a); } else if (!t) t = setTimeout(() => { t = 0; last = Date.now(); fn(...a); }, ms - (now - last)); }; f.halt = () => { clearTimeout(t); t = 0; }; return f; };
   // ---------- Bedienfeld für die Werkzeuge neben der Folie ----------
-  const BED = lfcBedienfeld({ tf: () => TF, da: () => an() && tab === 'fol' && !!PR.tm, ort: () => ORT(), oh: () => oh(), oben: () => leisten(), getan: () => { WEGE.push('w'); if (WEGE.length > 200) WEGE.shift(); }, seite: k => { if (!oh()) return; SKA = k || 'frei'; B.sl.ink = []; T.undo.sl = []; drawInk(); },
+  const BED = lfcBedienfeld({ tf: () => TF, da: () => an() && tab === 'fol' && !!PR.tm, ort: () => ORT(), oh: () => oh(), pur: () => PUR && VO, oben: () => leisten(), getan: () => { WEGE.push('w'); if (WEGE.length > 200) WEGE.shift(); }, seite: k => { if (!oh()) return; SKA = k || 'frei'; B.sl.ink = []; T.undo.sl = []; drawInk(); },
     farbe: () => T.col[T.btool === 'hl' ? 'hl' : 'pen'], malen: an => { if (an) { T.tool = T.btool === 'hl' ? 'hl' : 'pen'; T.btool = T.tool; } else T.tool = 'nav'; },
     stift: () => wz('pen') + wz('hl') + wz('er') + '<i class="bed-sp"></i>' + (T.tool === 'er' ? '' : farben()) + '<i class="bed-sp"></i>' + kn('data-l="undo"', 'undo', 'Rückgängig') + kn('data-l="clr"', 'er', 'Alles weg'), main: () => main, send: m => send(m), drossel: thr, neu: () => { if (tab === 'fol' && an()) { renderMain(); renderTop(); } }, namen: () => namListe(), plan: () => { send({ t: 'tfp' }); }, foto: o => fotoWahl(o), fotoP: () => fotP, root: () => root, zu: () => { if (SHEET) sheet(''); }, acc: () => (SL.sh ? withSh(() => pageAcc(state.sheet.meta).c) : '#1F4FA0') });
   main.addEventListener('input', e => BED.input(e)); const bedT = setInterval(() => BED.bild(), 250); offs.push(() => clearInterval(bedT));
   // Foto auf den Bildschirm: aufnehmen oder aus der Mediathek, verkleinern, in Stücken hinüber. o = { hg: als Hintergrund, w: Werkzeug, dessen Bild ersetzt wird }
   const BK = twbKanal(m => send(m)); let fotP = '';
-  const fotoWahl = o => { if (FB.on) { toast('Über die Ersatzverbindung gehen hier keine Fotos. Im normalen WLAN klappt es.'); return; } const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.className = 'lfc-foto'; f.hidden = true; root.appendChild(f);
+  const fotoWahl = o => { if (fbAn()) { toast('Über die Ersatzverbindung gehen hier keine Fotos. Im normalen WLAN klappt es.'); return; } const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.className = 'lfc-foto'; f.hidden = true; root.appendChild(f);
     f.addEventListener('change', async () => { const d = f.files && f.files[0]; f.remove(); if (!d) return; const zeig = t => { fotP = t; BED.zeichne(); }; zeig('0 %');
-      try { const id = await twbDatei(d); if (!id) throw new Error('Bild'); await BK.schick(id, { ...(o.hg ? { hg: 1 } : {}), ...(o.w ? { w: o.w } : {}) }, p => zeig(Math.round(p * 100) + ' %')); if (TF) TF.un = 1; WEGE.push('w'); }
+      try { const id = await twbDatei(d); if (!id) throw new Error('Bild'); if (VO) send({ t: 'tfa', o: 'bild', b: id, ...(o.hg ? { hg: 1 } : {}), ...(o.w ? { id: o.w } : {}) }); else await BK.schick(id, { ...(o.hg ? { hg: 1 } : {}), ...(o.w ? { w: o.w } : {}) }, p => zeig(Math.round(p * 100) + ' %')); if (TF) TF.un = 1; WEGE.push('w'); }
       catch (err) { console.warn(err); toast('Das Foto kam nicht an. Versuch es noch einmal.'); } zeig(''); }); f.click(); };
   // Bilder stehen nicht im Stand, den der Rechner schickt, nur ihre Kennung: hier einsetzen oder nachholen
-  const tfBild = () => { if (!TF) return; if (TF.roh == null) { TF.roh = TF.html; TF.bg0 = TF.bg; } TF.html = TF.roh.replace(/<img data-bild="([\w-]+)"/g, (m, id) => { if (TWB.has(id)) return `${m} src="${TWB.get(id).u}"`; if (!FB.on) BK.hol(id); return m; }); if (TF.bgb) { if (TWB.has(TF.bgb)) TF.bg = `center/cover no-repeat url("${TWB.get(TF.bgb).u}"),#20242C`; else { TF.bg = TF.bg0; if (!FB.on) BK.hol(TF.bgb); } } };
+  const tfBild = () => { if (!TF) return; if (TF.roh == null) { TF.roh = TF.html; TF.bg0 = TF.bg; } TF.html = TF.roh.replace(/<img data-bild="([\w-]+)"/g, (m, id) => { if (TWB.has(id)) return `${m} src="${TWB.get(id).u}"`; if (!fbAn()) BK.hol(id); return m; }); if (TF.bgb) { if (TWB.has(TF.bgb)) TF.bg = `center/cover no-repeat url("${TWB.get(TF.bgb).u}"),#20242C`; else { TF.bg = TF.bg0; if (!fbAn()) BK.hol(TF.bgb); } } };
   // Namensliste: Sie liegt im Browser des Rechners. Hierher kommt sie nur zum Bearbeiten und nur über den Live-Kanal
-  let namW = 0; const namListe = () => { if (FB.on) { toast('Über die Ersatzverbindung bleiben die Namen am Rechner. Trag sie bitte dort ein.'); return; } send({ t: 'tfn' }); clearTimeout(namW); namW = setTimeout(() => toast('Der Rechner antwortet gerade nicht. Versuch es noch einmal.'), 3000); };
+  let namW = 0; const namListe = () => { if (fbAn()) { toast('Über die Ersatzverbindung bleiben die Namen am Rechner. Trag sie bitte dort ein.'); return; } send({ t: 'tfn' }); clearTimeout(namW); namW = setTimeout(() => toast('Der Rechner antwortet gerade nicht. Versuch es noch einmal.'), 3000); };
   const namZeig = L => { clearTimeout(namW); const da = root.querySelector('.lfc-nam'); if (da) da.remove();
     const d = el(`<div class="lfc-nam" role="dialog" aria-label="Namensliste"><div><b>Namensliste</b><textarea placeholder="Ein Name pro Zeile" aria-label="Namensliste, ein Name pro Zeile" autocapitalize="words" autocomplete="off" spellcheck="false">${esc(L.join('\n'))}</textarea><small>Ein Name pro Zeile, Vornamen genügen. Die Liste bleibt im Browser deines Rechners und wird nicht im Konto gespeichert.</small><span><button type="button" data-nam="x">Abbrechen</button><button type="button" data-nam="ok" class="pri">Speichern</button></span></div></div>`);
     d.addEventListener('click', e => { const b2 = e.target.closest('[data-nam]'); if (!b2) return; if (b2.dataset.nam === 'ok') { const N = d.querySelector('textarea').value.split('\n').map(x => x.trim()).filter(Boolean).slice(0, 60); send({ t: 'tfn', L: N }); toast(N.length === 1 ? 'Ein Name gespeichert.' : `${N.length} Namen gespeichert.`); } d.remove(); }); root.appendChild(d); d.querySelector('textarea').focus(); };
@@ -451,7 +453,7 @@ function lfcStart(O = {}) {
     else {
       const kl = ORT() === 'handy' || ORT() === 'flach';
       g1 = (tab === 'fol' && ORT() === 'flach' && impOf(PR.i) ? it('data-l="imp"', 'Impuls ablesen') : '') + (tab === 'fol' && !oh() ? it('data-nav="mode"', PR.tm ? 'Am Beamer: nur die Folie' : 'Am Beamer: Folie mit Timer und Ampel') + (PR.tm ? it('data-l="tmm"', 'Timer, Ampel, Würfel …') : '') : '')
-        + (PR && PR.pc ? it('data-l="wahl"', 'Etwas anderes nach vorn holen …') + it('data-l="ende"', oh() ? 'Klassenbildschirm am Rechner schließen' : 'Präsentation am Rechner beenden') : '')
+        + (VO ? it('data-l="klw"', 'Andere Klasse …') : '') + (PR && PR.pc && !VO ? it('data-l="wahl"', 'Etwas anderes nach vorn holen …') + it('data-l="ende"', oh() ? 'Klassenbildschirm am Rechner schließen' : 'Präsentation am Rechner beenden') : '')
         + (kl && tab !== 'fol' ? it('data-nav="black"', PR.bl ? 'Beamer wieder an' : 'Beamer schwarz schalten') : '')
         + (tab === 'tafel' ? it('data-l="pats"', 'Papier und Vorlagen …') : '') + (tab === 'tafel' || tab === 'pk' ? it('data-l="more"', 'Tafel nach unten verlängern') : '')
         + (tab === 'tafel' || tab === 'pk' ? `<div class="lfc-shw"><span>Strichstärke</span>${Object.entries(INK_W).map(([k, w]) => `<button type="button" data-w="${k}" aria-pressed="${T.w === k}" aria-label="Stärke"><i style="width:${w + 4}px;height:${w + 4}px"></i></button>`).join('')}</div>` : '')
@@ -492,6 +494,7 @@ function lfcStart(O = {}) {
     if (a === 'rueck') { if (SHEET) sheet(''); let k = WEGE.pop(); while (k === 'i' && !T.undo.sl.length) k = WEGE.pop(); if (k === 'i' || !k && !(TF && TF.un) && T.undo.sl.length) { ZR = true; undo(); ZR = false; leisten(); } else send({ t: 'tfa', o: 'rueck' }); return; }
     if (a === 'wahl') { sheet(''); VW.frag(); wahlZeig(true); return; }
     if (a === 'wahlx') { wahlZeig(false); return; }
+    if (a === 'klw') { sheetPick(KLASSEN.map(k => [k.id, k.label]), PR && PR.kl, v => { close(true); setTimeout(() => ksOpen(v), 120); }); return; }
     if (a === 'ende') { sheet(''); if (PR && PR.pc) VW.ende(PR.pc); return; }
     if (a === 'exit') close(true);
     else if (a === 'fs') { sheet(''); const on = !fsEl(); try { localStorage.setItem('abw.camfs', on ? '1' : '0'); } catch {} fsGo(on); }
@@ -525,7 +528,7 @@ function lfcStart(O = {}) {
     if (page && m.v && m.v !== LW_BUILD && !T.live) { let tried = ''; try { tried = sessionStorage.getItem('lfc.reload') || ''; } catch {} if (tried !== m.v) { try { sessionStorage.setItem('lfc.reload', m.v); } catch {} location.reload(); return; } }
     const old = PR || {}; const was = live(); ENDE = false;
     // Hier schon weitergeblättert, der Rechner hinkt noch hinterher: eigenen Stand behalten, bis er bestätigt ist
-    if (OPT) { if (m.i === OPT.i && (m.cur || 0) === OPT.cur) OPT = null; else if (m.sid === old.sid && Date.now() - OPT.t < (FB.on ? 3500 : 1800)) m = { ...m, i: old.i, cur: old.cur, max: old.max, lab: old.lab, nx: old.nx, yt: old.yt }; else OPT = null; }
+    if (OPT) { if (m.i === OPT.i && (m.cur || 0) === OPT.cur) OPT = null; else if (m.sid === old.sid && Date.now() - OPT.t < (fbAn() ? 3500 : 1800)) m = { ...m, i: old.i, cur: old.cur, max: old.max, lab: old.lab, nx: old.nx, yt: old.yt }; else OPT = null; }
     PR = m; lastHb = Date.now(); if (cam && old.board === 'foto' && m.board !== 'foto') cam.weg(); if (tab === 'fol' && JSON.stringify(old.tbr || {}) !== JSON.stringify(m.tbr || {})) tbrPaint(main);
     const panning = Date.now() - T.panT < 900;
     if (m.tafel) { B.tafel.h = m.tafel.h || 900; B.tafel.pat = m.tafel.pat || 'kariert'; if (!panning) B.tafel.sy = m.tafel.sy || 0; }
@@ -537,12 +540,12 @@ function lfcStart(O = {}) {
     if (tab === 'fol' && (old.ytbig !== m.ytbig || old.ytauf !== m.ytauf) && !T.live) renderMain();
   };
   // Zwei Mal beim Start: was der Finger auf der Folie kann
-  const hinweis = () => { if (!matchMedia('(pointer: coarse)').matches) return; let n = 0; try { n = +localStorage.getItem('abw.lfctip2') || 0; localStorage.setItem('abw.lfctip2', n + 1); } catch {} if (n < 2) toast('Auf der Folie: Wischen blättert, zwei Finger vergrößern, Finger halten zeigt als Laserpunkt.'); };
+  const hinweis = () => { if (!matchMedia('(pointer: coarse)').matches) return; const sp = oh() ? 'abw.lfctip3' : 'abw.lfctip2'; let n = 0; try { n = +localStorage.getItem(sp) || 0; localStorage.setItem(sp, n + 1); } catch {} if (n < 2) toast(oh() ? 'Tippen bedient ein Werkzeug, Ziehen tauscht es mit einem anderen, nach unten gezogen verschwindet es.' : 'Auf der Folie: Wischen blättert, zwei Finger vergrößern, Finger halten zeigt als Laserpunkt.'); };
   offs.push(fotoListen(m => {
     if (VW.hoer(m)) return;
     if (m.t === 'pres') { const neu = !PR || PR.sid !== m.sid || lastHb === 0; takePres(m); if (PR && PR.sid === m.sid && neu) { VW.fertig(); if (WAHL) wahlZeig(false); } abgleich(m); }
     else if (m.sid && PR && m.sid !== PR.sid) return;
-    else if (m.t === 'presend') { lastHb = 0; OPT = null; ENDE = true; VW.weg(); if (page) VW.frag(); if (!page && !VW.startet()) { close(false); toast('Die Präsentation wurde beendet.'); } else render(); }
+    else if (m.t === 'presend') { lastHb = 0; OPT = null; ENDE = true; VW.weg(); if (page) VW.frag(); if (!page && !VW.startet()) { close(false); if (!VO) toast('Die Präsentation wurde beendet.'); } else render(); }
     else if (m.t === 'tfn' && Array.isArray(m.L) && m.sid) namZeig(m.L);
     else if (m.t === 'tfb' && m.sid) { if (BK.nimm(m) && TF) { tfBild(); if (tab === 'fol' && an() && !tflUpd()) drawSl(); } }
     else if (m.t === 'tfbq' && m.sid) BK.ok(m);
@@ -556,7 +559,7 @@ function lfcStart(O = {}) {
   const hello = setInterval(() => { if (!live()) send({ t: 'hi' }); if (page && !an() || WAHL) VW.frag(); }, 3000); if (page) VW.frag();
   const ping = setInterval(() => { if (live()) send({ t: 'ping' }); }, 20000);
   send({ t: 'hi' }); render();
-  function close(manual) { if (ZM.z > 1 && !NUR && PR) send({ t: 'bzm', key: kOf(), i: PR.i, z: 1, x: 0, y: 0 }); clearInterval(hbChk); clearInterval(nachsenden); clearInterval(hello); clearInterval(ping); clearTimeout(rsT); offs.forEach(f => f()); if (cam) cam.destroy(); wake(); ['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.removeEventListener(ev, onFs)); window.removeEventListener('resize', onRs);
+  function close(manual) { if (VO) { const p = document.querySelector('.pr.pr-unten'); if (p && manual) { p.dispatchEvent(new Event('lw-zu')); if (!document.getElementById('lfc-root')) return; } } if (ZM.z > 1 && !NUR && PR) send({ t: 'bzm', key: kOf(), i: PR.i, z: 1, x: 0, y: 0 }); clearInterval(hbChk); clearInterval(nachsenden); clearInterval(hello); clearInterval(ping); clearTimeout(rsT); offs.forEach(f => f()); if (cam) cam.destroy(); wake(); ['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.removeEventListener(ev, onFs)); window.removeEventListener('resize', onRs);
     if (page) { location.href = location.pathname; return; }
     root.remove(); document.body.classList.remove('lfc-on'); if (fsEl()) fsGo(false); if (manual && PR) lfcBan.skip = PR.sid; }
   return { close };

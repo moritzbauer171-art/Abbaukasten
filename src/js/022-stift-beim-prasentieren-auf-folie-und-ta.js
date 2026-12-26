@@ -215,7 +215,9 @@ function inkLayer(X) {
 const ksInk = kid => { const a = lsGet('abw.ksink'); return a && a.d === plDatum() && a.k && a.k[kid] || {}; };
 const ksInkSetz = (kid, O) => { const a = lsGet('abw.ksink'), k = a && a.d === plDatum() ? a.k || {} : {}; k[kid] = O; lsSet('abw.ksink', { d: plDatum(), k }); };
 // Klassenbildschirm: ohne eine Stunde zu öffnen, für die Klasse kid
-function ksOpen(kid) { if (document.querySelector('.pr')) return; openPres(0, { ohne: true, kid: kid || state.klasse }); }
+// Auf iPad und Handy liegt darüber gleich das große Bedienfeld des Companion: Anzeige und Regiepult in einem
+const ksFinger = () => matchMedia('(pointer:coarse)').matches && !matchMedia('(hover:hover)').matches;
+function ksOpen(kid) { if (document.querySelector('.pr:not(.lfc-prw)') || document.getElementById('lfc-root')) return; const vo = ksFinger(); if (vo) VORORT.on = true; openPres(0, { ohne: true, kid: kid || state.klasse, vorort: vo }); const ov = document.querySelector('.pr:not(.lfc-prw)'); if (!vo) return; if (!ov) { VORORT.on = false; return; } ov.addEventListener('lw-close', () => { setTimeout(() => { if (!document.querySelector('.pr:not(.lfc-prw)')) VORORT.on = false; }, 60); }); lfcStart({ vorort: true }); }
 function openPres(start, opts = {}) {
   // ohne: Klassenbildschirm, also Werkzeuge und Szenen ohne eine Stunde dahinter
   const klP = KL(opts.ohne ? opts.kid || state.klasse : state.sheet.klasse);
@@ -223,7 +225,7 @@ function openPres(start, opts = {}) {
   if (!S.length) { toast('Es ist keine Folie ausgewählt. Im Bereich „Präsentation“ lassen sich Folien wählen.'); return; }
   const m = opts.ohne ? defaultMeta('', klP.id) : state.sheet.meta; const foot = opts.board || opts.ohne ? '' : esc(state.sheet.abs ? stTitle(state.sheet) : [m.nr ? 'AB ' + m.nr : '', plainText(titelEcht(m) || '')].filter(Boolean).join(' · '));
   const PO = { board: !!opts.board, ohne: opts.ohne ? klP.id : '', pk: !opts.board && !opts.ohne && klP.fach === 'gp', fotos: !opts.board && !opts.ohne && fotoOK() && !!(state.sheet && state.sheet.id) };
-  const ov = el(`<div class="pr${opts.board ? ' pro-frei' : ''}${opts.ohne ? ' pr-ohne' : ''}" role="dialog" aria-label="${opts.ohne ? 'Klassenbildschirm' : 'Präsentation'}" tabindex="-1"><div class="pr-stage"><div class="pr-slide"></div></div>${proLeisteHTML(PO)}<aside class="pr-side" aria-label="Referentenansicht"></aside>${proObenHTML(PO)}</div>`);
+  const ov = el(`<div class="pr${opts.board ? ' pro-frei' : ''}${opts.ohne ? ' pr-ohne' : ''}${opts.vorort ? ' pr-unten' : ''}" role="dialog" aria-label="${opts.ohne ? 'Klassenbildschirm' : 'Präsentation'}" tabindex="-1"><div class="pr-stage"><div class="pr-slide"></div></div>${proLeisteHTML(PO)}<aside class="pr-side" aria-label="Referentenansicht"></aside>${proObenHTML(PO)}</div>`);
   setAccent(ov, m);
   // Zeit ausblenden (für Klassen, die Zeitdruck stresst): Timer laufen weiter, sind aber unsichtbar; gemerkt je Klasse
   const ntKey = klP.id;
@@ -248,7 +250,7 @@ function openPres(start, opts = {}) {
   const curSl = () => (BOARD.open ? (BOARD.kind === 'pk' ? BOARD.pk : BOARD.kind === 'foto' ? BOARD.foto : BOARD.s) : S[P.i]);
   // Fotos vom iPad/Handy: erst nur hier in der Vorschau; „Zeigen“ (hier oder am Gerät) legt sie als Sicherungsfolie auf den Beamer
   // Ohne Stunde gibt es keine Fotos, aber iPad und Handy steuern die Werkzeuge genauso
-  const foOn = !opts.board && fotoOK() && !!(opts.ohne || state.sheet && state.sheet.id);
+  const foOn = !opts.board && (!!opts.vorort || fotoOK() && !!(opts.ohne || state.sheet && state.sheet.id));
   const FO = { list: [], loaded: false };
   BOARD.foto = { k: 'foto', id: 'foto', items: [], view: { s: 1, cx: .5, cy: .5 }, live: null, las: null };
   const boarding = () => BOARD.open || !!opts.board;
@@ -623,12 +625,13 @@ function openPres(start, opts = {}) {
   function lfcHb() { if (!foOn || !LFC) return; clearTimeout(LFC.t); LFC.t = setTimeout(() => { if (document.body.contains(ov)) { fotoSend(lfcState()); lfcTfl(); } }, 120); }
   // Quittung: Das Gerät schickt jeden Strich und jedes Löschen so lange noch einmal, bis es hier angekommen ist
   // Bilder gehen in Stücken hin und her; über die Ersatzverbindung nicht, sie legt Nachrichten kurz in der Ablage ab
-  const BK = twbKanal(m => { if (!FB.on) fotoSend({ ...m, sid: LFC.sid }); });
+  const BK = twbKanal(m => { if (!fbAn()) fotoSend({ ...m, sid: LFC.sid }); });
   const AK = {}; let akT = 0;
   const quitt = (d, n) => { if (!d || !n) return; (AK[d] = AK[d] || []).push(n); if (!akT) akT = setTimeout(() => { akT = 0; Object.keys(AK).forEach(k => { fotoSend({ t: 'bok', sid: LFC.sid, zu: k, n: AK[k] }); delete AK[k]; }); }, 60); };
   function lfcFull(key) { if (!foOn) return; if (key === 'sl') { const sl0 = S[P.i]; if (sl0) fotoSend({ t: 'bfull', sid: LFC.sid, key, i: P.i, sk: opts.ohne ? S[0].bid : '', ink: INK.remote.keyed(inkKey(sl0)) }); return; } fotoSend({ t: 'bfull', sid: LFC.sid, key, ink: INK.remote.keyed(key === 'pk' ? 'pk' : BOARD.s.id) }); }
-  function lfcTfl(force) { if (!foOn || !LFC || !LFC.peer || Date.now() - LFC.peer > 600000) return; const now = Date.now(); if (!force && now - (LFC.tt || 0) < 1500) { clearTimeout(LFC.tq); LFC.tq = setTimeout(() => lfcTfl(), 1500 - (now - (LFC.tt || 0)) + 20); return; }
-    LFC.tt = now; const sn = TBo.snap(FB.on); const key = sn ? TBo.snapKey(sn) : ''; if (key === LFC.tk && !force) return; LFC.tk = key; fotoSend(sn ? { t: 'tfl', sid: LFC.sid, ...sn } : { t: 'tfl', sid: LFC.sid, off: 1 }); }
+  const tfTakt = opts.vorort ? 90 : 1500;
+  function lfcTfl(force) { if (!foOn || !LFC || !LFC.peer || Date.now() - LFC.peer > 600000) return; const now = Date.now(); if (!force && now - (LFC.tt || 0) < tfTakt) { clearTimeout(LFC.tq); LFC.tq = setTimeout(() => lfcTfl(), tfTakt - (now - (LFC.tt || 0)) + 5); return; }
+    LFC.tt = now; const sn = TBo.snap(fbAn()); const key = sn ? TBo.snapKey(sn) : ''; if (key === LFC.tk && !force) return; LFC.tk = key; fotoSend(sn ? { t: 'tfl', sid: LFC.sid, ...sn } : { t: 'tfl', sid: LFC.sid, off: 1 }); }
   function lfcPushSoon() { if (!foOn || !LFC || (BOARD.open && BOARD.kind === 'foto')) return; const k = BOARD.open ? BOARD.kind : 'sl'; clearTimeout(LFC.pt); LFC.pt = setTimeout(() => lfcFull(k), 300); }
   function foBadge() { const n = FO.list.filter(f => f._new).length; ov.querySelectorAll('.pr-fobadge').forEach(i => { i.hidden = !n; i.textContent = n; }); ov.querySelectorAll('.pr-fobtn').forEach(b => b.classList.toggle('has-new', !!n)); sideKey = ''; refSide(); }
   function foRender() { const p = foPan(); if (!p || p.hidden) return; const bd = p.querySelector('.lf-body'); bd.innerHTML = fotoPanelHTML(state.sheet.id, FO.list, 'pres'); fotoThumbs(bd); }
@@ -656,7 +659,7 @@ function openPres(start, opts = {}) {
     ov.addEventListener('lw-close', () => off(), { once: true });
     // Companion (iPad/Handy mit demselben Konto): Lebenszeichen der Präsentation, Tafel-Striche, Fernbedienung
     const offL = fotoListen(m => {
-      if (!document.body.contains(ov) || m.to && m.to !== LFC.sid) return;
+      if (!document.body.contains(ov) || m.to && m.to !== LFC.sid || m.sid === LFC.sid) return;
       if (['hi', 'ping', 'board', 'bop', 'blas', 'bsy', 'bmore', 'bpat', 'bzm', 'bq', 'nav'].includes(m.t)) { LFC.peer = Date.now(); if (m.d) (LFC.devs = LFC.devs || {})[m.d] = Date.now(); }
       const slk = m.key === 'sl'; const key = m.key === 'pk' && pkOn ? 'pk' : 'tafel', bk = key === 'pk' ? BOARD.pk : BOARD.s, ik = slk && opts.ohne && /^[\w-]{1,24}$/.test(m.sk || '') ? `ohne:${m.sk}:0` : slk ? inkKey(S[m.t === 'bop' && Number.isInteger(m.i) && S[m.i] ? m.i : P.i]) : key === 'pk' ? 'pk' : BOARD.s.id, cur = BOARD.open && BOARD.kind === key;
       if (slk && (m.t === 'bsy' || m.t === 'bmore')) return;
@@ -670,17 +673,17 @@ function openPres(start, opts = {}) {
       else if (m.t === 'bsy') { const y = Math.round(Math.max(0, Math.min((bk.h || 900) - 900, +m.sy || 0))); if (cur) blankScroll(y); else { bk.sy = y; lfcHb(); } }
       else if (m.t === 'bmore') { if (cur) blankMore(); else { bk.h = (bk.h || 900) + 900; if (key === 'pk') pkSave(); lfcHb(); } }
       // Namensliste: geht nur über den Live-Kanal, die Ersatzverbindung legt Nachrichten kurz in der Ablage ab
-      else if (m.t === 'tfn' && !Array.isArray(m.L)) { if (!FB.on) fotoSend({ t: 'tfn', sid: LFC.sid, L: TBo.namen() }); }
+      else if (m.t === 'tfn' && !Array.isArray(m.L)) { if (!fbAn()) fotoSend({ t: 'tfn', sid: LFC.sid, L: TBo.namen() }); }
       else if (m.t === 'tfb') { LFC.peer = Date.now(); const id = BK.nimm(m); if (id && TBo.remote({ t: 'tfa', o: 'bild', b: id, hg: m.hg, id: m.w })) setTimeout(() => lfcTfl(true), 60); }
       else if (m.t === 'tfbq') BK.ok(m);
-      else if (m.t === 'tfbw') { if (!FB.on && TWB.has(m.id)) BK.schick(String(m.id)).catch(() => {}); }
+      else if (m.t === 'tfbw') { if (!fbAn() && TWB.has(m.id)) BK.schick(String(m.id)).catch(() => {}); }
       else if (m.t === 'tfp' && !m.W) fotoSend({ t: 'tfp', sid: LFC.sid, W: TBo.plan() });
       else if (m.t === 'tfc' || m.t === 'tfv' || m.t === 'tfd' || m.t === 'tfn' || m.t === 'tfs' || m.t === 'tfp' || m.t === 'tfa') { LFC.peer = Date.now(); if (TBo.remote(m)) setTimeout(() => lfcTfl(true), 60); }
       else if (m.t === 'tbr') { LFC.peer = Date.now(); tbrSet(m.bid, m.c, m.on == null ? null : !!m.on); }
       else if (m.t === 'bpat') { if (inkPatOk(m.pat)) { BOARD.s.pat = m.pat; if (BOARD.open && BOARD.kind === 'tafel') show(); else lfcHb(); } }
       else if (m.t === 'nav') { if (m.a === 'slide') { if (TBo.ohneF() && !opts.ohne) TBo.folie(); if (BOARD.open) boardSet(false); if (BL) blank(BL); show(); lfcHb(); return; } if (m.a === 'goto') { const j = Math.max(0, Math.min(S.length - 1, +m.i || 0)); if (BOARD.open) boardSet(false); P.i = j; show(); lfcHb(); } else if (m.a === 'next') next(); else if (m.a === 'prev') prev(); else if (m.a === 'black') blank(BL || 's'); else if (m.a === 'ytplay') { if (ytOn !== P.i) ytPlay(); else ytCmd(awOk() ? AW.document : document, 'playVideo'); } else if (m.a === 'ytpause') ytCmd(awOk() ? AW.document : document, 'pauseVideo'); else if (m.a === 'ytstop') { if (ytOn === P.i) ytStop(); } else if (m.a === 'ytbig') { if (ytOn === P.i) ytBigSet(!ytBig); } else if (m.a === 'ytauf') { if (ytOn === P.i) ytAufSet(); } else if (m.a === 'mode') { const mb = $p('[data-p="mode"]'); if (mb) mb.click(); setTimeout(() => { lfcHb(); lfcTfl(true); }, 60); } }
     });
-    const fbB = () => { let x = ov.querySelector('.pr-fbst'); if (FB.on && !x) { ov.insertAdjacentHTML('beforeend', '<span class="pr-fbst" title="Dieses Netz sperrt den Live-Kanal. iPad und Laptop tauschen sich über normale Web-Anfragen aus – mit etwas Verzögerung.">Ersatzverbindung</span>'); } else if (!FB.on && x) x.remove(); };
+    const fbB = () => { let x = ov.querySelector('.pr-fbst'); if (fbAn() && !x) { ov.insertAdjacentHTML('beforeend', '<span class="pr-fbst" title="Dieses Netz sperrt den Live-Kanal. iPad und Laptop tauschen sich über normale Web-Anfragen aus – mit etwas Verzögerung.">Ersatzverbindung</span>'); } else if (!fbAn() && x) x.remove(); };
     const fbH = () => fbB(); FB.h.add(fbH); fbB();
     const hbI = setInterval(() => { fotoSend(lfcState()); fbB(); }, 4000);
     ov.addEventListener('lw-close', () => { offL(); clearInterval(hbI); FB.h.delete(fbH); fotoSend({ t: 'presend', sid: LFC.sid }); }, { once: true });
