@@ -41,7 +41,7 @@ def test_video_gross_mit_auftrag(lw):
 
 def test_ton_unter_30_prozent(lw):
     pg = lw.open(); lw.new_lesson(pg); b = blocks_standard(); b[3]['timer'] = 'on'; b[3]['min'] = '1'; b[3]['items'][0]['min'] = '1'; b[3]['items'][1]['min'] = '0'; lw.setup(pg, b)
-    pg.evaluate("""() => { window.__tones = 0; const A = window.AudioContext; window.AudioContext = function () { window.__tones++; return new A(); };
+    pg.evaluate("""() => { window.__tones = 0; const P = BaseAudioContext.prototype, o = P.createOscillator; P.createOscillator = function () { window.__tones++; return o.call(this); };
       const d0 = Date.now.bind(Date); window.__off = 0; Date.now = () => d0() + window.__off; }""")
     pg.evaluate("__OP(0)"); pg.wait_for_timeout(800)
     for _ in range(10):
@@ -50,9 +50,9 @@ def test_ton_unter_30_prozent(lw):
     pg.locator('.pr .pr-slide .pr-timer').click(); pg.wait_for_timeout(600)
     assert pg.evaluate("window.__tones") == 0
     pg.evaluate("window.__off = 45000"); pg.wait_for_timeout(800)
-    assert pg.evaluate("window.__tones") == 1
+    assert pg.evaluate("window.__tones") == 2, 'ein weicher Doppelton'
     pg.evaluate("window.__off = 50000"); pg.wait_for_timeout(800)
-    assert pg.evaluate("window.__tones") == 1
+    assert pg.evaluate("window.__tones") == 2
 
 def test_arbeitsteilige_abs_auf_einer_folie(lw):
     pg = lw.open(); lw.new_lesson(pg)
