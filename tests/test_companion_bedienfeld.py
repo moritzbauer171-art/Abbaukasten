@@ -24,15 +24,15 @@ def test_grosse_knoepfe_auf_jedem_geraet(lw, g):
     assert not lw.errs, lw.errs
 
 def test_ampel_direkt_und_werkzeuge_wechseln(lw):
-    pg, pad = start(lw); assert pad.locator('.lfc-bed .bed-c').count() == 3
+    pg, pad = start(lw); assert pad.locator('.lfc-bed [data-bw]').count() == 2
     pad.click('.lfc-bed .neu[data-l="tmm"]'); pad.click('.lfc-sh [data-tmc*="ampel"]'); pad.wait_for_selector('.lfc-prw .tw-ampel', timeout=8000); pad.wait_for_timeout(600)
     b = pad.locator('.lfc-prw .tw-ampel i.r').bounding_box(); pad.mouse.click(b['x'] + b['width'] / 2, b['y'] + b['height'] / 2); pad.wait_for_timeout(700)
     assert pg.locator('.pr .tw-ampel i.r.on').count() == 1 and pad.locator('.lfc-bed .licht.r[aria-pressed="true"]').count() == 1
     pad.click('.lfc-bed .licht.y'); pad.wait_for_timeout(500); assert pg.locator('.pr .tw-ampel i.y.on').count() == 1
     # Neben das Werkzeug tippen: Knöpfe zu, die Folie bleibt
-    f = pad.locator('.lfc-prw .pr-slide').bounding_box(); n = pg.locator('.pr .pr-n').first.inner_text(); pad.mouse.click(f['x'] + 40, f['y'] + f['height'] * .8); pad.wait_for_timeout(500); assert pg.locator('.pr .pr-n').first.inner_text() == n and pad.locator('.lfc-bed .bed-c').count() == 4
+    f = pad.locator('.lfc-prw .pr-slide').bounding_box(); n = pg.locator('.pr .pr-n').first.inner_text(); pad.mouse.click(f['x'] + 40, f['y'] + f['height'] * .8); pad.wait_for_timeout(500); assert pg.locator('.pr .pr-n').first.inner_text() == n and pad.locator('.lfc-bed [data-bw]').count() == 3
     # Entfernen und zurückholen
-    pad.click('.lfc-bed [data-bw]:nth-child(3)'); pad.click('.lfc-bed [data-ta="x"]'); pad.wait_for_timeout(700); assert pg.locator('.pr .tw-ampel').count() == 0; pad.click('.lfc-bed .zur'); pad.wait_for_timeout(800); assert pg.locator('.pr .tw-ampel i.y.on').count() == 1
+    pad.locator('.lfc-bed [data-bw]').nth(2).click(); pad.click('.lfc-bed [data-ta="x"]'); pad.wait_for_timeout(700); assert pg.locator('.pr .tw-ampel').count() == 0; pad.click('.lfc-bed .zur'); pad.wait_for_timeout(800); assert pg.locator('.pr .tw-ampel i.y.on').count() == 1
     # Arbeitsform
     tippe(pad, 'symbol'); pad.click('.lfc-bed [data-ta="sym"][data-v="leise"]'); pad.wait_for_timeout(600); assert pg.locator('.pr .tw-sy b').inner_text() == 'Ganz leise' and 'Ganz leise' in pad.locator('.lfc-prw .tw-sy').inner_text()
     assert not lw.errs, lw.errs
