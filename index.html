@@ -5255,7 +5255,7 @@ body.pp-on .main{position:relative}#pp-raster{position:absolute;inset:0;z-index:
 (() => {
 'use strict';
 
-const LW_BUILD = 'a55fb33862';
+const LW_BUILD = 'db890ef567';
 /* ================= Grundlagen ================= */
 const MMPX = 96 / 25.4;
 // Digitale Fassung per Link (…/#d=ID): Die Seite zeigt nur das Blatt für Schülerinnen und Schüler
@@ -11107,7 +11107,9 @@ const ksInk = kid => { const a = lsGet('abw.ksink'); return a && a.d === plDatum
 const ksInkSetz = (kid, O) => { const a = lsGet('abw.ksink'), k = a && a.d === plDatum() ? a.k || {} : {}; k[kid] = O; lsSet('abw.ksink', { d: plDatum(), k }); };
 // Klassenbildschirm: ohne eine Stunde zu öffnen, für die Klasse kid
 // Auf iPad und Handy liegt darüber gleich das große Bedienfeld des Companion: Anzeige und Regiepult in einem
-const ksFinger = () => matchMedia('(pointer:coarse)').matches && !matchMedia('(hover:hover)').matches;
+// (ein iPad gibt sich als Mac aus und meldet mit Tastatur und Trackpad eine Maus)
+const istIPad = () => /iPad/.test(navigator.userAgent) || /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
+const ksFinger = () => istIPad() || matchMedia('(pointer:coarse)').matches && !matchMedia('(hover:hover)').matches;
 function ksOpen(kid) { if (document.querySelector('.pr:not(.lfc-prw)') || document.getElementById('lfc-root')) return; const vo = ksFinger(); if (vo) VORORT.on = true; openPres(0, { ohne: true, kid: kid || state.klasse, vorort: vo }); const ov = document.querySelector('.pr:not(.lfc-prw)'); if (!vo) return; if (!ov) { VORORT.on = false; return; } ov.addEventListener('lw-close', () => { setTimeout(() => { if (!document.querySelector('.pr:not(.lfc-prw)')) VORORT.on = false; }, 60); }); lfcStart({ vorort: true }); }
 function openPres(start, opts = {}) {
   // ohne: Klassenbildschirm, also Werkzeuge und Szenen ohne eine Stunde dahinter
@@ -25521,7 +25523,7 @@ function lfcBedienfeld(X) {
    Gerät fragt „wer“, jeder offene Rechner desselben Kontos antwortet „da“, „los“ geht an genau einen davon. */
 const VG = { id: Math.random().toString(36).slice(2, 10), akt: Date.now(), gefragt: 0 };
 // Nur echte Rechner: Maus oder Trackpad und ein breites Fenster. Ein zweites iPad mit offenem LehrWerk meldet sich nicht
-const vgRechner = () => !COMPANION_PAGE() && !document.getElementById('lfc-root') && innerWidth >= 820 && matchMedia('(hover:hover) and (pointer:fine)').matches;
+const vgRechner = () => !COMPANION_PAGE() && !istIPad() && !document.getElementById('lfc-root') && innerWidth >= 820 && matchMedia('(hover:hover) and (pointer:fine)').matches;
 const vgName = () => { const u = navigator.userAgent; return /Windows/.test(u) ? 'Windows-Rechner' : /Macintosh/.test(u) ? 'Mac' : /CrOS/.test(u) ? 'Chromebook' : /Linux/.test(u) ? 'Linux-Rechner' : 'Rechner'; };
 function vgHoer() {
   ['pointerdown', 'keydown', 'wheel'].forEach(t => document.addEventListener(t, () => { VG.akt = Date.now(); }, { capture: true, passive: true }));

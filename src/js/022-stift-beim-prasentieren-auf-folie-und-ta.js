@@ -216,7 +216,9 @@ const ksInk = kid => { const a = lsGet('abw.ksink'); return a && a.d === plDatum
 const ksInkSetz = (kid, O) => { const a = lsGet('abw.ksink'), k = a && a.d === plDatum() ? a.k || {} : {}; k[kid] = O; lsSet('abw.ksink', { d: plDatum(), k }); };
 // Klassenbildschirm: ohne eine Stunde zu öffnen, für die Klasse kid
 // Auf iPad und Handy liegt darüber gleich das große Bedienfeld des Companion: Anzeige und Regiepult in einem
-const ksFinger = () => matchMedia('(pointer:coarse)').matches && !matchMedia('(hover:hover)').matches;
+// (ein iPad gibt sich als Mac aus und meldet mit Tastatur und Trackpad eine Maus)
+const istIPad = () => /iPad/.test(navigator.userAgent) || /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
+const ksFinger = () => istIPad() || matchMedia('(pointer:coarse)').matches && !matchMedia('(hover:hover)').matches;
 function ksOpen(kid) { if (document.querySelector('.pr:not(.lfc-prw)') || document.getElementById('lfc-root')) return; const vo = ksFinger(); if (vo) VORORT.on = true; openPres(0, { ohne: true, kid: kid || state.klasse, vorort: vo }); const ov = document.querySelector('.pr:not(.lfc-prw)'); if (!vo) return; if (!ov) { VORORT.on = false; return; } ov.addEventListener('lw-close', () => { setTimeout(() => { if (!document.querySelector('.pr:not(.lfc-prw)')) VORORT.on = false; }, 60); }); lfcStart({ vorort: true }); }
 function openPres(start, opts = {}) {
   // ohne: Klassenbildschirm, also Werkzeuge und Szenen ohne eine Stunde dahinter

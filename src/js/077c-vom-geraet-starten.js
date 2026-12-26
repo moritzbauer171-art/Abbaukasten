@@ -3,7 +3,7 @@
    Gerät fragt „wer“, jeder offene Rechner desselben Kontos antwortet „da“, „los“ geht an genau einen davon. */
 const VG = { id: Math.random().toString(36).slice(2, 10), akt: Date.now(), gefragt: 0 };
 // Nur echte Rechner: Maus oder Trackpad und ein breites Fenster. Ein zweites iPad mit offenem LehrWerk meldet sich nicht
-const vgRechner = () => !COMPANION_PAGE() && !document.getElementById('lfc-root') && innerWidth >= 820 && matchMedia('(hover:hover) and (pointer:fine)').matches;
+const vgRechner = () => !COMPANION_PAGE() && !istIPad() && !document.getElementById('lfc-root') && innerWidth >= 820 && matchMedia('(hover:hover) and (pointer:fine)').matches;
 const vgName = () => { const u = navigator.userAgent; return /Windows/.test(u) ? 'Windows-Rechner' : /Macintosh/.test(u) ? 'Mac' : /CrOS/.test(u) ? 'Chromebook' : /Linux/.test(u) ? 'Linux-Rechner' : 'Rechner'; };
 function vgHoer() {
   ['pointerdown', 'keydown', 'wheel'].forEach(t => document.addEventListener(t, () => { VG.akt = Date.now(); }, { capture: true, passive: true }));
