@@ -4841,6 +4841,15 @@ body.lfc-on{overflow:hidden}
 .lfc-bed[data-art="feld"] .twb.stl .lfc-farb{order:3;flex:1 0 100%;justify-content:center}[data-ort="handy"] .lfc-bed .twb.stl .lfc-t{flex:1 1 0;width:auto;font-size:10.8px}
 [data-ort="flach"] .lfc-bed .twb.stl{gap:4px}[data-ort="flach"] .lfc-bed .twb.stl .lfc-t{width:48px;height:46px}[data-ort="flach"] .lfc-bed .twb.stl .lfc-t span{display:none}[data-ort="flach"] .lfc-bed .twb.stl .lfc-cols{grid-template-columns:repeat(6,28px);gap:7px}#lfc-root[data-ort="flach"] .lfc-bed .twb.stl .lfc-col{width:28px;height:28px}[data-ort="flach"] .lfc-bed .twb.stl .lfc-ws button{width:34px}[data-ort="flach"] .lfc-bed[data-art="ueber"]:has(.stl){padding:4px 8px}[data-ort="flach"] .lfc-bed:has(.stl) .bed-zu{width:40px;height:46px}
 .hgk i.ft{display:grid;place-items:center;background:#17181B}
+/* ---------- Was soll nach vorn? ---------- */
+.lfc-vgs{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:26px 24px calc(30px + var(--sab))}.lfc-vgb{overflow:auto;-webkit-overflow-scrolling:touch;padding:0 6px 10px}.lfc-ovb:has(.lfc-vgb){max-height:88%}
+.vg{max-width:940px;margin:0 auto;color:#fff}.vg-k{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px}.vg-k>b{font-size:30px;line-height:1.15}.vg-da{display:flex;align-items:center;gap:8px;color:#AEB2BC;font-size:15px}.vg-da i{width:9px;height:9px;border-radius:50%;background:#34C77B}
+.vg h3{margin:26px 0 11px;color:#AEB2BC;font-size:14px;font-weight:700}.vg-weg{margin:14px 0 0;padding:12px 16px;border-radius:14px;background:#2A2412;color:#FFD98A;font-size:15px;line-height:1.4}.vg-sts .vg-weg{margin:0;background:none;padding:4px 0;color:#AEB2BC}
+.vg-re{display:flex;flex-wrap:wrap;gap:8px}.vg-re button{display:flex;align-items:center;gap:8px;height:48px;padding:0 14px;border:0;border-radius:14px;background:var(--kn);color:#C9CCD4;font:650 14.5px var(--f-ui);cursor:pointer}.vg-re button[aria-checked="true"]{background:#fff;color:#111}.vg-re small{opacity:.65}
+.vg-kl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.vg-kl button{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;height:112px;padding:15px 16px;border:0;border-radius:22px;background:var(--ka);color:#fff;text-align:left;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}.vg-kl b{max-width:100%;overflow:hidden;font-size:20px;text-overflow:ellipsis;white-space:nowrap}.vg-kl button[aria-current="true"]{box-shadow:0 0 0 3px #000,0 0 0 6px #fff}
+.vg-sts{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}.vg-st{display:flex;align-items:center;gap:14px;min-width:0;min-height:72px;padding:10px 16px;border:0;border-radius:18px;background:var(--kn);color:#fff;text-align:left;cursor:pointer}.vg-st.offen{background:#0A5FCC}.vg-st>span:last-child{display:flex;flex-direction:column;gap:3px;min-width:0}.vg-st b{overflow:hidden;font-size:17px;line-height:1.25;text-overflow:ellipsis;white-space:nowrap}.vg-st small{color:rgba(255,255,255,.68);font-size:13.5px}.vg-p{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.12)}
+.vg :is(.vg-kl button,.vg-st):active{transform:scale(.97)}.vg-start{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;min-height:46vh;color:#fff;font-size:20px}.vg-dreh{width:46px;height:46px;border:5px solid #3A3B41;border-top-color:#0A84FF;border-radius:50%;animation:vgdreh .8s linear infinite}@keyframes vgdreh{to{transform:rotate(1turn)}}
+[data-ort="handy"] .lfc-vgs{padding:18px 16px 30px}[data-ort="handy"] .vg-k>b{font-size:25px}[data-ort="handy"] .vg-kl{grid-template-columns:repeat(2,minmax(0,1fr))}[data-ort="handy"] .vg-kl button{height:96px}[data-ort="handy"] .vg-sts{grid-template-columns:minmax(0,1fr)}
 /* ================= Präsentieren: Leiste unten, Knöpfe oben rechts, Menü, alle Folien =================
    Ruhig: nur die Folie, bildschirmfüllend. Bei Mausbewegung liegen Leiste und Knöpfe darüber.
    pro-fest (Schreiben, Tafel, Folie mit Timer, Referentenansicht): Leiste und Knöpfe stehen neben der Folie, nichts ist verdeckt. */
@@ -5240,7 +5249,7 @@ body.pp-on .main{position:relative}#pp-raster{position:absolute;inset:0;z-index:
 (() => {
 'use strict';
 
-const LW_BUILD = '126c1852ab';
+const LW_BUILD = 'b77abf9e3f';
 /* ================= Grundlagen ================= */
 const MMPX = 96 / 25.4;
 // Digitale Fassung per Link (…/#d=ID): Die Seite zeigt nur das Blatt für Schülerinnen und Schüler
@@ -11466,6 +11475,7 @@ function openPres(start, opts = {}) {
   });
   document.addEventListener('keydown', key, true); window.addEventListener('resize', scale); const RO = new ResizeObserver(() => { scale(); if (ov.classList.contains('pr-ref')) { sideKey = ''; refSide(); } }); RO.observe(stage);
   if (opts.board) { ov.classList.add('pr-boarding'); boardFull(true); }
+  ov.addEventListener('lw-zu', () => closeNow());
   if (opts.ohne) { TBo.start(); boardFull(true); const w = $p('.pro-klw select'); if (w) w.addEventListener('change', () => { const kid = w.value; closeNow(); ksOpen(kid); }); }
   stage.insertAdjacentHTML('beforeend', '<button type="button" class="pr-more" title="Tafel nach unten erweitern" aria-label="Mehr Platz unten"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Platz</span></button><div class="pr-vscroll" hidden role="scrollbar" aria-label="Tafel verschieben" aria-orientation="vertical"><i></i></div>');
   { const hs = $p('.pr-vscroll'); let dr = null;
@@ -11491,7 +11501,7 @@ function openPres(start, opts = {}) {
   function foPan() { return $p('.lf-pan'); }
   // Zustand für das Companion-Gerät
   var LFC = LFC || { sid: Math.random().toString(36).slice(2, 10), t0: Date.now(), t: 0, pt: 0 };
-  function lfcState() { const pk = BOARD.pk; return { t: 'pres', v: LW_BUILD, sid: LFC.sid, t0: LFC.t0, sheet: opts.ohne ? 'ohne' : state.sheet.id, oh: opts.ohne ? 1 : 0, sk: opts.ohne ? S[0].bid : '', title: opts.ohne ? 'Klassenbildschirm' : plainText(state.sheet.meta.title || '') || 'Stunde', gp: !!pkOn, i: P.i, n: S.length, lab: S[P.i] ? tbStripLab(S[P.i]) : '', nx: S[P.i + 1] ? tbStripLab(S[P.i + 1]) : '', yt: slide && slide.querySelector('.pr-yt') && !BOARD.open ? (ytOn === P.i ? 'on' : 'ready') : '', ytbig: ytBig, ytauf: ytAuf, ythas: !!(slide && slide.querySelector('.pr-yt-auf')), dg: { sl: inkZahl(INK.remote.keyed(inkKey(S[P.i]))), tafel: inkZahl(INK.remote.keyed(BOARD.s.id)), ...(pkOn ? { pk: inkZahl(INK.remote.keyed('pk')) } : {}) }, tm: !!TBo.isOn(), of: TBo.ohneF() && !opts.ohne ? 1 : 0, cur: P.cur, max: P.max, tbr: tbrState(), up: +state.sheet.updatedAt || 0, board: BOARD.open ? BOARD.kind : '', bl: BL, tafel: { h: BOARD.s.h || 900, sy: BOARD.s.sy || 0, pat: BOARD.s.pat || 'kariert' }, pk: pkOn ? { q: pk.q, lab: pk.lab, either: !!pk.either, h: pk.h || 900, sy: pk.sy || 0 } : null }; }
+  function lfcState() { const pk = BOARD.pk; return { t: 'pres', v: LW_BUILD, sid: LFC.sid, t0: LFC.t0, sheet: opts.ohne ? 'ohne' : state.sheet.id, pc: VG.id, kl: klP.id, oh: opts.ohne ? 1 : 0, sk: opts.ohne ? S[0].bid : '', title: opts.ohne ? 'Klassenbildschirm' : plainText(state.sheet.meta.title || '') || 'Stunde', gp: !!pkOn, i: P.i, n: S.length, lab: S[P.i] ? tbStripLab(S[P.i]) : '', nx: S[P.i + 1] ? tbStripLab(S[P.i + 1]) : '', yt: slide && slide.querySelector('.pr-yt') && !BOARD.open ? (ytOn === P.i ? 'on' : 'ready') : '', ytbig: ytBig, ytauf: ytAuf, ythas: !!(slide && slide.querySelector('.pr-yt-auf')), dg: { sl: inkZahl(INK.remote.keyed(inkKey(S[P.i]))), tafel: inkZahl(INK.remote.keyed(BOARD.s.id)), ...(pkOn ? { pk: inkZahl(INK.remote.keyed('pk')) } : {}) }, tm: !!TBo.isOn(), of: TBo.ohneF() && !opts.ohne ? 1 : 0, cur: P.cur, max: P.max, tbr: tbrState(), up: +state.sheet.updatedAt || 0, board: BOARD.open ? BOARD.kind : '', bl: BL, tafel: { h: BOARD.s.h || 900, sy: BOARD.s.sy || 0, pat: BOARD.s.pat || 'kariert' }, pk: pkOn ? { q: pk.q, lab: pk.lab, either: !!pk.either, h: pk.h || 900, sy: pk.sy || 0 } : null }; }
   function lfcHb() { if (!foOn || !LFC) return; clearTimeout(LFC.t); LFC.t = setTimeout(() => { if (document.body.contains(ov)) { fotoSend(lfcState()); lfcTfl(); } }, 120); }
   // Quittung: Das Gerät schickt jeden Strich und jedes Löschen so lange noch einmal, bis es hier angekommen ist
   // Bilder gehen in Stücken hin und her; über die Ersatzverbindung nicht, sie legt Nachrichten kurz in der Ablage ab
@@ -20257,7 +20267,11 @@ const HELP = [
     ['Alle Tasten', 'Drück beim Präsentieren die Taste „?“.']]],
   ['iPad oder Handy als Tafel', [
     ['Verbinden', 'Auf dem iPad oder Handy LehrWerk mit demselben Konto öffnen. Sobald du am Rechner „Präsentieren“ anklickst, erscheint dort „Als Tafel verbinden“. Wer die Adresse mit ?tafel am Ende auf den Home-Bildschirm legt, muss gar nichts mehr antippen.'],
+    ['Vom iPad starten', 'Ist LehrWerk am Rechner offen, zeigt das Gerät „Was soll nach vorn?“: Klassenbildschirm oder Stunde antippen, der Rechner öffnet sie. Mitten im Unterricht findest du das unter ⋯ bei „Etwas anderes nach vorn holen“.'],
     ['Folie', '„Weiter“ liegt groß unten rechts, „Zurück“ links. Wischen blättert auch. Finger auf der Folie halten zeigt der Klasse einen Laserpunkt, ein Tablet-Stift ebenso. Zum Schreiben unten „Stift“ wählen (auf dem Handy „Schreiben“).'],
+    ['Klassenbildschirm steuern', 'Alle Werkzeuge liegen offen in einer Leiste: Ein Tipp holt eines nach vorn, der nächste nimmt es weg. Bedient wird direkt im Bild: Tippen startet den Timer, Drehen an der Scheibe stellt die Zeit, Ziehen auf ein anderes Werkzeug tauscht die Plätze, Ziehen nach unten entfernt es, zwei Finger ziehen es groß. „Zurück“ nimmt jede Änderung wieder zurück.'],
+    ['Überall schreiben', 'Auf dem Klassenbildschirm schreibt ein Tablet-Stift sofort, auch über Uhr und Tagesplan. Mit dem Finger tippst du vorher auf „Stift“. Jede Szene behält ihre Notizen bis zum Ende des Tages.'],
+    ['Foto nach vorn', '„Foto“ in der Leiste: aufnehmen, und das Bild steht auf dem Klassenbildschirm. Es geht direkt von Gerät zu Gerät, wird nicht gespeichert und ist nach dem Schließen weg. Auch als Hintergrund möglich.'],
     ['Timer, Ampel und Co.', 'Läuft am Rechner „Folie mit Timer“, stehen die Werkzeuge am Handy und am hochkant gehaltenen iPad fest unter der Folie, quer in einer Leiste. Tippe eines an, dann kommen seine Knöpfe groß. Die Ampel lässt sich auch direkt im Bild umschalten, und unter „Namen ziehen“ trägst du die Namensliste ein. Davor stehen die Szenen: ein Tipp auf „Stillarbeit“ oder „Aufräumen“, und alles ist eingestellt.'],
     ['Vergrößern', 'Zwei Finger auseinanderziehen, auf der Folie und auf der Tafel. Der Beamer zeigt denselben Ausschnitt, bis du „Nur bei mir“ antippst. Ein Finger verschiebt die vergrößerte Folie, Doppeltippen oder „Ganz zeigen“ holt alles zurück. Beim Weiterblättern geschieht das von selbst.'],
     ['Tafel', 'Was du schreibst, steht sofort am Beamer. Der große Knopf links zeigt die Tafel dort oder nimmt sie weg, „Zur Folie“ bringt die Folie zurück.'],
@@ -24862,7 +24876,7 @@ function lfcStart(O = {}) {
   const topB = (attr, ic, label, o = {}) => `<button type="button" class="lfc-b${o.on ? ' on' : ''}${o.cls ? ' ' + o.cls : ''}" ${attr}${o.on != null ? ` aria-pressed="${!!o.on}"` : ''} aria-label="${o.t || label}" title="${o.t || label}">${lfcIc(ic, 20)}<span>${label}</span></button>`;
   const renderTop = () => {
     const o = ORT(), da = an(); root.dataset.ort = o; root.classList.toggle('links', LINKS); root.classList.toggle('weg', da && !live()); root.classList.toggle('wartet', !da); root.classList.toggle('voll', da && tab === 'fol' && !!PR.tm); backSync();
-    const st = !da ? ['wart', 'Wartet auf den Rechner'] : !live() ? ['weg', 'Verbinde neu …'] : FB.on ? ['fb', 'Ersatzverbindung'] : ['ok', 'Verbunden'];
+    const st = !da && page && VW.da() ? ['ok', 'Rechner bereit'] : !da ? ['wart', 'Wartet auf den Rechner'] : !live() ? ['weg', 'Verbinde neu …'] : FB.on ? ['fb', 'Ersatzverbindung'] : ['ok', 'Verbunden'];
     const wo = !da ? '' : tab === 'fol' ? (oh() ? (ORT() === 'flach' ? '' : 'Klassenbildschirm') : `${PR.i + 1} von ${PR.n}`) : tab === 'cam' ? '' : boardOn(tab) ? 'Am Beamer sichtbar' : 'Nur hier sichtbar';
     setH(tl, `<button type="button" class="lfc-x" data-l="exit" aria-label="Companion verlassen" title="Companion verlassen">${lfcIc('back', 22)}</button><span class="lfc-st ${st[0]}" role="status"${st[0] === 'fb' ? ' title="Dieses Netz sperrt den Live-Kanal. Die Verbindung läuft über normale Web-Anfragen, mit etwas Verzögerung."' : ''}><i></i><span>${st[1]}</span></span><b class="lfc-wo">${wo}</b>`);
     if (!da) { setH(tc, ''); setH(tr, ''); return; }
@@ -25229,17 +25243,21 @@ function lfcStart(O = {}) {
     else {
       const kl = ORT() === 'handy' || ORT() === 'flach';
       g1 = (tab === 'fol' && ORT() === 'flach' && impOf(PR.i) ? it('data-l="imp"', 'Impuls ablesen') : '') + (tab === 'fol' && !oh() ? it('data-nav="mode"', PR.tm ? 'Am Beamer: nur die Folie' : 'Am Beamer: Folie mit Timer und Ampel') + (PR.tm ? it('data-l="tmm"', 'Timer, Ampel, Würfel …') : '') : '')
+        + (PR && PR.pc ? it('data-l="wahl"', 'Etwas anderes nach vorn holen …') + it('data-l="ende"', oh() ? 'Klassenbildschirm am Rechner schließen' : 'Präsentation am Rechner beenden') : '')
         + (kl && tab !== 'fol' ? it('data-nav="black"', PR.bl ? 'Beamer wieder an' : 'Beamer schwarz schalten') : '')
         + (tab === 'tafel' ? it('data-l="pats"', 'Papier und Vorlagen …') : '') + (tab === 'tafel' || tab === 'pk' ? it('data-l="more"', 'Tafel nach unten verlängern') : '')
         + (tab === 'tafel' || tab === 'pk' ? `<div class="lfc-shw"><span>Strichstärke</span>${Object.entries(INK_W).map(([k, w]) => `<button type="button" data-w="${k}" aria-pressed="${T.w === k}" aria-label="Stärke"><i style="width:${w + 4}px;height:${w + 4}px"></i></button>`).join('')}</div>` : '')
         + (drawTab() ? it('data-l="clr"', tab === 'fol' ? (oh() ? 'Geschriebenes löschen' : 'Alles auf dieser Folie löschen') : (tab === 'pk' ? 'Pro/Contra-Tafel' : 'Tafel') + ' leeren', 'red') : '')
-        + (drawTab() ? it('data-l="pur"', 'Leisten ausblenden') : '') + it('data-l="links"', LINKS ? '„Weiter“ wieder rechts' : '„Weiter“ links (für Linkshänder)') + (fsCan() ? it('data-l="fs"', fsEl() ? 'Vollbild beenden' : 'Vollbild') : '');
+         + (drawTab() ? it('data-l="pur"', 'Leisten ausblenden') : '') + it('data-l="links"', LINKS ? '„Weiter“ wieder rechts' : '„Weiter“ links (für Linkshänder)') + (fsCan() ? it('data-l="fs"', fsEl() ? 'Vollbild beenden' : 'Vollbild') : '');
     }
     shEl.innerHTML = `<div class="lfc-scrim" data-l="nomenu"></div><div class="cam-sheet lfc-shs" role="menu"><div class="cam-sg">${g1}</div><div class="cam-sg">${it('data-l="nomenu"', 'Fertig', 'strong')}</div></div>`;
   };
   const renderCam = () => { main.innerHTML = '<div class="lfc-camh"></div>'; if (cam) cam.destroy(); cam = camInit(PR.sheet, { host: main.querySelector('.lfc-camh') }); cam.sheet = PR.sheet; };
   let ENDE = false;
-  const renderWait = () => { const w = store.user && store.user.email; main.innerHTML = `<div class="cam-empty lfc-wait">${lfcIc('wait', 64)}<b>${ENDE ? 'Die Präsentation ist beendet' : 'Bereit. Jetzt am Rechner starten'}</b><ol><li>Am Rechner die Stunde öffnen</li><li>„Präsentieren“ anklicken</li><li>Hier geht es von selbst los</li></ol>${w ? `<small>Beide Geräte brauchen dasselbe Konto. Hier angemeldet: ${esc(w)}</small>` : ''}</div>`; };
+  // Auswahl „Was soll nach vorn?“: auf dem Wartebildschirm oder, während etwas läuft, als Blatt von unten
+  let WAHL = false; const VW = vgWahl({ send: m => send(m), laeuft: () => (an() ? PR : null), neu: () => { if (!an()) { if (page || VW.startet()) { renderWait(); renderTop(); } } else if (WAHL) wahlZeig(true); } });
+  const wahlZeig = auf => { WAHL = auf; if (!auf) { ovl.hidden = true; ovl.innerHTML = ''; return; } OV = false; const h = VW.html(), s = ovl.querySelector('.lfc-vgb'), y = s ? s.scrollTop : 0; ovl.hidden = false; ovl.innerHTML = `<div class="lfc-ovb"><div class="lfc-ovh"><span></span><button type="button" class="lfc-x" data-l="wahlx" aria-label="Schließen">${lfcIc('fsx', 20)}</button></div><div class="lfc-vgb">${h || '<div class="vg-start"><i class="vg-dreh"></i><b>Sucht den Rechner …</b></div>'}</div></div>`; ovl.querySelector('.lfc-vgb').scrollTop = y; };
+  const renderWait = () => { const w = store.user && store.user.email, v = (page || VW.startet()) && VW.html(); if (v) { const s = main.querySelector('.lfc-vgs'), y = s ? s.scrollTop : 0; main.innerHTML = `<div class="lfc-vgs">${v}</div>`; main.firstChild.scrollTop = y; return; } main.innerHTML = `<div class="cam-empty lfc-wait">${lfcIc('wait', 64)}<b>${ENDE ? 'Die Präsentation ist beendet' : 'Bereit. Jetzt am Rechner starten'}</b><ol><li>Am Rechner die Stunde öffnen</li><li>„Präsentieren“ anklicken</li><li>Hier geht es von selbst los</li></ol>${page ? '<small>Ist LehrWerk am Rechner offen, kannst du auch gleich von hier aus starten. Einen Moment, ich suche danach.</small>' : ''}${w ? `<small>Beide Geräte brauchen dasselbe Konto. Hier angemeldet: ${esc(w)}</small>` : ''}</div>`; };
   const render = () => {
     if (cam && (tab !== 'cam' || !an())) { cam.destroy(); cam = null; }
     if (!modes().some(t => t[0] === tab)) tab = 'fol';
@@ -25248,7 +25266,7 @@ function lfcStart(O = {}) {
     leisten(); renderMain();
   };
   root.addEventListener('click', e => {
-    if (BED.click(e)) return;
+    if (VW.click(e)) return; if (BED.click(e)) return;
     const t = e.target.closest('[data-tab]'); if (t) { const k = t.dataset.tab; if (k === 'fol') { if (tab !== 'fol' || PR.board) zurFolie(); return; } if (tab !== k) { tab = k; MAL = false; render(); } return; }
     const tmc = e.target.closest('[data-tmc]'); if (tmc) { send({ t: 'tfc', sel: tmc.dataset.tmc }); if (tmc.closest('.lfc-sh')) sheet(''); return; }
     const go = e.target.closest('[data-go]'); if (go) { overview(false); gehZu(+go.dataset.go); return; }
@@ -25264,6 +25282,9 @@ function lfcStart(O = {}) {
     if (a === 'bed') { BED.klapp(); return; }
     if (a === 'foto') { sheet(''); fotoWahl({}); return; }
     if (a === 'rueck') { if (SHEET) sheet(''); let k = WEGE.pop(); while (k === 'i' && !T.undo.sl.length) k = WEGE.pop(); if (k === 'i' || !k && !(TF && TF.un) && T.undo.sl.length) { ZR = true; undo(); ZR = false; leisten(); } else send({ t: 'tfa', o: 'rueck' }); return; }
+    if (a === 'wahl') { sheet(''); VW.frag(); wahlZeig(true); return; }
+    if (a === 'wahlx') { wahlZeig(false); return; }
+    if (a === 'ende') { sheet(''); if (PR && PR.pc) VW.ende(PR.pc); return; }
     if (a === 'exit') close(true);
     else if (a === 'fs') { sheet(''); const on = !fsEl(); try { localStorage.setItem('abw.camfs', on ? '1' : '0'); } catch {} fsGo(on); }
     else if (a === 'beam') { const on = !boardOn(tab); send({ t: 'board', kind: tab, on }); PR = { ...PR, board: on ? tab : '' }; leisten(); zmChip(); if (on && ZM.z > 1) zmSend(); }
@@ -25310,9 +25331,10 @@ function lfcStart(O = {}) {
   // Zwei Mal beim Start: was der Finger auf der Folie kann
   const hinweis = () => { if (!matchMedia('(pointer: coarse)').matches) return; let n = 0; try { n = +localStorage.getItem('abw.lfctip2') || 0; localStorage.setItem('abw.lfctip2', n + 1); } catch {} if (n < 2) toast('Auf der Folie: Wischen blättert, zwei Finger vergrößern, Finger halten zeigt als Laserpunkt.'); };
   offs.push(fotoListen(m => {
-    if (m.t === 'pres') { takePres(m); abgleich(m); }
+    if (VW.hoer(m)) return;
+    if (m.t === 'pres') { const neu = !PR || PR.sid !== m.sid || lastHb === 0; takePres(m); if (PR && PR.sid === m.sid && neu) { VW.fertig(); if (WAHL) wahlZeig(false); } abgleich(m); }
     else if (m.sid && PR && m.sid !== PR.sid) return;
-    else if (m.t === 'presend') { lastHb = 0; OPT = null; ENDE = true; if (!page) { close(false); toast('Die Präsentation wurde beendet.'); } else render(); }
+    else if (m.t === 'presend') { lastHb = 0; OPT = null; ENDE = true; VW.weg(); if (page) VW.frag(); if (!page && !VW.startet()) { close(false); toast('Die Präsentation wurde beendet.'); } else render(); }
     else if (m.t === 'tfn' && Array.isArray(m.L) && m.sid) namZeig(m.L);
     else if (m.t === 'tfb' && m.sid) { if (BK.nimm(m) && TF) { tfBild(); if (tab === 'fol' && an() && !tflUpd()) drawSl(); } }
     else if (m.t === 'tfbq' && m.sid) BK.ok(m);
@@ -25323,7 +25345,7 @@ function lfcStart(O = {}) {
     else if (m.t === 'bfull' && B[m.key] && Array.isArray(m.ink)) { B[m.key].ink = merge(m.key, m.ink); if (tab === m.key && !T.live) drawInk(); }
   }));
   let warDa = null; const hbChk = setInterval(() => { const a = an(); if (warDa !== null && warDa !== a) render(); else if (a) leisten(); warDa = a; }, 1000);
-  const hello = setInterval(() => { if (!live()) send({ t: 'hi' }); }, 3000);
+  const hello = setInterval(() => { if (!live()) send({ t: 'hi' }); if (page && !an() || WAHL) VW.frag(); }, 3000); if (page) VW.frag();
   const ping = setInterval(() => { if (live()) send({ t: 'ping' }); }, 20000);
   send({ t: 'hi' }); render();
   function close(manual) { if (ZM.z > 1 && !NUR && PR) send({ t: 'bzm', key: kOf(), i: PR.i, z: 1, x: 0, y: 0 }); clearInterval(hbChk); clearInterval(nachsenden); clearInterval(hello); clearInterval(ping); clearTimeout(rsT); offs.forEach(f => f()); if (cam) cam.destroy(); wake(); ['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.removeEventListener(ev, onFs)); window.removeEventListener('resize', onRs);
@@ -25472,6 +25494,55 @@ function lfcBedienfeld(X) {
       const k = e.target.closest('.lfc-bed'); if (!k) return false; const c = e.target.closest('[data-bw]'); if (c) { waehle(c.dataset.bw); return true; } if (e.target.closest('[data-bz0]')) { waehle(''); return true; }
       const b = e.target.closest('[data-ta]'), h = e.target.closest('[data-bk]'); if (!b || !h) return false; if (/^(INPUT|TEXTAREA)$/.test(b.tagName)) return true; const w = von(h.dataset.bk); if (w) tun(w, b.dataset.ta, b.dataset.v); return true; },
     input: e => { const h = e.target.closest('.lfc-bed [data-bk]'), a = e.target.dataset && e.target.dataset.ta; if (!h || !a) return; const w = von(h.dataset.bk); if (!w) return; const v = e.target.value; if (a === 'tx') w.c.t = v; else if (a === 'th') w.c.th = +v; else if (a === 'url') w.c.u = v; eing(w, a, v); }
+  };
+}
+/* ================= Vom iPad oder Handy aus starten =================
+   Ist LehrWerk am Rechner offen, bietet das Gerät an, was nach vorn soll: den Klassenbildschirm einer Klasse oder eine Stunde.
+   Gerät fragt „wer“, jeder offene Rechner desselben Kontos antwortet „da“, „los“ geht an genau einen davon. */
+const VG = { id: Math.random().toString(36).slice(2, 10), akt: Date.now(), gefragt: 0 };
+// Nur echte Rechner: Maus oder Trackpad und ein breites Fenster. Ein zweites iPad mit offenem LehrWerk meldet sich nicht
+const vgRechner = () => !COMPANION_PAGE() && !document.getElementById('lfc-root') && innerWidth >= 820 && matchMedia('(hover:hover) and (pointer:fine)').matches;
+const vgName = () => { const u = navigator.userAgent; return /Windows/.test(u) ? 'Windows-Rechner' : /Macintosh/.test(u) ? 'Mac' : /CrOS/.test(u) ? 'Chromebook' : /Linux/.test(u) ? 'Linux-Rechner' : 'Rechner'; };
+function vgHoer() {
+  ['pointerdown', 'keydown', 'wheel'].forEach(t => document.addEventListener(t, () => { VG.akt = Date.now(); }, { capture: true, passive: true }));
+  const tick = setInterval(() => { if (!fotoOK()) return; clearInterval(tick);
+    fotoListen(m => { if (m.t === 'wer') { if (!vgRechner()) return; const s = state.sheet; fotoSend({ t: 'da', pc: VG.id, n: vgName(), kl: state.klasse, id: s && !s.example && s.id || '', ti: s && !s.example ? stTitle(s) || 'Ohne Titel' : '', akt: Math.round((Date.now() - VG.akt) / 1000), weg: document.hidden ? 1 : 0, an: document.querySelector('.pr') ? 1 : 0 }); }
+      else if (m.t === 'los' && m.pc === VG.id) vgLos(m); }); }, 1500);
+}
+async function vgLos(m) {
+  const fehl = w => fotoSend({ t: 'losfehl', pc: VG.id, w }), P = document.querySelector('.pr'); if (P) P.dispatchEvent(new Event('lw-zu')); if (m.was === 'ende') return;
+  closeMenu(); if (state.dlg) { state.dlg = null; renderDlg(); } homeClose();
+  try {
+    if (m.was === 'ks') ksOpen(KLASSEN.some(k => k.id === m.kl) ? m.kl : state.klasse);
+    else { const id = String(m.id || ''); if (!state.sheet || state.sheet.id !== id) { let d = (state.lib || []).find(x => x.id === id); if (!d) { await refreshLib(); d = (state.lib || []).find(x => x.id === id); } if (!d) return fehl('Diese Stunde gibt es am Rechner nicht mehr.');
+        if (savePending) await saveNow(); if (d.klasse && d.klasse !== state.klasse) { state.klasse = d.klasse; lsSet(LS.klasse, d.klasse); state.libQuery = ''; renderTabs(); } if (!await openById(id)) return fehl('Der Rechner konnte die Stunde nicht laden.'); }
+      openPres(0); }
+  } catch (err) { console.error(err); return fehl('Am Rechner ist etwas schiefgegangen.'); }
+  const ov = document.querySelector('.pr'); if (!ov) return fehl('Diese Stunde hat noch keine Folien.');
+  // Vollbild erlaubt der Browser nur nach einem Klick am Rechner selbst
+  if (!document.fullscreenElement && document.documentElement.requestFullscreen) ov.addEventListener('pointerdown', () => { if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {}); }, { once: true, capture: true });
+}
+/* Auswahl auf dem Gerät. X: send, laeuft() = Stand der laufenden Präsentation oder null, neu() = neu zeichnen */
+function vgWahl(X) {
+  const RE = new Map(); let wahl = '', LIB = null, laedt = false, start = 0, startT = 0;
+  const da = () => [...RE.values()].filter(r => Date.now() - r.t < 11000).sort((a, b) => a.akt - b.akt), ziel = () => da().find(r => r.pc === wahl) || da()[0] || null;
+  const lib = async () => { if (LIB || laedt || !backend) return; laedt = true; try { LIB = (await backend.list()).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)); } catch (err) { console.warn(err); } laedt = false; if (LIB) X.neu(); };
+  const frag = () => X.send({ t: 'wer' });
+  const los = o => { const r = ziel(); if (!r) return; start = Date.now(); clearTimeout(startT); startT = setTimeout(() => { if (!start) return; start = 0; X.neu(); toast('Der Rechner hat nicht reagiert. Ist LehrWerk dort noch offen?'); }, 12000); X.send({ t: 'los', pc: r.pc, ...o }); X.neu(); };
+  const fertig = () => { start = 0; clearTimeout(startT); };
+  const html = () => { const r = ziel(), L = da(), P = X.laeuft(); if (!r) return ''; if (start) return `<div class="vg-start"><i class="vg-dreh"></i><b>Startet am ${esc(r.n)} …</b></div>`; lib();
+    const kl = k => (P && P.oh ? P.kl === k.id : false), KS = KLASSEN.slice().sort((a, b) => (b.id === r.kl) - (a.id === r.kl)), ac = k => (ACCENTS[k.accent] || ACCENTS.tinte).c;
+    const st = (id, t, k, zu, x = '') => `<button type="button" class="vg-st${x}" data-vg="st" data-id="${esc(id)}"><span class="vg-p">${lfcIc('fol', 22)}</span><span><b>${esc(t)}</b><small>${esc([k && k.label, zu].filter(Boolean).join(' · '))}</small></span></button>`;
+    const letzte = (LIB || []).filter(d => d.id !== r.id).slice(0, 7);
+    return `<div class="vg"><div class="vg-k"><b>${P ? 'Etwas anderes nach vorn holen' : 'Was soll nach vorn?'}</b>${L.length > 1 ? `<span class="vg-re" role="radiogroup" aria-label="Rechner">${L.map(q => `<button type="button" role="radio" data-vg="pc" data-id="${q.pc}" aria-checked="${q === r}">${lfcIc('tv', 18)}<span>${esc(q.n)}${q.ti ? ` <small>${esc(q.ti.length > 22 ? q.ti.slice(0, 21) + ' …' : q.ti)}</small>` : ''}</span></button>`).join('')}</span>` : `<small class="vg-da"><i></i>${esc(r.n)} ist bereit</small>`}</div>
+      ${r.weg ? '<p class="vg-weg">Am Rechner liegt LehrWerk gerade hinter einem anderen Fenster. Hol es dort nach vorn, dann ist alles zu sehen.</p>' : ''}
+      <h3>Klassenbildschirm</h3><div class="vg-kl">${KS.map(k => `<button type="button" data-vg="ks" data-id="${esc(k.id)}" style="--ka:${ac(k)}"${kl(k) ? ' aria-current="true"' : ''}><i>${szIc(k.stufe === 'gs' ? 'sonne' : 'uhr', 28)}</i><b>${esc(k.label)}</b></button>`).join('')}</div>
+      <h3>Stunde präsentieren</h3><div class="vg-sts">${r.id ? st(r.id, r.ti, KL(r.kl), 'am Rechner offen', ' offen') : ''}${LIB ? letzte.map(d => st(d.id, d.title || 'Ohne Titel', KL(d.klasse), relTime(d.updatedAt))).join('') || (r.id ? '' : '<p class="vg-weg">Noch keine gespeicherte Stunde.</p>') : '<p class="vg-weg">Deine Stunden werden geladen …</p>'}</div></div>`; };
+  return {
+    frag, html, da: () => !!ziel(), fertig, startet: () => !!start, weg: () => { LIB = null; },
+    hoer: m => { if (m.t === 'da' && typeof m.pc === 'string') { const neu = { pc: m.pc.slice(0, 12), n: String(m.n || 'Rechner').slice(0, 30), kl: String(m.kl || ''), id: String(m.id || ''), ti: String(m.ti || '').slice(0, 120), akt: +m.akt || 0, weg: m.weg ? 1 : 0, t: Date.now() }, alt = RE.get(neu.pc); RE.set(neu.pc, neu); if (!alt || Date.now() - alt.t > 11000 || alt.id !== neu.id || alt.ti !== neu.ti || alt.weg !== neu.weg || alt.kl !== neu.kl) X.neu(); return true; } if (m.t === 'losfehl') { if (start) { fertig(); X.neu(); toast(String(m.w || 'Das hat am Rechner nicht geklappt.').slice(0, 120)); } return true; } return false; },
+    ende: pc => { X.send({ t: 'los', pc, was: 'ende' }); },
+    click: e => { const b = e.target.closest('[data-vg]'); if (!b) return false; const k = b.dataset.vg, id = b.dataset.id; if (k === 'pc') { wahl = id; X.neu(); } else if (k === 'ks') los({ was: 'ks', kl: id }); else if (k === 'st') los({ was: 'st', id }); return true; }
   };
 }
 let logoT = 0; // Logo: Klick = Startseite, Doppelklick = Board
@@ -25873,7 +25944,7 @@ function boot() {
   initBackend().catch(err => { console.error(err); useBackend(localB); });
   if (CAM_ID) { camInit(); return; }
   if (TAFEL_APP) { lfcPage(); return; }
-  setTimeout(hyInit, 50); lfcWatch();
+  setTimeout(hyInit, 50); lfcWatch(); vgHoer();
   setupPWA(); pvInit(); tourInit(); mobileInit(); admInit(); foInit();
   $('#home-root').addEventListener('click', homeClick); $('#home-root').addEventListener('input', e => { if (e.target.id === 'hm-sq') { clearTimeout(hmS.qt); const v = e.target.value; hmS.qt = setTimeout(() => { hmSF().q = v; hmS.focusQ = true; homeRenderNow(); }, 200); } }); $('#home-root').addEventListener('change', e => { if (e.target.dataset.hm === 'auto') homeClick(e); });
   document.addEventListener('keydown', e => { if (hmS.open && e.key === 'Escape' && !state.dlg && !state.libOpen && !document.querySelector('.rlpv')) { e.preventDefault(); homeClose(); } });

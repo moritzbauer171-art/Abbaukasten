@@ -397,7 +397,7 @@ function boot() {
   initBackend().catch(err => { console.error(err); useBackend(localB); });
   if (CAM_ID) { camInit(); return; }
   if (TAFEL_APP) { lfcPage(); return; }
-  setTimeout(hyInit, 50); lfcWatch();
+  setTimeout(hyInit, 50); lfcWatch(); vgHoer();
   setupPWA(); pvInit(); tourInit(); mobileInit(); admInit(); foInit();
   $('#home-root').addEventListener('click', homeClick); $('#home-root').addEventListener('input', e => { if (e.target.id === 'hm-sq') { clearTimeout(hmS.qt); const v = e.target.value; hmS.qt = setTimeout(() => { hmSF().q = v; hmS.focusQ = true; homeRenderNow(); }, 200); } }); $('#home-root').addEventListener('change', e => { if (e.target.dataset.hm === 'auto') homeClick(e); });
   document.addEventListener('keydown', e => { if (hmS.open && e.key === 'Escape' && !state.dlg && !state.libOpen && !document.querySelector('.rlpv')) { e.preventDefault(); homeClose(); } });
