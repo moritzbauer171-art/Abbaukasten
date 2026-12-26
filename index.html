@@ -2685,6 +2685,9 @@ html:has(body.cam-mode),body.cam-mode{overflow:hidden;overscroll-behavior:none;b
 @media (max-height:500px){.pl-dlg>div{padding:12px 16px 0;gap:9px}.pl-dlg>div>b{display:none}.pl-dlg .sz-kn{padding:8px 0 12px}.pl-ed{max-height:none;flex:none}.pl-bilder{overflow:visible;flex:none}}
 /* Zeit am Rad stellen */
 .tw-tm.waehl .strich{stroke-width:1.1}.tw-tm.waehl text{font-size:6.6px;font-weight:700;fill:#1C1F27;text-anchor:middle;dominant-baseline:central}.tw-tm.waehl .zeiger{stroke-width:2.6}.tw-tm.scheibe.waehl .griff{fill:#fff;stroke:#1C1F27;stroke-width:2}.tw-tm.scheibe.waehl .mitte{fill:#fff;stroke:none}.tw-tm.waehl b{display:flex;flex-direction:column;align-items:center;line-height:1;font-size:min(17cqw,17cqh)}.tw-tm.waehl b small{font-size:.3em;font-weight:700}
+/* Bild */
+.tw-bild .tw-b{padding:10px}.tw-bi{position:relative;width:100%;height:100%;overflow:hidden;border-radius:14px}.tw-bi img{position:absolute;left:50%;top:50%;width:100cqw;height:100cqh;transform:translate(-50%,-50%);object-fit:contain;pointer-events:none;-webkit-user-drag:none}.tw-bi.voll img{object-fit:cover}
+.tw-bi:is([data-dr="1"],[data-dr="3"]) img{width:100cqh;height:100cqw}.tw-bi[data-dr="1"] img{transform:translate(-50%,-50%) rotate(90deg)}.tw-bi[data-dr="2"] img{transform:translate(-50%,-50%) rotate(180deg)}.tw-bi[data-dr="3"] img{transform:translate(-50%,-50%) rotate(270deg)}
 /* ===== Grundschul-Designs: Fibel, Entdecker, Bunt ===== */
 .page.d-fibel,.page.d-entdecker,.page.d-bunt{--f-text:"Andika","Atkinson Hyperlegible",system-ui,sans-serif,"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji";--f-ui:var(--f-text);font-family:var(--f-text);--f-disp:"Andika","Atkinson Hyperlegible",sans-serif}
 .page.d-entdecker,.page.d-bunt{--f-disp:"Fredoka","Andika",system-ui,sans-serif}
@@ -4837,6 +4840,7 @@ body.lfc-on{overflow:hidden}
 .lfc-bed[data-art="leiste"] .twb.stl,.lfc-bed[data-art="ueber"] .twb.stl{padding:7px 4px}
 .lfc-bed[data-art="feld"] .twb.stl .lfc-farb{order:3;flex:1 0 100%;justify-content:center}[data-ort="handy"] .lfc-bed .twb.stl .lfc-t{flex:1 1 0;width:auto;font-size:10.8px}
 [data-ort="flach"] .lfc-bed .twb.stl{gap:4px}[data-ort="flach"] .lfc-bed .twb.stl .lfc-t{width:48px;height:46px}[data-ort="flach"] .lfc-bed .twb.stl .lfc-t span{display:none}[data-ort="flach"] .lfc-bed .twb.stl .lfc-cols{grid-template-columns:repeat(6,28px);gap:7px}#lfc-root[data-ort="flach"] .lfc-bed .twb.stl .lfc-col{width:28px;height:28px}[data-ort="flach"] .lfc-bed .twb.stl .lfc-ws button{width:34px}[data-ort="flach"] .lfc-bed[data-art="ueber"]:has(.stl){padding:4px 8px}[data-ort="flach"] .lfc-bed:has(.stl) .bed-zu{width:40px;height:46px}
+.hgk i.ft{display:grid;place-items:center;background:#17181B}
 /* ================= Präsentieren: Leiste unten, Knöpfe oben rechts, Menü, alle Folien =================
    Ruhig: nur die Folie, bildschirmfüllend. Bei Mausbewegung liegen Leiste und Knöpfe darüber.
    pro-fest (Schreiben, Tafel, Folie mit Timer, Referentenansicht): Leiste und Knöpfe stehen neben der Folie, nichts ist verdeckt. */
@@ -5236,7 +5240,7 @@ body.pp-on .main{position:relative}#pp-raster{position:absolute;inset:0;z-index:
 (() => {
 'use strict';
 
-const LW_BUILD = '7456bb7a0d';
+const LW_BUILD = '126c1852ab';
 /* ================= Grundlagen ================= */
 const MMPX = 96 / 25.4;
 // Digitale Fassung per Link (…/#d=ID): Die Seite zeigt nur das Blatt für Schülerinnen und Schüler
@@ -10213,6 +10217,7 @@ const TW_KINDS = {
   plan: { t: 'Tagesplan', ic: '🗓️', w: 344, h: 560 },
   zeichnen: { t: 'Zeichnen', ic: '✏️', w: 620, h: 420 },
   text: { t: 'Notiz', ic: '📝', w: 380, h: 240 },
+  bild: { t: 'Bild', ic: '🖼️', w: 620, h: 420 },
   qr: { t: 'QR-Code', ic: '🔳', w: 290, h: 340 }
 };
 // Sitzkreis von oben: acht Kinder um einen Teppich
@@ -10373,12 +10378,24 @@ function tafelBoard(X) {
       input: (w, r, a, t) => { if (a === 'tx') w.c.t = t.innerText.replace(/\n$/, ''); },
       nach: w => w.el.style.setProperty('--twc', TW_TXC[w.c.col] || TW_TXC.gelb)
     },
+    bild: {
+      def: { b: '' }, view: w => twbBild(w.c.b, w.c),
+      act: (w, r, a) => { if (a === 'dr') w.c.dr = ((w.c.dr || 0) + 1) % 4; else if (a === 'voll') w.c.voll = !w.c.voll; else if (a === 'neu') bildWahl(w); }
+    },
     qr: {
       def: { u: '' },
       view: w => { const u = String(w.c.u || '').trim(); let img = ''; if (u) { try { img = QR.dataURL(u, 8); } catch {} } return img ? `<div class="tw-qr"><img src="${img}" alt="QR-Code"></div>` : `<small class="tw-hint">${u ? 'Der Link ist zu lang für einen QR-Code.' : 'Noch kein Link eingetragen'}</small>`; },
       input: (w, r, a, t) => { if (a === 'url') w.c.u = t.value.trim().slice(0, 600); }
     }
   };
+  // Bild vom Rechner: Datei wählen oder einfügen (Strg+V)
+  const bildDazu = (id, w) => { if (!id) return; merke(); if (w && st.w.includes(w)) { w.c = { ...w.c, b: id, dr: 0 }; upd(w); bed(w); } else add('bild', { c: { b: id } }); ordnen(); save(); sync(); };
+  const bildWahl = w => { const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.addEventListener('change', () => { if (f.files && f.files[0]) twbDatei(f.files[0]).then(id => bildDazu(id, w)).catch(() => toast('Dieses Bild ließ sich nicht öffnen.')); }); f.click(); };
+  const einf = e => { if (!st.on || !document.body.contains(X.ov) || e.target.closest && e.target.closest('input,textarea,[contenteditable]')) return; const f = [...((e.clipboardData || {}).files || [])].find(x => /^image\//.test(x.type)); if (!f) return; e.preventDefault(); twbDatei(f).then(id => bildDazu(id)).catch(() => {}); };
+  document.addEventListener('paste', einf);
+  const hgBild = id => { const b = TWB.get(id); if (!b) return; merke(); st.img = b.d; st.bg = 'bild'; st.bgb = id; if (!lsSet('abw.tafelBild.' + kid, st.img)) toast('Das Bild ist zu groß zum Merken und bleibt nur bis zum Schließen.'); applyBg(); save(); sync(); };
+  // Eigenes Hintergrundbild auch am iPad zeigen: unter einer Kennung bereitstellen
+  const hgKenn = () => { if (st.bg !== 'bild' || !st.img) return ''; if (!st.bgb || !TWB.has(st.bgb) || TWB.get(st.bgb).d !== st.img) st.bgb = twbSetz(st.img); return st.bgb || ''; };
   const plSetz = W => { plMerke(kid, W); st.w.forEach(w => { if (w.k === 'plan') { upd(w); bed(w); } }); sync(); };
   // Namensliste: liegt nur im Browser dieses Rechners
   const nameSetz = L2 => { const all = lsGet('abw.namen') || {}; all[kid] = L2.map(x => String(x).trim().slice(0, 40)).filter(Boolean).slice(0, 60); lsSet('abw.namen', all); st.w.forEach(w => { if (w.k === 'namen' || w.k === 'gruppen') { const r = R[w.id]; r.pool = null; r.cur = ''; if (w.k === 'gruppen') r.gr = null; upd(w); bed(w); } }); };
@@ -10466,7 +10483,7 @@ function tafelBoard(X) {
   const defLayout = () => [{ k: 'symbol' }, { k: 'timer' }];
   // Ältere Anordnungen: Was die Folie verdeckt oder in der Standardspalte steht, ordnet sich jetzt selbst ein
   const alt = o => { if (o.f != null) return o; const dx = Math.min(1208, o.x + o.w) - Math.max(24, o.x), dy = Math.min(690, o.y + o.h) - Math.max(24, o.y), ov = dx > 0 && dy > 0 ? dx * dy / (o.w * o.h) : 0; return { ...o, f: ov > .2 || Math.abs(o.x - 1232) < 2 && o.y < 690 ? 0 : 1 }; };
-  { const L2 = L && Array.isArray(L.w) ? L.w.map(alt).filter(o => TW_KINDS[o.k]) : defLayout(); platzLaden(L2, L2.map(o => add(o.k, o))); }
+  { const gibt = o => TW_KINDS[o.k] && (o.k !== 'bild' || o.c && TWB.has(o.c.b)); let L2 = L && Array.isArray(L.w) ? L.w.map(alt) : defLayout(); if (!L2.every(gibt)) L2 = L2.filter(gibt).map(({ s, ...o }) => o); platzLaden(L2, L2.map(o => add(o.k, o))); }
   // ---------- Ablaufleiste: Bausteine der Stunde, „Wir sind hier“, Erledigtes abgehakt ----------
   const stripRender = i => {
     const items = []; X.S.forEach((s, j) => { if (s.k === 'title' || s.k === 'abhead') return; const key = s.b ? 'b:' + s.b.id : s.bid ? 'b:' + s.bid : 'i' + j; const last = items[items.length - 1]; if (last && last.key === key) { last.i1 = j; return; } items.push({ key, i0: j, i1: j, s }); });
@@ -10543,7 +10560,8 @@ function tafelBoard(X) {
     if (pb) { if (pb.dataset.p === 'mode') { setOn(!st.on); setPresMode(st.on ? 'tafel' : 'folien'); } else menu(mn.hidden); return true; }
     if (t.closest('.pr-tmenu')) {
       const a = t.closest('[data-tadd]'), g = t.closest('[data-tbg]');
-      if (a) { merke(); const w = add(a.dataset.tadd); ordnen(); menu(false); if (e.isTrusted) waehle(w.id); save(); sync(); if (w.k === 'text' && e.isTrusted) setTimeout(() => w.el.querySelector('.tw-tx').focus(), 30); }
+      if (a && a.dataset.tadd === 'bild') { menu(false); if (e.isTrusted) bildWahl(null); }
+      else if (a) { merke(); const w = add(a.dataset.tadd); ordnen(); menu(false); if (e.isTrusted) waehle(w.id); save(); sync(); if (w.k === 'text' && e.isTrusted) setTimeout(() => w.el.querySelector('.tw-tx').focus(), 30); }
       else if (g) { if (g.dataset.tbg === 'bild') { if (st.img) { st.bg = 'bild'; applyBg(); save(); sync(); } mn.querySelector('.tm-file').click(); } else { merke(); st.bg = g.dataset.tbg; applyBg(); save(); sync(); } }
       else if (t.closest('[data-tclear]')) { merke(); st.w.slice().forEach(remove); ordnen(); save(); sync(); menu(false); }
       else if (t.closest('[data-tdef]')) { merke(); st.w.slice().forEach(remove); defLayout().forEach(o => add(o.k, o)); ordnen(); save(); sync(); menu(false); }
@@ -10592,26 +10610,27 @@ function tafelBoard(X) {
     placeAw, mirror, click, keyIgnore, hat: k => st.on && st.w.some(w => w.k === k), ohneF: () => st.on && !st.fo, folie: szEnde, sz: () => st.sz, zu: () => { const d = X.ov.querySelector('.pr-namen, .sz-dlg'); if (d) { d.remove(); return true; } if (!mn.hidden) { menu(false); return true; } if (akt) { waehle(''); return true; } return false; }, slide: onSlide, isOn: () => st.on,
     // Momentaufnahme der Tafelansicht für das Companion-Gerät (ohne Bedienelemente, eigenes Hintergrundbild nicht mitgeschickt)
     snap: ohneNamen => { if (!st.on) return null; const t = tb.cloneNode(true), [ox, oy] = [800 * slZ - 776, -93];
-      t.querySelectorAll('[contenteditable]').forEach(e => e.removeAttribute('contenteditable')); t.querySelectorAll('.tw-ctl').forEach(e => e.remove()); t.querySelectorAll('canvas').forEach(e => e.remove()); t.querySelectorAll('.zieht,.akt').forEach(e => e.classList.remove('zieht', 'akt')); t.querySelectorAll('.tw').forEach(e => e.removeAttribute('tabindex')); t.querySelector('.tfl-ws').classList.remove('ruhig', 'maus');
+      t.querySelectorAll('[contenteditable]').forEach(e => e.removeAttribute('contenteditable')); t.querySelectorAll('.tw-ctl').forEach(e => e.remove()); t.querySelectorAll('canvas').forEach(e => e.remove()); t.querySelectorAll('img[data-bild]').forEach(e => e.removeAttribute('src')); t.querySelectorAll('.zieht,.akt').forEach(e => e.classList.remove('zieht', 'akt')); t.querySelectorAll('.tw').forEach(e => e.removeAttribute('tabindex')); t.querySelector('.tfl-ws').classList.remove('ruhig', 'maus');
       if (ohneNamen) t.querySelectorAll('.tw-nm b:not(.sm), .tw-gr span').forEach(e => { e.textContent = '•••'; });
       // Laufende Uhren zählt das Gerät selbst weiter: So muss nicht jede Sekunde etwas hinübergehen
       t.querySelectorAll('.tw-timer .tw-v, .tw-uhr .tw-v').forEach(e => { e.innerHTML = ''; });
-      return { cls: t.className, html: t.innerHTML, bg: st.bg === 'bild' ? TB_BG.papier.c : bgCss(), os, ox, oy, sk: slZ, fo: st.fo, sa: st.sz, sz: szenen().map(s => ({ id: s.id, l: s.l, ic: s.ic })), fr: szFrage(), zur: letzt ? TW_KINDS[letzt.k].t : '', un: HIST.length ? 1 : 0, bgk: st.bg, tw: st.w.map(w => ({ id: w.id, k: w.k, c: w.c, r: stand(w), g: st.gross === w.id ? 1 : 0, f: w.f })) }; },
+      return { cls: t.className, html: t.innerHTML, bg: st.bg === 'bild' ? TB_BG.papier.c : bgCss(), os, ox, oy, sk: slZ, fo: st.fo, sa: st.sz, sz: szenen().map(s => ({ id: s.id, l: s.l, ic: s.ic })), fr: szFrage(), zur: letzt ? TW_KINDS[letzt.k].t : '', un: HIST.length ? 1 : 0, bgk: st.bg, bgb: hgKenn(), tw: st.w.map(w => ({ id: w.id, k: w.k, c: w.c, r: stand(w), g: st.gross === w.id ? 1 : 0, f: w.f })) }; },
     // Nur echte Änderungen zählen, nicht das Weiterlaufen des Timers
-    snapKey: s => s.cls + s.bg + s.html + s.sk + s.fo + s.zur + s.sa + s.un + s.bgk + JSON.stringify([s.sz, s.fr]) + JSON.stringify(s.tw.map(w => (w.k === 'timer' && w.r.u ? { ...w, r: { ...w.r, l: 0 } } : w))),
+    snapKey: s => s.cls + s.bg + s.html + s.sk + s.fo + s.zur + s.sa + s.un + s.bgk + s.bgb + JSON.stringify([s.sz, s.fr]) + JSON.stringify(s.tw.map(w => (w.k === 'timer' && w.r.u ? { ...w, r: { ...w.r, l: 0 } } : w))),
     // Bedienung vom Companion-Gerät: Tippen auf ein Bedienelement, Werte setzen, Werkzeuge verschieben
     remote: m => {
       const SEL = /^(\[data-tw="tw\d{1,4}"\] )?\[data-(ta|tfl-go|tadd|tbg|tsz|p)="[\w-]{1,24}"\](\[data-v="[\w.#-]{1,24}"\])?$|^\[data-(tclear|tdef|tein|tundo|tszx)\]$/;
       if (m.t === 'tfc' || m.t === 'tfv') { const sel = String(m.sel || ''); if (!SEL.test(sel)) return false;
         const e = /^\[data-p=/.test(sel) ? X.ov.querySelector(sel) : /^\[data-(tadd|tbg|tsz|tszx|tclear|tdef|tein|tundo)/.test(sel) ? mn.querySelector(sel) : tb.querySelector(sel); if (!e) return false;
-        if (m.t === 'tfc') { if (/^\[data-tbg="bild"\]$/.test(sel) || /\[data-ta="(list|pled)"\]/.test(sel)) return false; zog = tippte = false; e.click(); return true; }
+        if (m.t === 'tfc') { if (/^\[data-tbg="bild"\]$/.test(sel) || /\[data-ta="(list|pled|neu)"\]|data-tadd="bild"/.test(sel)) return false; zog = tippte = false; e.click(); return true; }
         const v = String(m.v == null ? '' : m.v).slice(0, 2000);
         if (e.isContentEditable || e.classList.contains('tw-tx')) { e.innerText = v; e.dispatchEvent(new Event('input', { bubbles: true })); }
         else if (e.tagName === 'INPUT') { e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); }
         return true; }
       // Direkt im Bild: dazunehmen, tauschen, Zeit am Rad stellen, rückgängig
       if (m.t === 'tfa') { const o = String(m.o || ''), w = st.w.find(x => x.id === m.id);
-        if (o === 'rueck') return rueck(); if (o === 'dazu') { if (!TW_KINDS[m.k]) return false; merke(); add(m.k); ordnen(); save(); sync(); return true; }
+        if (o === 'rueck') return rueck(); if (o === 'bild') { const id = String(m.b || ''); if (!TWB.has(id)) return false; if (m.hg) hgBild(id); else bildDazu(id, w || null); return true; }
+        if (o === 'dazu') { if (!TW_KINDS[m.k] || m.k === 'bild') return false; merke(); add(m.k); ordnen(); save(); sync(); return true; }
         if (!w) return false;
         if (o === 'tausch') { const q = st.w.find(x => x.id === m.mit); if (!q || q === w || w.f || q.f) return false; merke(); tausch(w, q); st.gross = ''; ordnen(); save(); sync(); return true; }
         if (w.k === 'timer' && (o === 'dreh' || o === 'stell')) { const r = R[w.id], v = Math.max(1, Math.min(60, Math.round(+m.v || 0))); clearTimeout(r.drT); if (o === 'dreh') { r.dreh = v; r.drT = setTimeout(() => { r.dreh = 0; upd(w); sync(); }, 5000); upd(w); mirror(); return false; }
@@ -10626,7 +10645,7 @@ function tafelBoard(X) {
       return false;
     },
     namen: names, plan: () => plVon(kid),
-    destroy: () => { clearInterval(tick); cancelAnimationFrame(slR); st.w.forEach(w => { if (KW[w.k].stop) KW[w.k].stop(w, R[w.id]); }); save(); }
+    destroy: () => { clearInterval(tick); document.removeEventListener('paste', einf); cancelAnimationFrame(slR); st.w.forEach(w => { if (KW[w.k].stop) KW[w.k].stop(w, R[w.id]); }); save(); }
   };
 }
 /* ================= Werkzeuge neben der Folie: gemeinsame Anzeige und Bedienung =================
@@ -10637,6 +10656,7 @@ const TW_IC = {
   ton: '<path d="M6 10a6 6 0 0 1 12 0c0 5 2 6 2 6.5H4c0-.5 2-1.5 2-6.5zM10 19.5a2.2 2.2 0 0 0 4 0"/>', weg: '<path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 12.5h9l1-12.5M10.2 10.5v5.5M13.8 10.5v5.5"/>',
   gross: '<path d="M14 4.5h5.5V10M10 19.5H4.5V14M19.5 4.5l-6 6M4.5 19.5l6-6"/>', klein: '<path d="M19.5 10H14V4.5M4.5 14H10v5.5M14 10l6-6M10 14l-6 6"/>', ein: '<rect x="4" y="5" width="9.5" height="14" rx="1.5"/><path d="M17 5h3v5.5h-3zM17 13.5h3V19h-3z"/>',
   mik: '<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/>', liste: '<path d="M9 6.5h11M9 12h11M9 17.5h11M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01" stroke-width="2.4"/>', wurf: '<rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01" stroke-width="2.8"/>',
+  bild: '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="8.7" cy="10" r="1.6"/><path d="M4 17l5-4.5 3.5 3 3-2.5 4.5 4"/>',
   ziehen: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>', misch: '<path d="M3.5 7h3.8c4.7 0 4.7 10 9.4 10h3.8M3.5 17h3.8c1.7 0 2.8-1.3 3.7-3M13 10c.9-1.7 2-3 3.7-3h3.8M17.8 4.2L20.5 7l-2.7 2.8M17.8 14.2l2.7 2.8-2.7 2.8"/>', auto: '<path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9zM18.5 16l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>', uhr: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.4 2"/>', sprech: '<path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8 9h8M8 12.2h5"/>', scheibe: '<circle cx="12" cy="12" r="8.5"/><path d="M12 12V3.5A8.5 8.5 0 0 0 4 15z" fill="currentColor"/>', ziffer: '<path d="M5 8.5L8 6v12M13 9a3 3 0 1 1 5.4 1.8L13 18h6"/>', nicht: '<path d="M4 9.5h11.5a4.5 4.5 0 0 1 0 9H8M7.5 5.5L3.5 9.5l4 4"/>'
 };
 const twIc = (k, s = 22) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TW_IC[k] || ''}</svg>`;
@@ -10685,13 +10705,14 @@ const TW_BED = {
   uhr: c => twGr(twNur('art', 'uhr', 'Zeiger', c.art === 'a' ? 'Mit Ziffern zeigen' : 'Mit Zeigern zeigen', { on: c.art === 'a' }), ''),
   zeichnen: (c, r) => twGr(TW_PENS.map((p, i) => twK('pen', p, '', { c: 'farbe', s: `--pc:${p}`, on: !r.er && r.col === p, t: 'Stift ' + ['Schwarz', 'Rot', 'Blau', 'Grün'][i] })).join('') + twK('er', '', 'Radierer', { on: r.er }), 'Stifte') + twGr(twK('clr', '', 'Alles löschen'), ''),
   text: c => twGr(Object.entries(TW_TXC).map(([k, p]) => twK('col', k, '', { c: 'farbe', s: `--pc:${p}`, on: c.col === k, t: 'Farbe ' + ({ gelb: 'Gelb', rosa: 'Rosa', blau: 'Blau', gruen: 'Grün', weiss: 'Weiß' })[k] })).join(''), 'Farbe') + twGr(twK('fs', -6, 'A−', { t: 'Schrift kleiner' }) + twK('fs', 6, 'A+', { t: 'Schrift größer' }), 'Schrift'),
+  bild: c => twGr(twK('neu', '', twMitIc('bild', 'Neues Bild')) + twNur('dr', 'neu', 'Drehen', 'Um 90 Grad drehen') + twNur('voll', 'gross', 'Füllen', 'Kasten ganz ausfüllen, der Rand wird abgeschnitten', { on: !!c.voll }), ''),
   qr: c => `<input type="url" data-ta="url" placeholder="Link einfügen: https://…" value="${esc(c.u)}" aria-label="Link für den QR-Code">`
 };
 // Für alle gleich: groß zeigen, wieder einordnen, entfernen
 const twBedHTML = (k, c, r, X, o = {}) => (TW_BED[k] ? TW_BED[k](c, r, X) : '') + twGr(twNur('gross', o.gross ? 'klein' : 'gross', o.gross ? 'Klein' : 'Groß', o.gross ? 'Wieder klein' : 'Groß zeigen', { on: !!o.gross }) + (o.frei ? twNur('ein', 'ein', 'Einordnen', 'Wieder einordnen') : '') + twNur('x', 'weg', 'Entfernen', TW_KINDS[k].t + ' entfernen'), '', 'ende');
 /* ---------- Anordnung: Die Werkzeuge teilen sich den Platz neben der Folie. Reicht eine Spalte nicht, rückt die Folie zur Seite; verdeckt wird sie nie. ----------
    L = [{ id, k }] in Reihenfolge, folie = Folie zu sehen. Ergebnis: s = Größe der Folie, P = { id: [x, y, w, h] } */
-const TW_MASS = { timer: [180, 370], ampel: [140, 190], symbol: [170, 320], laut: [150, 230], wuerfel: [150, 230], namen: [140, 210], gruppen: [280, 660, 2], uhr: [110, 170], plan: [280, 660, 0, 1.15], zeichnen: [280, 660, 2], text: [140, 240], qr: [230, 340] };
+const TW_MASS = { timer: [180, 370], ampel: [140, 190], symbol: [170, 320], laut: [150, 230], wuerfel: [150, 230], namen: [140, 210], gruppen: [280, 660, 2], uhr: [110, 170], plan: [280, 660, 0, 1.15], zeichnen: [280, 660, 2], bild: [280, 660, 2], text: [140, 240], qr: [230, 340] };
 function twOrdnung(L, folie) {
   const G = 16, X0 = 24, X1 = 1576, Y0 = 24, P = {}, mass = k => TW_MASS[k] || [170, 280];
   if (!folie) {
@@ -10766,7 +10787,7 @@ const SZ_MAX = 12;
 // Eine gespeicherte Szene prüfen und begrenzen (kommt aus dem Konto oder vom Companion-Gerät)
 function szNorm(s) {
   if (!s || typeof s !== 'object' || !/^[\w-]{1,24}$/.test(String(s.id || ''))) return null; const zahl = (v, a, b) => Math.max(a, Math.min(b, Math.round(+v || 0)));
-  const w = (Array.isArray(s.w) ? s.w : []).filter(x => x && TW_KINDS[x.k]).slice(0, 12).map(x => { const c = {}; Object.entries(x.c && typeof x.c === 'object' ? x.c : {}).slice(0, 14).forEach(([k, v]) => { if (k.length > 12) return; if (typeof v === 'string') c[k] = v.slice(0, 600); else if (typeof v === 'boolean') c[k] = v; else if (Number.isFinite(v)) c[k] = v; else if (k === 'L' && Array.isArray(v)) c[k] = v.slice(0, 12).map(q => ({ b: String(q && q.b || '').slice(0, 16), t: String(q && q.t || '').slice(0, 40), ...(q && q.z ? { z: String(q.z).slice(0, 8) } : {}), ...(q && q.ok ? { ok: 1 } : {}) })); }); return { k: x.k, c, ...(!x.f && Number.isInteger(x.s) && x.s >= 0 && x.s < 12 ? { s: x.s } : {}), ...(x.f ? { f: 1, x: zahl(x.x, -1500, 1600), y: zahl(x.y, 0, 900), w: zahl(x.w, 150, 1600), h: zahl(x.h, 110, 900) } : {}) }; });
+  const w = (Array.isArray(s.w) ? s.w : []).filter(x => x && TW_KINDS[x.k] && x.k !== 'bild').slice(0, 12).map(x => { const c = {}; Object.entries(x.c && typeof x.c === 'object' ? x.c : {}).slice(0, 14).forEach(([k, v]) => { if (k.length > 12) return; if (typeof v === 'string') c[k] = v.slice(0, 600); else if (typeof v === 'boolean') c[k] = v; else if (Number.isFinite(v)) c[k] = v; else if (k === 'L' && Array.isArray(v)) c[k] = v.slice(0, 12).map(q => ({ b: String(q && q.b || '').slice(0, 16), t: String(q && q.t || '').slice(0, 40), ...(q && q.z ? { z: String(q.z).slice(0, 8) } : {}), ...(q && q.ok ? { ok: 1 } : {}) })); }); return { k: x.k, c, ...(!x.f && Number.isInteger(x.s) && x.s >= 0 && x.s < 12 ? { s: x.s } : {}), ...(x.f ? { f: 1, x: zahl(x.x, -1500, 1600), y: zahl(x.y, 0, 900), w: zahl(x.w, 150, 1600), h: zahl(x.h, 110, 900) } : {}) }; });
   return { id: String(s.id), l: String(s.l || '').trim().slice(0, 24) || 'Szene', ic: SZ_IC[s.ic] ? s.ic : 'stern', fo: s.fo !== false, ...(s.los ? { los: true } : {}), w };
 }
 function szPrefs(p) { const O = {}; Object.entries(p && typeof p === 'object' && !Array.isArray(p) ? p : {}).slice(0, 60).forEach(([k, L]) => { if (k.length > 60 || !Array.isArray(L)) return; const N = L.map(szNorm).filter(Boolean).slice(0, SZ_MAX + 4); if (N.length) O[k] = N; }); return O; }
@@ -10823,6 +10844,32 @@ function plDialog(wo, cls, W0, fertig) {
     if (D.plt) { tag = +D.plt; malen(); } else if (D.plb) { if (L.length >= 12) { toast('Zwölf Einträge am Tag sind genug.'); return; } L.push({ b: D.plb, t: PL_B[D.plb][0] }); malen(); ed.scrollTop = ed.scrollHeight; } else if (D.plk) { W[tag] = W[+D.plk].map(x => ({ ...x })); malen(); }
     else if (D.plm) { const j = i + +D.plm; [L[i], L[j]] = [L[j], L[i]]; malen(); } else if (D.pld != null) { L.splice(i, 1); malen(); } else if (D.plx) { d.remove(); if (D.plx === 'ok') fertig(plWoche(W)); } });
   malen(); wo.appendChild(d); const f = d.querySelector('[data-plb]'); if (matchMedia('(hover:hover)').matches) f.focus({ preventScroll: true }); return d;
+}
+/* ================= Bild auf dem Klassenbildschirm: Foto vom iPad oder Datei vom Rechner =================
+   Das Bild liegt nur im Speicher der beiden Geräte. Es geht in kleinen Stücken über den Live-Kanal, wird nicht hochgeladen und
+   nicht im Konto gespeichert; nach dem Schließen von LehrWerk ist es weg. TWB: Kennung → { d: Bild als data:, u: Adresse für <img> } */
+const TWB = new Map(), TWB_STUECK = 60000;
+const twbOk = d => typeof d === 'string' && d.length < 5e6 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(d);
+function twbSetz(d, id) {
+  if (!twbOk(d)) return ''; id = id || 'b' + Math.random().toString(36).slice(2, 11); let u = d;
+  try { const [k, b] = d.split(','), s = atob(b), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); u = URL.createObjectURL(new Blob([a], { type: k.slice(5, k.indexOf(';')) })); } catch {}
+  const alt = TWB.get(id); if (alt && alt.u !== d) try { URL.revokeObjectURL(alt.u); } catch {} TWB.set(id, { d, u }); if (TWB.size > 14) { const w = TWB.keys().next().value; try { URL.revokeObjectURL(TWB.get(w).u); } catch {} TWB.delete(w); } return id;
+}
+// Datei verkleinern: scharf genug für den Beamer, klein genug für den Weg vom iPad
+async function twbDatei(f, max = 1700) { const { blob } = await fotoShrink(f, max); const d = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(blob); }); return twbSetz(d); }
+const twbBild = (id, c = {}) => (TWB.has(id) ? `<div class="tw-bi${c.voll ? ' voll' : ''}" data-dr="${c.dr || 0}"><img data-bild="${esc(id)}" src="${esc(TWB.get(id).u)}" alt="Bild"></div>` : '<small class="tw-hint">Das Bild ist nicht mehr da. Nimm ein neues auf.</small>');
+// Hin- und Rückweg: jedes Stück wird bestätigt, sonst kommt es noch einmal
+function twbKanal(send) {
+  const her = {}, warte = {}, laeuft = new Set(), wunsch = {};
+  const stueck = (m, v) => new Promise((ok, nein) => { const k = m.id + ':' + m.i; let n = 0, t = 0; const los = () => { if (n++ > 4) { delete warte[k]; nein(new Error('keine Antwort')); return; } send({ ...m }); t = setTimeout(los, 2200); }; warte[k] = () => { clearTimeout(t); delete warte[k]; ok(); }; los(); });
+  return {
+    schick: async (id, o = {}, fort) => { const b = TWB.get(id); if (!b || laeuft.has(id)) return; laeuft.add(id); try { const n = Math.ceil(b.d.length / TWB_STUECK); for (let i = 0; i < n; i++) { await stueck({ t: 'tfb', id, i, n, s: b.d.slice(i * TWB_STUECK, (i + 1) * TWB_STUECK), ...o }); if (fort) fort((i + 1) / n); } } finally { laeuft.delete(id); } },
+    // Ein Stück ist da: bestätigen; ist das Bild komplett, kommt seine Kennung zurück
+    nimm: m => { const id = String(m.id || ''), n = +m.n, i = +m.i; if (!/^[\w-]{3,40}$/.test(id) || !(n > 0 && n < 90 && i >= 0 && i < n) || typeof m.s !== 'string' || m.s.length > TWB_STUECK) return ''; send({ t: 'tfbq', id, i }); if (TWB.has(id) && !her[id]) return ''; const T = her[id] = her[id] || []; T[i] = m.s; if (T.filter(x => x != null).length < n) return ''; delete her[id]; delete wunsch[id]; return twbSetz(T.join(''), id); },
+    ok: m => { const f = warte[m.id + ':' + m.i]; if (f) f(); },
+    // Bild fehlt hier: höchstens alle paar Sekunden danach fragen
+    hol: id => { if (TWB.has(id) || Date.now() - (wunsch[id] || 0) < 6000) return; wunsch[id] = Date.now(); send({ t: 'tfbw', id }); }
+  };
 }
 /* ================= Stift beim Präsentieren: auf Folie und Tafel schreiben, Textmarker, Formen, Laserpointer, leere Tafelseiten ================= */
 const INK_COLS = ['#1C1F27', '#E5484D', '#2F6FDB', '#1E9E5A', '#FFC21A', '#FFFFFF'];
@@ -11447,6 +11494,8 @@ function openPres(start, opts = {}) {
   function lfcState() { const pk = BOARD.pk; return { t: 'pres', v: LW_BUILD, sid: LFC.sid, t0: LFC.t0, sheet: opts.ohne ? 'ohne' : state.sheet.id, oh: opts.ohne ? 1 : 0, sk: opts.ohne ? S[0].bid : '', title: opts.ohne ? 'Klassenbildschirm' : plainText(state.sheet.meta.title || '') || 'Stunde', gp: !!pkOn, i: P.i, n: S.length, lab: S[P.i] ? tbStripLab(S[P.i]) : '', nx: S[P.i + 1] ? tbStripLab(S[P.i + 1]) : '', yt: slide && slide.querySelector('.pr-yt') && !BOARD.open ? (ytOn === P.i ? 'on' : 'ready') : '', ytbig: ytBig, ytauf: ytAuf, ythas: !!(slide && slide.querySelector('.pr-yt-auf')), dg: { sl: inkZahl(INK.remote.keyed(inkKey(S[P.i]))), tafel: inkZahl(INK.remote.keyed(BOARD.s.id)), ...(pkOn ? { pk: inkZahl(INK.remote.keyed('pk')) } : {}) }, tm: !!TBo.isOn(), of: TBo.ohneF() && !opts.ohne ? 1 : 0, cur: P.cur, max: P.max, tbr: tbrState(), up: +state.sheet.updatedAt || 0, board: BOARD.open ? BOARD.kind : '', bl: BL, tafel: { h: BOARD.s.h || 900, sy: BOARD.s.sy || 0, pat: BOARD.s.pat || 'kariert' }, pk: pkOn ? { q: pk.q, lab: pk.lab, either: !!pk.either, h: pk.h || 900, sy: pk.sy || 0 } : null }; }
   function lfcHb() { if (!foOn || !LFC) return; clearTimeout(LFC.t); LFC.t = setTimeout(() => { if (document.body.contains(ov)) { fotoSend(lfcState()); lfcTfl(); } }, 120); }
   // Quittung: Das Gerät schickt jeden Strich und jedes Löschen so lange noch einmal, bis es hier angekommen ist
+  // Bilder gehen in Stücken hin und her; über die Ersatzverbindung nicht, sie legt Nachrichten kurz in der Ablage ab
+  const BK = twbKanal(m => { if (!FB.on) fotoSend({ ...m, sid: LFC.sid }); });
   const AK = {}; let akT = 0;
   const quitt = (d, n) => { if (!d || !n) return; (AK[d] = AK[d] || []).push(n); if (!akT) akT = setTimeout(() => { akT = 0; Object.keys(AK).forEach(k => { fotoSend({ t: 'bok', sid: LFC.sid, zu: k, n: AK[k] }); delete AK[k]; }); }, 60); };
   function lfcFull(key) { if (!foOn) return; if (key === 'sl') { const sl0 = S[P.i]; if (sl0) fotoSend({ t: 'bfull', sid: LFC.sid, key, i: P.i, sk: opts.ohne ? S[0].bid : '', ink: INK.remote.keyed(inkKey(sl0)) }); return; } fotoSend({ t: 'bfull', sid: LFC.sid, key, ink: INK.remote.keyed(key === 'pk' ? 'pk' : BOARD.s.id) }); }
@@ -11494,6 +11543,9 @@ function openPres(start, opts = {}) {
       else if (m.t === 'bmore') { if (cur) blankMore(); else { bk.h = (bk.h || 900) + 900; if (key === 'pk') pkSave(); lfcHb(); } }
       // Namensliste: geht nur über den Live-Kanal, die Ersatzverbindung legt Nachrichten kurz in der Ablage ab
       else if (m.t === 'tfn' && !Array.isArray(m.L)) { if (!FB.on) fotoSend({ t: 'tfn', sid: LFC.sid, L: TBo.namen() }); }
+      else if (m.t === 'tfb') { LFC.peer = Date.now(); const id = BK.nimm(m); if (id && TBo.remote({ t: 'tfa', o: 'bild', b: id, hg: m.hg, id: m.w })) setTimeout(() => lfcTfl(true), 60); }
+      else if (m.t === 'tfbq') BK.ok(m);
+      else if (m.t === 'tfbw') { if (!FB.on && TWB.has(m.id)) BK.schick(String(m.id)).catch(() => {}); }
       else if (m.t === 'tfp' && !m.W) fotoSend({ t: 'tfp', sid: LFC.sid, W: TBo.plan() });
       else if (m.t === 'tfc' || m.t === 'tfv' || m.t === 'tfd' || m.t === 'tfn' || m.t === 'tfs' || m.t === 'tfp' || m.t === 'tfa') { LFC.peer = Date.now(); if (TBo.remote(m)) setTimeout(() => lfcTfl(true), 60); }
       else if (m.t === 'tbr') { LFC.peer = Date.now(); tbrSet(m.bid, m.c, m.on == null ? null : !!m.on); }
@@ -24946,8 +24998,16 @@ function lfcStart(O = {}) {
   // ---------- Bedienfeld für die Werkzeuge neben der Folie ----------
   const BED = lfcBedienfeld({ tf: () => TF, da: () => an() && tab === 'fol' && !!PR.tm, ort: () => ORT(), oh: () => oh(), oben: () => leisten(), getan: () => { WEGE.push('w'); if (WEGE.length > 200) WEGE.shift(); }, seite: k => { if (!oh()) return; SKA = k || 'frei'; B.sl.ink = []; T.undo.sl = []; drawInk(); },
     farbe: () => T.col[T.btool === 'hl' ? 'hl' : 'pen'], malen: an => { if (an) { T.tool = T.btool === 'hl' ? 'hl' : 'pen'; T.btool = T.tool; } else T.tool = 'nav'; },
-    stift: () => wz('pen') + wz('hl') + wz('er') + '<i class="bed-sp"></i>' + (T.tool === 'er' ? '' : farben()) + '<i class="bed-sp"></i>' + kn('data-l="undo"', 'undo', 'Rückgängig') + kn('data-l="clr"', 'er', 'Alles weg'), main: () => main, send: m => send(m), drossel: thr, neu: () => { if (tab === 'fol' && an()) { renderMain(); renderTop(); } }, namen: () => namListe(), plan: () => { send({ t: 'tfp' }); }, root: () => root, zu: () => { if (SHEET) sheet(''); }, acc: () => (SL.sh ? withSh(() => pageAcc(state.sheet.meta).c) : '#1F4FA0') });
+    stift: () => wz('pen') + wz('hl') + wz('er') + '<i class="bed-sp"></i>' + (T.tool === 'er' ? '' : farben()) + '<i class="bed-sp"></i>' + kn('data-l="undo"', 'undo', 'Rückgängig') + kn('data-l="clr"', 'er', 'Alles weg'), main: () => main, send: m => send(m), drossel: thr, neu: () => { if (tab === 'fol' && an()) { renderMain(); renderTop(); } }, namen: () => namListe(), plan: () => { send({ t: 'tfp' }); }, foto: o => fotoWahl(o), fotoP: () => fotP, root: () => root, zu: () => { if (SHEET) sheet(''); }, acc: () => (SL.sh ? withSh(() => pageAcc(state.sheet.meta).c) : '#1F4FA0') });
   main.addEventListener('input', e => BED.input(e)); const bedT = setInterval(() => BED.bild(), 250); offs.push(() => clearInterval(bedT));
+  // Foto auf den Bildschirm: aufnehmen oder aus der Mediathek, verkleinern, in Stücken hinüber. o = { hg: als Hintergrund, w: Werkzeug, dessen Bild ersetzt wird }
+  const BK = twbKanal(m => send(m)); let fotP = '';
+  const fotoWahl = o => { if (FB.on) { toast('Über die Ersatzverbindung gehen hier keine Fotos. Im normalen WLAN klappt es.'); return; } const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.className = 'lfc-foto'; f.hidden = true; root.appendChild(f);
+    f.addEventListener('change', async () => { const d = f.files && f.files[0]; f.remove(); if (!d) return; const zeig = t => { fotP = t; BED.zeichne(); }; zeig('0 %');
+      try { const id = await twbDatei(d); if (!id) throw new Error('Bild'); await BK.schick(id, { ...(o.hg ? { hg: 1 } : {}), ...(o.w ? { w: o.w } : {}) }, p => zeig(Math.round(p * 100) + ' %')); if (TF) TF.un = 1; WEGE.push('w'); }
+      catch (err) { console.warn(err); toast('Das Foto kam nicht an. Versuch es noch einmal.'); } zeig(''); }); f.click(); };
+  // Bilder stehen nicht im Stand, den der Rechner schickt, nur ihre Kennung: hier einsetzen oder nachholen
+  const tfBild = () => { if (!TF) return; if (TF.roh == null) { TF.roh = TF.html; TF.bg0 = TF.bg; } TF.html = TF.roh.replace(/<img data-bild="([\w-]+)"/g, (m, id) => { if (TWB.has(id)) return `${m} src="${TWB.get(id).u}"`; if (!FB.on) BK.hol(id); return m; }); if (TF.bgb) { if (TWB.has(TF.bgb)) TF.bg = `center/cover no-repeat url("${TWB.get(TF.bgb).u}"),#20242C`; else { TF.bg = TF.bg0; if (!FB.on) BK.hol(TF.bgb); } } };
   // Namensliste: Sie liegt im Browser des Rechners. Hierher kommt sie nur zum Bearbeiten und nur über den Live-Kanal
   let namW = 0; const namListe = () => { if (FB.on) { toast('Über die Ersatzverbindung bleiben die Namen am Rechner. Trag sie bitte dort ein.'); return; } send({ t: 'tfn' }); clearTimeout(namW); namW = setTimeout(() => toast('Der Rechner antwortet gerade nicht. Versuch es noch einmal.'), 3000); };
   const namZeig = L => { clearTimeout(namW); const da = root.querySelector('.lfc-nam'); if (da) da.remove();
@@ -25161,7 +25221,7 @@ function lfcStart(O = {}) {
     let g1 = '';
     if (kind === 'szs') g1 = '<div class="lfc-shh">Szenen</div>' + BED.szBlatt();
     else if (kind === 'tmm' && oh()) g1 = '<div class="lfc-shh">Werkzeuge</div>' + BED.dockBlatt() + (TF && TF.un ? it('data-l="rueck"', 'Letzte Änderung zurücknehmen') : '') + it(`data-tmc='[data-tclear]'`, 'Alle Werkzeuge wegnehmen', 'red');
-    else if (kind === 'tmm') g1 = (PR.tm ? `<div class="lfc-shh">Werkzeug dazunehmen</div><div class="lfc-tmg">${Object.entries(TW_KINDS).map(([k, x]) => `<button type="button" data-tmc='[data-tadd="${k}"]'><i>${x.ic}</i><span>${esc(x.t)}</span></button>`).join('')}</div>
+    else if (kind === 'tmm') g1 = (PR.tm ? `<div class="lfc-shh">Werkzeug dazunehmen</div><div class="lfc-tmg">${Object.entries(TW_KINDS).map(([k, x]) => `<button type="button" ${k === 'bild' ? 'data-l="foto"' : `data-tmc='[data-tadd="${k}"]'`}><i>${x.ic}</i><span>${esc(x.t)}</span></button>`).join('')}</div>
         <div class="lfc-shh">Hintergrund</div><div class="lfc-tmg bg">${Object.entries(TB_BG).map(([k, x]) => `<button type="button" data-tmc='[data-tbg="${k}"]'><i style="background:${esc(x.c)}"></i><span>${esc(x.l)}</span></button>`).join('')}</div>`
         + it(`data-tmc='[data-tdef]'`, 'Standard-Werkzeuge') + it(`data-tmc='[data-tclear]'`, 'Alle Werkzeuge entfernen', 'red') : '') + it('data-nav="mode"', PR.tm ? 'Nur die Folie zeigen' : 'Folie mit Timer zeigen');
     else if (kind === 'tpls') g1 = it('data-l="pats"', '‹ Zurück') + Object.entries(INK_TPLS).map(([p, t]) => it(`data-pat="${p}"`, t.l, B.tafel.pat === p ? 'strong' : '')).join('');
@@ -25202,6 +25262,7 @@ function lfcStart(O = {}) {
     if (a === 'imp') { if (SHEET) sheet(''); impShow(); return; }
     if (a === 'impx') { impHide(); return; }
     if (a === 'bed') { BED.klapp(); return; }
+    if (a === 'foto') { sheet(''); fotoWahl({}); return; }
     if (a === 'rueck') { if (SHEET) sheet(''); let k = WEGE.pop(); while (k === 'i' && !T.undo.sl.length) k = WEGE.pop(); if (k === 'i' || !k && !(TF && TF.un) && T.undo.sl.length) { ZR = true; undo(); ZR = false; leisten(); } else send({ t: 'tfa', o: 'rueck' }); return; }
     if (a === 'exit') close(true);
     else if (a === 'fs') { sheet(''); const on = !fsEl(); try { localStorage.setItem('abw.camfs', on ? '1' : '0'); } catch {} fsGo(on); }
@@ -25253,8 +25314,10 @@ function lfcStart(O = {}) {
     else if (m.sid && PR && m.sid !== PR.sid) return;
     else if (m.t === 'presend') { lastHb = 0; OPT = null; ENDE = true; if (!page) { close(false); toast('Die Präsentation wurde beendet.'); } else render(); }
     else if (m.t === 'tfn' && Array.isArray(m.L) && m.sid) namZeig(m.L);
+    else if (m.t === 'tfb' && m.sid) { if (BK.nimm(m) && TF) { tfBild(); if (tab === 'fol' && an() && !tflUpd()) drawSl(); } }
+    else if (m.t === 'tfbq' && m.sid) BK.ok(m);
     else if (m.t === 'tfp' && m.W && m.sid) plDialog(root, 'am-pad', m.W, W => { send({ t: 'tfp', W }); toast('Der Tagesplan ist gespeichert.'); });
-    else if (m.t === 'tfl') { const had = !!TF; TF = m.off ? null : Object.assign(m, { at: Date.now() }); BED.neu(); if (tab === 'fol' && an()) { if (!!TF !== had) { if (!T.live) renderMain(); } else if (TF && tflUpd()) { BED.bild(); BED.zeichne(); if (!T.live) drawInk(); } else drawSl(); } if (!!TF !== had) leisten(); }
+    else if (m.t === 'tfl') { const had = !!TF; TF = m.off ? null : Object.assign(m, { at: Date.now() }); tfBild(); BED.neu(); if (tab === 'fol' && an()) { if (!!TF !== had) { if (!T.live) renderMain(); } else if (TF && tflUpd()) { BED.bild(); BED.zeichne(); if (!T.live) drawInk(); } else drawSl(); } if (!!TF !== had) leisten(); }
     else if (m.t === 'bok') { if (m.zu === DEV && Array.isArray(m.n)) { const N = new Set(m.n); PEND = PEND.filter(x => !N.has(x.m.n)); } }
     else if (m.t === 'bfull' && m.key === 'sl' && Array.isArray(m.ink)) { if (oh() && m.sk && m.sk !== SKA) { SKA = m.sk; T.undo.sl = []; } if (PR && (m.i == null || m.i === PR.i)) { B.sl = { ink: merge('sl', m.ink), h: 900, sy: 0, i: PR.i }; if (tab === 'fol' && !T.live) drawInk(); } }
     else if (m.t === 'bfull' && B[m.key] && Array.isArray(m.ink)) { B[m.key].ink = merge(m.key, m.ink); if (tab === m.key && !T.live) drawInk(); }
@@ -25335,7 +25398,7 @@ function presZoom(X) {
 const LFC_TIC = {
   timer: '<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.6 1.8M9.5 3h5M12 3v3"/>', ampel: '<rect x="7.5" y="2.5" width="9" height="19" rx="4"/><circle cx="12" cy="7" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="17" r="1.7" fill="currentColor"/>',
   symbol: '<circle cx="8.5" cy="8" r="3"/><path d="M3 19c0-4 2.4-6 5.5-6s5.5 2 5.5 6"/><circle cx="16.8" cy="9" r="2.4"/><path d="M16.5 13.6c2.7 0 4.5 1.8 4.5 5.4"/>', laut: '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>',
-  wuerfel: TW_IC.wurf, namen: '<circle cx="12" cy="8" r="3.6"/><path d="M5 20c0-4.4 3-6.6 7-6.6s7 2.2 7 6.6"/>', gruppen: TW_IC.misch, uhr: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.4 2"/>', zeichnen: LFC_IC.pen, plan: '<rect x="4" y="5" width="16" height="15.5" rx="2"/><path d="M4 9.5h16M8.5 3v4M15.5 3v4M8 13h.01M8 16.5h.01M11 13h5M11 16.5h5"/>', text: '<path d="M5 4h14v11l-5 5H5z"/><path d="M14 20v-5h5M8 8.5h8M8 12h5"/>', qr: '<rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h2.5v2.5M20 14v6h-3M14 20h.01"/>'
+  wuerfel: TW_IC.wurf, namen: '<circle cx="12" cy="8" r="3.6"/><path d="M5 20c0-4.4 3-6.6 7-6.6s7 2.2 7 6.6"/>', gruppen: TW_IC.misch, uhr: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.4 2"/>', zeichnen: LFC_IC.pen, plan: '<rect x="4" y="5" width="16" height="15.5" rx="2"/><path d="M4 9.5h16M8.5 3v4M15.5 3v4M8 13h.01M8 16.5h.01M11 13h5M11 16.5h5"/>', bild: '<path d="M4 8.5h3.4L9 6h6l1.6 2.5H20V19H4z"/><circle cx="12" cy="13.2" r="3.3"/>', text: '<path d="M5 4h14v11l-5 5H5z"/><path d="M14 20v-5h5M8 8.5h8M8 12h5"/>', qr: '<rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h2.5v2.5M20 14v6h-3M14 20h.01"/>'
 };
 const lfcTic = (k, n = 26) => `<svg viewBox="0 0 24 24" width="${n}" height="${n}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LFC_TIC[k] || LFC_IC.tools}</svg>`;
 function lfcBedienfeld(X) {
@@ -25362,16 +25425,17 @@ function lfcBedienfeld(X) {
     if (w.k === 'zeichnen') h = '<small class="tnote">Wähle „Stift“ und zeichne hier im Bild.</small>' + h; return h; };
   const feld = w => `<div class="bed-k" data-bk="${w.id}"><div class="bed-h">${art() === 'feld' ? '' : `<button type="button" class="bed-zu" data-bz0 aria-label="Zurück zu allen Werkzeugen">${lfcIc('prev', 26)}</button>`}<span class="bed-t"><small>${esc(TW_KINDS[w.k].t)}</small>${w.k === 'timer' ? `<b data-bz="${w.id}">${zeit(w)}</b>` : ''}</span></div><div class="twb">${knoepfe(w)}</div></div>`;
   // ---------- Klassenbildschirm: alle Werkzeuge offen in einer Leiste. Ein Tipp holt eines nach vorn, der nächste nimmt es weg; bedient wird im Bild ----------
-  const DOCK = ['timer', 'ampel', 'symbol', 'laut', 'wuerfel', 'namen', 'gruppen', 'uhr', 'plan', 'text', 'qr'], DKN = { symbol: 'Arbeitsform', namen: 'Namen', qr: 'QR-Code' }, HG = '@bg', ST = '@st'; const getan = () => { TF().un = 1; X.getan(); }; let gleich = {}, frisch = '';
+  const DOCK = ['timer', 'ampel', 'symbol', 'laut', 'wuerfel', 'namen', 'gruppen', 'uhr', 'plan', 'text', 'bild', 'qr'], DKN = { bild: 'Foto', symbol: 'Arbeitsform', namen: 'Namen', qr: 'QR-Code' }, HG = '@bg', ST = '@st'; const getan = () => { TF().un = 1; X.getan(); }; let gleich = {}, frisch = '';
   const dockAn = k => (gleich[k] && Date.now() - gleich[k].t < 1600 ? gleich[k].an : L().some(w => w.k === k));
-  const dockH = () => `<button type="button" class="bed-c dk st${wahl === ST ? ' an' : ''}" data-bdk="${ST}" aria-pressed="${wahl === ST}" title="Auf alles schreiben, auch über die Werkzeuge"><i>${lfcIc('pen', 26)}</i><span>Stift</span><b class="stf" style="--cc:${X.farbe()}"></b></button>` + DOCK.map(k => { const an = dockAn(k), w = L().find(q => q.k === k), n = DKN[k] || TW_KINDS[k].t; return `<button type="button" class="bed-c dk${an ? ' da' : ''}" data-bdk="${k}" aria-pressed="${an}" title="${esc(n)} ${an ? 'wegnehmen' : 'nach vorn holen'}"><i>${k === 'ampel' && w ? `<b class="bed-l ${w.c.v}"></b>` : lfcTic(k)}</i><span>${k === 'timer' && w ? `<b data-bz="${w.id}">${zeit(w)}</b>` : esc(n)}</span></button>`; }).join('')
+  const dockH = () => `<button type="button" class="bed-c dk st${wahl === ST ? ' an' : ''}" data-bdk="${ST}" aria-pressed="${wahl === ST}" title="Auf alles schreiben, auch über die Werkzeuge"><i>${lfcIc('pen', 26)}</i><span>Stift</span><b class="stf" style="--cc:${X.farbe()}"></b></button>` + DOCK.map(k => { const an = dockAn(k), w = L().find(q => q.k === k), n = DKN[k] || TW_KINDS[k].t; return `<button type="button" class="bed-c dk${an ? ' da' : ''}" data-bdk="${k}" aria-pressed="${an}" title="${esc(n)} ${an ? 'wegnehmen' : 'nach vorn holen'}"><i>${k === 'ampel' && w ? `<b class="bed-l ${w.c.v}"></b>` : lfcTic(k)}</i><span>${k === 'bild' && X.fotoP() ? X.fotoP() : k === 'timer' && w ? `<b data-bz="${w.id}">${zeit(w)}</b>` : esc(n)}</span></button>`; }).join('')
     + `<button type="button" class="bed-c dk hg" data-bdk="${HG}" title="Hintergrund wechseln"><i><b style="background:${esc(TF().bg)}"></b></i><span>Hintergrund</span></button>`;
   const dockTipp = k => { if (k === ST) { X.zu(); waehle(wahl === ST ? '' : ST); return; } if (k === HG) { wahl = wahl === HG ? '' : HG; X.zu(); if (art() === '') X.neu(); else zeichne(); return; }
+    if (k === 'bild') { X.zu(); X.foto({}); return; }
     const an = dockAn(k), w = L().filter(q => q.k === k).pop(); gleich[k] = { t: Date.now(), an: !an }; if (an && w) { X.send({ t: 'tfc', sel: `[data-tw="${w.id}"] [data-ta="x"]` }); TF().tw = L().filter(q => q !== w); const e = X.main().querySelector(`.lfc-prw [data-tw="${w.id}"]`); if (e) e.classList.add('geht'); if (wahl === w.id) wahl = ''; }
     else if (!an) { X.send({ t: 'tfa', o: 'dazu', k }); if (k === 'text' || k === 'qr') frisch = k; } getan(); zeichne(); X.oben(); };
-  const hgFeld = () => `<div class="bed-k" data-bk="${HG}"><div class="bed-h">${art() === 'feld' ? '' : `<button type="button" class="bed-zu" data-bz0 aria-label="Zurück zu allen Werkzeugen">${lfcIc('prev', 26)}</button>`}<span class="bed-t"><small>Hintergrund</small></span></div><div class="twb hgs">${Object.entries(TB_BG).map(([k, x]) => `<button type="button" class="hgk" data-bhg="${k}" aria-pressed="${TF().bgk === k}" aria-label="${esc(x.l)}"><i style="background:${esc(x.c)}"></i><span>${esc(x.l)}</span></button>`).join('')}</div></div>`;
+  const hgFeld = () => `<div class="bed-k" data-bk="${HG}"><div class="bed-h">${art() === 'feld' ? '' : `<button type="button" class="bed-zu" data-bz0 aria-label="Zurück zu allen Werkzeugen">${lfcIc('prev', 26)}</button>`}<span class="bed-t"><small>Hintergrund</small></span></div><div class="twb hgs">${Object.entries(TB_BG).map(([k, x]) => `<button type="button" class="hgk" data-bhg="${k}" aria-pressed="${TF().bgk === k}" aria-label="${esc(x.l)}"><i style="background:${esc(x.c)}"></i><span>${esc(x.l)}</span></button>`).join('')}<button type="button" class="hgk" data-bhg="@foto" aria-pressed="${TF().bgk === 'bild'}"><i class="ft">${lfcTic('bild', 24)}</i><span>Foto</span></button></div></div>`;
   const stFeld = () => `<div class="bed-k" data-bk="${ST}"><div class="bed-h">${art() === 'feld' ? '' : `<button type="button" class="bed-zu fertig" data-bz0 aria-label="Fertig, wieder bedienen">${lfcIc('prev', 26)}</button>`}</div><div class="twb stl">${X.stift()}</div></div>`;
-  const hgTipp = k => { if (!TB_BG[k]) return; X.send({ t: 'tfc', sel: `[data-tbg="${k}"]` }); Object.assign(TF(), { bg: TB_BG[k].c, bgk: k }); getan(); const p = X.main().querySelector('.lfc-prw'); if (p) p.style.setProperty('--tbg', TF().bg); zeichne(); X.oben(); };
+  const hgTipp = k => { if (k === '@foto') { X.foto({ hg: 1 }); return; } if (!TB_BG[k]) return; X.send({ t: 'tfc', sel: `[data-tbg="${k}"]` }); Object.assign(TF(), { bg: TB_BG[k].c, bgk: k }); getan(); const p = X.main().querySelector('.lfc-prw'); if (p) p.style.setProperty('--tbg', TF().bg); zeichne(); X.oben(); };
   const setz = (n, h) => { if (n._h === h) return; const f = document.activeElement; if (n.contains(f) && /^(TEXTAREA|INPUT)$/.test(f.tagName)) return; const s = n.querySelector('.twb, .bed-r, .dock'), x = s ? s.scrollLeft : 0; n._h = h; n.innerHTML = h; const s2 = n.querySelector('.twb, .bed-r'); if (s2 && x) s2.scrollLeft = x; };
   // Ein Behälter je Lage; er steht schon im Gerüst der Bühne (siehe renderMain)
   const zeichne = () => { const n = X.main().querySelector('.lfc-bed'); if (!n) return; const a = art(), w = gewaehlt(); n.hidden = !a; n.dataset.art = a; if (!a) { n._h = ''; n.innerHTML = ''; } else setz(n, X.oh() && a === 'feld' ? `<div class="bed-r szr">${szenen()}</div>${X.ort() === 'handy' ? (wahl === ST ? stFeld() : wahl === HG ? hgFeld() : wahl && w ? feld(w) : '') : ''}<div class="bed-g">${dockH()}</div>${X.ort() === 'handy' ? '' : wahl === ST ? stFeld() : wahl === HG ? hgFeld() : w ? feld(w) : ''}` : wahl === ST ? stFeld() : wahl === HG ? hgFeld() : X.oh() && a === 'leiste' && !w ? `<div class="bed-r dock">${dockH()}</div>` : a === 'feld' ? `<div class="bed-r szr">${szenen()}</div><div class="bed-r"><button type="button" class="bed-c szk" data-l="szs"><i>${szIc('stern', 24)}</i><span>Szenen</span></button>${chips()}</div>${w ? feld(w) : ''}` : w ? feld(w) : `<div class="bed-r">${szenen()}<i class="bed-sp"></i>${chips()}</div>`);
@@ -25384,12 +25448,12 @@ function lfcBedienfeld(X) {
   const vorweg = (w, a, v) => { const c = w.c, r = w.r = { ...jetzt(w) }; TF().tw.forEach(q => { if (q !== w && q.k === 'timer') q.r = { ...jetzt(q) }; }); TF().at = Date.now(); const n = +v;
     if (w.k === 'timer') { if (a === 'go') { if (!r.u && r.l <= 0) r.l = r.f; r.u = !r.u; } else if (a === 'adj') { r.l = Math.max(r.u ? 1 : 0, r.l + n * 60); r.f = Math.max(60, r.f + n * 60, r.l); } else if (a === 'set') { r.u = false; r.l = r.f = n * 60; } else if (a === 'reset') { r.u = false; r.l = r.f; } else if (a === 'snd') c.snd = !c.snd; else if (a === 'art') c.art = c.art === 's' ? 'r' : 's'; else if (a === 'zi') c.zi = !c.zi; }
     else if (a === 'art') c.art = w.k === 'uhr' ? (c.art === 'a' ? 'd' : 'a') : c.art === 'l' ? 's' : 'l'; else if (a === 'am') { c.v = v; const e = X.main().querySelector(`.lfc-prw [data-tw="${w.id}"] .tw-am`); if (e) { e.querySelectorAll('i').forEach(i => i.classList.toggle('on', i.dataset.v === v)); } }
-    else if (a === 'sym') { c.v = v; c.auto = false; } else if (a === 'auto') c.auto = !c.auto; else if (a === 'nr') c.nr = !c.nr; else if (a === 'n') c.n = n; else if (a === 'g') c.g = Math.max(2, Math.min(10, c.g + n)); else if (a === 'cnt') c.n = Math.max(2, Math.min(40, c.n + n)); else if (a === 'col') c.col = v; else if (a === 'mic') r.on = !r.on; else if (a === 'gross') { const g = !w.g; L().forEach(q => { q.g = 0; }); w.g = g ? 1 : 0; }
+    else if (a === 'sym') { c.v = v; c.auto = false; } else if (a === 'auto') c.auto = !c.auto; else if (a === 'nr') c.nr = !c.nr; else if (a === 'n') c.n = n; else if (a === 'g') c.g = Math.max(2, Math.min(10, c.g + n)); else if (a === 'cnt') c.n = Math.max(2, Math.min(40, c.n + n)); else if (a === 'col') c.col = v; else if (a === 'mic') r.on = !r.on; else if (a === 'dr') c.dr = ((c.dr || 0) + 1) % 4; else if (a === 'voll') c.voll = !c.voll; else if (a === 'gross') { const g = !w.g; L().forEach(q => { q.g = 0; }); w.g = g ? 1 : 0; }
     if (/^(x|gross|ein)$/.test(a)) { getan(); X.oben(); }
     if (a === 'x') { weg = Date.now(); TF().tw = L().filter(q => q !== w); wahl = ''; X.neu(); return; }
     bild(); zeichne(); };
   const sel = (w, a, v) => `[data-tw="${w.id}"] [data-ta="${a}"]${v != null && v !== '' ? `[data-v="${v}"]` : ''}`;
-  const tun = (w, a, v) => { if (Date.now() - tippT < 60) return; tippT = Date.now(); if (a === 'list') { X.namen(); return; } if (a === 'pled') { X.plan(); return; } X.send({ t: 'tfc', sel: sel(w, a, v) }); vorweg(w, a, v); };
+  const tun = (w, a, v) => { if (Date.now() - tippT < 60) return; tippT = Date.now(); if (a === 'list') { X.namen(); return; } if (a === 'pled') { X.plan(); return; } if (a === 'neu') { X.foto({ w: w.id }); return; } X.send({ t: 'tfc', sel: sel(w, a, v) }); vorweg(w, a, v); };
   // Ein Tipp auf das Werkzeug im Bild tut gleich, wofür es da ist; seine Knöpfe erscheinen dazu
   const direkt = id => { const w = von(id), r = w && jetzt(w); if (!w) return;
     if (w.k === 'timer') tun(w, r.f && r.l <= 0 ? 'reset' : 'go'); else if (w.k === 'namen') { if (r.n) tun(w, 'draw'); else X.namen(); } else if (w.k === 'gruppen') { if (!r.da) tun(w, 'mix'); } else if (w.k === 'laut') { if (!r.on) tun(w, 'mic'); } };

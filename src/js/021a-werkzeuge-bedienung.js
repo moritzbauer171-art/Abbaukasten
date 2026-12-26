@@ -6,6 +6,7 @@ const TW_IC = {
   ton: '<path d="M6 10a6 6 0 0 1 12 0c0 5 2 6 2 6.5H4c0-.5 2-1.5 2-6.5zM10 19.5a2.2 2.2 0 0 0 4 0"/>', weg: '<path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 12.5h9l1-12.5M10.2 10.5v5.5M13.8 10.5v5.5"/>',
   gross: '<path d="M14 4.5h5.5V10M10 19.5H4.5V14M19.5 4.5l-6 6M4.5 19.5l6-6"/>', klein: '<path d="M19.5 10H14V4.5M4.5 14H10v5.5M14 10l6-6M10 14l-6 6"/>', ein: '<rect x="4" y="5" width="9.5" height="14" rx="1.5"/><path d="M17 5h3v5.5h-3zM17 13.5h3V19h-3z"/>',
   mik: '<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/>', liste: '<path d="M9 6.5h11M9 12h11M9 17.5h11M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01" stroke-width="2.4"/>', wurf: '<rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01" stroke-width="2.8"/>',
+  bild: '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="8.7" cy="10" r="1.6"/><path d="M4 17l5-4.5 3.5 3 3-2.5 4.5 4"/>',
   ziehen: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>', misch: '<path d="M3.5 7h3.8c4.7 0 4.7 10 9.4 10h3.8M3.5 17h3.8c1.7 0 2.8-1.3 3.7-3M13 10c.9-1.7 2-3 3.7-3h3.8M17.8 4.2L20.5 7l-2.7 2.8M17.8 14.2l2.7 2.8-2.7 2.8"/>', auto: '<path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9zM18.5 16l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>', uhr: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.4 2"/>', sprech: '<path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M8 9h8M8 12.2h5"/>', scheibe: '<circle cx="12" cy="12" r="8.5"/><path d="M12 12V3.5A8.5 8.5 0 0 0 4 15z" fill="currentColor"/>', ziffer: '<path d="M5 8.5L8 6v12M13 9a3 3 0 1 1 5.4 1.8L13 18h6"/>', nicht: '<path d="M4 9.5h11.5a4.5 4.5 0 0 1 0 9H8M7.5 5.5L3.5 9.5l4 4"/>'
 };
 const twIc = (k, s = 22) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TW_IC[k] || ''}</svg>`;
@@ -54,13 +55,14 @@ const TW_BED = {
   uhr: c => twGr(twNur('art', 'uhr', 'Zeiger', c.art === 'a' ? 'Mit Ziffern zeigen' : 'Mit Zeigern zeigen', { on: c.art === 'a' }), ''),
   zeichnen: (c, r) => twGr(TW_PENS.map((p, i) => twK('pen', p, '', { c: 'farbe', s: `--pc:${p}`, on: !r.er && r.col === p, t: 'Stift ' + ['Schwarz', 'Rot', 'Blau', 'Grün'][i] })).join('') + twK('er', '', 'Radierer', { on: r.er }), 'Stifte') + twGr(twK('clr', '', 'Alles löschen'), ''),
   text: c => twGr(Object.entries(TW_TXC).map(([k, p]) => twK('col', k, '', { c: 'farbe', s: `--pc:${p}`, on: c.col === k, t: 'Farbe ' + ({ gelb: 'Gelb', rosa: 'Rosa', blau: 'Blau', gruen: 'Grün', weiss: 'Weiß' })[k] })).join(''), 'Farbe') + twGr(twK('fs', -6, 'A−', { t: 'Schrift kleiner' }) + twK('fs', 6, 'A+', { t: 'Schrift größer' }), 'Schrift'),
+  bild: c => twGr(twK('neu', '', twMitIc('bild', 'Neues Bild')) + twNur('dr', 'neu', 'Drehen', 'Um 90 Grad drehen') + twNur('voll', 'gross', 'Füllen', 'Kasten ganz ausfüllen, der Rand wird abgeschnitten', { on: !!c.voll }), ''),
   qr: c => `<input type="url" data-ta="url" placeholder="Link einfügen: https://…" value="${esc(c.u)}" aria-label="Link für den QR-Code">`
 };
 // Für alle gleich: groß zeigen, wieder einordnen, entfernen
 const twBedHTML = (k, c, r, X, o = {}) => (TW_BED[k] ? TW_BED[k](c, r, X) : '') + twGr(twNur('gross', o.gross ? 'klein' : 'gross', o.gross ? 'Klein' : 'Groß', o.gross ? 'Wieder klein' : 'Groß zeigen', { on: !!o.gross }) + (o.frei ? twNur('ein', 'ein', 'Einordnen', 'Wieder einordnen') : '') + twNur('x', 'weg', 'Entfernen', TW_KINDS[k].t + ' entfernen'), '', 'ende');
 /* ---------- Anordnung: Die Werkzeuge teilen sich den Platz neben der Folie. Reicht eine Spalte nicht, rückt die Folie zur Seite; verdeckt wird sie nie. ----------
    L = [{ id, k }] in Reihenfolge, folie = Folie zu sehen. Ergebnis: s = Größe der Folie, P = { id: [x, y, w, h] } */
-const TW_MASS = { timer: [180, 370], ampel: [140, 190], symbol: [170, 320], laut: [150, 230], wuerfel: [150, 230], namen: [140, 210], gruppen: [280, 660, 2], uhr: [110, 170], plan: [280, 660, 0, 1.15], zeichnen: [280, 660, 2], text: [140, 240], qr: [230, 340] };
+const TW_MASS = { timer: [180, 370], ampel: [140, 190], symbol: [170, 320], laut: [150, 230], wuerfel: [150, 230], namen: [140, 210], gruppen: [280, 660, 2], uhr: [110, 170], plan: [280, 660, 0, 1.15], zeichnen: [280, 660, 2], bild: [280, 660, 2], text: [140, 240], qr: [230, 340] };
 function twOrdnung(L, folie) {
   const G = 16, X0 = 24, X1 = 1576, Y0 = 24, P = {}, mass = k => TW_MASS[k] || [170, 280];
   if (!folie) {

@@ -220,8 +220,16 @@ function lfcStart(O = {}) {
   // ---------- Bedienfeld für die Werkzeuge neben der Folie ----------
   const BED = lfcBedienfeld({ tf: () => TF, da: () => an() && tab === 'fol' && !!PR.tm, ort: () => ORT(), oh: () => oh(), oben: () => leisten(), getan: () => { WEGE.push('w'); if (WEGE.length > 200) WEGE.shift(); }, seite: k => { if (!oh()) return; SKA = k || 'frei'; B.sl.ink = []; T.undo.sl = []; drawInk(); },
     farbe: () => T.col[T.btool === 'hl' ? 'hl' : 'pen'], malen: an => { if (an) { T.tool = T.btool === 'hl' ? 'hl' : 'pen'; T.btool = T.tool; } else T.tool = 'nav'; },
-    stift: () => wz('pen') + wz('hl') + wz('er') + '<i class="bed-sp"></i>' + (T.tool === 'er' ? '' : farben()) + '<i class="bed-sp"></i>' + kn('data-l="undo"', 'undo', 'Rückgängig') + kn('data-l="clr"', 'er', 'Alles weg'), main: () => main, send: m => send(m), drossel: thr, neu: () => { if (tab === 'fol' && an()) { renderMain(); renderTop(); } }, namen: () => namListe(), plan: () => { send({ t: 'tfp' }); }, root: () => root, zu: () => { if (SHEET) sheet(''); }, acc: () => (SL.sh ? withSh(() => pageAcc(state.sheet.meta).c) : '#1F4FA0') });
+    stift: () => wz('pen') + wz('hl') + wz('er') + '<i class="bed-sp"></i>' + (T.tool === 'er' ? '' : farben()) + '<i class="bed-sp"></i>' + kn('data-l="undo"', 'undo', 'Rückgängig') + kn('data-l="clr"', 'er', 'Alles weg'), main: () => main, send: m => send(m), drossel: thr, neu: () => { if (tab === 'fol' && an()) { renderMain(); renderTop(); } }, namen: () => namListe(), plan: () => { send({ t: 'tfp' }); }, foto: o => fotoWahl(o), fotoP: () => fotP, root: () => root, zu: () => { if (SHEET) sheet(''); }, acc: () => (SL.sh ? withSh(() => pageAcc(state.sheet.meta).c) : '#1F4FA0') });
   main.addEventListener('input', e => BED.input(e)); const bedT = setInterval(() => BED.bild(), 250); offs.push(() => clearInterval(bedT));
+  // Foto auf den Bildschirm: aufnehmen oder aus der Mediathek, verkleinern, in Stücken hinüber. o = { hg: als Hintergrund, w: Werkzeug, dessen Bild ersetzt wird }
+  const BK = twbKanal(m => send(m)); let fotP = '';
+  const fotoWahl = o => { if (FB.on) { toast('Über die Ersatzverbindung gehen hier keine Fotos. Im normalen WLAN klappt es.'); return; } const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.className = 'lfc-foto'; f.hidden = true; root.appendChild(f);
+    f.addEventListener('change', async () => { const d = f.files && f.files[0]; f.remove(); if (!d) return; const zeig = t => { fotP = t; BED.zeichne(); }; zeig('0 %');
+      try { const id = await twbDatei(d); if (!id) throw new Error('Bild'); await BK.schick(id, { ...(o.hg ? { hg: 1 } : {}), ...(o.w ? { w: o.w } : {}) }, p => zeig(Math.round(p * 100) + ' %')); if (TF) TF.un = 1; WEGE.push('w'); }
+      catch (err) { console.warn(err); toast('Das Foto kam nicht an. Versuch es noch einmal.'); } zeig(''); }); f.click(); };
+  // Bilder stehen nicht im Stand, den der Rechner schickt, nur ihre Kennung: hier einsetzen oder nachholen
+  const tfBild = () => { if (!TF) return; if (TF.roh == null) { TF.roh = TF.html; TF.bg0 = TF.bg; } TF.html = TF.roh.replace(/<img data-bild="([\w-]+)"/g, (m, id) => { if (TWB.has(id)) return `${m} src="${TWB.get(id).u}"`; if (!FB.on) BK.hol(id); return m; }); if (TF.bgb) { if (TWB.has(TF.bgb)) TF.bg = `center/cover no-repeat url("${TWB.get(TF.bgb).u}"),#20242C`; else { TF.bg = TF.bg0; if (!FB.on) BK.hol(TF.bgb); } } };
   // Namensliste: Sie liegt im Browser des Rechners. Hierher kommt sie nur zum Bearbeiten und nur über den Live-Kanal
   let namW = 0; const namListe = () => { if (FB.on) { toast('Über die Ersatzverbindung bleiben die Namen am Rechner. Trag sie bitte dort ein.'); return; } send({ t: 'tfn' }); clearTimeout(namW); namW = setTimeout(() => toast('Der Rechner antwortet gerade nicht. Versuch es noch einmal.'), 3000); };
   const namZeig = L => { clearTimeout(namW); const da = root.querySelector('.lfc-nam'); if (da) da.remove();
@@ -435,7 +443,7 @@ function lfcStart(O = {}) {
     let g1 = '';
     if (kind === 'szs') g1 = '<div class="lfc-shh">Szenen</div>' + BED.szBlatt();
     else if (kind === 'tmm' && oh()) g1 = '<div class="lfc-shh">Werkzeuge</div>' + BED.dockBlatt() + (TF && TF.un ? it('data-l="rueck"', 'Letzte Änderung zurücknehmen') : '') + it(`data-tmc='[data-tclear]'`, 'Alle Werkzeuge wegnehmen', 'red');
-    else if (kind === 'tmm') g1 = (PR.tm ? `<div class="lfc-shh">Werkzeug dazunehmen</div><div class="lfc-tmg">${Object.entries(TW_KINDS).map(([k, x]) => `<button type="button" data-tmc='[data-tadd="${k}"]'><i>${x.ic}</i><span>${esc(x.t)}</span></button>`).join('')}</div>
+    else if (kind === 'tmm') g1 = (PR.tm ? `<div class="lfc-shh">Werkzeug dazunehmen</div><div class="lfc-tmg">${Object.entries(TW_KINDS).map(([k, x]) => `<button type="button" ${k === 'bild' ? 'data-l="foto"' : `data-tmc='[data-tadd="${k}"]'`}><i>${x.ic}</i><span>${esc(x.t)}</span></button>`).join('')}</div>
         <div class="lfc-shh">Hintergrund</div><div class="lfc-tmg bg">${Object.entries(TB_BG).map(([k, x]) => `<button type="button" data-tmc='[data-tbg="${k}"]'><i style="background:${esc(x.c)}"></i><span>${esc(x.l)}</span></button>`).join('')}</div>`
         + it(`data-tmc='[data-tdef]'`, 'Standard-Werkzeuge') + it(`data-tmc='[data-tclear]'`, 'Alle Werkzeuge entfernen', 'red') : '') + it('data-nav="mode"', PR.tm ? 'Nur die Folie zeigen' : 'Folie mit Timer zeigen');
     else if (kind === 'tpls') g1 = it('data-l="pats"', '‹ Zurück') + Object.entries(INK_TPLS).map(([p, t]) => it(`data-pat="${p}"`, t.l, B.tafel.pat === p ? 'strong' : '')).join('');
@@ -476,6 +484,7 @@ function lfcStart(O = {}) {
     if (a === 'imp') { if (SHEET) sheet(''); impShow(); return; }
     if (a === 'impx') { impHide(); return; }
     if (a === 'bed') { BED.klapp(); return; }
+    if (a === 'foto') { sheet(''); fotoWahl({}); return; }
     if (a === 'rueck') { if (SHEET) sheet(''); let k = WEGE.pop(); while (k === 'i' && !T.undo.sl.length) k = WEGE.pop(); if (k === 'i' || !k && !(TF && TF.un) && T.undo.sl.length) { ZR = true; undo(); ZR = false; leisten(); } else send({ t: 'tfa', o: 'rueck' }); return; }
     if (a === 'exit') close(true);
     else if (a === 'fs') { sheet(''); const on = !fsEl(); try { localStorage.setItem('abw.camfs', on ? '1' : '0'); } catch {} fsGo(on); }
@@ -527,8 +536,10 @@ function lfcStart(O = {}) {
     else if (m.sid && PR && m.sid !== PR.sid) return;
     else if (m.t === 'presend') { lastHb = 0; OPT = null; ENDE = true; if (!page) { close(false); toast('Die Präsentation wurde beendet.'); } else render(); }
     else if (m.t === 'tfn' && Array.isArray(m.L) && m.sid) namZeig(m.L);
+    else if (m.t === 'tfb' && m.sid) { if (BK.nimm(m) && TF) { tfBild(); if (tab === 'fol' && an() && !tflUpd()) drawSl(); } }
+    else if (m.t === 'tfbq' && m.sid) BK.ok(m);
     else if (m.t === 'tfp' && m.W && m.sid) plDialog(root, 'am-pad', m.W, W => { send({ t: 'tfp', W }); toast('Der Tagesplan ist gespeichert.'); });
-    else if (m.t === 'tfl') { const had = !!TF; TF = m.off ? null : Object.assign(m, { at: Date.now() }); BED.neu(); if (tab === 'fol' && an()) { if (!!TF !== had) { if (!T.live) renderMain(); } else if (TF && tflUpd()) { BED.bild(); BED.zeichne(); if (!T.live) drawInk(); } else drawSl(); } if (!!TF !== had) leisten(); }
+    else if (m.t === 'tfl') { const had = !!TF; TF = m.off ? null : Object.assign(m, { at: Date.now() }); tfBild(); BED.neu(); if (tab === 'fol' && an()) { if (!!TF !== had) { if (!T.live) renderMain(); } else if (TF && tflUpd()) { BED.bild(); BED.zeichne(); if (!T.live) drawInk(); } else drawSl(); } if (!!TF !== had) leisten(); }
     else if (m.t === 'bok') { if (m.zu === DEV && Array.isArray(m.n)) { const N = new Set(m.n); PEND = PEND.filter(x => !N.has(x.m.n)); } }
     else if (m.t === 'bfull' && m.key === 'sl' && Array.isArray(m.ink)) { if (oh() && m.sk && m.sk !== SKA) { SKA = m.sk; T.undo.sl = []; } if (PR && (m.i == null || m.i === PR.i)) { B.sl = { ink: merge('sl', m.ink), h: 900, sy: 0, i: PR.i }; if (tab === 'fol' && !T.live) drawInk(); } }
     else if (m.t === 'bfull' && B[m.key] && Array.isArray(m.ink)) { B[m.key].ink = merge(m.key, m.ink); if (tab === m.key && !T.live) drawInk(); }

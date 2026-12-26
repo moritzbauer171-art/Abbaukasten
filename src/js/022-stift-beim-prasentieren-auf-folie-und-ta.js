@@ -621,6 +621,8 @@ function openPres(start, opts = {}) {
   function lfcState() { const pk = BOARD.pk; return { t: 'pres', v: LW_BUILD, sid: LFC.sid, t0: LFC.t0, sheet: opts.ohne ? 'ohne' : state.sheet.id, oh: opts.ohne ? 1 : 0, sk: opts.ohne ? S[0].bid : '', title: opts.ohne ? 'Klassenbildschirm' : plainText(state.sheet.meta.title || '') || 'Stunde', gp: !!pkOn, i: P.i, n: S.length, lab: S[P.i] ? tbStripLab(S[P.i]) : '', nx: S[P.i + 1] ? tbStripLab(S[P.i + 1]) : '', yt: slide && slide.querySelector('.pr-yt') && !BOARD.open ? (ytOn === P.i ? 'on' : 'ready') : '', ytbig: ytBig, ytauf: ytAuf, ythas: !!(slide && slide.querySelector('.pr-yt-auf')), dg: { sl: inkZahl(INK.remote.keyed(inkKey(S[P.i]))), tafel: inkZahl(INK.remote.keyed(BOARD.s.id)), ...(pkOn ? { pk: inkZahl(INK.remote.keyed('pk')) } : {}) }, tm: !!TBo.isOn(), of: TBo.ohneF() && !opts.ohne ? 1 : 0, cur: P.cur, max: P.max, tbr: tbrState(), up: +state.sheet.updatedAt || 0, board: BOARD.open ? BOARD.kind : '', bl: BL, tafel: { h: BOARD.s.h || 900, sy: BOARD.s.sy || 0, pat: BOARD.s.pat || 'kariert' }, pk: pkOn ? { q: pk.q, lab: pk.lab, either: !!pk.either, h: pk.h || 900, sy: pk.sy || 0 } : null }; }
   function lfcHb() { if (!foOn || !LFC) return; clearTimeout(LFC.t); LFC.t = setTimeout(() => { if (document.body.contains(ov)) { fotoSend(lfcState()); lfcTfl(); } }, 120); }
   // Quittung: Das Gerät schickt jeden Strich und jedes Löschen so lange noch einmal, bis es hier angekommen ist
+  // Bilder gehen in Stücken hin und her; über die Ersatzverbindung nicht, sie legt Nachrichten kurz in der Ablage ab
+  const BK = twbKanal(m => { if (!FB.on) fotoSend({ ...m, sid: LFC.sid }); });
   const AK = {}; let akT = 0;
   const quitt = (d, n) => { if (!d || !n) return; (AK[d] = AK[d] || []).push(n); if (!akT) akT = setTimeout(() => { akT = 0; Object.keys(AK).forEach(k => { fotoSend({ t: 'bok', sid: LFC.sid, zu: k, n: AK[k] }); delete AK[k]; }); }, 60); };
   function lfcFull(key) { if (!foOn) return; if (key === 'sl') { const sl0 = S[P.i]; if (sl0) fotoSend({ t: 'bfull', sid: LFC.sid, key, i: P.i, sk: opts.ohne ? S[0].bid : '', ink: INK.remote.keyed(inkKey(sl0)) }); return; } fotoSend({ t: 'bfull', sid: LFC.sid, key, ink: INK.remote.keyed(key === 'pk' ? 'pk' : BOARD.s.id) }); }
@@ -668,6 +670,9 @@ function openPres(start, opts = {}) {
       else if (m.t === 'bmore') { if (cur) blankMore(); else { bk.h = (bk.h || 900) + 900; if (key === 'pk') pkSave(); lfcHb(); } }
       // Namensliste: geht nur über den Live-Kanal, die Ersatzverbindung legt Nachrichten kurz in der Ablage ab
       else if (m.t === 'tfn' && !Array.isArray(m.L)) { if (!FB.on) fotoSend({ t: 'tfn', sid: LFC.sid, L: TBo.namen() }); }
+      else if (m.t === 'tfb') { LFC.peer = Date.now(); const id = BK.nimm(m); if (id && TBo.remote({ t: 'tfa', o: 'bild', b: id, hg: m.hg, id: m.w })) setTimeout(() => lfcTfl(true), 60); }
+      else if (m.t === 'tfbq') BK.ok(m);
+      else if (m.t === 'tfbw') { if (!FB.on && TWB.has(m.id)) BK.schick(String(m.id)).catch(() => {}); }
       else if (m.t === 'tfp' && !m.W) fotoSend({ t: 'tfp', sid: LFC.sid, W: TBo.plan() });
       else if (m.t === 'tfc' || m.t === 'tfv' || m.t === 'tfd' || m.t === 'tfn' || m.t === 'tfs' || m.t === 'tfp' || m.t === 'tfa') { LFC.peer = Date.now(); if (TBo.remote(m)) setTimeout(() => lfcTfl(true), 60); }
       else if (m.t === 'tbr') { LFC.peer = Date.now(); tbrSet(m.bid, m.c, m.on == null ? null : !!m.on); }

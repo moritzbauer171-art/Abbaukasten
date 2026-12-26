@@ -104,3 +104,36 @@ def test_mit_dem_finger_schreiben_und_radieren(lw):
     pg, pad = ks(lw, groesse=(820, 1180)); pad.click('[data-bdk="@st"]'); pad.click('.lfc-bed .lfc-col >> nth=1'); strich(pad); assert vorn(pg) > 400 and pg.evaluate(DA) == 'symbol ampel timer'
     assert pg.evaluate("() => { const c = document.querySelector('.pr .pr-stage > .pr-ink'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (let i = 3; i < d.length; i += 4) if (d[i] > 200) return d[i - 3] > 180 && d[i - 1] < 120; }"), 'rot'
     pad.click('.lfc-bed [data-tool="er"]'); strich(pad); assert vorn(pg) == 0; pad.click('[data-bdk="@st"]'); tipp(pad, '.lfc-prw .tw-ampel i.g'); assert pg.locator('.pr .tw-ampel i.g.on').count() == 1
+
+def bilddatei(farbe=(200, 40, 40), g=(1800, 1200)):
+    import io, random
+    from PIL import Image, ImageDraw
+    random.seed(1); im = Image.new('RGB', g, farbe); d = ImageDraw.Draw(im)
+    for _ in range(1500): x, y = random.randrange(g[0]), random.randrange(g[1]); d.ellipse([x, y, x + 40, y + 40], fill=tuple(random.randrange(256) for _ in range(3)))
+    b = io.BytesIO(); im.save(b, 'JPEG', quality=92); return {'name': 'foto.jpg', 'mimeType': 'image/jpeg', 'buffer': b.getvalue()}
+GELADEN = "s => { const i = document.querySelector(s); return !!i && i.complete && i.naturalWidth > 600 ? [i.naturalWidth, i.naturalHeight] : null; }"
+
+def test_foto_vom_ipad_steht_vorn(lw):
+    pg, pad = ks(lw)
+    with pad.expect_file_chooser() as fc: pad.click('[data-bdk="bild"]')
+    fc.value.set_files(bilddatei()); pad.wait_for_function(GELADEN, arg='.lfc-prw .tw-bild img', timeout=25000); assert pg.evaluate(GELADEN, '.pr .tw-bild img') == [1700, 1133] and pg.evaluate(DA) == 'symbol ampel timer bild'
+    # Drehen, füllen, groß; ersetzen behält den Platz
+    tipp(pad, '.lfc-prw .tw-bild'); pad.click('.lfc-bed [data-ta="dr"]'); pad.wait_for_timeout(600); assert pg.locator('.pr .tw-bi[data-dr="1"]').count() == 1 and pad.locator('.lfc-prw .tw-bi[data-dr="1"] img').evaluate('e => e.naturalWidth') == 1700
+    alt = pg.locator('.pr .tw-bild img').get_attribute('data-bild')
+    with pad.expect_file_chooser() as fc: pad.click('.lfc-bed [data-ta="neu"]')
+    fc.value.set_files(bilddatei((20, 60, 200), (900, 1200))); pad.wait_for_function("a => { const i = document.querySelector('.lfc-prw .tw-bild img'); return i && i.dataset.bild !== a && i.complete && i.naturalWidth === 900; }", arg=alt, timeout=20000); assert pg.locator('.pr .tw-bild').count() == 1
+    # Weg und zurück; als Hintergrund
+    pad.click('.lfc-bed [data-ta="x"]'); pad.wait_for_timeout(600); assert pg.locator('.pr .tw-bild').count() == 0; pad.click('[data-l="rueck"]'); pad.wait_for_timeout(800); assert pg.evaluate(GELADEN, '.pr .tw-bild img') == [900, 1200]
+    pad.click('[data-bdk="@bg"]')
+    with pad.expect_file_chooser() as fc: pad.click('[data-bhg="@foto"]')
+    fc.value.set_files(bilddatei((30, 160, 80))); pad.wait_for_function("() => /url\\(/.test(document.querySelector('.lfc-prw').style.getPropertyValue('--tbg'))", timeout=20000); assert 'url(' in pg.evaluate("document.querySelector('.pr').style.getPropertyValue('--tbg')")
+    # Nichts davon landet im Konto oder in der Ablage
+    assert 'image/jpeg' not in pg.evaluate("JSON.stringify(__S.prefs)") and pg.evaluate("(localStorage.getItem('fakedb') || '').includes('image/jpeg')") is False
+    # Ein zweites Gerät holt sich das Bild nach
+    zwei = lw.open('?tafel', viewport={'width': 820, 'height': 1180}); zwei.wait_for_function(GELADEN, arg='.lfc-prw .tw-bild img', timeout=20000)
+    assert not lw.errs, lw.errs
+
+def test_bild_vom_rechner(lw):
+    pg, pad = ks(lw, 'auf')
+    with pg.expect_file_chooser() as fc: pg.click('.pr [data-p="tools"]'); pg.click('.pr-tmenu [data-tadd="bild"]')
+    fc.value.set_files(bilddatei()); pad.wait_for_function(GELADEN, arg='.lfc-prw .tw-bild img', timeout=20000); assert pg.evaluate(GELADEN, '.pr .tw-bild img')
