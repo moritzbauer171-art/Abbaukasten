@@ -1,5 +1,5 @@
 /* ================= Handy: untere Leiste, „Mehr“-Menü, Zurück-Geste ================= */
-const isPhone = () => window.matchMedia('(max-width: 640px)').matches;
+const isPhone = () => handy();
 function mbarSync() { const v = state.view === 'preview' ? 'preview' : 'edit'; document.querySelectorAll('#mbar [data-mb="edit"],#mbar [data-mb="preview"]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mb === v))); }
 // Auf schmalen Fenstern liegt mancher Knopf der Kopfzeile hinter „⋯“
 const knopfWeg = id => { const b = document.getElementById(id); return !b || !b.getClientRects().length; };
@@ -36,7 +36,9 @@ function mmoreHTML(kind) {
     return H('Arbeitsblätter dieser Stunde') + A.map(x => `<button type="button" role="menuitem" data-crab="${x.k}" class="${x.k === (P.abActive || 0) ? 'on' : ''}"><b style="margin-right:8px">${esc(abLabel(x.meta, x.k))}</b>${esc(plainText(x.meta.title || '') || 'ohne Titel')}</button>`).join('')
       + SEP + `<button type="button" role="menuitem" data-cra="abx-add"><span class="mm-i">${ICON.plus}</span>Weiteres Arbeitsblatt</button>` + (A.length > 1 ? `<button type="button" role="menuitem" data-cra="abx-out"><span class="mm-i">${ICON.save}</span>Ganze Stunde ausgeben</button>` : ''); }
   const n = (typeof FO !== 'undefined' && FO.threads) ? FO.threads.filter(foUnread).length : 0;
-  return (isBasis() ? (isPhone() ? H('Werkzeuge') + it('btn-rlp', ICON.rlp, 'Rahmenlehrplan') + SEP : (knopfWeg('btn-rlp') ? it('btn-rlp', ICON.rlp, 'Rahmenlehrplan') : '') + it('btn-cmd', ICON.such, 'Suchen und Befehle', 'Strg K') + (matchMedia('(min-width: 900px)').matches ? it('btn-wide', ICON.gross, state.wide ? 'Karten wieder einblenden' : 'Vorschau groß') : '') + SEP) : H('Werkzeuge') + `<button type="button" role="menuitem" data-cra="ks"><span class="mm-i">${hmI('ks')}</span>Klassenbildschirm</button>` + it('btn-tafel', ICON.tafel, 'Tafel öffnen') + (isPhone() || knopfWeg('btn-rlp') ? it('btn-rlp', ICON.rlp, 'Rahmenlehrplan') : '') + (!isPhone() && knopfWeg('btn-cmd') ? it('btn-cmd', ICON.such, 'Suchen und Befehle', 'Strg K') : '') + it('btn-forum', ICON.forum, 'Lehrerzimmer' + (n ? ` <em class="fo-badge" style="margin-left:6px">${n > 9 ? '9+' : n}</em>` : '')) + SEP)
+  // Quer gehalten steht die Stunde nicht in der Leiste, sondern hier
+  const quer = handyQuer() ? it('hd-wo', ICON.folder, 'Stunde oder Klasse wechseln …') + SEP : '';
+  return quer + (isBasis() ? (isPhone() ? H('Werkzeuge') + it('btn-rlp', ICON.rlp, 'Rahmenlehrplan') + SEP : (knopfWeg('btn-rlp') ? it('btn-rlp', ICON.rlp, 'Rahmenlehrplan') : '') + it('btn-cmd', ICON.such, 'Suchen und Befehle', 'Strg K') + (matchMedia('(min-width: 900px)').matches ? it('btn-wide', ICON.gross, state.wide ? 'Karten wieder einblenden' : 'Vorschau groß') : '') + SEP) : H('Werkzeuge') + `<button type="button" role="menuitem" data-cra="ks"><span class="mm-i">${hmI('ks')}</span>Klassenbildschirm</button>` + it('btn-tafel', ICON.tafel, 'Tafel öffnen') + (isPhone() || knopfWeg('btn-rlp') ? it('btn-rlp', ICON.rlp, 'Rahmenlehrplan') : '') + (!isPhone() && knopfWeg('btn-cmd') ? it('btn-cmd', ICON.such, 'Suchen und Befehle', 'Strg K') : '') + it('btn-forum', ICON.forum, 'Lehrerzimmer' + (n ? ` <em class="fo-badge" style="margin-left:6px">${n > 9 ? '9+' : n}</em>` : '')) + SEP)
     + it('btn-set', ICON.set, 'Einstellungen') + it('umfang-chip', ICON.set, isBasis() ? 'Umschalten auf Experte …' : 'Umschalten auf Basis …') + it('btn-help', '<b>?</b>', 'Hilfe und häufige Fragen') + `<button type="button" role="menuitem" data-cra="keys"><span class="mm-i"><b>⌨</b></span>Tastenkürzel<span class="mm-k">?</span></button>` + (isPhone() ? it('btn-saveas', ICON.save, 'Speichern unter …') : '')
     + (vis('btn-login') ? it('btn-login', ICON.login, 'Anmelden') : '') + SEP + it('btn-coffee', ICON.coffee, 'Einen Kaffee spendieren');
 }
@@ -49,7 +51,7 @@ function mmoreToggle(open, kind) {
   if (on) { const b = mmAnchor(kind); if (!b) return; MM_KIND = kind; p.innerHTML = mmoreHTML(kind); p.dataset.kind = kind; const r = b.getBoundingClientRect();
     p.style.top = (r.bottom + 6) + 'px'; if (kind === 'kl' || kind === 'st' || kind === 'ab') { p.style.left = Math.max(8, r.left) + 'px'; p.style.right = 'auto'; } else { p.style.right = Math.max(8, innerWidth - r.right) + 'px'; p.style.left = 'auto'; }
     b.setAttribute('aria-expanded', 'true'); }
-  p.hidden = !on; if (on) { const f = p.querySelector('button.on') || p.querySelector('button'); if (f) f.focus({ preventScroll: true }); }
+  p.hidden = !on; if (on) { p.scrollTop = 0; const f = p.querySelector('button.on') || p.querySelector('button'); if (f) f.focus({ preventScroll: true }); }
 }
 // Pfad oben: Klasse › Stunde › Arbeitsblatt
 function crumbsRender() {

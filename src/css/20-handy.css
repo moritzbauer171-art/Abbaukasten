@@ -97,3 +97,29 @@ body.hb-bl #dz.hb{top:calc(var(--hbo) + var(--hbk));bottom:0;z-index:42}
 body.hb-bl .mw-word .rtx.mw-wp{max-height:none;min-height:0}
 body.hb-bl.kb-an #hb-kopf{top:var(--vvt,0px);border-radius:0;animation:none}body.hb-bl.kb-an .hb-g{display:none}body.hb-bl.kb-an #editor{top:calc(var(--vvt,0px) + var(--hbk));bottom:auto;height:calc(var(--vvh) - var(--hbk));animation:none}
 body.handy #dz:not(.hb){inset:auto 0 0 0!important;width:auto!important;max-height:72vh;border-radius:20px 20px 0 0;z-index:121;padding-bottom:env(safe-area-inset-bottom, 0px);box-shadow:0 -12px 40px rgba(15,20,40,.28);animation:hdHoch .2s ease-out}body.handy #dz:not(.hb) .dzp-h{min-height:52px}body.handy #dz .dzp-h .ib{width:44px;height:44px}body.handy #dz :is(.seg button,select,.btn,.sw){min-height:44px}
+/* ================= Quer gehalten: eine schmale Leiste links, sonst nichts ================= */
+body.quer{--ql:env(safe-area-inset-left, 0px);padding:0 max(12px, env(safe-area-inset-right, 0px)) 0 calc(70px + var(--ql))!important}
+body.quer .main{grid-template-columns:minmax(0,1fr)!important}
+body.quer .bar{position:fixed;left:0;top:3px;width:calc(60px + var(--ql));padding:0 0 0 var(--ql)!important;height:88px;flex-direction:column;justify-content:flex-start;gap:0!important;z-index:36;background:var(--card);border-right:1px solid var(--line)}
+body.quer .bar :is(#hd-wo,.status,.hd-hist){display:none!important}body.quer .bar .logo{margin:0}body.quer .bar #btn-mmore{margin:0}
+body.quer #mbar{display:grid;position:fixed;left:0;top:91px;right:auto;bottom:0;width:calc(60px + var(--ql));height:auto;padding:0 4px env(safe-area-inset-bottom, 0px) calc(4px + var(--ql));grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(0,1fr);gap:0;background:var(--card);border:0;border-right:1px solid var(--line);box-shadow:none;z-index:35}
+body.quer #mbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;margin:1px 0;padding:0;border-radius:12px;font:600 10px/1.1 var(--f-ui);border:0;background:none;color:var(--muted)}body.quer #mbar button[aria-pressed="true"]{color:var(--tinte);background:var(--tinte-soft)}body.quer #mbar button svg{width:22px;height:22px}body.quer #mbar .mb-add{color:#fff;background:var(--tinte)}
+body.quer .toast{bottom:14px!important}body.quer #editor{margin-left:0;padding:8px 0 20px!important;border:0;background:none}body.quer .area-bar{position:static;margin-top:0}
+/* Bausteine nebeneinander */
+body.quer:not(.hb-an) #editor{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px!important;align-content:start}body.quer:not(.hb-an) #editor>:not(.card[data-bid]),body.quer:not(.hb-an) #editor>.st-card{grid-column:1/-1}body.quer:not(.hb-an) #editor>.ins-row{display:none}body.quer #editor[hidden]{display:none!important}body.quer.hb-voll #editor{padding:0 0 20px!important}
+/* Vorschau: Schalter schweben über dem Blatt und weichen beim Blättern */
+body.quer #preview{position:relative}body.quer .pv-bar{position:absolute;right:6px;top:8px;z-index:5;width:auto;padding:3px!important;border-radius:15px;background:var(--card);box-shadow:0 3px 14px rgba(15,20,40,.2);transition:opacity .2s,transform .2s}body.quer.hd-hide .pv-bar{opacity:0;transform:translateY(-14px);pointer-events:none}
+/* Baustein ganz: alles in einer Kopfzeile */
+body.quer.hb-an{padding-left:max(16px, var(--ql))!important}body.quer #hb-fuss{display:none!important}body.quer.hb-voll #hb-kopf{display:flex;align-items:center;margin:0 calc(-1*max(12px, env(safe-area-inset-right, 0px))) 0 calc(-1*max(16px, var(--ql)));padding:0 max(8px, env(safe-area-inset-right, 0px)) 0 max(8px, var(--ql))}body.quer.hb-voll .hb-r{flex:1;min-width:0;min-height:46px}body.quer.hb-voll .hb-tabs{flex:none;width:230px;order:-1;margin:0 0 0 4px;display:none}
+body.quer.hb-voll #hb-kopf:has(.hb-tabs){flex-wrap:wrap}body.quer.hb-voll #hb-kopf .hb-tabs{display:grid;order:2;width:100%;margin:0}body.quer.hb-voll .hb-tabs button{min-height:36px}
+body.quer.hb-voll #dz.hb{bottom:0;left:0;padding-left:max(8px, var(--ql))}
+/* Vorschau mit Baustein: das Fenster steht rechts, das Blatt links */
+body.quer.hb-bl{--hbw:54vw}body.quer.hb-bl .main{margin-right:calc(var(--hbw) - 4px)}body.quer.hb-bl #hb-kopf{left:auto;right:0;top:0;width:var(--hbw);border-radius:0;border-left:1px solid var(--line);box-shadow:-10px 0 30px rgba(15,20,40,.14);padding-right:max(6px, env(safe-area-inset-right, 0px))}body.quer .hb-g{display:none}
+body.quer.hb-bl #editor{left:auto;right:0;top:var(--hbk);width:var(--hbw);padding:0 max(14px, env(safe-area-inset-right, 0px)) 20px 14px!important;border-left:1px solid var(--line)}body.quer.hb-bl #dz.hb{left:auto;width:var(--hbw);top:var(--hbk)}body.quer.hb-bl #preview-scroll{padding-bottom:30vh}
+body.quer.hb-bl.kb-an #hb-kopf{top:var(--vvt,0px)}
+/* Menüs und Fenster */
+body.quer :is(.mm-pop,.mn,.fach-pop):not([hidden]){left:auto!important;right:max(8px, env(safe-area-inset-right, 0px))!important;width:min(420px,60vw)!important;max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px)}
+body.quer .dlg{left:0;right:0;margin:0 auto;width:min(660px,100%)!important;max-height:calc(100vh - 6px);max-height:calc(100dvh - 6px)}body.quer .bk.open .bk-grid{grid-template-columns:repeat(2,minmax(0,1fr))}body.quer .bk.open{padding-left:max(14px, var(--ql))}
+body.quer #dz:not(.hb){inset:0 0 0 auto!important;width:min(460px,58vw)!important;max-height:none;border-radius:0}body.quer .drawer{width:min(560px,100%)}
+body.quer .hm-hh{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px;padding:12px 14px}body.quer .hm-hh .hm-date{grid-column:1/-1;margin-bottom:8px}body.quer .hm-kas{margin-top:0}body.quer .hm-hh>.hm-kas:last-child:nth-child(2){grid-column:1/-1}
+body.handy .bar .actions>:not(#btn-mmore),body.handy :is(.area-bar .qbar,.pv-bar #pagecount,.pv-bar #btn-wide,.hm-auto){display:none!important}

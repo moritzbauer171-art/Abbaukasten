@@ -5252,6 +5252,32 @@ body.hb-bl #dz.hb{top:calc(var(--hbo) + var(--hbk));bottom:0;z-index:42}
 body.hb-bl .mw-word .rtx.mw-wp{max-height:none;min-height:0}
 body.hb-bl.kb-an #hb-kopf{top:var(--vvt,0px);border-radius:0;animation:none}body.hb-bl.kb-an .hb-g{display:none}body.hb-bl.kb-an #editor{top:calc(var(--vvt,0px) + var(--hbk));bottom:auto;height:calc(var(--vvh) - var(--hbk));animation:none}
 body.handy #dz:not(.hb){inset:auto 0 0 0!important;width:auto!important;max-height:72vh;border-radius:20px 20px 0 0;z-index:121;padding-bottom:env(safe-area-inset-bottom, 0px);box-shadow:0 -12px 40px rgba(15,20,40,.28);animation:hdHoch .2s ease-out}body.handy #dz:not(.hb) .dzp-h{min-height:52px}body.handy #dz .dzp-h .ib{width:44px;height:44px}body.handy #dz :is(.seg button,select,.btn,.sw){min-height:44px}
+/* ================= Quer gehalten: eine schmale Leiste links, sonst nichts ================= */
+body.quer{--ql:env(safe-area-inset-left, 0px);padding:0 max(12px, env(safe-area-inset-right, 0px)) 0 calc(70px + var(--ql))!important}
+body.quer .main{grid-template-columns:minmax(0,1fr)!important}
+body.quer .bar{position:fixed;left:0;top:3px;width:calc(60px + var(--ql));padding:0 0 0 var(--ql)!important;height:88px;flex-direction:column;justify-content:flex-start;gap:0!important;z-index:36;background:var(--card);border-right:1px solid var(--line)}
+body.quer .bar :is(#hd-wo,.status,.hd-hist){display:none!important}body.quer .bar .logo{margin:0}body.quer .bar #btn-mmore{margin:0}
+body.quer #mbar{display:grid;position:fixed;left:0;top:91px;right:auto;bottom:0;width:calc(60px + var(--ql));height:auto;padding:0 4px env(safe-area-inset-bottom, 0px) calc(4px + var(--ql));grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(0,1fr);gap:0;background:var(--card);border:0;border-right:1px solid var(--line);box-shadow:none;z-index:35}
+body.quer #mbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;margin:1px 0;padding:0;border-radius:12px;font:600 10px/1.1 var(--f-ui);border:0;background:none;color:var(--muted)}body.quer #mbar button[aria-pressed="true"]{color:var(--tinte);background:var(--tinte-soft)}body.quer #mbar button svg{width:22px;height:22px}body.quer #mbar .mb-add{color:#fff;background:var(--tinte)}
+body.quer .toast{bottom:14px!important}body.quer #editor{margin-left:0;padding:8px 0 20px!important;border:0;background:none}body.quer .area-bar{position:static;margin-top:0}
+/* Bausteine nebeneinander */
+body.quer:not(.hb-an) #editor{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px!important;align-content:start}body.quer:not(.hb-an) #editor>:not(.card[data-bid]),body.quer:not(.hb-an) #editor>.st-card{grid-column:1/-1}body.quer:not(.hb-an) #editor>.ins-row{display:none}body.quer #editor[hidden]{display:none!important}body.quer.hb-voll #editor{padding:0 0 20px!important}
+/* Vorschau: Schalter schweben über dem Blatt und weichen beim Blättern */
+body.quer #preview{position:relative}body.quer .pv-bar{position:absolute;right:6px;top:8px;z-index:5;width:auto;padding:3px!important;border-radius:15px;background:var(--card);box-shadow:0 3px 14px rgba(15,20,40,.2);transition:opacity .2s,transform .2s}body.quer.hd-hide .pv-bar{opacity:0;transform:translateY(-14px);pointer-events:none}
+/* Baustein ganz: alles in einer Kopfzeile */
+body.quer.hb-an{padding-left:max(16px, var(--ql))!important}body.quer #hb-fuss{display:none!important}body.quer.hb-voll #hb-kopf{display:flex;align-items:center;margin:0 calc(-1*max(12px, env(safe-area-inset-right, 0px))) 0 calc(-1*max(16px, var(--ql)));padding:0 max(8px, env(safe-area-inset-right, 0px)) 0 max(8px, var(--ql))}body.quer.hb-voll .hb-r{flex:1;min-width:0;min-height:46px}body.quer.hb-voll .hb-tabs{flex:none;width:230px;order:-1;margin:0 0 0 4px;display:none}
+body.quer.hb-voll #hb-kopf:has(.hb-tabs){flex-wrap:wrap}body.quer.hb-voll #hb-kopf .hb-tabs{display:grid;order:2;width:100%;margin:0}body.quer.hb-voll .hb-tabs button{min-height:36px}
+body.quer.hb-voll #dz.hb{bottom:0;left:0;padding-left:max(8px, var(--ql))}
+/* Vorschau mit Baustein: das Fenster steht rechts, das Blatt links */
+body.quer.hb-bl{--hbw:54vw}body.quer.hb-bl .main{margin-right:calc(var(--hbw) - 4px)}body.quer.hb-bl #hb-kopf{left:auto;right:0;top:0;width:var(--hbw);border-radius:0;border-left:1px solid var(--line);box-shadow:-10px 0 30px rgba(15,20,40,.14);padding-right:max(6px, env(safe-area-inset-right, 0px))}body.quer .hb-g{display:none}
+body.quer.hb-bl #editor{left:auto;right:0;top:var(--hbk);width:var(--hbw);padding:0 max(14px, env(safe-area-inset-right, 0px)) 20px 14px!important;border-left:1px solid var(--line)}body.quer.hb-bl #dz.hb{left:auto;width:var(--hbw);top:var(--hbk)}body.quer.hb-bl #preview-scroll{padding-bottom:30vh}
+body.quer.hb-bl.kb-an #hb-kopf{top:var(--vvt,0px)}
+/* Menüs und Fenster */
+body.quer :is(.mm-pop,.mn,.fach-pop):not([hidden]){left:auto!important;right:max(8px, env(safe-area-inset-right, 0px))!important;width:min(420px,60vw)!important;max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px)}
+body.quer .dlg{left:0;right:0;margin:0 auto;width:min(660px,100%)!important;max-height:calc(100vh - 6px);max-height:calc(100dvh - 6px)}body.quer .bk.open .bk-grid{grid-template-columns:repeat(2,minmax(0,1fr))}body.quer .bk.open{padding-left:max(14px, var(--ql))}
+body.quer #dz:not(.hb){inset:0 0 0 auto!important;width:min(460px,58vw)!important;max-height:none;border-radius:0}body.quer .drawer{width:min(560px,100%)}
+body.quer .hm-hh{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px;padding:12px 14px}body.quer .hm-hh .hm-date{grid-column:1/-1;margin-bottom:8px}body.quer .hm-kas{margin-top:0}body.quer .hm-hh>.hm-kas:last-child:nth-child(2){grid-column:1/-1}
+body.handy .bar .actions>:not(#btn-mmore),body.handy :is(.area-bar .qbar,.pv-bar #pagecount,.pv-bar #btn-wide,.hm-auto){display:none!important}
 </style>
 </head>
 <body>
@@ -5356,7 +5382,7 @@ body.handy #dz:not(.hb){inset:auto 0 0 0!important;width:auto!important;max-heig
 (() => {
 'use strict';
 
-const LW_BUILD = '94841433d1';
+const LW_BUILD = 'dc989d3408';
 /* ================= Grundlagen ================= */
 const MMPX = 96 / 25.4;
 // Digitale Fassung per Link (…/#d=ID): Die Seite zeigt nur das Blatt für Schülerinnen und Schüler
@@ -15879,7 +15905,7 @@ function seiteCard() {
 (() => {
   const mq = window.matchMedia('(max-width: 640px)'); let last = {}, hidden = false;
   const set = on => { if (on === hidden) return; hidden = on; if (on) { const b = document.querySelector('header.bar'); if (b) document.body.style.setProperty('--hdh', b.offsetHeight + 'px'); } document.body.classList.toggle('hd-hide', on); };
-  const onScroll = e => { const t = e.target; if (!mq.matches || !t || (t.id !== 'editor' && t.id !== 'preview-scroll')) return; const y = t.scrollTop, p = last[t.id] || 0; last[t.id] = y; if (Date.now() - (HZ.still || 0) < 400) return; // Zoomen ist kein Blättern
+  const onScroll = e => { const t = e.target; if (!handy() || !t || (t.id !== 'editor' && t.id !== 'preview-scroll')) return; const y = t.scrollTop, p = last[t.id] || 0; last[t.id] = y; if (Date.now() - (HZ.still || 0) < 400) return; // Zoomen ist kein Blättern
     if (y < 30) set(false); else if (y - p > 6) set(true); else if (p - y > 10) set(false); };
   document.addEventListener('scroll', onScroll, { capture: true, passive: true });
   mq.addEventListener('change', () => set(false));
@@ -18532,7 +18558,7 @@ function tourInit() {
 }
 
 /* ================= Handy: untere Leiste, „Mehr“-Menü, Zurück-Geste ================= */
-const isPhone = () => window.matchMedia('(max-width: 640px)').matches;
+const isPhone = () => handy();
 function mbarSync() { const v = state.view === 'preview' ? 'preview' : 'edit'; document.querySelectorAll('#mbar [data-mb="edit"],#mbar [data-mb="preview"]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mb === v))); }
 // Auf schmalen Fenstern liegt mancher Knopf der Kopfzeile hinter „⋯“
 const knopfWeg = id => { const b = document.getElementById(id); return !b || !b.getClientRects().length; };
@@ -18569,7 +18595,9 @@ function mmoreHTML(kind) {
     return H('Arbeitsblätter dieser Stunde') + A.map(x => `<button type="button" role="menuitem" data-crab="${x.k}" class="${x.k === (P.abActive || 0) ? 'on' : ''}"><b style="margin-right:8px">${esc(abLabel(x.meta, x.k))}</b>${esc(plainText(x.meta.title || '') || 'ohne Titel')}</button>`).join('')
       + SEP + `<button type="button" role="menuitem" data-cra="abx-add"><span class="mm-i">${ICON.plus}</span>Weiteres Arbeitsblatt</button>` + (A.length > 1 ? `<button type="button" role="menuitem" data-cra="abx-out"><span class="mm-i">${ICON.save}</span>Ganze Stunde ausgeben</button>` : ''); }
   const n = (typeof FO !== 'undefined' && FO.threads) ? FO.threads.filter(foUnread).length : 0;
-  return (isBasis() ? (isPhone() ? H('Werkzeuge') + it('btn-rlp', ICON.rlp, 'Rahmenlehrplan') + SEP : (knopfWeg('btn-rlp') ? it('btn-rlp', ICON.rlp, 'Rahmenlehrplan') : '') + it('btn-cmd', ICON.such, 'Suchen und Befehle', 'Strg K') + (matchMedia('(min-width: 900px)').matches ? it('btn-wide', ICON.gross, state.wide ? 'Karten wieder einblenden' : 'Vorschau groß') : '') + SEP) : H('Werkzeuge') + `<button type="button" role="menuitem" data-cra="ks"><span class="mm-i">${hmI('ks')}</span>Klassenbildschirm</button>` + it('btn-tafel', ICON.tafel, 'Tafel öffnen') + (isPhone() || knopfWeg('btn-rlp') ? it('btn-rlp', ICON.rlp, 'Rahmenlehrplan') : '') + (!isPhone() && knopfWeg('btn-cmd') ? it('btn-cmd', ICON.such, 'Suchen und Befehle', 'Strg K') : '') + it('btn-forum', ICON.forum, 'Lehrerzimmer' + (n ? ` <em class="fo-badge" style="margin-left:6px">${n > 9 ? '9+' : n}</em>` : '')) + SEP)
+  // Quer gehalten steht die Stunde nicht in der Leiste, sondern hier
+  const quer = handyQuer() ? it('hd-wo', ICON.folder, 'Stunde oder Klasse wechseln …') + SEP : '';
+  return quer + (isBasis() ? (isPhone() ? H('Werkzeuge') + it('btn-rlp', ICON.rlp, 'Rahmenlehrplan') + SEP : (knopfWeg('btn-rlp') ? it('btn-rlp', ICON.rlp, 'Rahmenlehrplan') : '') + it('btn-cmd', ICON.such, 'Suchen und Befehle', 'Strg K') + (matchMedia('(min-width: 900px)').matches ? it('btn-wide', ICON.gross, state.wide ? 'Karten wieder einblenden' : 'Vorschau groß') : '') + SEP) : H('Werkzeuge') + `<button type="button" role="menuitem" data-cra="ks"><span class="mm-i">${hmI('ks')}</span>Klassenbildschirm</button>` + it('btn-tafel', ICON.tafel, 'Tafel öffnen') + (isPhone() || knopfWeg('btn-rlp') ? it('btn-rlp', ICON.rlp, 'Rahmenlehrplan') : '') + (!isPhone() && knopfWeg('btn-cmd') ? it('btn-cmd', ICON.such, 'Suchen und Befehle', 'Strg K') : '') + it('btn-forum', ICON.forum, 'Lehrerzimmer' + (n ? ` <em class="fo-badge" style="margin-left:6px">${n > 9 ? '9+' : n}</em>` : '')) + SEP)
     + it('btn-set', ICON.set, 'Einstellungen') + it('umfang-chip', ICON.set, isBasis() ? 'Umschalten auf Experte …' : 'Umschalten auf Basis …') + it('btn-help', '<b>?</b>', 'Hilfe und häufige Fragen') + `<button type="button" role="menuitem" data-cra="keys"><span class="mm-i"><b>⌨</b></span>Tastenkürzel<span class="mm-k">?</span></button>` + (isPhone() ? it('btn-saveas', ICON.save, 'Speichern unter …') : '')
     + (vis('btn-login') ? it('btn-login', ICON.login, 'Anmelden') : '') + SEP + it('btn-coffee', ICON.coffee, 'Einen Kaffee spendieren');
 }
@@ -18582,7 +18610,7 @@ function mmoreToggle(open, kind) {
   if (on) { const b = mmAnchor(kind); if (!b) return; MM_KIND = kind; p.innerHTML = mmoreHTML(kind); p.dataset.kind = kind; const r = b.getBoundingClientRect();
     p.style.top = (r.bottom + 6) + 'px'; if (kind === 'kl' || kind === 'st' || kind === 'ab') { p.style.left = Math.max(8, r.left) + 'px'; p.style.right = 'auto'; } else { p.style.right = Math.max(8, innerWidth - r.right) + 'px'; p.style.left = 'auto'; }
     b.setAttribute('aria-expanded', 'true'); }
-  p.hidden = !on; if (on) { const f = p.querySelector('button.on') || p.querySelector('button'); if (f) f.focus({ preventScroll: true }); }
+  p.hidden = !on; if (on) { p.scrollTop = 0; const f = p.querySelector('button.on') || p.querySelector('button'); if (f) f.focus({ preventScroll: true }); }
 }
 // Pfad oben: Klasse › Stunde › Arbeitsblatt
 function crumbsRender() {
@@ -18756,7 +18784,7 @@ function hbNach() {
   const art = b ? typeLabel(b) : 'Kopf', titel = b ? (b.type === 'tasks' && L[n] ? L[n].t : summary(b, numbering(state.sheet))) : state.sheet.meta.title || 'Ohne Titel';
   const tit = `<div class="hb-t"><small>${esc(art)} · ${n + 1} von ${L.length}</small><b>${esc(plainText(titel))}</b></div>`;
   k.innerHTML = (bl ? `<button type="button" class="hb-g" data-hb="gross" aria-label="Ganz öffnen"></button><div class="hb-r">${tit}<button type="button" class="hb-b" data-hb="vor" aria-label="Voriger Baustein"${v ? '' : ' disabled'}>${hbI('vor')}</button><button type="button" class="hb-b" data-hb="nach" aria-label="Nächster Baustein"${w ? '' : ' disabled'}>${hbI('nach')}</button><button type="button" class="hb-b" data-hb="zu" aria-label="Schließen">${hbI('zu')}</button></div>`
-    : `<div class="hb-r"><button type="button" class="hb-b hb-alle" data-hb="zu" aria-label="Zurück zu allen Bausteinen">${hbI('vor')}<span>Alle</span></button>${tit}<button type="button" class="hb-b" data-act="undo" data-hb="undo" aria-label="Rückgängig">${hbI('undo')}</button>${b ? `<button type="button" class="hb-b" data-hb="menu" aria-label="Weitere Aktionen">${hbI('mehr')}</button>` : ''}</div>`)
+    : `<div class="hb-r"><button type="button" class="hb-b hb-alle" data-hb="zu" aria-label="Zurück zu allen Bausteinen">${hbI('vor')}<span>Alle</span></button>${tit}${handyQuer() ? `<button type="button" class="hb-b" data-hb="vor" aria-label="Voriger Baustein"${v ? '' : ' disabled'}>${hbI('vor')}</button><button type="button" class="hb-b" data-hb="nach" aria-label="${w ? 'Nächster Baustein' : 'Neuer Baustein'}">${hbI(w ? 'nach' : 'plus')}</button><button type="button" class="hb-b" data-hb="blatt" aria-label="Im Blatt zeigen">${hbI('blatt')}</button>` : ''}<button type="button" class="hb-b" data-act="undo" data-hb="undo" aria-label="Rückgängig">${hbI('undo')}</button>${b ? `<button type="button" class="hb-b" data-hb="menu" aria-label="Weitere Aktionen">${hbI('mehr')}</button>` : ''}</div>`)
     + (dz ? `<div class="hb-tabs" role="tablist">${[['text', b.type === 'material' ? 'Text' : 'Inhalt'], ['dz', 'Gestaltung']].map(([t, l]) => `<button type="button" role="tab" data-hb="tab" data-v="${t}" aria-selected="${HB.tab === t}">${l}</button>`).join('')}</div>` : '');
   u.innerHTML = `<button type="button" class="hb-v" data-hb="vor"${v ? '' : ' disabled'}>${hbI('vor')}<span><small>Voriger</small><b>${v ? esc(plainText(v.t)) : ''}</b></span></button><button type="button" class="hb-m" data-hb="blatt">${hbI('blatt')}<span>Im Blatt</span></button><button type="button" class="hb-n" data-hb="nach"><span><small>${w ? 'Nächster' : 'Neu'}</small><b>${w ? esc(plainText(w.t)) : 'Baustein'}</b></span>${hbI(w ? 'nach' : 'plus')}</button>`;
   hbUndo(); document.body.style.setProperty('--hbk', k.offsetHeight + 'px');
