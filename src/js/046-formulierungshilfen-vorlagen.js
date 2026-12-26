@@ -242,7 +242,7 @@ function bodyFor(b, num) {
     case 'info': return `<div class="row">${fSelect('kind', 'Art', b.kind, [...[...new Set([...(INFO_KINDS_BY[fachKey()] || INFO_KINDS_BY[fachBase()] || INFO_KINDS), b.kind].filter(k => k && k !== '-'))].map(k => [k, k]), ['-', '– ohne Bezeichnung –']])}${fText('title', 'Titel (optional)', b.title, '')}</div>
       ${tlFeld(b, 'text', fRich('text', 'Text', b.text, { rows: 4, hint: RT_HINT }))}
       ${glossRows(b)}
-      ${stilTiles(b, ST_INFO)}`;
+      ${handy() ? '' : stilTiles(b, ST_INFO)}`;
     case 'phrases': {
       if (!Array.isArray(b.groups) || !b.groups.length) b.groups = [{ head: '', text: '' }];
       return `${fText('title', 'Überschrift', b.title, 'Formulierungshilfen')}
@@ -406,7 +406,7 @@ function renderEditor(focusSel) {
   { const m = focus && focus.match(/data-bid="([^"]+)"\] \[data-k="items\.(\d+)\./); if (m) (state.taskAct = state.taskAct || {})[m[1]] = +m[2]; }
   if (!focus && fa && ed.contains(fa) && fa.dataset.k) { const c = fa.closest('[data-bid]'); if (c) focus = `[data-bid="${c.dataset.bid}"] [data-k="${fa.dataset.k}"]`; }
   state.area = areaNorm(state.area); if (state.out === 'vp') state.out = 'pres'; if (OUT_AREA[state.out] && state.area !== 'einst' && OUT_AREA[state.out] !== state.area) state.out = areaOutFor(state.area);
-  basisClamp(); const A = state.area || 'blatt';
+  basisClamp(); const A = state.area || 'blatt'; hbVor();
   if (state.out === 'karten') ed.innerHTML = areaBarHTML() + kartenEditor();
   else {
     enforceOne();
@@ -428,7 +428,7 @@ function renderEditor(focusSel) {
     { const ab = ed.querySelector('.area-bar'); if (ab && getComputedStyle(ab).position === 'sticky') ed.style.setProperty('--sm', ab.offsetHeight + 10 + 'px'); }
     document.body.classList.toggle('pp-on', ppOn()); if (ppOn()) { ppAfterStrip(); ppPanelRender(); } else ppPanelRender();
   }
-  ed.scrollTop = st;
+  hbNach(); if (!HB.bid || HB.nr === HB.bid) ed.scrollTop = st;
   { const L = fachLang(); if (L !== 'de') ed.querySelectorAll('.rtx, textarea, input[type="text"]').forEach(x => { x.lang = L; }); }
   if (state.dz) { if (state.dz.k === 'block' && !state.sheet.blocks.some(x => x.id === state.dz.bid) || state.out !== 'blatt') state.dz = null; dzRender(); }
   ed.style.setProperty('--ed-mark', markColor(state.sheet.meta)); if (TBM) tbmRender();

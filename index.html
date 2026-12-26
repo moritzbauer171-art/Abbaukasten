@@ -5210,6 +5210,36 @@ body.handy .hm-hh{padding:16px;border-radius:20px;display:block}.hm-hh .hm-date{
 .hm-ka{position:relative;display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 12px;border:1px solid rgba(255,255,255,.3);border-radius:13px;background:rgba(255,255,255,.1);color:#fff;font:inherit;font-size:14.5px;font-weight:600;line-height:1.2;text-align:left;cursor:pointer}.hm-ka:active{background:rgba(255,255,255,.22)}.hm-ka svg{width:22px;height:22px;flex:none}.hm-ka span{min-width:0}.hm-kas.erst .hm-ka:first-child{grid-column:1/-1;background:#fff;color:#1B2F86;font-size:17px;min-height:64px}
 .hm-ka .hm-new{position:absolute;right:8px;top:-7px}
 body.handy .hm :is(.link,.btn){min-height:44px;display:inline-flex;align-items:center}body.handy .hm-kl-acts .link{min-height:48px}body.handy .hm-sec-h{min-height:44px}
+/* ---------- Ein Baustein füllt den Bildschirm (js/054b) ---------- */
+#hb-kopf,#hb-fuss{display:none}
+body.hb-an :is(.bar,.tabrow,#mbar){display:none!important}
+body.hb-an #editor>:not(.hb-cur){display:none!important}
+body.hb-an #editor{padding:0 0 28px!important;background:none}
+body.hb-an #hb-kopf{display:block;flex:none;margin:0 -16px;padding:max(4px, env(safe-area-inset-top, 0px)) 8px 0;background:var(--card);border-bottom:1px solid var(--line);z-index:3}
+.hb-r{display:flex;align-items:center;gap:2px;min-height:52px}
+.hb-b{display:inline-grid;place-items:center;width:44px;height:44px;flex:none;border:0;border-radius:12px;background:none;color:var(--ink);cursor:pointer}.hb-b svg{width:23px;height:23px}.hb-b:active{background:var(--panel)}.hb-b:disabled{opacity:.3}
+.hb-alle{display:inline-flex;align-items:center;width:auto;padding:0 10px 0 2px;color:var(--tinte);font:inherit;font-size:16px;font-weight:600}.hb-alle svg{width:26px;height:26px}
+.hb-t{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25;padding:0 4px}.hb-t small{font-size:12px;color:var(--muted);font-weight:600}.hb-t b{font-size:15.5px}.hb-t :is(small,b){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hb-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;margin:0 8px}.hb-tabs button{min-height:44px;border:0;border-bottom:3px solid transparent;background:none;color:var(--muted);font:inherit;font-size:15px;font-weight:600;cursor:pointer}.hb-tabs button[aria-selected="true"]{color:var(--tinte);border-color:var(--tinte)}
+body.hb-an #editor .hb-cur{flex:none;border:0;border-radius:0;box-shadow:none;background:none}body.hb-an #editor .hb-cur>.card-h{display:none}body.hb-an #editor .hb-cur>.card-b{border:0;padding:16px 0 0;gap:16px}
+body.hb-an #editor .hb-cur :is(.rtx,textarea){font-size:17px;line-height:1.45;padding:12px 14px}body.hb-an #editor .hb-cur .f>span{font-size:13.5px}
+/* Aufgaben: Reiter statt Zeilen, zu sehen ist nur die eine */
+.hb-tk{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px 2px}.hb-tk button{flex:none;display:inline-grid;place-items:center;min-width:48px;height:48px;padding:0 10px;border:1px solid var(--line-strong);border-radius:13px;background:var(--card);color:var(--ink);font:inherit;font-size:17px;font-weight:700;cursor:pointer}.hb-tk button[aria-selected="true"]{background:var(--tinte);border-color:var(--tinte);color:var(--tinte-ink,#fff)}.hb-tk svg{width:22px;height:22px}
+.hb-tk .neu{border-style:dashed;color:var(--tinte);background:none}.hb-tk .neu:has(span){display:inline-flex;align-items:center;gap:8px;font-size:15px;padding:0 16px 0 12px}
+body.hb-an .hb-cur :is(.task-ed.zu,.tk-z,.card-b>[data-act="task-add"]){display:none}body.hb-an .hb-cur .task-ed{padding:0;border:0;background:none}
+body.hb-an .hb-cur .tk-meta .soz button,body.hb-an .hb-cur .tk-meta .soz.arb button{min-height:58px}
+#hb-fuss{position:fixed;left:0;right:0;bottom:0;z-index:35;height:calc(var(--mbar-h) + env(safe-area-inset-bottom, 0px));padding:6px 8px env(safe-area-inset-bottom, 0px);grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:4px;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -6px 18px -12px rgba(20,30,60,.35)}body.hb-an #hb-fuss{display:grid}
+#hb-fuss button{display:flex;align-items:center;gap:8px;min-width:0;border:0;border-radius:14px;background:none;color:var(--ink);font:inherit;text-align:left;padding:0 8px;cursor:pointer}#hb-fuss button:active{background:var(--panel)}#hb-fuss button:disabled{visibility:hidden}#hb-fuss svg{width:24px;height:24px;flex:none;color:var(--tinte)}
+#hb-fuss span{min-width:0;display:flex;flex-direction:column;line-height:1.25}#hb-fuss :is(small,b){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#hb-fuss small{font-size:11.5px;color:var(--muted)}#hb-fuss b{font-size:14.5px}
+#hb-fuss .hb-n{justify-content:flex-end;text-align:right}#hb-fuss .hb-m{flex-direction:column;justify-content:center;gap:3px;padding:0 12px;font-size:11.5px;font-weight:600;color:var(--muted)}#hb-fuss .hb-m svg{color:inherit}
+#dz.hb{inset:var(--hbk,100px) 0 calc(var(--mbar-h) + env(safe-area-inset-bottom, 0px)) 0;width:auto;max-height:none;z-index:34;border:0;border-radius:0;box-shadow:none;padding:8px 8px 20px;background:var(--desk)}#dz.hb .dzp-h{display:none}#dz.hb :is(.seg button,select,.btn,.st-tile){min-height:46px}
+/* Schreibfeld eines Materials: eine Zeile Knöpfe zum Wischen; Schrift und Größe stehen unter „Gestaltung“ */
+body.hb-an .mw-wh,body.hb-an .mw-wt :is(.mw-sel,.mw-xg,.mw-mehr,.mw-um),body.hb-an .mw-ws>:last-child{display:none!important}
+body.hb-an .mw-wt{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:3px 4px}body.hb-an .mw-wt button{flex:none;min-width:44px;height:44px}body.hb-an .mw-wt button svg{width:21px;height:21px}body.hb-an .mw-wt .mw-hy{order:9}body.basis.hb-an .mw-word .mw-wt :is(.mw-x,.mw-hy):not(.mw-xg){display:inline-flex}
+body.hb-an .mw-wpg{padding:0}body.hb-an .mw-word .rtx.mw-wp{border:0;box-shadow:none;max-height:52vh;min-height:34vh;padding:14px 16px;font-size:17px}body.hb-an.kb-an .mw-word .rtx.mw-wp{min-height:0;max-height:calc(var(--vvh) - 200px)}
+/* Bildschirmtastatur offen */
+body.handy.kb-an{padding-bottom:0}body.handy.kb-an :is(#mbar,#hb-fuss){display:none!important}body.handy.kb-an #app{position:relative;top:var(--vvt,0px);height:var(--vvh,100%)}
+body.handy .km{min-height:48px}
 </style>
 </head>
 <body>
@@ -5314,7 +5344,7 @@ body.handy .hm :is(.link,.btn){min-height:44px;display:inline-flex;align-items:c
 (() => {
 'use strict';
 
-const LW_BUILD = '888abc7de1';
+const LW_BUILD = '6154efa401';
 /* ================= Grundlagen ================= */
 const MMPX = 96 / 25.4;
 // Digitale Fassung per Link (…/#d=ID): Die Seite zeigt nur das Blatt für Schülerinnen und Schüler
@@ -7618,7 +7648,7 @@ function areaGo(ar, bid, k) {
   if (P.abs && Number.isFinite(k) && k !== (P.abActive || 0)) { abSwitch(k); state.closed = defaultClosed(); state.taskOpen = new Set(); }
   const b = bid ? P.blocks.find(x => x.id === bid) : null;
   state.area = ar; state.out = ar === 'tafel' && b ? 'tafel' : ar === 'extras' && b ? (b.type === 'a3' ? a3Fmt(b) : 'exit') : areaOutFor(ar);
-  if (b) { state.sel = b.id; if (oneCard()) state.closed = new Set(cardIds().filter(x => x !== b.id)); else state.closed.delete(b.id); }
+  if (b) { state.sel = b.id; if (ar === 'blatt') hbWunsch(b.id); if (oneCard()) state.closed = new Set(cardIds().filter(x => x !== b.id)); else state.closed.delete(b.id); }
   state.insAt = null; closeGloss(); closeZl(); closeMenu();
   renderEditor(); clearTimeout(renderTimer); renderPreview();
   const c = b && $(`#editor .card[data-bid="${b.id}"]`); if (c) c.scrollIntoView({ block: 'start' }); else $('#editor').scrollTop = 0;
@@ -7786,7 +7816,7 @@ function bkHTML() {
 function bkOpen() {
   if (isNarrow() && state.view !== 'edit') setView('edit');
   if (['pres', 'start', 'einst'].includes(state.area || 'blatt') || state.out === 'karten') setArea('blatt');
-  state.bkOpen = true; state.bkQ = ''; renderEditor();
+  state.bkOpen = true; state.bkQ = ''; HB.wunsch = ''; renderEditor();
   const box = $('#editor .bk'); if (box) { box.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); const q = box.querySelector('[data-bkq]'); if (q && !handy()) q.focus({ preventScroll: true }); }
 }
 function bkClose() { state.bkOpen = false; state.bkQ = ''; renderEditor(); }
@@ -9330,7 +9360,7 @@ function lueckeHin(x) {
   state.dlg = null; renderDlg(); if (isNarrow()) { if (x.b) areaGo('pres', x.b.id); else { setArea('blatt'); titelStart(); } return; }
   setArea('pres'); setTimeout(() => { if (!ppOn()) return; ppSlides(); PP.cur = Math.min(x.i, PP.S.length - 1); PP.mk = new Set([ppKey(PP.S[PP.cur])]); ppRefresh(true); setTimeout(() => { if (!PP.S.length || FE.e || !FE.F.length) return; const j = FE.F.findIndex(f => f.k === (x.f === 'title' ? 'title' : x.f === 'frage' ? 'frage' : 'text')); feOpen(j < 0 ? 0 : j); }, 120); }, 60);
 }
-function titelStart() { const m = $('#editor .card[data-bid="meta"]'); if (!m) return; state.closed.delete('meta'); renderEditor(); const f = $('#editor .card[data-bid="meta"] [data-k="title"]'); if (f) { f.scrollIntoView({ block: 'center' }); f.focus(); if (f.select) f.select(); } }
+function titelStart() { const m = $('#editor .card[data-bid="meta"]'); if (!m) return; state.closed.delete('meta'); hbWunsch('meta'); renderEditor(); const f = $('#editor .card[data-bid="meta"] [data-k="title"]'); if (f) { f.scrollIntoView({ block: 'center' }); f.focus(); if (f.select) f.select(); } }
 // Enter im Titel führt weiter: in den ersten leeren Text, sonst ist man fertig
 document.addEventListener('keydown', e => { const t = e.target; if (e.key !== 'Enter' || e.isComposing || !t.matches || !t.matches('#editor .card[data-bid="meta"] input[data-k="title"]')) return; e.preventDefault(); t.dispatchEvent(new Event('change', { bubbles: true })); const b = state.sheet.blocks.find(x => x.type === 'material' && !plainText(tfStr(x.text)).trim()) || state.sheet.blocks.find(x => x.type === 'tasks' && x.items.every(i => !tfStr(i.text).trim())); if (b) inhaltStart(b); else t.blur(); });
 document.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('nw-mehr') && state.dlg) state.dlg.mehr = e.target.open; }, true);
@@ -13050,6 +13080,7 @@ function tkAuf(bid, i, fokus) {
   const b = target(bid); if (!b || b.type !== 'tasks' || !b.items[i]) return; (state.taskAct = state.taskAct || {})[bid] = i; if (b.items.length < 2 || state.allOpen) return;
   const L = document.querySelectorAll(`#editor .card[data-bid="${bid}"] .task-ed`); if (L.length !== b.items.length) return; const nos = itNos(b, numbering(state.sheet)[bid].from);
   L.forEach((n, j) => { n.classList.toggle('zu', j !== i); const z = n.querySelector('.tk-z'); if (z) z.outerHTML = tkZeile(b, j, nos[j]); }); if (fokus) { const f = L[i].querySelector('.rtx'); if (f && f.offsetParent) { f.focus({ preventScroll: true }); rtCaretEnd(f); } L[i].scrollIntoView({ block: 'nearest' }); }
+  if (HB.bid) { hbNach(); $('#editor').scrollTop = 0; }
 }
 /* An der Aufgabe selbst stehen nur Text, Sozialform, Arbeitsform und Rakete. Alles andere liegt hinter einem Knopf;
    ob er offen ist, merkt sich die App für alle Aufgaben. Ist etwas darin schon geöffnet (Lehrerfassung, Menü ⋯), geht er von selbst auf. */
@@ -14050,7 +14081,7 @@ function enforceOne() {
   const keep = open.includes(state.sel) ? state.sel : open[0];
   state.closed = new Set(ids.filter(x => x !== keep));
 }
-function openOnly(bid) { if (!oneCard()) { state.closed.delete(bid); saveClosed(); return; } state.allOpen = false; state.closed = new Set(cardIds().filter(x => x !== bid)); saveClosed(); }
+function openOnly(bid) { hbWunsch(bid); if (!oneCard()) { state.closed.delete(bid); saveClosed(); return; } state.allOpen = false; state.closed = new Set(cardIds().filter(x => x !== bid)); saveClosed(); }
 function saveClosed() { try { const id = state.sheet && state.sheet.id; if (!id) return; localStorage.setItem(closedKey(id), JSON.stringify([...state.closed])); } catch {} }
 const state = { libTab: 'mine', shareQuery: '', shared: null, sharedAt: 0, sharedErr: '', shareBusy: null, lvl: 'all', area: 'blatt', areaOut: {}, sheet: null, sel: null, closed: new Set(), fmtOpen: new Set(), taskOpen: new Set(), tbEh: new Set(), out: 'blatt', fassung: 'schueler', grp: 'all', view: 'edit', zoom: 'fit', lib: [], libOpen: false, libQuery: '', confirmDel: null, klasse: 'gk', touched: false, dlg: null, openSnap: null, insAt: null, allOpen: false, wide: false, base: null, conflict: null, prefs: { v: 1, folders: [], place: {}, order: {} }, fNew: false, fEdit: null, fMenu: null, fDel: null, moveOpen: null };
 const store = { dl: null, assets: null, sb: null, user: null };
@@ -14938,6 +14969,7 @@ function dzRender() {
   const b = z.k === 'block' && state.sheet.blocks.find(x => x.id === z.bid);
   box.setAttribute('aria-label', z.k === 'page' ? 'Aussehen der Seite' : 'Gestaltung');
   box.innerHTML = `<div class="dzp-h"><b>${z.k === 'page' ? 'Aussehen der Seite' : 'Gestaltung · ' + esc(b ? typeLabel(b) : '')}</b><button type="button" class="ib" data-dz-x title="Schließen (Esc)" aria-label="Schließen">${I.x}</button></div><div class="dzp-b">${dzBodyHTML(z)}</div>`;
+  box.classList.toggle('hb', !!z.hb); if (z.hb) { box.style.cssText = ''; return; }
   const W = Math.min(z.k === 'page' ? 470 : 360, innerWidth - 24); box.style.width = W + 'px';
   let x = z.x, y = z.y; const r = box.getBoundingClientRect(); if (x + W > innerWidth - 12) x = innerWidth - 12 - W; if (x < 12) x = 12; if (y + r.height > innerHeight - 12) y = Math.max(12, innerHeight - 12 - r.height);
   box.style.left = x + 'px'; box.style.top = y + 'px';
@@ -15685,7 +15717,7 @@ function bodyFor(b, num) {
     case 'info': return `<div class="row">${fSelect('kind', 'Art', b.kind, [...[...new Set([...(INFO_KINDS_BY[fachKey()] || INFO_KINDS_BY[fachBase()] || INFO_KINDS), b.kind].filter(k => k && k !== '-'))].map(k => [k, k]), ['-', '– ohne Bezeichnung –']])}${fText('title', 'Titel (optional)', b.title, '')}</div>
       ${tlFeld(b, 'text', fRich('text', 'Text', b.text, { rows: 4, hint: RT_HINT }))}
       ${glossRows(b)}
-      ${stilTiles(b, ST_INFO)}`;
+      ${handy() ? '' : stilTiles(b, ST_INFO)}`;
     case 'phrases': {
       if (!Array.isArray(b.groups) || !b.groups.length) b.groups = [{ head: '', text: '' }];
       return `${fText('title', 'Überschrift', b.title, 'Formulierungshilfen')}
@@ -15849,7 +15881,7 @@ function renderEditor(focusSel) {
   { const m = focus && focus.match(/data-bid="([^"]+)"\] \[data-k="items\.(\d+)\./); if (m) (state.taskAct = state.taskAct || {})[m[1]] = +m[2]; }
   if (!focus && fa && ed.contains(fa) && fa.dataset.k) { const c = fa.closest('[data-bid]'); if (c) focus = `[data-bid="${c.dataset.bid}"] [data-k="${fa.dataset.k}"]`; }
   state.area = areaNorm(state.area); if (state.out === 'vp') state.out = 'pres'; if (OUT_AREA[state.out] && state.area !== 'einst' && OUT_AREA[state.out] !== state.area) state.out = areaOutFor(state.area);
-  basisClamp(); const A = state.area || 'blatt';
+  basisClamp(); const A = state.area || 'blatt'; hbVor();
   if (state.out === 'karten') ed.innerHTML = areaBarHTML() + kartenEditor();
   else {
     enforceOne();
@@ -15871,7 +15903,7 @@ function renderEditor(focusSel) {
     { const ab = ed.querySelector('.area-bar'); if (ab && getComputedStyle(ab).position === 'sticky') ed.style.setProperty('--sm', ab.offsetHeight + 10 + 'px'); }
     document.body.classList.toggle('pp-on', ppOn()); if (ppOn()) { ppAfterStrip(); ppPanelRender(); } else ppPanelRender();
   }
-  ed.scrollTop = st;
+  hbNach(); if (!HB.bid || HB.nr === HB.bid) ed.scrollTop = st;
   { const L = fachLang(); if (L !== 'de') ed.querySelectorAll('.rtx, textarea, input[type="text"]').forEach(x => { x.lang = L; }); }
   if (state.dz) { if (state.dz.k === 'block' && !state.sheet.blocks.some(x => x.id === state.dz.bid) || state.out !== 'blatt') state.dz = null; dzRender(); }
   ed.style.setProperty('--ed-mark', markColor(state.sheet.meta)); if (TBM) tbmRender();
@@ -16096,7 +16128,7 @@ function histApply() {
 function histUndo() { if (hist.timer) histCommit(); if (!hist.past.length) { toast('Es gibt nichts mehr rückgängig zu machen.'); return; } hist.future.push(hist.last); hist.last = hist.past.pop(); histApply(); }
 function histRedo() { if (hist.timer) histCommit(); if (!hist.future.length) return; hist.past.push(hist.last); hist.last = hist.future.pop(); histApply(); }
 function histUI() {
-  document.querySelectorAll('#editor [data-act="undo"], .bar [data-act="undo"]').forEach(u => { u.disabled = !hist.past.length && !hist.timer; });
+  document.querySelectorAll('#editor [data-act="undo"], .bar [data-act="undo"]').forEach(u => { u.disabled = !hist.past.length && !hist.timer; }); hbUndo();
   document.querySelectorAll('#editor [data-act="redo"], .bar [data-act="redo"]').forEach(r => { r.disabled = !hist.future.length; });
 }
 function changed(structural) {
@@ -16241,6 +16273,7 @@ function onClick(e) {
     case 'out-open': openOut(); return;
     case 'sv-ab': { const k = +a.dataset.abk; if (state.sheet.abs && k !== state.sheet.abActive) { abSwitch(k); state.sel = null; state.closed = defaultClosed(); state.taskOpen = new Set(); } setArea('blatt'); return; }
     case 'pres-tg': if (b && PRES_OPT.has(b.type)) { if (presOn(b)) delete b.pres; else b.pres = true; const off = new Set(state.sheet.meta.presOff || []); off.delete(b.id); state.sheet.meta.presOff = [...off]; changed(true); toast(presOn(b) ? `„${plainText(summary(b, numbering(state.sheet)) || typeLabel(b)).slice(0, 40)}“ steht jetzt auf einer Folie` : 'Nicht mehr auf den Folien'); } return;
+    case 'hb-tk': tkAuf(bid, +a.dataset.i, false); return;
     case 'tk-mehr': if (b) tkMehrUm(b, +a.dataset.i); return;
     case 'more': { const k = 'more:' + a.dataset.key; if (state.fmtOpen.has(k)) state.fmtOpen.delete(k); else state.fmtOpen.add(k); if (state.dlg) renderDlg(); renderEditor(); return; }
     case 'more-all': lsSet(LS_MORE, moreAll() ? '0' : '1'); renderEditor(); return;
@@ -16258,7 +16291,7 @@ function onClick(e) {
     case 'pr-pick': presPickSet(a.dataset.v); return;
     case 'ph-size': phSizeSet(a.dataset.v); return;
     case 'toggle': {
-      if (e.target.closest('.ib')) return;
+      if (e.target.closest('.ib')) return; if (handy() && (state.area || 'blatt') === 'blatt') { if (!HB.bid) hbOeffne(bid); return; }
       const opening = state.closed.has(bid);
       if (opening && !state.allOpen && oneCard()) state.closed = new Set(cardIds().filter(x => x !== bid));
       else if (opening) state.closed.delete(bid); else state.closed.add(bid);
@@ -18559,12 +18592,13 @@ function backClose() {
   if (!$('#fach-pop').hidden) { toggleFachPop(false); return true; }
   if (PVT && PVT.ins != null) { pvInsClose(); return true; }
   if (rlpv.open) { rlpClose(); return true; }
-  if (state.dz) { dzClose(); return true; }
+  if (state.dz && !state.dz.hb) { dzClose(); return true; }
   if (gl.open) { closeGloss(); return true; }
   if (state.bkOpen) { bkClose(); return true; }
   if (state.dlg && !state.needSetup) { closeDlg(); return true; }
   if (state.libOpen) { state.libOpen = false; renderLib(); return true; }
   if (hmS.open) { homeClose(); return true; }
+  if (HB.bid) { hbZu(); return true; }
   if (state.area === 'einst') { setArea(state.prevArea && state.prevArea !== 'einst' ? state.prevArea : 'blatt'); return true; }
   if (state.view === 'preview') { setView('edit'); return true; }
   return false;
@@ -18644,14 +18678,83 @@ function handyKopf() {
   const n = $('#hd-wo'); if (!n) return; const k = KL(state.klasse) || {}, P = state.sheet, A = P ? stABs() : [], x = P && (A[P.abActive || 0] || A[0]);
   n.innerHTML = `<i style="background:${(ACCENTS[k.accent] || ACCENTS.tinte).c}"></i><span><small>${esc([k.label || 'Klasse', x ? abLabel(x.meta, x.k) : ''].filter(Boolean).join(' · '))}</small><b>${esc(P ? plainText(stTitle(P) || '') || 'Ohne Titel' : 'Stunde wählen')}</b></span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 6.5 8 10l3.5-3.5"/></svg>`;
 }
+// Die Schreibstelle über die Tastatur holen
+function handySicht() {
+  const f = document.activeElement, ed = $('#editor'); if (!f || !ed.contains(f)) return; const s = getSelection(); let r = f.getBoundingClientRect();
+  if (f.isContentEditable && s.rangeCount && f.contains(s.anchorNode)) { const q = s.getRangeAt(0).getBoundingClientRect(); if (q.height) r = q; }
+  const E = ed.getBoundingClientRect(); if (r.bottom > E.bottom - 24) ed.scrollTop += r.bottom - E.bottom + 48; else if (r.top < E.top) ed.scrollTop -= E.top - r.top + 24;
+}
 const handyKl = () => { const c = document.body.classList; c.toggle('handy', handy()); c.toggle('quer', handyQuer()); };
 function handyInit() {
   const um = () => { const vor = document.body.className; handyKl(); if (vor === document.body.className) return; applyResponsive(); renderEditor(); clearTimeout(renderTimer); renderPreview(); };
   handyKl(); MQ_HOCH.addEventListener('change', um); MQ_QUER.addEventListener('change', um);
+  // Bildschirmtastatur: Die App nimmt nur noch den Platz darüber ein, die untere Leiste geht weg und die Schreibstelle bleibt zu sehen
+  const vv = window.visualViewport; if (vv) {
+    const kb = () => { const f = document.activeElement, an = !!(handy() && vv.scale < 1.1 && window.innerHeight - vv.height > 120 && f && (f.isContentEditable || /^(INPUT|TEXTAREA)$/.test(f.tagName))), B = document.body;
+      if (an) { B.style.setProperty('--vvh', Math.round(vv.height) + 'px'); B.style.setProperty('--vvt', Math.round(vv.offsetTop) + 'px'); } if (B.classList.contains('kb-an') === an) return; B.classList.toggle('kb-an', an); if (an) setTimeout(handySicht, 60); };
+    vv.addEventListener('resize', kb); vv.addEventListener('scroll', kb); document.addEventListener('focusin', () => setTimeout(kb, 60)); document.addEventListener('focusout', () => setTimeout(kb, 120)); }
   // Ein Tipp neben ein Menü schließt nur das Menü und löst dahinter nichts aus. Gemerkt wird beim Aufsetzen des Fingers, weil sich das Menü an der Karte schon dann schließt
   const M = [['#mmore-pop:not([hidden])', () => mmoreToggle(false)], ['#fach-pop:not([hidden])', () => toggleFachPop(false)], ['#mn', closeMenu]]; let auf = null;
   window.addEventListener('pointerdown', e => { const m = handy() && e.target.closest ? M.find(([s]) => document.querySelector(s)) : null; auf = m && !e.target.closest(m[0]) ? m : null; }, true);
   window.addEventListener('click', e => { if (!auf) return; const m = auf; auf = null; e.preventDefault(); e.stopPropagation(); m[1](); }, true);
+}
+/* ================= Handy: ein Baustein füllt den Bildschirm =================
+   Die Liste zeigt alle Bausteine geschlossen. Ein Tipp öffnet einen; er steht dann allein da, unten geht es zum vorigen und nächsten.
+   Gezeigt wird die gewöhnliche Karte aus dem Editor: Alles andere blendet css/20-handy.css aus, so gelten dieselben Handgriffe wie am Rechner. */
+const HB = { bid: '', sid: '', wunsch: '', tab: 'text', nr: '' };
+const HB_IC = { vor: '<path d="M14.5 5 8 12l6.5 7"/>', nach: '<path d="M9.5 5 16 12l-6.5 7"/>', zu: '<path d="M6 6l12 12M18 6 6 18"/>', plus: '<path d="M12 5v14M5 12h14"/>', undo: '<path d="M9 5 4.5 9.5 9 14"/><path d="M5 9.5h9a5 5 0 0 1 0 10h-3"/>', mehr: '<path d="M5.5 12h.01M12 12h.01M18.5 12h.01" stroke-width="3.5"/>', blatt: '<rect x="5" y="2.8" width="14" height="18.4" rx="1.6"/><path d="M8.5 7.5h7M8.5 11h7M8.5 14.5h4.5"/>' };
+const hbI = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${HB_IC[k]}</svg>`;
+// Wird irgendwo ein Baustein geöffnet (neu eingefügt, „hin“ in „Noch offen“ …), steht er am Handy nach dem nächsten Aufbau allein da
+function hbWunsch(bid) { if (handy()) HB.wunsch = bid; }
+// Alle Haltestellen in der Reihenfolge des Blatts; mehrere Aufgaben zählen einzeln
+function hbStellen() {
+  const S = state.sheet; if (!S) return []; const num = numbering(S), L = [{ bid: 'meta', i: -1, t: 'Kopf' }];
+  S.blocks.forEach(b => { if (b.type === 'pagebreak' || !inArea(b, 'blatt')) return;
+    if (b.type !== 'tasks' || b.items.length < 2) { L.push({ bid: b.id, i: -1, t: b.type === 'material' || b.type === 'tasks' ? summary(b, num) : typeLabel(b) }); return; }
+    const nos = itNos(b, num[b.id].from); b.items.forEach((it, i) => L.push({ bid: b.id, i, t: itFo(it) ? 'Folienauftrag' : it.rk ? 'Raketenaufgabe' : 'Aufgabe ' + nos[i] })); });
+  return L;
+}
+function hbStelle(L) { const b = HB.bid !== 'meta' && target(HB.bid), i = b && b.type === 'tasks' && b.items.length > 1 ? tkOffen(b) : -1; return L.findIndex(x => x.bid === HB.bid && (x.i < 0 || x.i === i)); }
+function hbOeffne(bid, i = -1) {
+  const f = document.activeElement; if (f && f !== document.body && f.blur) f.blur();
+  if (i >= 0) (state.taskAct = state.taskAct || {})[bid] = i; state.bkOpen = false; state.sel = bid; HB.wunsch = bid; const neu = HB.bid !== bid; if (neu && HB.tab === 'dz') { const b = target(bid); if (!b || !DZ_TYPES.has(b.type)) HB.tab = 'text'; }
+  renderEditor(); $('#editor').scrollTop = 0; markSel();
+}
+// Zurück zur Liste; der Baustein, an dem gerade gearbeitet wurde, bleibt im Blick
+function hbZu() {
+  const bid = HB.bid, f = document.activeElement; if (f && f !== document.body && f.blur) f.blur(); if (hist.timer) histCommit();
+  HB.bid = HB.wunsch = ''; HB.tab = 'text'; if (state.dz) dzClose(); renderEditor(); const c = $(`#editor .card[data-bid="${bid}"]`); if (c) c.scrollIntoView({ block: 'center' });
+}
+function hbGehe(d) { const L = hbStellen(), k = hbStelle(L) + d; if (L[k]) hbOeffne(L[k].bid, L[k].i); else if (d > 0) { HB.bid = HB.wunsch = ''; bkOpen(); } }
+// Vor dem Aufbau des Editors: In der Liste sind alle Karten zu, sonst ist genau die eine offen
+function hbVor() {
+  if (HB.wunsch && handy() && (state.area || 'blatt') === 'blatt' && !state.bkOpen) { HB.bid = HB.wunsch; HB.sid = state.sheet.id; } HB.wunsch = '';
+  if (!handy() || (state.area || 'blatt') !== 'blatt' || state.bkOpen || HB.sid !== state.sheet.id || state.view === 'preview' || HB.bid !== 'meta' && !state.sheet.blocks.some(b => b.id === HB.bid)) HB.bid = '';
+  if (handy() && (state.area || 'blatt') === 'blatt') { state.allOpen = false; state.closed = new Set(cardIds().filter(x => x !== HB.bid)); }
+}
+// Nach dem Aufbau: Kopf und Fuß zeigen, bei mehreren Aufgaben die Reiter 1, 2, 3
+function hbNach() {
+  const ed = $('#editor'), an = !!HB.bid, B = document.body.classList; let k = $('#hb-kopf'), u = $('#hb-fuss'); ed.querySelectorAll('.hb-cur').forEach(c => c.classList.remove('hb-cur'));
+  B.toggle('hb-an', an); if (!an) { if (k) { k.remove(); u.remove(); } if (state.dz && state.dz.hb) dzClose(); return; }
+  const c = ed.querySelector(`.card[data-bid="${HB.bid}"]`); if (!c) { HB.bid = ''; hbNach(); return; } c.classList.add('hb-cur');
+  if (!k) { k = el('<div id="hb-kopf"></div>'); u = el('<nav id="hb-fuss" aria-label="Zum vorigen oder nächsten Baustein"></nav>'); $('.main').before(k); $('#mbar').after(u); [k, u].forEach(n => n.addEventListener('click', hbKlick)); }
+  const L = hbStellen(), n = hbStelle(L), b = HB.bid !== 'meta' && target(HB.bid), dz = !!(b && DZ_TYPES.has(b.type) && state.out === 'blatt'), v = L[n - 1], w = L[n + 1];
+  const art = b ? typeLabel(b) : 'Kopf', titel = b ? (b.type === 'tasks' && L[n] ? L[n].t : summary(b, numbering(state.sheet))) : state.sheet.meta.title || 'Ohne Titel';
+  k.innerHTML = `<div class="hb-r"><button type="button" class="hb-b hb-alle" data-hb="zu" aria-label="Zurück zu allen Bausteinen">${hbI('vor')}<span>Alle</span></button><div class="hb-t"><small>${esc(art)} · ${n + 1} von ${L.length}</small><b>${esc(plainText(titel))}</b></div><button type="button" class="hb-b" data-act="undo" data-hb="undo" aria-label="Rückgängig">${hbI('undo')}</button>${b ? `<button type="button" class="hb-b" data-hb="menu" aria-label="Weitere Aktionen">${hbI('mehr')}</button>` : ''}</div>`
+    + (dz ? `<div class="hb-tabs" role="tablist">${[['text', b.type === 'material' ? 'Text' : 'Inhalt'], ['dz', 'Gestaltung']].map(([t, l]) => `<button type="button" role="tab" data-hb="tab" data-v="${t}" aria-selected="${HB.tab === t}">${l}</button>`).join('')}</div>` : '');
+  u.innerHTML = `<button type="button" class="hb-v" data-hb="vor"${v ? '' : ' disabled'}>${hbI('vor')}<span><small>Voriger</small><b>${v ? esc(plainText(v.t)) : ''}</b></span></button><button type="button" class="hb-m" data-hb="blatt">${hbI('blatt')}<span>Im Blatt</span></button><button type="button" class="hb-n" data-hb="nach"><span><small>${w ? 'Nächster' : 'Neu'}</small><b>${w ? esc(plainText(w.t)) : 'Baustein'}</b></span>${hbI(w ? 'nach' : 'plus')}</button>`;
+  hbUndo(); document.body.style.setProperty('--hbk', k.offsetHeight + 'px');
+  if (b && b.type === 'tasks') { const e = c.querySelector('.task-ed'), nos = itNos(b, numbering(state.sheet)[b.id].from), o = tkOffen(b); let r = c.querySelector('.hb-tk'); if (!r && e) { r = el('<div class="hb-tk" role="tablist" aria-label="Aufgaben"></div>'); e.before(r); }
+    if (r) r.innerHTML = (b.items.length > 1 ? b.items.map((it, i) => `<button type="button" role="tab" data-act="hb-tk" data-i="${i}" aria-selected="${i === o}" aria-label="Aufgabe ${esc(String(nos[i] || ''))}">${it.rk ? RK_SVG : itFo(it) ? '▭' : esc(String(nos[i]))}</button>`).join('') : '') + `<button type="button" class="neu" data-act="task-add" aria-label="Weitere Aufgabe">${hbI('plus')}${b.items.length > 1 ? '' : '<span>Weitere Aufgabe</span>'}</button>`; }
+  if (dz && HB.tab === 'dz') { if (!state.dz || !state.dz.hb || state.dz.bid !== HB.bid) { state.dz = { k: 'block', bid: HB.bid, hb: true }; dzRender(); } } else if (state.dz && state.dz.hb) dzClose();
+  if (HB.nr !== HB.bid) { HB.nr = HB.bid; ed.scrollTop = 0; }
+}
+const hbUndo = () => { const n = $('#hb-kopf [data-hb="undo"]'); if (n) n.disabled = !hist.past.length && !hist.timer; };
+function hbKlick(e) {
+  const a = e.target.closest('[data-hb]'); if (!a || a.disabled) return; const k = a.dataset.hb;
+  if (k === 'zu') hbZu(); else if (k === 'vor') hbGehe(-1); else if (k === 'nach') hbGehe(1); else if (k === 'undo') histUndo(); else if (k === 'menu') openMenu(HB.bid, a);
+  else if (k === 'tab') { HB.tab = a.dataset.v; const f = document.activeElement; if (f && f.blur) f.blur(); hbNach(); }
+  else if (k === 'blatt') { const bid = HB.bid; hbZu(); state.sel = bid; setView('preview'); markSel(); const n = document.querySelector(`#pages [data-bid="${bid}"]`); if (n) n.scrollIntoView({ block: 'center' }); }
 }
 /* ---------- Status ---------- */
 const STATUS = {
@@ -24498,6 +24601,7 @@ function applyResponsive() {
   $('.main').classList.toggle('wide', !narrow && !!state.wide);
   const wb = $('#btn-wide'); if (wb) { wb.setAttribute('aria-pressed', String(!!state.wide)); wb.title = state.wide ? 'Karten wieder einblenden' : 'Vorschau groß: Karten ausblenden'; }
   $('#preview').hidden = narrow && state.view !== 'preview';
+  if (HB.bid && state.view === 'preview') { HB.bid = ''; hbNach(); }
   applyScale();
 }
 function doPrint() {

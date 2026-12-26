@@ -50,7 +50,7 @@ function areaGo(ar, bid, k) {
   if (P.abs && Number.isFinite(k) && k !== (P.abActive || 0)) { abSwitch(k); state.closed = defaultClosed(); state.taskOpen = new Set(); }
   const b = bid ? P.blocks.find(x => x.id === bid) : null;
   state.area = ar; state.out = ar === 'tafel' && b ? 'tafel' : ar === 'extras' && b ? (b.type === 'a3' ? a3Fmt(b) : 'exit') : areaOutFor(ar);
-  if (b) { state.sel = b.id; if (oneCard()) state.closed = new Set(cardIds().filter(x => x !== b.id)); else state.closed.delete(b.id); }
+  if (b) { state.sel = b.id; if (ar === 'blatt') hbWunsch(b.id); if (oneCard()) state.closed = new Set(cardIds().filter(x => x !== b.id)); else state.closed.delete(b.id); }
   state.insAt = null; closeGloss(); closeZl(); closeMenu();
   renderEditor(); clearTimeout(renderTimer); renderPreview();
   const c = b && $(`#editor .card[data-bid="${b.id}"]`); if (c) c.scrollIntoView({ block: 'start' }); else $('#editor').scrollTop = 0;
@@ -218,7 +218,7 @@ function bkHTML() {
 function bkOpen() {
   if (isNarrow() && state.view !== 'edit') setView('edit');
   if (['pres', 'start', 'einst'].includes(state.area || 'blatt') || state.out === 'karten') setArea('blatt');
-  state.bkOpen = true; state.bkQ = ''; renderEditor();
+  state.bkOpen = true; state.bkQ = ''; HB.wunsch = ''; renderEditor();
   const box = $('#editor .bk'); if (box) { box.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); const q = box.querySelector('[data-bkq]'); if (q && !handy()) q.focus({ preventScroll: true }); }
 }
 function bkClose() { state.bkOpen = false; state.bkQ = ''; renderEditor(); }

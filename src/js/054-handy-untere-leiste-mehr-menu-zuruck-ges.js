@@ -72,12 +72,13 @@ function backClose() {
   if (!$('#fach-pop').hidden) { toggleFachPop(false); return true; }
   if (PVT && PVT.ins != null) { pvInsClose(); return true; }
   if (rlpv.open) { rlpClose(); return true; }
-  if (state.dz) { dzClose(); return true; }
+  if (state.dz && !state.dz.hb) { dzClose(); return true; }
   if (gl.open) { closeGloss(); return true; }
   if (state.bkOpen) { bkClose(); return true; }
   if (state.dlg && !state.needSetup) { closeDlg(); return true; }
   if (state.libOpen) { state.libOpen = false; renderLib(); return true; }
   if (hmS.open) { homeClose(); return true; }
+  if (HB.bid) { hbZu(); return true; }
   if (state.area === 'einst') { setArea(state.prevArea && state.prevArea !== 'einst' ? state.prevArea : 'blatt'); return true; }
   if (state.view === 'preview') { setView('edit'); return true; }
   return false;

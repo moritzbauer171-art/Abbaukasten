@@ -22,7 +22,7 @@ function histApply() {
 function histUndo() { if (hist.timer) histCommit(); if (!hist.past.length) { toast('Es gibt nichts mehr rückgängig zu machen.'); return; } hist.future.push(hist.last); hist.last = hist.past.pop(); histApply(); }
 function histRedo() { if (hist.timer) histCommit(); if (!hist.future.length) return; hist.past.push(hist.last); hist.last = hist.future.pop(); histApply(); }
 function histUI() {
-  document.querySelectorAll('#editor [data-act="undo"], .bar [data-act="undo"]').forEach(u => { u.disabled = !hist.past.length && !hist.timer; });
+  document.querySelectorAll('#editor [data-act="undo"], .bar [data-act="undo"]').forEach(u => { u.disabled = !hist.past.length && !hist.timer; }); hbUndo();
   document.querySelectorAll('#editor [data-act="redo"], .bar [data-act="redo"]').forEach(r => { r.disabled = !hist.future.length; });
 }
 function changed(structural) {
@@ -167,6 +167,7 @@ function onClick(e) {
     case 'out-open': openOut(); return;
     case 'sv-ab': { const k = +a.dataset.abk; if (state.sheet.abs && k !== state.sheet.abActive) { abSwitch(k); state.sel = null; state.closed = defaultClosed(); state.taskOpen = new Set(); } setArea('blatt'); return; }
     case 'pres-tg': if (b && PRES_OPT.has(b.type)) { if (presOn(b)) delete b.pres; else b.pres = true; const off = new Set(state.sheet.meta.presOff || []); off.delete(b.id); state.sheet.meta.presOff = [...off]; changed(true); toast(presOn(b) ? `„${plainText(summary(b, numbering(state.sheet)) || typeLabel(b)).slice(0, 40)}“ steht jetzt auf einer Folie` : 'Nicht mehr auf den Folien'); } return;
+    case 'hb-tk': tkAuf(bid, +a.dataset.i, false); return;
     case 'tk-mehr': if (b) tkMehrUm(b, +a.dataset.i); return;
     case 'more': { const k = 'more:' + a.dataset.key; if (state.fmtOpen.has(k)) state.fmtOpen.delete(k); else state.fmtOpen.add(k); if (state.dlg) renderDlg(); renderEditor(); return; }
     case 'more-all': lsSet(LS_MORE, moreAll() ? '0' : '1'); renderEditor(); return;
@@ -184,7 +185,7 @@ function onClick(e) {
     case 'pr-pick': presPickSet(a.dataset.v); return;
     case 'ph-size': phSizeSet(a.dataset.v); return;
     case 'toggle': {
-      if (e.target.closest('.ib')) return;
+      if (e.target.closest('.ib')) return; if (handy() && (state.area || 'blatt') === 'blatt') { if (!HB.bid) hbOeffne(bid); return; }
       const opening = state.closed.has(bid);
       if (opening && !state.allOpen && oneCard()) state.closed = new Set(cardIds().filter(x => x !== bid));
       else if (opening) state.closed.delete(bid); else state.closed.add(bid);

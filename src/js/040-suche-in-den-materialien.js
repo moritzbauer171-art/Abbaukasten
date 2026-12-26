@@ -134,6 +134,7 @@ function dzRender() {
   const b = z.k === 'block' && state.sheet.blocks.find(x => x.id === z.bid);
   box.setAttribute('aria-label', z.k === 'page' ? 'Aussehen der Seite' : 'Gestaltung');
   box.innerHTML = `<div class="dzp-h"><b>${z.k === 'page' ? 'Aussehen der Seite' : 'Gestaltung · ' + esc(b ? typeLabel(b) : '')}</b><button type="button" class="ib" data-dz-x title="Schließen (Esc)" aria-label="Schließen">${I.x}</button></div><div class="dzp-b">${dzBodyHTML(z)}</div>`;
+  box.classList.toggle('hb', !!z.hb); if (z.hb) { box.style.cssText = ''; return; }
   const W = Math.min(z.k === 'page' ? 470 : 360, innerWidth - 24); box.style.width = W + 'px';
   let x = z.x, y = z.y; const r = box.getBoundingClientRect(); if (x + W > innerWidth - 12) x = innerWidth - 12 - W; if (x < 12) x = 12; if (y + r.height > innerHeight - 12) y = Math.max(12, innerHeight - 12 - r.height);
   box.style.left = x + 'px'; box.style.top = y + 'px';

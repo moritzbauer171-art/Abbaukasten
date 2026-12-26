@@ -16,6 +16,7 @@ function tkAuf(bid, i, fokus) {
   const b = target(bid); if (!b || b.type !== 'tasks' || !b.items[i]) return; (state.taskAct = state.taskAct || {})[bid] = i; if (b.items.length < 2 || state.allOpen) return;
   const L = document.querySelectorAll(`#editor .card[data-bid="${bid}"] .task-ed`); if (L.length !== b.items.length) return; const nos = itNos(b, numbering(state.sheet)[bid].from);
   L.forEach((n, j) => { n.classList.toggle('zu', j !== i); const z = n.querySelector('.tk-z'); if (z) z.outerHTML = tkZeile(b, j, nos[j]); }); if (fokus) { const f = L[i].querySelector('.rtx'); if (f && f.offsetParent) { f.focus({ preventScroll: true }); rtCaretEnd(f); } L[i].scrollIntoView({ block: 'nearest' }); }
+  if (HB.bid) { hbNach(); $('#editor').scrollTop = 0; }
 }
 /* An der Aufgabe selbst stehen nur Text, Sozialform, Arbeitsform und Rakete. Alles andere liegt hinter einem Knopf;
    ob er offen ist, merkt sich die App für alle Aufgaben. Ist etwas darin schon geöffnet (Lehrerfassung, Menü ⋯), geht er von selbst auf. */

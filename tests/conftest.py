@@ -93,6 +93,7 @@ class LW:
     def setup(self, pg, blocks_js, title='Nähe und Distanz'):
         """Blöcke setzen und Vorschau neu rechnen lassen (über eine echte Eingabe)."""
         pg.evaluate("([b, t]) => { const S = __S.sheet; S.meta.title = t; S.meta.nr = '6'; S.blocks = b; const f = document.activeElement; if (f && f.closest('#editor')) f.blur(); __S.sel = null; __S.closed = new Set(['meta', 'seite']); __RE(); }", [blocks_js, title])
+        if pg.locator('#hb-kopf').count(): pg.click('#hb-kopf [data-hb="zu"]')  # Handy: Eine neue Stunde öffnet den Kopf allein, zurück zur Liste
         pg.evaluate("__RP()"); pg.wait_for_timeout(2500)
 
 LONG = ' '.join(['Das Thema Multimodalität in der Kommunikation ist nicht neu und wird in der Forschung intensiv untersucht.'] * 9)

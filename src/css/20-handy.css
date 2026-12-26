@@ -55,3 +55,33 @@ body.handy .hm-hh{padding:16px;border-radius:20px;display:block}.hm-hh .hm-date{
 .hm-ka{position:relative;display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 12px;border:1px solid rgba(255,255,255,.3);border-radius:13px;background:rgba(255,255,255,.1);color:#fff;font:inherit;font-size:14.5px;font-weight:600;line-height:1.2;text-align:left;cursor:pointer}.hm-ka:active{background:rgba(255,255,255,.22)}.hm-ka svg{width:22px;height:22px;flex:none}.hm-ka span{min-width:0}.hm-kas.erst .hm-ka:first-child{grid-column:1/-1;background:#fff;color:#1B2F86;font-size:17px;min-height:64px}
 .hm-ka .hm-new{position:absolute;right:8px;top:-7px}
 body.handy .hm :is(.link,.btn){min-height:44px;display:inline-flex;align-items:center}body.handy .hm-kl-acts .link{min-height:48px}body.handy .hm-sec-h{min-height:44px}
+/* ---------- Ein Baustein füllt den Bildschirm (js/054b) ---------- */
+#hb-kopf,#hb-fuss{display:none}
+body.hb-an :is(.bar,.tabrow,#mbar){display:none!important}
+body.hb-an #editor>:not(.hb-cur){display:none!important}
+body.hb-an #editor{padding:0 0 28px!important;background:none}
+body.hb-an #hb-kopf{display:block;flex:none;margin:0 -16px;padding:max(4px, env(safe-area-inset-top, 0px)) 8px 0;background:var(--card);border-bottom:1px solid var(--line);z-index:3}
+.hb-r{display:flex;align-items:center;gap:2px;min-height:52px}
+.hb-b{display:inline-grid;place-items:center;width:44px;height:44px;flex:none;border:0;border-radius:12px;background:none;color:var(--ink);cursor:pointer}.hb-b svg{width:23px;height:23px}.hb-b:active{background:var(--panel)}.hb-b:disabled{opacity:.3}
+.hb-alle{display:inline-flex;align-items:center;width:auto;padding:0 10px 0 2px;color:var(--tinte);font:inherit;font-size:16px;font-weight:600}.hb-alle svg{width:26px;height:26px}
+.hb-t{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25;padding:0 4px}.hb-t small{font-size:12px;color:var(--muted);font-weight:600}.hb-t b{font-size:15.5px}.hb-t :is(small,b){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hb-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;margin:0 8px}.hb-tabs button{min-height:44px;border:0;border-bottom:3px solid transparent;background:none;color:var(--muted);font:inherit;font-size:15px;font-weight:600;cursor:pointer}.hb-tabs button[aria-selected="true"]{color:var(--tinte);border-color:var(--tinte)}
+body.hb-an #editor .hb-cur{flex:none;border:0;border-radius:0;box-shadow:none;background:none}body.hb-an #editor .hb-cur>.card-h{display:none}body.hb-an #editor .hb-cur>.card-b{border:0;padding:16px 0 0;gap:16px}
+body.hb-an #editor .hb-cur :is(.rtx,textarea){font-size:17px;line-height:1.45;padding:12px 14px}body.hb-an #editor .hb-cur .f>span{font-size:13.5px}
+/* Aufgaben: Reiter statt Zeilen, zu sehen ist nur die eine */
+.hb-tk{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px 2px}.hb-tk button{flex:none;display:inline-grid;place-items:center;min-width:48px;height:48px;padding:0 10px;border:1px solid var(--line-strong);border-radius:13px;background:var(--card);color:var(--ink);font:inherit;font-size:17px;font-weight:700;cursor:pointer}.hb-tk button[aria-selected="true"]{background:var(--tinte);border-color:var(--tinte);color:var(--tinte-ink,#fff)}.hb-tk svg{width:22px;height:22px}
+.hb-tk .neu{border-style:dashed;color:var(--tinte);background:none}.hb-tk .neu:has(span){display:inline-flex;align-items:center;gap:8px;font-size:15px;padding:0 16px 0 12px}
+body.hb-an .hb-cur :is(.task-ed.zu,.tk-z,.card-b>[data-act="task-add"]){display:none}body.hb-an .hb-cur .task-ed{padding:0;border:0;background:none}
+body.hb-an .hb-cur .tk-meta .soz button,body.hb-an .hb-cur .tk-meta .soz.arb button{min-height:58px}
+#hb-fuss{position:fixed;left:0;right:0;bottom:0;z-index:35;height:calc(var(--mbar-h) + env(safe-area-inset-bottom, 0px));padding:6px 8px env(safe-area-inset-bottom, 0px);grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:4px;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -6px 18px -12px rgba(20,30,60,.35)}body.hb-an #hb-fuss{display:grid}
+#hb-fuss button{display:flex;align-items:center;gap:8px;min-width:0;border:0;border-radius:14px;background:none;color:var(--ink);font:inherit;text-align:left;padding:0 8px;cursor:pointer}#hb-fuss button:active{background:var(--panel)}#hb-fuss button:disabled{visibility:hidden}#hb-fuss svg{width:24px;height:24px;flex:none;color:var(--tinte)}
+#hb-fuss span{min-width:0;display:flex;flex-direction:column;line-height:1.25}#hb-fuss :is(small,b){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#hb-fuss small{font-size:11.5px;color:var(--muted)}#hb-fuss b{font-size:14.5px}
+#hb-fuss .hb-n{justify-content:flex-end;text-align:right}#hb-fuss .hb-m{flex-direction:column;justify-content:center;gap:3px;padding:0 12px;font-size:11.5px;font-weight:600;color:var(--muted)}#hb-fuss .hb-m svg{color:inherit}
+#dz.hb{inset:var(--hbk,100px) 0 calc(var(--mbar-h) + env(safe-area-inset-bottom, 0px)) 0;width:auto;max-height:none;z-index:34;border:0;border-radius:0;box-shadow:none;padding:8px 8px 20px;background:var(--desk)}#dz.hb .dzp-h{display:none}#dz.hb :is(.seg button,select,.btn,.st-tile){min-height:46px}
+/* Schreibfeld eines Materials: eine Zeile Knöpfe zum Wischen; Schrift und Größe stehen unter „Gestaltung“ */
+body.hb-an .mw-wh,body.hb-an .mw-wt :is(.mw-sel,.mw-xg,.mw-mehr,.mw-um),body.hb-an .mw-ws>:last-child{display:none!important}
+body.hb-an .mw-wt{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:3px 4px}body.hb-an .mw-wt button{flex:none;min-width:44px;height:44px}body.hb-an .mw-wt button svg{width:21px;height:21px}body.hb-an .mw-wt .mw-hy{order:9}body.basis.hb-an .mw-word .mw-wt :is(.mw-x,.mw-hy):not(.mw-xg){display:inline-flex}
+body.hb-an .mw-wpg{padding:0}body.hb-an .mw-word .rtx.mw-wp{border:0;box-shadow:none;max-height:52vh;min-height:34vh;padding:14px 16px;font-size:17px}body.hb-an.kb-an .mw-word .rtx.mw-wp{min-height:0;max-height:calc(var(--vvh) - 200px)}
+/* Bildschirmtastatur offen */
+body.handy.kb-an{padding-bottom:0}body.handy.kb-an :is(#mbar,#hb-fuss){display:none!important}body.handy.kb-an #app{position:relative;top:var(--vvt,0px);height:var(--vvh,100%)}
+body.handy .km{min-height:48px}
