@@ -81,4 +81,4 @@ def test_timer_als_scheibe(lw):
     assert not lw.errs, lw.errs
 
 def test_oberschule_behaelt_den_ring(lw):
-    pg = start(lw, gs=False); assert pg.locator('.pr .tw-tm.scheibe').count() == 0 and pg.locator('.pr .tw-tm b').inner_text() == '5:00'; pg.hover('.pr .tw-timer'); pg.click('.pr .tw-timer [data-ta="art"]'); assert pg.locator('.pr .tw-tm.scheibe').count() == 1
+    pg = start(lw, gs=False); assert pg.locator('.pr .tw-tm.scheibe').count() == 0 and pg.locator('.pr .tw-tm b').inner_text() == '5:00'; pg.mouse.move(300, 300); pg.wait_for_timeout(400); pg.hover('.pr .tw-timer'); pg.click('.pr .tw-timer [data-ta="art"]'); assert pg.locator('.pr .tw-tm.scheibe').count() == 1
