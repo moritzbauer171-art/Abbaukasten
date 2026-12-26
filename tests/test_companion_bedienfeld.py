@@ -25,7 +25,7 @@ def test_grosse_knoepfe_auf_jedem_geraet(lw, g):
 
 def test_ampel_direkt_und_werkzeuge_wechseln(lw):
     pg, pad = start(lw); assert pad.locator('.lfc-bed .bed-c').count() == 3
-    pad.click('.lfc-bed .neu'); pad.click('.lfc-sh [data-tmc*="ampel"]'); pad.wait_for_selector('.lfc-prw .tw-ampel', timeout=8000); pad.wait_for_timeout(600)
+    pad.click('.lfc-bed .neu[data-l="tmm"]'); pad.click('.lfc-sh [data-tmc*="ampel"]'); pad.wait_for_selector('.lfc-prw .tw-ampel', timeout=8000); pad.wait_for_timeout(600)
     b = pad.locator('.lfc-prw .tw-ampel i.r').bounding_box(); pad.mouse.click(b['x'] + b['width'] / 2, b['y'] + b['height'] / 2); pad.wait_for_timeout(700)
     assert pg.locator('.pr .tw-ampel i.r.on').count() == 1 and pad.locator('.lfc-bed .licht.r[aria-pressed="true"]').count() == 1
     pad.click('.lfc-bed .licht.y'); pad.wait_for_timeout(500); assert pg.locator('.pr .tw-ampel i.y.on').count() == 1
@@ -38,7 +38,7 @@ def test_ampel_direkt_und_werkzeuge_wechseln(lw):
     assert not lw.errs, lw.errs
 
 def test_namen_am_ipad_eintragen(lw):
-    pg, pad = start(lw); pad.click('.lfc-bed .neu'); pad.click('.lfc-sh [data-tmc*="namen"]'); pad.wait_for_selector('.lfc-prw .tw-namen', timeout=8000); pad.wait_for_timeout(500)
+    pg, pad = start(lw); pad.click('.lfc-bed .neu[data-l="tmm"]'); pad.click('.lfc-sh [data-tmc*="namen"]'); pad.wait_for_selector('.lfc-prw .tw-namen', timeout=8000); pad.wait_for_timeout(500)
     tippe(pad, 'namen'); pad.click('.lfc-bed [data-ta="list"]'); pad.wait_for_selector('.lfc-nam textarea', timeout=4000); pad.fill('.lfc-nam textarea', 'Ada\nBen\n\n Clara '); pad.click('.lfc-nam [data-nam="ok"]'); pad.wait_for_timeout(800)
     assert pg.evaluate("JSON.parse(localStorage.getItem('abw.namen')).gk") == ['Ada', 'Ben', 'Clara'] and pg.locator('.pr-namen').count() == 0
     pad.click('.lfc-bed [data-ta="draw"]'); pad.wait_for_timeout(1700); assert pad.locator('.lfc-prw .tw-nm b').inner_text() == pg.locator('.pr .tw-nm b').inner_text() and pg.locator('.pr .tw-nm b').inner_text() in ('Ada', 'Ben', 'Clara')
@@ -52,6 +52,6 @@ def test_ziehen_groesse_und_notiz(lw):
     tippe(pad, 'timer'); b = pad.locator('.lfc-prw .tw-timer').bounding_box(); pad.mouse.move(b['x'] + b['width'] - 4, b['y'] + b['height'] - 4); pad.mouse.down(); pad.mouse.move(b['x'] + b['width'] + 60, b['y'] + b['height'] + 40, steps=6); pad.mouse.up(); pad.wait_for_timeout(900)
     assert pg.evaluate("parseFloat(document.querySelector('.pr .tw-timer').style.width)") > 400
     pad.click('.lfc-bed [data-ta="ein"]'); pad.wait_for_timeout(700); assert pg.evaluate("parseFloat(document.querySelector('.pr .tw-timer').style.left)") > 1200
-    pad.click('.lfc-bed [data-bz0]'); pad.click('.lfc-bed .neu'); pad.click('.lfc-sh [data-tmc*="text"]'); pad.wait_for_selector('.lfc-prw .tw-text', timeout=8000); pad.wait_for_timeout(500); tippe(pad, 'text'); pad.locator('.lfc-bed textarea').press_sequentially('Turnbeutel'); pad.wait_for_timeout(900)
+    pad.click('.lfc-bed [data-bz0]'); pad.click('.lfc-bed .neu[data-l="tmm"]'); pad.click('.lfc-sh [data-tmc*="text"]'); pad.wait_for_selector('.lfc-prw .tw-text', timeout=8000); pad.wait_for_timeout(500); tippe(pad, 'text'); pad.locator('.lfc-bed textarea').press_sequentially('Turnbeutel'); pad.wait_for_timeout(900)
     assert pg.locator('.pr .tw-tx').inner_text() == 'Turnbeutel' and pad.locator('.lfc-bed textarea').input_value() == 'Turnbeutel'
     assert not lw.errs, lw.errs
