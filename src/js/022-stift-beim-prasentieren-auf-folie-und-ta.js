@@ -96,7 +96,7 @@ function inkLayer(X) {
   const tplPop = el(`<div class="pp-tpls" hidden role="menu" aria-label="Vorlagen">${Object.entries(INK_TPLS).map(([k, t]) => `<button type="button" data-ink="pat" data-v="${k}" class="pp-tplb" role="menuitem">${t.l}</button>`).join('')}</div>`); X.ov.appendChild(tplPop);
   const tplShow = on => { tplPop.hidden = !on; const mb = bar.querySelector('[data-ink="tplm"]'); if (mb) mb.setAttribute('aria-expanded', String(on)); if (!on || !mb) return; const r = mb.getBoundingClientRect(), o = X.ov.getBoundingClientRect(); tplPop.style.left = (r.right - o.left + 10) + 'px'; tplPop.style.top = Math.max(8, Math.min(o.height - tplPop.offsetHeight - 8, r.top - o.top - 40)) + 'px'; };
   tplPop.addEventListener('click', e => { const b = e.target.closest('[data-ink="pat"]'); if (!b) return; e.stopPropagation(); X.setPat(b.dataset.v); tplShow(false); });
-  const M = () => (X.tafel() ? { s: 0.74, x: 24, y: 24 } : { s: 1, x: 0, y: 0 });
+  const M = () => (X.tafel() ? X.lage() : { s: 1, x: 0, y: 0 });
   const list = () => (store[st.key] = store[st.key] || []);
   const H = () => (hist[st.key] = hist[st.key] || []);
   // Vergrößert (Zoomen am iPad) deckt die Zeichenfläche nur den Ausschnitt ab: So bleiben die Striche scharf
@@ -239,7 +239,7 @@ function openPres(start, opts = {}) {
   const boardT = kind => (BOARD.open && BOARD.kind === kind ? boardSet(false) : boardSet(true, kind));
   const pkSave = () => { if (!pkOn) return; const L = inkStore.pk || []; if (!L.length && BOARD.pk.h <= 900 && !BOARD.pk.own) delete state.sheet.pk; else state.sheet.pk = { ink: L, h: BOARD.pk.h, ...(BOARD.pk.own ? { lab: BOARD.pk.own } : {}) }; if (state.sheet.example) state.sheet.example = false; state.touched = true; scheduleSave(); };
   const inkStore = { ...(pkOn && Array.isArray(pkSaved.ink) ? { pk: pkSaved.ink.filter(x => x && Array.isArray(x.p)).slice(0, 3000) } : {}) };
-  const INK = inkLayer({ ov, stage, store: inkStore, tafel: () => TBo.isOn() && !boarding(), awOk: () => awOk(), aw: () => AW, saved: remote => { if (curSl().id === 'pk') pkSave(); if (!remote || (LFC && Object.values(LFC.devs || {}).filter(t => Date.now() - t < 90000).length > 1)) lfcPushSoon(); },
+  const INK = inkLayer({ ov, stage, store: inkStore, tafel: () => TBo.isOn() && !boarding(), lage: () => TBo.lage(), awOk: () => awOk(), aw: () => AW, saved: remote => { if (curSl().id === 'pk') pkSave(); if (!remote || (LFC && Object.values(LFC.devs || {}).filter(t => Date.now() - t < 90000).length > 1)) lfcPushSoon(); },
     off: () => { const b2 = curSl(); return b2 && b2.k === 'blank' ? b2.sy || 0 : 0; },
     setPat: v => { curSl().pat = v; show(); }, curPat: () => (curSl() || {}).pat || 'weiss', modus: () => modus() });
   // Ausschnitt, den die Companion-App mit zwei Fingern wählt
@@ -600,7 +600,7 @@ function openPres(start, opts = {}) {
   function lfcHb() { if (!foOn || !LFC) return; clearTimeout(LFC.t); LFC.t = setTimeout(() => { if (document.body.contains(ov)) { fotoSend(lfcState()); lfcTfl(); } }, 120); }
   function lfcFull(key) { if (!foOn) return; if (key === 'sl') { const sl0 = S[P.i]; if (sl0) fotoSend({ t: 'bfull', sid: LFC.sid, key, i: P.i, ink: INK.remote.keyed(inkKey(sl0)) }); return; } fotoSend({ t: 'bfull', sid: LFC.sid, key, ink: INK.remote.keyed(key === 'pk' ? 'pk' : BOARD.s.id) }); }
   function lfcTfl(force) { if (!foOn || !LFC || !LFC.peer || Date.now() - LFC.peer > 600000) return; const now = Date.now(); if (!force && now - (LFC.tt || 0) < 1500) { clearTimeout(LFC.tq); LFC.tq = setTimeout(() => lfcTfl(), 1500 - (now - (LFC.tt || 0)) + 20); return; }
-    LFC.tt = now; const sn = TBo.snap(); const key = sn ? sn.cls + sn.bg + sn.html : ''; if (key === LFC.tk && !force) return; LFC.tk = key; fotoSend(sn ? { t: 'tfl', sid: LFC.sid, ...sn } : { t: 'tfl', sid: LFC.sid, off: 1 }); }
+    LFC.tt = now; const sn = TBo.snap(FB.on); const key = sn ? TBo.snapKey(sn) : ''; if (key === LFC.tk && !force) return; LFC.tk = key; fotoSend(sn ? { t: 'tfl', sid: LFC.sid, ...sn } : { t: 'tfl', sid: LFC.sid, off: 1 }); }
   function lfcPushSoon() { if (!foOn || !LFC || (BOARD.open && BOARD.kind === 'foto')) return; const k = BOARD.open ? BOARD.kind : 'sl'; clearTimeout(LFC.pt); LFC.pt = setTimeout(() => lfcFull(k), 300); }
   function foBadge() { const n = FO.list.filter(f => f._new).length; ov.querySelectorAll('.pr-fobadge').forEach(i => { i.hidden = !n; i.textContent = n; }); ov.querySelectorAll('.pr-fobtn').forEach(b => b.classList.toggle('has-new', !!n)); sideKey = ''; refSide(); }
   function foRender() { const p = foPan(); if (!p || p.hidden) return; const bd = p.querySelector('.lf-body'); bd.innerHTML = fotoPanelHTML(state.sheet.id, FO.list, 'pres'); fotoThumbs(bd); }
@@ -639,7 +639,9 @@ function openPres(start, opts = {}) {
       else if (m.t === 'bzm') { if (slk ? !BOARD.open && +m.i === P.i : cur) ZP.setz(m); }
       else if (m.t === 'bsy') { const y = Math.round(Math.max(0, Math.min((bk.h || 900) - 900, +m.sy || 0))); if (cur) blankScroll(y); else { bk.sy = y; lfcHb(); } }
       else if (m.t === 'bmore') { if (cur) blankMore(); else { bk.h = (bk.h || 900) + 900; if (key === 'pk') pkSave(); lfcHb(); } }
-      else if (m.t === 'tfc' || m.t === 'tfv' || m.t === 'tfd') { LFC.peer = Date.now(); if (TBo.remote(m)) setTimeout(() => lfcTfl(true), 60); }
+      // Namensliste: geht nur über den Live-Kanal, die Ersatzverbindung legt Nachrichten kurz in der Ablage ab
+      else if (m.t === 'tfn' && !Array.isArray(m.L)) { if (!FB.on) fotoSend({ t: 'tfn', sid: LFC.sid, L: TBo.namen() }); }
+      else if (m.t === 'tfc' || m.t === 'tfv' || m.t === 'tfd' || m.t === 'tfn') { LFC.peer = Date.now(); if (TBo.remote(m)) setTimeout(() => lfcTfl(true), 60); }
       else if (m.t === 'tbr') { LFC.peer = Date.now(); tbrSet(m.bid, m.c, m.on == null ? null : !!m.on); }
       else if (m.t === 'bpat') { if (inkPatOk(m.pat)) { BOARD.s.pat = m.pat; if (BOARD.open && BOARD.kind === 'tafel') show(); else lfcHb(); } }
       else if (m.t === 'nav') { if (m.a === 'slide') { if (BOARD.open) boardSet(false); if (BL) blank(BL); show(); lfcHb(); return; } if (m.a === 'goto') { const j = Math.max(0, Math.min(S.length - 1, +m.i || 0)); if (BOARD.open) boardSet(false); P.i = j; show(); lfcHb(); } else if (m.a === 'next') next(); else if (m.a === 'prev') prev(); else if (m.a === 'black') blank(BL || 's'); else if (m.a === 'ytplay') { if (ytOn !== P.i) ytPlay(); else ytCmd(awOk() ? AW.document : document, 'playVideo'); } else if (m.a === 'ytpause') ytCmd(awOk() ? AW.document : document, 'pauseVideo'); else if (m.a === 'ytstop') { if (ytOn === P.i) ytStop(); } else if (m.a === 'ytbig') { if (ytOn === P.i) ytBigSet(!ytBig); } else if (m.a === 'ytauf') { if (ytOn === P.i) ytAufSet(); } else if (m.a === 'mode') { const mb = $p('[data-p="mode"]'); if (mb) mb.click(); setTimeout(() => { lfcHb(); lfcTfl(true); }, 60); } }

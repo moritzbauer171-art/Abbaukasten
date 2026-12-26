@@ -18,16 +18,16 @@ def test_tafelansicht_vom_tablet(lw):
     pad.wait_for_selector('.lfc-prw .tw-timer', timeout=15000)
     pad.screenshot(path=str(OUT / 'tm_pad.png'))
     # Timer starten
-    x, y = center(pad.locator('.lfc-prw .tw-timer [data-ta="go"]')); pad.mouse.click(x, y); pg.wait_for_timeout(800)
-    assert pg.locator('.pr .tw-timer [data-ta="go"]').inner_text().strip() == 'Pause'
+    x, y = center(pad.locator('.lfc-prw .tw-timer')); pad.mouse.click(x, y); pad.click('.lfc-bed [data-ta="go"]'); pg.wait_for_timeout(800)
+    assert pg.locator('.pr .tw-timer .tw-tm.run').count() == 1
     # Werkzeug dazunehmen: Ampel
-    pad.click('.lfc-tmb'); pad.wait_for_timeout(300); pad.click('.lfc-sh [data-tmc*="ampel"]'); pg.wait_for_timeout(800)
+    pad.click('.lfc-bed [data-bz0]'); pad.click('.lfc-bed .neu'); pad.wait_for_timeout(300); pad.click('.lfc-sh [data-tmc*="ampel"]'); pg.wait_for_timeout(800)
     assert pg.locator('.pr .tw-ampel').count() == 1
     pad.wait_for_selector('.lfc-prw .tw-ampel', timeout=8000); pad.wait_for_timeout(500)
     x, y = center(pad.locator('.lfc-prw .tw-ampel [data-ta="am"][data-v="r"]')); pad.mouse.click(x, y); pg.wait_for_timeout(800)
     assert pg.locator('.pr .tw-ampel .lamps i.r.on').count() == 1
     # Arbeitsform ziehen (verschieben)
-    h = pad.locator('.lfc-prw .tw-symbol .tw-h b'); x, y = center(h); before = pg.evaluate("parseFloat(document.querySelector('.pr .tw-symbol').style.left)")
+    h = pad.locator('.lfc-prw .tw-symbol'); x, y = center(h); before = pg.evaluate("parseFloat(document.querySelector('.pr .tw-symbol').style.left)")
     pad.mouse.move(x, y); pad.mouse.down(); pad.mouse.move(x - 60, y + 20, steps=6); pad.mouse.up(); pg.wait_for_timeout(800)
     after = pg.evaluate("parseFloat(document.querySelector('.pr .tw-symbol').style.left)")
     assert after < before - 40

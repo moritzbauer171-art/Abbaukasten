@@ -25,7 +25,7 @@ function applyKlassen() {
   if (!KLASSEN.some(k => k.id === state.klasse)) { state.klasse = KLASSEN[0].id; lsSet(LS.klasse, state.klasse); }
   // Neues Konto: keine Hinweise auf frühere Neuerungen; Startseite und Tour erst nach der Einrichtung
   if (state.needSetup) state.newAcct = true;
-  state.klReady = true;
+  state.klReady = true; window.dispatchEvent(new Event('lw-klassen'));
   if (!state.needSetup && state.dlg && state.dlg.mode === 'klassen' && state.dlg.setup) { state.dlg = null; renderDlg(); }
   renderTabs(); if (state.libOpen) renderLib();
 }

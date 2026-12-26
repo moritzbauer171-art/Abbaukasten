@@ -81,7 +81,7 @@ function lfcStart(O = {}) {
     if (!da) { setH(tc, ''); setH(tr, ''); return; }
     setH(tc, `<div class="lfc-seg n${modes().length}" role="tablist" aria-label="Bereich">${modes().map(([k, l]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${k === tab}">${lfcIc(k, 20)}<span>${l}</span></button>`).join('')}</div>`);
     const gr = o === 'quer' || o === 'hoch', imp = tab === 'fol' && o === 'quer' && !REF && impOf(PR.i);
-    setH(tr, (gr && tab === 'fol' && PR.tm ? topB('data-l="tmm"', 'tools', 'Werkzeuge', { cls: 'lfc-tmb', t: 'Werkzeuge neben der Folie: Timer, Ampel, Würfel …' }) : '') + (imp ? topB('data-l="imp"', 'imp', 'Impuls', { cls: 'gelb' }) : '')
+    setH(tr, (o === 'quer' && tab === 'fol' && PR.tm ? topB('data-l="bed"', 'tools', 'Werkzeuge', { on: BED.auf(), cls: 'lfc-tmb', t: 'Leiste für Timer, Ampel und Co. ein- oder ausblenden' }) : '') + (imp ? topB('data-l="imp"', 'imp', 'Impuls', { cls: 'gelb' }) : '')
       + (gr ? topB('data-nav="black"', 'black', PR.bl ? 'Wieder an' : 'Schwarz', { on: PR.bl ? 1 : 0, cls: 'lfc-blk', t: PR.bl ? 'Beamer wieder einschalten' : 'Beamer schwarz schalten' }) : '')
       + (o === 'quer' && tab === 'fol' ? topB('data-l="ref"', 'note', 'Notizen', { on: REF, t: 'Notizen und nächste Folie, nur auf diesem Gerät' }) : '') + (gr && tab === 'tafel' ? topB('data-l="pats"', 'pat', 'Papier', { t: 'Papier und Vorlagen' }) : '')
       + `<button type="button" class="lfc-b nur" data-l="menu" aria-label="Mehr" title="Mehr">${lfcIc('more', 22)}</button>`);
@@ -123,13 +123,17 @@ function lfcStart(O = {}) {
   const SL = { id: '', up: 0, S: null, sh: null, busy: false, retry: 0 };
   const withSh = fn => { const keep = state.sheet; try { state.sheet = SL.sh; return fn(); } finally { state.sheet = keep; } };
   const slLoad = async () => {
-    if (!PR || SL.busy || (SL.id === PR.sheet && SL.up >= (PR.up || 0))) return; SL.busy = true;
+    if (!PR || SL.busy || (SL.id === PR.sheet && SL.up >= (PR.up || 0))) return;
+    // Erst die Klassen des Kontos abwarten: Davon hängen Handlungsverben, Schrift und Anrede ab
+    if (!state.klReady && (SL.w = (SL.w || 0) + 1) < 40) { clearTimeout(SL.wt); SL.wt = setTimeout(slLoad, 150); return; } SL.busy = true;
     try { const r = await store.sb.from('ab_arbeitsblaetter').select('data').eq('id', PR.sheet).maybeSingle(); const d = r.data && r.data.data;
       if (d) { SL.sh = normalizeSheet(d); SL.S = withSh(() => presSlides(true)); SL.id = PR.sheet;
         if ((+d.updatedAt || 0) < (PR.up || 0) && SL.retry++ < 4) { SL.up = +d.updatedAt || 0; setTimeout(slLoad, 2500); } else { SL.retry = 0; SL.up = PR.up || 0; } } else { SL.id = PR.sheet; SL.up = PR.up || 0; SL.S = null; } }
     catch (err) { console.error(err); SL.id = PR.sheet; SL.up = PR.up || 0; }
     SL.busy = false; if (tab === 'fol' && an()) { renderMain(); leisten(); }
   };
+  // Kommen die Klassen des Kontos erst nach der Folie an: Folie neu aufbauen
+  const klNeu = () => { if (!SL.sh) return; try { SL.S = withSh(() => presSlides(true)); } catch {} if (tab === 'fol' && an() && !T.live) renderMain(); }; window.addEventListener('lw-klassen', klNeu); offs.push(() => window.removeEventListener('lw-klassen', klNeu));
   let TF = null, TFhold = 0;
   const slOk = () => !!(PR && SL.S && SL.id === PR.sheet && SL.S.length === PR.n);
   const slPaint = (host, i, w, steps) => withSh(() => {
@@ -142,7 +146,7 @@ function lfcStart(O = {}) {
   });
   const slPaintTm = (host, i, w, steps) => withSh(() => {
     const x = SL.S[i]; if (!x) { host.innerHTML = ''; return; } const bar = SL.S.bar || [];
-    host.innerHTML = `<div class="lfc-sw lfc-tm" style="width:${w}px;height:${w * 9 / 16}px"><div class="pr pr-aud pr-tafel${TF.os ? ' pr-tos' : ''} lfc-prw" style="--tbg:${esc(TF.bg)};transform:scale(${(w / 1600).toFixed(5)})"><div class="pr-stage"><div class="pr-slide pr-k-${x.k}${prMin(x) ? ' has-timer' : ''}${bar.length ? ' has-bar' : ''}" style="transform:translate(calc(-50% + ${TF.ox}px),calc(-50% + ${TF.oy}px)) scale(${TF.sk})"><div class="pr-accent"></div>${presSlideHTML(x, bar)}${presBarHTML(bar, x.bi)}<div class="pr-foot"><span></span><span>${i + 1}</span></div></div><div class="${esc(TF.cls)}">${TF.html}</div></div></div></div>`;
+    host.innerHTML = `<div class="lfc-sw lfc-tm" style="width:${w}px;height:${w * 9 / 16}px"><div class="pr pr-aud pr-tafel${TF.os ? ' pr-tos' : ''}${TF.fo === false ? ' pr-ohnef' : ''} lfc-prw" style="--tbg:${esc(TF.bg)};transform:scale(${(w / 1600).toFixed(5)})"><div class="pr-stage"><div class="pr-slide pr-k-${x.k}${prMin(x) ? ' has-timer' : ''}${bar.length ? ' has-bar' : ''}" style="transform:translate(calc(-50% + ${TF.ox}px),calc(-50% + ${TF.oy}px)) scale(${TF.sk})"><div class="pr-accent"></div>${presSlideHTML(x, bar)}${presBarHTML(bar, x.bi)}<div class="pr-foot"><span></span><span>${i + 1}</span></div></div><div class="${esc(TF.cls)}">${TF.html}</div></div></div></div>`;
     const sl = host.querySelector('.pr-slide'); setAccent(host.querySelector('.lfc-prw'), SL.sh.meta);
     try { prFit(sl, x); tfDraw(sl); phbFit(sl); } catch {}
     if (steps != null) sl.querySelectorAll('[data-st]').forEach(e => e.classList.toggle('tf-hid', +e.dataset.st > steps));
@@ -153,7 +157,8 @@ function lfcStart(O = {}) {
     const o = (PR && PR.tbr) || {}; r.querySelectorAll('[data-tbid]').forEach(t => { const L = o[t.dataset.tbid] || []; t.querySelectorAll('[data-tc]').forEach(c => c.classList.toggle('on', L.includes(c.dataset.tc))); }); };
   // Die Folie liegt unter der Zeichenfläche und nimmt keine Zeiger an: Zelle über ihre Lage finden
   const tbrHit = (x, y) => [...main.querySelectorAll('.lfc-sl [data-tbid] [data-tc]')].find(c => { const r = c.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; }) || null;
-  const tflUpd = () => { const t = main.querySelector('.lfc-prw .pr-stage > .tfl'); if (!t || !TF) return false; t.className = TF.cls; t.innerHTML = TF.html; main.querySelector('.lfc-prw').style.setProperty('--tbg', TF.bg); return true; };
+  const tflUpd = () => { const p = main.querySelector('.lfc-prw'), t = p && p.querySelector('.pr-stage > .tfl'); if (!t || !TF) return false; const q = document.createElement('div'); q.className = TF.cls; q.innerHTML = TF.html; tflAbgleich(t, q); p.style.setProperty('--tbg', TF.bg); p.classList.toggle('pr-ohnef', TF.fo === false);
+    p.querySelector('.pr-slide').style.transform = `translate(calc(-50% + ${TF.ox}px),calc(-50% + ${TF.oy}px)) scale(${TF.sk})`; return true; };
   // Notizen der aktuellen Folie für die Referentenansicht (nur auf diesem Gerät)
   const impOf = i => (SL.S && SL.S[i] && SL.sh ? slImp(SL.sh, SL.S[i]) : '');
   // Popup über der Folie; bleibt beim Weiterschalten offen und zeigt den Impuls der nächsten Folie
@@ -171,9 +176,10 @@ function lfcStart(O = {}) {
   const brd = () => main.querySelector('.lfc-board');
   // Kurztext der nächsten Folie fürs Handy (dort ist kein Platz für ein Bild)
   const kurz = i => { const x = slOk() && SL.S[i]; if (!x) return esc(PR.nx || ''); const t = x.k === 'tasks' ? plainText(tfStr((x.items[0] || { it: {} }).it.text)).trim() : ''; return `<b>${esc(withSh(() => tbStripLab(x)) || '')}</b>${t ? ' ' + esc(t.length > 90 ? t.slice(0, 88).replace(/\s+\S*$/, '') + ' …' : t) : ''}`; };
+  const bedS = () => { const o = ORT(); return o === 'hoch' || o === 'handy'; };
   const seiteHTML2 = () => {
     const o = ORT(), notes = notesOf(PR.i), imp = impOf(PR.i), ende = PR.i + 1 >= PR.n;
-    return `<aside class="lfc-side">${PR.yt && o !== 'quer' ? ytBtns() : ''}${imp ? `<button type="button" class="lfc-impb" data-l="imp">${lfcIc('imp', 22)}<span>Impuls ablesen</span></button>` : ''}
+    return `<aside class="lfc-side">${bedS() ? BED.html() : ''}${PR.yt && o !== 'quer' ? ytBtns() : ''}${imp ? `<button type="button" class="lfc-impb" data-l="imp">${lfcIc('imp', 22)}<span>Impuls ablesen</span></button>` : ''}
       <div class="lfc-nx"><small>Als Nächstes</small>${ende ? '<span>Das ist die letzte Folie.</span>' : o === 'handy' ? `<p>${kurz(PR.i + 1)}</p>` : `<div class="lfc-nxs"></div>`}</div>
       ${notes.length || o !== 'handy' ? `<div class="lfc-notes"><small>Notizen</small>${notes.length ? `<ul>${notes.map(t => `<li>${inlineHTML(t)}</li>`).join('')}</ul>` : '<span>Keine Notizen zu dieser Folie.</span>'}</div>` : ''}</aside>`;
   };
@@ -182,8 +188,8 @@ function lfcStart(O = {}) {
     zmNeu(); if (tab === 'cam') { if (!cam || cam.sheet !== PR.sheet) renderCam(); return; }
     if (tab === 'fol') { slLoad(); if (B.sl.i !== PR.i) { B.sl = { ink: [], h: 900, sy: 0, i: PR.i }; T.undo.sl = []; } }
     const o = ORT(), seite = mitSeite();
-    main.innerHTML = `<div class="lfc-wrap${seite ? ' ref' : ''}"><div class="lfc-stage"><div class="lfc-board${tab === 'fol' ? ' fol' : ''}"><div class="lfc-sl"></div><canvas class="lfc-cv" width="2400" height="1350"></canvas><i class="lfc-dot" hidden></i><div class="lfc-vs" hidden><i></i></div></div>${tab === 'fol' && PR.yt && (o === 'quer' || o === 'flach') ? `<div class="lfc-ytf">${ytBtns()}</div>` : ''}</div>${seite ? seiteHTML2() : tab !== 'fol' && o === 'handy' ? '<p class="lfc-hin">Quer halten macht die Tafel groß.</p>' : ''}</div>`;
-    lay(); bindBoard(); drawSl(); zmBild();
+    main.innerHTML = `<div class="lfc-wrap${seite ? ' ref' : ''}"><div class="lfc-stage"><div class="lfc-board${tab === 'fol' ? ' fol' : ''}"><div class="lfc-sl"></div><canvas class="lfc-cv" width="2400" height="1350"></canvas><i class="lfc-dot" hidden></i><div class="lfc-vs" hidden><i></i></div></div>${tab === 'fol' && PR.yt && (o === 'quer' || o === 'flach') ? `<div class="lfc-ytf">${ytBtns()}</div>` : ''}</div>${seite ? seiteHTML2() : tab !== 'fol' && o === 'handy' ? '<p class="lfc-hin">Quer halten macht die Tafel groß.</p>' : ''}</div>${bedS() ? '' : BED.html()}`;
+    BED.neu(); BED.zeichne(); lay(); bindBoard(); drawSl(); zmBild(); BED.bild(); BED.zeichne();
     { const n = main.querySelector('.lfc-nxs'); if (n && slOk()) slPaint(n, PR.i + 1, n.clientWidth || 260, 99); }
     if (IMPO && tab === 'fol') impShow();
   };
@@ -197,6 +203,14 @@ function lfcStart(O = {}) {
     const o = slideObj(tab); s.innerHTML = `<div class="pr-slide pr-k-blank">${presSlideHTML(o, [])}</div>`; const vs = main.querySelector('.lfc-vs'); const H = o.h || 900; vs.hidden = H <= 900; if (!vs.hidden) { vs.firstChild.style.height = (900 / H * 100) + '%'; vs.firstChild.style.top = ((o.sy || 0) / H * 100) + '%'; } };
   const KB = () => B[kOf()];
   const thr = (fn, ms) => { let t = 0, last = 0, a = null; return (...x) => { a = x; const now = Date.now(); if (now - last >= ms) { last = now; fn(...a); } else if (!t) t = setTimeout(() => { t = 0; last = Date.now(); fn(...a); }, ms - (now - last)); }; };
+  // ---------- Bedienfeld für die Werkzeuge neben der Folie ----------
+  const BED = lfcBedienfeld({ tf: () => TF, da: () => an() && tab === 'fol' && !!PR.tm, ort: () => ORT(), main: () => main, send: m => send(m), drossel: thr, neu: () => { if (tab === 'fol' && an()) { renderMain(); renderTop(); } }, namen: () => namListe(), acc: () => (SL.sh ? withSh(() => pageAcc(state.sheet.meta).c) : '#1F4FA0') });
+  main.addEventListener('input', e => BED.input(e)); const bedT = setInterval(() => BED.bild(), 250); offs.push(() => clearInterval(bedT));
+  // Namensliste: Sie liegt im Browser des Rechners. Hierher kommt sie nur zum Bearbeiten und nur über den Live-Kanal
+  let namW = 0; const namListe = () => { if (FB.on) { toast('Über die Ersatzverbindung bleiben die Namen am Rechner. Trag sie bitte dort ein.'); return; } send({ t: 'tfn' }); clearTimeout(namW); namW = setTimeout(() => toast('Der Rechner antwortet gerade nicht. Versuch es noch einmal.'), 3000); };
+  const namZeig = L => { clearTimeout(namW); const da = root.querySelector('.lfc-nam'); if (da) da.remove();
+    const d = el(`<div class="lfc-nam" role="dialog" aria-label="Namensliste"><div><b>Namensliste</b><textarea placeholder="Ein Name pro Zeile" aria-label="Namensliste, ein Name pro Zeile" autocapitalize="words" autocomplete="off" spellcheck="false">${esc(L.join('\n'))}</textarea><small>Ein Name pro Zeile, Vornamen genügen. Die Liste bleibt im Browser deines Rechners und wird nicht im Konto gespeichert.</small><span><button type="button" data-nam="x">Abbrechen</button><button type="button" data-nam="ok" class="pri">Speichern</button></span></div></div>`);
+    d.addEventListener('click', e => { const b2 = e.target.closest('[data-nam]'); if (!b2) return; if (b2.dataset.nam === 'ok') { const N = d.querySelector('textarea').value.split('\n').map(x => x.trim()).filter(Boolean).slice(0, 60); send({ t: 'tfn', L: N }); toast(N.length === 1 ? 'Ein Name gespeichert.' : `${N.length} Namen gespeichert.`); } d.remove(); }); root.appendChild(d); d.querySelector('textarea').focus(); };
   // ---------- Zoomen: Ausschnitt mit zwei Fingern; der Beamer geht mit, außer bei „Nur bei mir“ ----------
   let ZM = zoomOk(), zmK = '', NUR = false, zmT = 0, zmN = 0; try { NUR = localStorage.getItem('abw.lfcnur') === '1'; } catch {}
   const zmWo = () => (tab === 'fol' ? 'fol' + PR.i : tab), zmBeam = () => !!PR && !PR.bl && (tab === 'fol' ? !PR.board : boardOn(tab));
@@ -281,7 +295,9 @@ function lfcStart(O = {}) {
     const swWeg = () => { if (sw) clearTimeout(sw.h); sw = null; };
     const swipeEnd = e => { if (!sw) return; clearTimeout(sw.h); const dx = e.clientX - sw.x, dy = e.clientY - sw.y, r = b.getBoundingClientRect(); const s0 = sw; sw = null;
       if (ZM.z <= 1 && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.3) { nav(dx < 0 ? 'next' : 'prev'); return; }
-            if (Math.abs(dx) < 12 && Math.abs(dy) < 12 && Date.now() - s0.t < 450) {
+      if (Math.abs(dx) < 12 && Math.abs(dy) < 12 && Date.now() - s0.t < 450) {
+        // Neben ein angetipptes Werkzeug getippt: nur dessen Knöpfe schließen
+        if (BED.wahl() && BED.art() !== 'feld') { BED.waehle(''); return; }
         { const c = tbrHit(e.clientX, e.clientY); if (c) { const on = !c.classList.contains('on'); c.classList.toggle('on', on); c.classList.add('tm-tap'); setTimeout(() => c.classList.remove('tm-tap'), 260);
           if (PR) { PR.tbr = PR.tbr || {}; const bid = c.closest('[data-tbid]').dataset.tbid, L = PR.tbr[bid] = (PR.tbr[bid] || []).filter(k => k !== c.dataset.tc); if (on) L.push(c.dataset.tc); }
           send({ t: 'tbr', bid: c.closest('[data-tbid]').dataset.tbid, c: c.dataset.tc, on: on ? 1 : 0 }); return; } }
@@ -292,18 +308,13 @@ function lfcStart(O = {}) {
     let tmd = null;
     const tmHit = e => { if (tab !== 'fol' || !PR || !PR.tm || !TF || e.pointerType === 'pen' || !(T.pen || T.tool === 'nav')) return null; const cv = main.querySelector('.lfc-cv'); if (cv) cv.style.pointerEvents = 'none'; b.classList.add('tmh');
       const el2 = document.elementFromPoint(e.clientX, e.clientY); if (cv) cv.style.pointerEvents = ''; b.classList.remove('tmh'); return el2 && el2.closest && el2.closest('.lfc-prw .tw, .lfc-prw .tfl-it') ? el2 : null; };
-    const tmSel = el2 => { const tw = el2.closest('.tw'); const a = el2.closest('[data-ta], [data-tfl-go]'); if (!a) return '';
-      if (a.dataset.tflGo != null) return `[data-tfl-go="${a.dataset.tflGo}"]`; return `${tw ? `[data-tw="${tw.dataset.tw}"] ` : ''}[data-ta="${a.dataset.ta}"]${a.dataset.v != null ? `[data-v="${a.dataset.v}"]` : ''}`; };
-    const tmField = (el2, sel) => { // Eingabefelder: Auswahl bzw. Eingabe hier, Wert an den Rechner
-      if (el2.tagName === 'SELECT') { const L = [...el2.options]; sheetPick(L.map(o => [o.value, o.textContent]), el2.value, v => send({ t: 'tfv', sel, v })); return true; }
-      if (el2.tagName === 'INPUT' && el2.type !== 'range') { const v = window.prompt(el2.getAttribute('aria-label') || el2.placeholder || 'Eingabe', el2.value || ''); if (v != null) send({ t: 'tfv', sel, v }); return true; }
-      if (el2.classList.contains('tw-tx')) { const v = window.prompt('Notiz', el2.innerText || ''); if (v != null) send({ t: 'tfv', sel, v }); return true; }
-      return false; };
+    const tmSel = el2 => { const a = el2.closest('[data-tfl-go]'); return a ? `[data-tfl-go="${a.dataset.tflGo}"]` : ''; };
     b.addEventListener('pointerdown', e => {
       // Zweiter Finger, während der erste auf einem Werkzeug liegt: Es wird gezoomt, nicht getippt
       if (tmd && e.pointerType === 'touch') { if (tmd.moved) return; TP.set(tmd.id, { x: tmd.sx, y: tmd.sy }); tmd = null; }
       { const h = TP.size ? null : tmHit(e); if (h) { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch {} const tw = h.closest('.tw'); const k = tw ? tw.getBoundingClientRect().width / (parseFloat(tw.style.width) || 1) : 1;
-        const mode = tw && h.closest('.tw-rs') ? 'rs' : tw && h.closest('.tw-h') && !h.closest('button') ? 'mv' : '';
+        const tr = tw && tw.getBoundingClientRect(), gr = tw && TF && (TF.tw || []).some(q => q.id === tw.dataset.tw && q.g); // ganzes Werkzeug ziehen, angetippt an der Ecke unten rechts die Größe
+        const mode = !tw || gr ? '' : BED.wahl() === tw.dataset.tw && e.clientX > tr.right - 34 && e.clientY > tr.bottom - 34 ? 'rs' : 'mv';
         tmd = { id: e.pointerId, el: h, tw, mode, k, sx: e.clientX, sy: e.clientY, x: tw ? parseFloat(tw.style.left) || 0 : 0, y: tw ? parseFloat(tw.style.top) || 0 : 0, w: tw ? parseFloat(tw.style.width) || 0 : 0, h: tw ? parseFloat(tw.style.height) || 0 : 0, moved: false }; return; } }
       e.preventDefault(); if (!live()) return; if (MAL && (ORT() === 'quer' || ORT() === 'flach')) { MAL = false; renderBot(); }
       if (e.pointerType === 'pen') {
@@ -323,7 +334,7 @@ function lfcStart(O = {}) {
     });
     b.addEventListener('pointermove', e => {
       if (sw && Math.hypot(e.clientX - sw.x, e.clientY - sw.y) > 10) { clearTimeout(sw.h); if (ZM.z > 1 && TP.size === 1) { swWeg(); panStart(); } }
-      if (tmd && e.pointerId === tmd.id) { const dx = (e.clientX - tmd.sx) / tmd.k, dy = (e.clientY - tmd.sy) / tmd.k; if (Math.hypot(dx, dy) * tmd.k > 8) tmd.moved = true;
+      if (tmd && e.pointerId === tmd.id) { const dx = (e.clientX - tmd.sx) / tmd.k, dy = (e.clientY - tmd.sy) / tmd.k; if (Math.hypot(dx, dy) * tmd.k > 9 && !tmd.moved) { tmd.moved = true; if (tmd.mode) tmd.tw.classList.add('zieht'); }
         if (tmd.mode === 'mv' && tmd.moved) { tmd.tw.style.left = (tmd.x + dx) + 'px'; tmd.tw.style.top = Math.max(0, tmd.y + dy) + 'px'; }
         else if (tmd.mode === 'rs' && tmd.moved) { tmd.tw.style.width = Math.max(150, tmd.w + dx) + 'px'; tmd.tw.style.height = Math.max(110, tmd.h + dy) + 'px'; } return; }
       if (TP.has(e.pointerId)) { const q = TP.get(e.pointerId); q.x = e.clientX; q.y = e.clientY;
@@ -337,13 +348,12 @@ function lfcStart(O = {}) {
       drawInk(); sendLive(s);
     });
     const up = e => {
-      if (tmd && e.pointerId === tmd.id) { const d = tmd; tmd = null; if (e.type !== 'pointerup') return;
+      if (tmd && e.pointerId === tmd.id) { const d = tmd; tmd = null; if (d.tw) d.tw.classList.remove('zieht'); if (e.type !== 'pointerup') return;
         if (d.moved && d.mode === 'mv') { send({ t: 'tfd', id: d.tw.dataset.tw, x: Math.round(parseFloat(d.tw.style.left)), y: Math.round(parseFloat(d.tw.style.top)) }); TFhold = Date.now(); return; }
         if (d.moved && d.mode === 'rs') { send({ t: 'tfd', id: d.tw.dataset.tw, w: Math.round(parseFloat(d.tw.style.width)), h: Math.round(parseFloat(d.tw.style.height)) }); TFhold = Date.now(); return; }
-        if (d.moved) return; const sel = tmSel(d.el); if (!sel) return; if (d.el.closest('select, input, .tw-tx') && tmField(d.el.closest('select, input, .tw-tx'), sel)) return;
-        if (/\[data-ta="list"\]/.test(sel)) { toast('Die Namensliste trägst du am Rechner ein – sie bleibt nur dort.'); return; }
-        const fb = d.el.closest('[data-ta], [data-tfl-go]'); if (fb) { fb.classList.add('tm-tap'); setTimeout(() => fb.classList.remove('tm-tap'), 260); }
-        send({ t: 'tfc', sel }); return; }
+        if (d.moved) return; const go = d.el.closest('[data-tfl-go]'); if (go) { go.classList.add('tm-tap'); setTimeout(() => go.classList.remove('tm-tap'), 260); send({ t: 'tfc', sel: tmSel(d.el) }); return; }
+        // Ampel und Würfel wirken direkt, alles andere zeigt seine Knöpfe
+        if (!d.tw) return; const a = d.el.closest('.tw-v [data-ta="am"], .tw-v [data-ta="roll"]'); if (a) BED.tun(d.tw.dataset.tw, a.dataset.ta, a.dataset.v || ''); BED.waehle(d.tw.dataset.tw); return; }
       if (e.pointerType === 'pen') { penDown = false; penUpT = Date.now(); }
       if (sw && e.type === 'pointerup') swipeEnd(e); else if (e.type === 'pointercancel') swWeg();
       if (TP.has(e.pointerId)) { TP.delete(e.pointerId); if (pan) { if (TP.size && (TP.size > 1 || ZM.z > 1 || tab !== 'fol' && !T.pen)) panStart(); else panEnde(); return; } }
@@ -406,6 +416,7 @@ function lfcStart(O = {}) {
     leisten(); renderMain();
   };
   root.addEventListener('click', e => {
+    if (BED.click(e)) return;
     const t = e.target.closest('[data-tab]'); if (t) { const k = t.dataset.tab; if (k === 'fol') { if (tab !== 'fol' || PR.board) zurFolie(); return; } if (tab !== k) { tab = k; MAL = false; render(); } return; }
     const tmc = e.target.closest('[data-tmc]'); if (tmc) { send({ t: 'tfc', sel: tmc.dataset.tmc }); if (tmc.closest('.lfc-sh')) sheet(''); return; }
     const go = e.target.closest('[data-go]'); if (go) { overview(false); gehZu(+go.dataset.go); return; }
@@ -418,6 +429,7 @@ function lfcStart(O = {}) {
     const b = e.target.closest('[data-l]'); if (!b) return; const a = b.dataset.l;
     if (a === 'imp') { if (SHEET) sheet(''); impShow(); return; }
     if (a === 'impx') { impHide(); return; }
+    if (a === 'bed') { BED.klapp(); return; }
     if (a === 'exit') close(true);
     else if (a === 'fs') { sheet(''); const on = !fsEl(); try { localStorage.setItem('abw.camfs', on ? '1' : '0'); } catch {} fsGo(on); }
     else if (a === 'beam') { const on = !boardOn(tab); send({ t: 'board', kind: tab, on }); PR = { ...PR, board: on ? tab : '' }; leisten(); zmChip(); if (on && ZM.z > 1) zmSend(); }
@@ -466,7 +478,8 @@ function lfcStart(O = {}) {
     if (m.t === 'pres') takePres(m);
     else if (m.sid && PR && m.sid !== PR.sid) return;
     else if (m.t === 'presend') { lastHb = 0; OPT = null; ENDE = true; if (!page) { close(false); toast('Die Präsentation wurde beendet.'); } else render(); }
-    else if (m.t === 'tfl') { const had = !!TF; const wasTm = PR && PR.tm; TF = m.off ? null : m; if (tab === 'fol' && an()) { if (!TF || !had || !tflUpd()) drawSl(); if (!T.live) drawInk(); } if (!!TF !== !!had) leisten(); }
+    else if (m.t === 'tfn' && Array.isArray(m.L) && m.sid) namZeig(m.L);
+    else if (m.t === 'tfl') { const had = !!TF; TF = m.off ? null : Object.assign(m, { at: Date.now() }); BED.neu(); if (tab === 'fol' && an()) { if (!!TF !== had) { if (!T.live) renderMain(); } else if (TF && tflUpd()) { BED.bild(); BED.zeichne(); if (!T.live) drawInk(); } else drawSl(); } if (!!TF !== had) leisten(); }
     else if (m.t === 'bfull' && m.key === 'sl' && Array.isArray(m.ink)) { if (PR && (m.i == null || m.i === PR.i)) { B.sl = { ink: merge('sl', m.ink), h: 900, sy: 0, i: PR.i }; if (tab === 'fol' && !T.live) drawInk(); } }
     else if (m.t === 'bfull' && B[m.key] && Array.isArray(m.ink)) { B[m.key].ink = merge(m.key, m.ink); if (tab === m.key && !T.live) drawInk(); }
   }));
