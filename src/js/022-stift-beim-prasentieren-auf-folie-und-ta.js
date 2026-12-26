@@ -211,12 +211,15 @@ function inkLayer(X) {
     destroy: () => { cancelAnimationFrame(st.raf); }
   };
 }
+// Geschriebenes auf dem Klassenbildschirm: je Klasse und Szene, nur in diesem Browser und nur bis zum Ende des Tages
+const ksInk = kid => { const a = lsGet('abw.ksink'); return a && a.d === plDatum() && a.k && a.k[kid] || {}; };
+const ksInkSetz = (kid, O) => { const a = lsGet('abw.ksink'), k = a && a.d === plDatum() ? a.k || {} : {}; k[kid] = O; lsSet('abw.ksink', { d: plDatum(), k }); };
 // Klassenbildschirm: ohne eine Stunde zu öffnen, für die Klasse kid
 function ksOpen(kid) { if (document.querySelector('.pr')) return; openPres(0, { ohne: true, kid: kid || state.klasse }); }
 function openPres(start, opts = {}) {
   // ohne: Klassenbildschirm, also Werkzeuge und Szenen ohne eine Stunde dahinter
   const klP = KL(opts.ohne ? opts.kid || state.klasse : state.sheet.klasse);
-  let S; if (opts.ohne) { S = [{ k: 'ohne' }]; S.bar = []; } else if (opts.board) { S = [{ k: 'blank', pat: 'kariert', id: 'bl-' + uid() }]; S.bar = []; } else try { S = presSlides(); } catch (err) { console.error(err); toast('Die Präsentation ließ sich nicht erstellen.'); return; }
+  let S; if (opts.ohne) { S = [{ k: 'ohne', bid: 'frei' }]; S.bar = []; } else if (opts.board) { S = [{ k: 'blank', pat: 'kariert', id: 'bl-' + uid() }]; S.bar = []; } else try { S = presSlides(); } catch (err) { console.error(err); toast('Die Präsentation ließ sich nicht erstellen.'); return; }
   if (!S.length) { toast('Es ist keine Folie ausgewählt. Im Bereich „Präsentation“ lassen sich Folien wählen.'); return; }
   const m = opts.ohne ? defaultMeta('', klP.id) : state.sheet.meta; const foot = opts.board || opts.ohne ? '' : esc(state.sheet.abs ? stTitle(state.sheet) : [m.nr ? 'AB ' + m.nr : '', plainText(titelEcht(m) || '')].filter(Boolean).join(' · '));
   const PO = { board: !!opts.board, ohne: opts.ohne ? klP.id : '', pk: !opts.board && !opts.ohne && klP.fach === 'gp', fotos: !opts.board && !opts.ohne && fotoOK() && !!(state.sheet && state.sheet.id) };
@@ -229,7 +232,10 @@ function openPres(start, opts = {}) {
   ntSet(!!(state.prefs && state.prefs.noTime && state.prefs.noTime[ntKey])); document.body.appendChild(ov);
   const stage = ov.querySelector('.pr-stage'), slide = ov.querySelector('.pr-slide'), $p = q => ov.querySelector(q);
   const P = { i: Math.min(Math.max(0, +start || 0), S.length - 1), cur: 0, max: 0 };
-  const TBo = tafelBoard({ ov, stage, slide, S, meta: m, klId: ntKey, gs: klP.stufe === 'gs', on: !!opts.ohne || presModeOf(klP.id) === 'tafel', ohne: !!opts.ohne, zoom: () => ZP.jetzt().z, idx: () => P.i, go: i => { P.i = i; show(); }, awOk: () => awOk(), aw: () => AW, rescale: () => { modus(); awScale(); INK.draw(); }, onSync: () => lfcTfl(), ui: () => { nextUi(); lfcHb(); } });
+  const TBo = tafelBoard({ ov, stage, slide, S, meta: m, klId: ntKey, gs: klP.stufe === 'gs', on: !!opts.ohne || presModeOf(klP.id) === 'tafel', ohne: !!opts.ohne, zoom: () => ZP.jetzt().z, idx: () => P.i, go: i => { P.i = i; show(); }, awOk: () => awOk(), aw: () => AW, rescale: () => { modus(); awScale(); INK.draw(); }, onSync: () => lfcTfl(), ui: () => { ksSeite(); nextUi(); lfcHb(); } });
+  // Klassenbildschirm: Jede Szene hat ihre eigene Schreibfläche über den Werkzeugen
+  const ksSeite = () => { if (!opts.ohne) return; const k = TBo.sz() || 'frei'; if (S[0].bid === k) return; S[0].bid = k; if (!BOARD.open) INK.slide(S[0]); if (LFC) lfcFull('sl'); };
+  let ksT = 0; const ksMerk = () => { if (!opts.ohne) return; clearTimeout(ksT); ksT = setTimeout(() => { const O = {}; Object.entries(inkStore).forEach(([k, L]) => { if (/^ohne:/.test(k) && L.length) O[k] = L.slice(-1500); }); ksInkSetz(klP.id, O); }, 700); };
   // Stift: Notizen je Folie, mit der Stunde gespeichert (leere Tafelseiten und die freie Tafel nur für diese Präsentation)
   // Tafel über der Präsentation: eigene leere Seite, die beim Schließen bis zum Ende der Präsentation erhalten bleibt
   const BOARD = { open: false, kind: 'tafel', s: { k: 'blank', pat: 'kariert', id: 'bl-tafel' } };
@@ -252,8 +258,8 @@ function openPres(start, opts = {}) {
     ov.querySelectorAll('.pr-tafelbtn').forEach(b => { const mine = on && BOARD.kind === b.dataset.kind; b.setAttribute('aria-pressed', String(mine)); b.querySelector('span').textContent = mine ? (opts.ohne ? 'Tafel zu' : 'Zur Folie') : b.dataset.label; }); show(); ov.focus(); };
   const boardT = kind => (BOARD.open && BOARD.kind === kind ? boardSet(false) : boardSet(true, kind));
   const pkSave = () => { if (!pkOn) return; const L = inkStore.pk || []; if (!L.length && BOARD.pk.h <= 900 && !BOARD.pk.own) delete state.sheet.pk; else state.sheet.pk = { ink: L, h: BOARD.pk.h, ...(BOARD.pk.own ? { lab: BOARD.pk.own } : {}) }; if (state.sheet.example) state.sheet.example = false; state.touched = true; scheduleSave(); };
-  const inkStore = { ...(pkOn && Array.isArray(pkSaved.ink) ? { pk: pkSaved.ink.filter(x => x && Array.isArray(x.p)).slice(0, 3000) } : {}) };
-  const INK = inkLayer({ ov, stage, store: inkStore, tafel: () => TBo.isOn() && !boarding(), lage: () => TBo.lage(), sperre: () => TBo.ohneF() && !boarding(), awOk: () => awOk(), aw: () => AW, saved: remote => { if (curSl().id === 'pk') pkSave(); if (!remote || (LFC && Object.values(LFC.devs || {}).filter(t => Date.now() - t < 90000).length > 1)) lfcPushSoon(); },
+  const inkStore = { ...(opts.ohne ? ksInk(klP.id) : {}), ...(pkOn && Array.isArray(pkSaved.ink) ? { pk: pkSaved.ink.filter(x => x && Array.isArray(x.p)).slice(0, 3000) } : {}) };
+  const INK = inkLayer({ ov, stage, store: inkStore, tafel: () => TBo.isOn() && !boarding() && !opts.ohne, lage: () => TBo.lage(), sperre: () => TBo.ohneF() && !boarding() && !opts.ohne, awOk: () => awOk(), aw: () => AW, saved: remote => { ksMerk(); if (curSl().id === 'pk') pkSave(); if (!remote || (LFC && Object.values(LFC.devs || {}).filter(t => Date.now() - t < 90000).length > 1)) lfcPushSoon(); },
     off: () => { const b2 = curSl(); return b2 && b2.k === 'blank' ? b2.sy || 0 : 0; },
     setPat: v => { curSl().pat = v; show(); }, curPat: () => (curSl() || {}).pat || 'weiss', modus: () => modus() });
   // Ausschnitt, den die Companion-App mit zwei Fingern wählt
@@ -612,12 +618,12 @@ function openPres(start, opts = {}) {
   function foPan() { return $p('.lf-pan'); }
   // Zustand für das Companion-Gerät
   var LFC = LFC || { sid: Math.random().toString(36).slice(2, 10), t0: Date.now(), t: 0, pt: 0 };
-  function lfcState() { const pk = BOARD.pk; return { t: 'pres', v: LW_BUILD, sid: LFC.sid, t0: LFC.t0, sheet: opts.ohne ? 'ohne' : state.sheet.id, oh: opts.ohne ? 1 : 0, title: opts.ohne ? 'Klassenbildschirm' : plainText(state.sheet.meta.title || '') || 'Stunde', gp: !!pkOn, i: P.i, n: S.length, lab: S[P.i] ? tbStripLab(S[P.i]) : '', nx: S[P.i + 1] ? tbStripLab(S[P.i + 1]) : '', yt: slide && slide.querySelector('.pr-yt') && !BOARD.open ? (ytOn === P.i ? 'on' : 'ready') : '', ytbig: ytBig, ytauf: ytAuf, ythas: !!(slide && slide.querySelector('.pr-yt-auf')), dg: { sl: inkZahl(INK.remote.keyed(inkKey(S[P.i]))), tafel: inkZahl(INK.remote.keyed(BOARD.s.id)), ...(pkOn ? { pk: inkZahl(INK.remote.keyed('pk')) } : {}) }, tm: !!TBo.isOn(), of: TBo.ohneF() && !opts.ohne ? 1 : 0, cur: P.cur, max: P.max, tbr: tbrState(), up: +state.sheet.updatedAt || 0, board: BOARD.open ? BOARD.kind : '', bl: BL, tafel: { h: BOARD.s.h || 900, sy: BOARD.s.sy || 0, pat: BOARD.s.pat || 'kariert' }, pk: pkOn ? { q: pk.q, lab: pk.lab, either: !!pk.either, h: pk.h || 900, sy: pk.sy || 0 } : null }; }
+  function lfcState() { const pk = BOARD.pk; return { t: 'pres', v: LW_BUILD, sid: LFC.sid, t0: LFC.t0, sheet: opts.ohne ? 'ohne' : state.sheet.id, oh: opts.ohne ? 1 : 0, sk: opts.ohne ? S[0].bid : '', title: opts.ohne ? 'Klassenbildschirm' : plainText(state.sheet.meta.title || '') || 'Stunde', gp: !!pkOn, i: P.i, n: S.length, lab: S[P.i] ? tbStripLab(S[P.i]) : '', nx: S[P.i + 1] ? tbStripLab(S[P.i + 1]) : '', yt: slide && slide.querySelector('.pr-yt') && !BOARD.open ? (ytOn === P.i ? 'on' : 'ready') : '', ytbig: ytBig, ytauf: ytAuf, ythas: !!(slide && slide.querySelector('.pr-yt-auf')), dg: { sl: inkZahl(INK.remote.keyed(inkKey(S[P.i]))), tafel: inkZahl(INK.remote.keyed(BOARD.s.id)), ...(pkOn ? { pk: inkZahl(INK.remote.keyed('pk')) } : {}) }, tm: !!TBo.isOn(), of: TBo.ohneF() && !opts.ohne ? 1 : 0, cur: P.cur, max: P.max, tbr: tbrState(), up: +state.sheet.updatedAt || 0, board: BOARD.open ? BOARD.kind : '', bl: BL, tafel: { h: BOARD.s.h || 900, sy: BOARD.s.sy || 0, pat: BOARD.s.pat || 'kariert' }, pk: pkOn ? { q: pk.q, lab: pk.lab, either: !!pk.either, h: pk.h || 900, sy: pk.sy || 0 } : null }; }
   function lfcHb() { if (!foOn || !LFC) return; clearTimeout(LFC.t); LFC.t = setTimeout(() => { if (document.body.contains(ov)) { fotoSend(lfcState()); lfcTfl(); } }, 120); }
   // Quittung: Das Gerät schickt jeden Strich und jedes Löschen so lange noch einmal, bis es hier angekommen ist
   const AK = {}; let akT = 0;
   const quitt = (d, n) => { if (!d || !n) return; (AK[d] = AK[d] || []).push(n); if (!akT) akT = setTimeout(() => { akT = 0; Object.keys(AK).forEach(k => { fotoSend({ t: 'bok', sid: LFC.sid, zu: k, n: AK[k] }); delete AK[k]; }); }, 60); };
-  function lfcFull(key) { if (!foOn) return; if (key === 'sl') { const sl0 = S[P.i]; if (sl0) fotoSend({ t: 'bfull', sid: LFC.sid, key, i: P.i, ink: INK.remote.keyed(inkKey(sl0)) }); return; } fotoSend({ t: 'bfull', sid: LFC.sid, key, ink: INK.remote.keyed(key === 'pk' ? 'pk' : BOARD.s.id) }); }
+  function lfcFull(key) { if (!foOn) return; if (key === 'sl') { const sl0 = S[P.i]; if (sl0) fotoSend({ t: 'bfull', sid: LFC.sid, key, i: P.i, sk: opts.ohne ? S[0].bid : '', ink: INK.remote.keyed(inkKey(sl0)) }); return; } fotoSend({ t: 'bfull', sid: LFC.sid, key, ink: INK.remote.keyed(key === 'pk' ? 'pk' : BOARD.s.id) }); }
   function lfcTfl(force) { if (!foOn || !LFC || !LFC.peer || Date.now() - LFC.peer > 600000) return; const now = Date.now(); if (!force && now - (LFC.tt || 0) < 1500) { clearTimeout(LFC.tq); LFC.tq = setTimeout(() => lfcTfl(), 1500 - (now - (LFC.tt || 0)) + 20); return; }
     LFC.tt = now; const sn = TBo.snap(FB.on); const key = sn ? TBo.snapKey(sn) : ''; if (key === LFC.tk && !force) return; LFC.tk = key; fotoSend(sn ? { t: 'tfl', sid: LFC.sid, ...sn } : { t: 'tfl', sid: LFC.sid, off: 1 }); }
   function lfcPushSoon() { if (!foOn || !LFC || (BOARD.open && BOARD.kind === 'foto')) return; const k = BOARD.open ? BOARD.kind : 'sl'; clearTimeout(LFC.pt); LFC.pt = setTimeout(() => lfcFull(k), 300); }
@@ -649,14 +655,14 @@ function openPres(start, opts = {}) {
     const offL = fotoListen(m => {
       if (!document.body.contains(ov) || m.to && m.to !== LFC.sid) return;
       if (['hi', 'ping', 'board', 'bop', 'blas', 'bsy', 'bmore', 'bpat', 'bzm', 'bq', 'nav'].includes(m.t)) { LFC.peer = Date.now(); if (m.d) (LFC.devs = LFC.devs || {})[m.d] = Date.now(); }
-      const slk = m.key === 'sl'; const key = m.key === 'pk' && pkOn ? 'pk' : 'tafel', bk = key === 'pk' ? BOARD.pk : BOARD.s, ik = slk ? inkKey(S[m.t === 'bop' && Number.isInteger(m.i) && S[m.i] ? m.i : P.i]) : key === 'pk' ? 'pk' : BOARD.s.id, cur = BOARD.open && BOARD.kind === key;
+      const slk = m.key === 'sl'; const key = m.key === 'pk' && pkOn ? 'pk' : 'tafel', bk = key === 'pk' ? BOARD.pk : BOARD.s, ik = slk && opts.ohne && /^[\w-]{1,24}$/.test(m.sk || '') ? `ohne:${m.sk}:0` : slk ? inkKey(S[m.t === 'bop' && Number.isInteger(m.i) && S[m.i] ? m.i : P.i]) : key === 'pk' ? 'pk' : BOARD.s.id, cur = BOARD.open && BOARD.kind === key;
       if (slk && (m.t === 'bsy' || m.t === 'bmore')) return;
       if (m.t === 'hi') { fotoSend(lfcState()); lfcFull('tafel'); lfcFull('sl'); if (pkOn) lfcFull('pk'); LFC.tk = ''; lfcTfl(true); }
       else if (m.t === 'board') { if (m.kind === 'pk' && !pkOn) return; const k2 = m.kind === 'pk' ? 'pk' : 'tafel'; if (m.on && !(BOARD.open && BOARD.kind === k2)) boardSet(true, k2); else if (!m.on && BOARD.open && BOARD.kind === k2) boardSet(false); else lfcHb(); }
       else if (m.t === 'bop' && m.op === 'live' && slk && TBo.ohneF() && !BOARD.open) return;
       else if (m.t === 'bq') { if (slk || m.key === 'tafel' || m.key === 'pk' && pkOn) lfcFull(m.key); }
       else if (m.t === 'bop') { quitt(m.d, +m.n || 0); INK.remote.op(ik, m); if (!slk && key === 'pk' && m.op !== 'live') pkSave(); }
-      else if (m.t === 'blas') INK.remote.laser(ik, +m.x || 0, +m.y || 0);
+      else if (m.t === 'blas') INK.remote.laser(slk ? inkKey(S[P.i]) : ik, +m.x || 0, +m.y || 0);
       else if (m.t === 'bzm') { if (slk ? !BOARD.open && +m.i === P.i : cur) ZP.setz(m); }
       else if (m.t === 'bsy') { const y = Math.round(Math.max(0, Math.min((bk.h || 900) - 900, +m.sy || 0))); if (cur) blankScroll(y); else { bk.sy = y; lfcHb(); } }
       else if (m.t === 'bmore') { if (cur) blankMore(); else { bk.h = (bk.h || 900) + 900; if (key === 'pk') pkSave(); lfcHb(); } }

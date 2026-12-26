@@ -17,7 +17,8 @@ def test_grosse_knoepfe_auf_jedem_geraet(lw, g):
     if g in ('hoch', 'handy', 'schmal'): assert pad.locator('.lfc-bed[data-art="feld"] [data-ta="go"]').is_visible(), 'Der Timer ist gleich bedienbar'
     tippe(pad, 'timer'); go = pad.locator('.lfc-bed [data-ta="go"]'); b = go.bounding_box(); assert b['height'] >= 50 and b['width'] >= 110 and b['x'] >= 0 and b['x'] + b['width'] <= w and b['y'] + b['height'] <= h - (0 if g in ('flach',) else 60), b
     L = pad.evaluate("[...document.querySelectorAll('.lfc-bed .twb button')].map(e => { const r = e.getBoundingClientRect(); return [e.innerText, Math.round(r.width), Math.round(r.height)]; })"); assert len(L) >= 14 and all(x[1] >= 38 and x[2] >= 50 for x in L), L
-    # Tipp wirkt hier sofort und dann am Rechner; beide zählen gleich
+    # Der Tipp ins Bild hat den Timer schon gestartet. Pause und Weiter wirken hier sofort und dann am Rechner; beide zählen gleich
+    assert pg.locator('.pr .tw-tm.run').count() == 1; pad.click('.lfc-bed [data-ta="go"]'); pad.wait_for_timeout(400); assert pg.locator('.pr .tw-tm.run').count() == 0
     assert pad.evaluate("() => { document.querySelector('.lfc-bed [data-ta=\"go\"]').click(); return !!document.querySelector('.lfc-prw .tw-tm.run') && document.querySelector('.lfc-bed [data-ta=\"go\"]').innerText.includes('Pause'); }")
     pad.wait_for_timeout(2600); pad.locator('.lfc-bed [data-ta="zi"]').evaluate('e => e.click()'); pad.wait_for_timeout(700); a, c = pad.locator('.lfc-prw .tw-tm b').inner_text(), pg.locator('.pr .tw-tm b').inner_text(); s = lambda t: int(t.split(':')[0]) * 60 + int(t.split(':')[1])
     assert pg.locator('.pr .tw-tm.run').count() == 1 and abs(s(a) - s(c)) <= 1 and s(a) < 299, (a, c)
@@ -39,7 +40,7 @@ def test_ampel_direkt_und_werkzeuge_wechseln(lw):
 
 def test_namen_am_ipad_eintragen(lw):
     pg, pad = start(lw); pad.click('.lfc-bed .neu[data-l="tmm"]'); pad.click('.lfc-sh [data-tmc*="namen"]'); pad.wait_for_selector('.lfc-prw .tw-namen', timeout=8000); pad.wait_for_timeout(500)
-    tippe(pad, 'namen'); pad.click('.lfc-bed [data-ta="list"]'); pad.wait_for_selector('.lfc-nam textarea', timeout=4000); pad.fill('.lfc-nam textarea', 'Ada\nBen\n\n Clara '); pad.click('.lfc-nam [data-nam="ok"]'); pad.wait_for_timeout(800)
+    tippe(pad, 'namen'); pad.wait_for_selector('.lfc-nam textarea', timeout=4000); pad.fill('.lfc-nam textarea', 'Ada\nBen\n\n Clara '); pad.click('.lfc-nam [data-nam="ok"]'); pad.wait_for_timeout(800)
     assert pg.evaluate("JSON.parse(localStorage.getItem('abw.namen')).gk") == ['Ada', 'Ben', 'Clara'] and pg.locator('.pr-namen').count() == 0
     pad.click('.lfc-bed [data-ta="draw"]'); pad.wait_for_timeout(1700); assert pad.locator('.lfc-prw .tw-nm b').inner_text() == pg.locator('.pr .tw-nm b').inner_text() and pg.locator('.pr .tw-nm b').inner_text() in ('Ada', 'Ben', 'Clara')
     # nichts davon im Konto

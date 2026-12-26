@@ -18,7 +18,7 @@ def test_tafelansicht_vom_tablet(lw):
     pad.wait_for_selector('.lfc-prw .tw-timer', timeout=15000)
     pad.screenshot(path=str(OUT / 'tm_pad.png'))
     # Timer starten
-    x, y = center(pad.locator('.lfc-prw .tw-timer')); pad.mouse.click(x, y); pad.click('.lfc-bed [data-ta="go"]'); pg.wait_for_timeout(800)
+    x, y = center(pad.locator('.lfc-prw .tw-timer')); pad.mouse.click(x, y); pg.wait_for_timeout(800)
     assert pg.locator('.pr .tw-timer .tw-tm.run').count() == 1
     # Werkzeug dazunehmen: Ampel
     pad.click('.lfc-bed [data-bz0]'); pad.click('.lfc-bed .neu[data-l="tmm"]'); pad.wait_for_timeout(300); pad.click('.lfc-sh [data-tmc*="ampel"]'); pg.wait_for_timeout(800)
