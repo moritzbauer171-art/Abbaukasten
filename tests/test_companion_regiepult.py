@@ -63,14 +63,14 @@ def test_notiz_und_direkte_tipps(lw):
     pg, pad = ks(lw, 'auf'); pad.click('[data-bdk="text"]'); pad.wait_for_selector('.lfc-bed textarea', timeout=5000); pad.fill('.lfc-bed textarea', 'Turnbeutel mitbringen'); pad.wait_for_timeout(700); assert pg.locator('.pr .tw-tx').inner_text() == 'Turnbeutel mitbringen'
     pad.click('.lfc-bed [data-bz0]'); pad.click('[data-bdk="gruppen"]'); pad.wait_for_timeout(900); tipp(pad, '.lfc-prw .tw-gruppen'); assert pg.locator('.pr .tw-gr > div').count() >= 2; vor = pg.locator('.pr .tw-gr').inner_text(); tipp(pad, '.lfc-prw .tw-gruppen'); assert pg.locator('.pr .tw-gr').inner_text() == vor, 'Fertige Gruppen mischt ein Tipp nicht neu'
 
-@pytest.mark.parametrize('g', [(1133, 744), (820, 1180), (390, 844), (844, 390)])
+@pytest.mark.parametrize('g', [(1133, 744), (1024, 768), (820, 1180), (390, 844), (844, 390)])
 def test_alles_erreichbar_auf_jedem_geraet(lw, g):
     pg, pad = ks(lw, None, g); flach = g == (844, 390)
     if flach: pad.click('[data-l="tmm"]'); pad.wait_for_timeout(300)
     pad.click('[data-bdk="wuerfel"]'); pad.wait_for_timeout(800); assert 'wuerfel' in pg.evaluate(DA)
     if flach: pad.locator('.lfc-sh [data-l="nomenu"]').last.click(); pad.click('[data-l="szs"]'); pad.wait_for_timeout(200)
     pad.click('[data-bsz="partner"]'); pad.wait_for_timeout(900); assert pg.evaluate(DA) == 'symbol ampel timer'
-    if g[0] > 1000: assert pad.evaluate("() => { const r = document.querySelector('.lfc-szt'); return r.scrollWidth <= r.clientWidth + 2; }"), 'Szenen ohne Schieben zu sehen'
+    if g[0] > 1000: assert pad.evaluate("() => ['.lfc-szt', '.dock'].every(s => { const r = document.querySelector(s); return r.scrollWidth <= r.clientWidth + 2; })"), 'Szenen und Werkzeuge ohne Schieben zu sehen'
     assert not lw.errs, lw.errs
 
 FARBE = "s => { const c = document.querySelector(s); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 20) n++; return n; }"
