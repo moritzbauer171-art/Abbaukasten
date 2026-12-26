@@ -72,3 +72,19 @@ def test_zweiter_finger_beim_radieren(lw):
     pad.evaluate("""([x, y, h]) => { const b = document.querySelector('.lfc-cv').parentElement, f = (t, id, X, Y) => b.dispatchEvent(new PointerEvent(t, { bubbles: true, cancelable: true, pointerId: id, pointerType: 'touch', isPrimary: id === 11, button: 0, buttons: 1, clientX: X, clientY: Y }));
       f('pointerdown', 11, x, y - 40); for (let i = 1; i < 9; i++) f('pointermove', 11, x, y - 40 + i * 10); f('pointerdown', 12, x + 160, y); f('pointermove', 12, x + 170, y); f('pointerup', 12, x + 170, y); f('pointerup', 11, x, y + 40); }""", [b['x'] + b['width'] * .45, b['y'] + b['height'] * .4, b['height']])
     pad.wait_for_timeout(500); assert hier(pad) == 0 and am(pg) == 0
+
+def test_foto_ohne_geisterstrich(lw):
+    import io
+    from PIL import Image
+    from test_companion_layout import verbinden
+    pg, pad = verbinden(lw, 'quer'); pad.click('[data-tab="cam"]'); pad.wait_for_selector('.cam-bar input[data-in="lib"]', state='attached')
+    b = io.BytesIO(); Image.new('RGB', (900, 1200), '#dde').save(b, 'JPEG'); pad.set_input_files('.cam-bar input[data-in="lib"]', {'name': 'f.jpg', 'mimeType': 'image/jpeg', 'buffer': b.getvalue()})
+    pad.click('[data-e="ok"]', timeout=15000); pad.wait_for_selector('.cam-live', timeout=15000); pad.wait_for_timeout(400); pad.click('.cam-live'); pg.wait_for_timeout(1000)
+    N = "s => { const e = document.querySelector(s); return e ? e.querySelectorAll('path,polyline,circle,line').length : 0; }"; pc = lambda: pg.evaluate(N, '.pr .lf-ink'); hierF = lambda: pad.evaluate(N, '.cam-svg')
+    pad.click('[data-c="tool"][data-v="pen"]'); r = pad.locator('.cam-v').bounding_box(); x, y = r['x'] + r['width'] * .5, r['y'] + r['height'] * .4
+    # Strich angefangen, dann kommt ein zweiter Finger dazu: Er verschwindet auf beiden Geräten
+    pad.evaluate("""([x, y]) => { const v = document.querySelector('.cam-v'), f = (t, id, X, Y) => v.dispatchEvent(new PointerEvent(t, { bubbles: true, cancelable: true, pointerId: id, pointerType: 'touch', clientX: X, clientY: Y })); f('pointerdown', 21, x, y); for (let i = 1; i < 12; i++) f('pointermove', 21, x + i * 6, y + i * 4); f('pointerdown', 22, x + 90, y + 90); f('pointerup', 22, x + 90, y + 90); f('pointerup', 21, x + 70, y + 40); }""", [x, y])
+    pad.wait_for_timeout(700); assert hierF() == 0 and pc() == 0
+    # Zurückgenommen, die Nachricht darüber geht verloren: Sie kommt noch einmal
+    pad.mouse.move(x, y); pad.mouse.down(); pad.mouse.move(x + 80, y + 40, steps=10); pad.mouse.up(); pad.wait_for_timeout(1300); assert hierF() == 1 == pc()
+    v = Verlust(pad); v.weg['"t":"ink"'] = 1; pad.click('[data-c="undo"]'); pad.wait_for_timeout(1700); assert v.verloren == 1 and hierF() == 0 and pc() == 0
