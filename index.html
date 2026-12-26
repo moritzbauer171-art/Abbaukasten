@@ -2558,6 +2558,11 @@ html:has(body.cam-mode),body.cam-mode{overflow:hidden;overscroll-behavior:none;b
 .tw-tm.low .fg{stroke:#F08C00}.tw-tm.end .fg{stroke:#E5484D}
 .tw-tm b{position:relative;font-size:min(22cqw,22cqh);font-variant-numeric:tabular-nums;font-weight:700}
 .tw-tm.end b{font-size:min(14cqw,14cqh);color:#E5484D;animation:twPulse 2.6s ease-in-out 3}
+/* Scheibe: die farbige Fläche ist die Restzeit */
+.tw-tm.scheibe svg{transform:none}.tw-tm.scheibe .feld{fill:#fff;stroke:#D5D9E2;stroke-width:1}.tw-tm.scheibe .rest{fill:none;stroke:#2BA36B;stroke-width:44;stroke-linecap:butt;transition:stroke .4s}.tw-tm.scheibe.low .rest{stroke:#F08C00}
+.tw-tm.scheibe .teil{fill:none;stroke:#fff;stroke-width:.9;opacity:.75}.tw-tm.scheibe .strich{fill:none;stroke:#1C1F27;stroke-width:1.6;stroke-linecap:round}.tw-tm.scheibe .zeiger{fill:none;stroke:#1C1F27;stroke-width:2.2;stroke-linecap:round}.tw-tm.scheibe .nabe{fill:#1C1F27;stroke:none}
+.tw-tm.scheibe.zi:not(.end) b{display:grid;place-items:center;min-width:46%;padding:.18em .3em;border-radius:999px;background:#fff;box-shadow:0 .04em .3em rgba(15,25,45,.28);font-size:min(17cqw,17cqh);line-height:1.1}
+.tw-tm.scheibe.end .feld{fill:#FFF1F1;stroke:#E5484D;stroke-width:3}.tw-tm.scheibe.end .strich,.tw-tm.scheibe.end .teil{display:none}.tw-tm.scheibe.end b{display:flex;flex-direction:column;align-items:center;gap:.1em}.tw-tm.scheibe.end b svg{position:static;width:2.2em;height:2.2em}
 @keyframes twPulse{50%{transform:scale(1.03)}}
 /* Ampel */
 .tw-am{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3cqh;height:100%}
@@ -5163,7 +5168,7 @@ body.pp-on .main{position:relative}#pp-raster{position:absolute;inset:0;z-index:
 (() => {
 'use strict';
 
-const LW_BUILD = '68ac1c7b5f';
+const LW_BUILD = '0fa53cbc98';
 /* ================= Grundlagen ================= */
 const MMPX = 96 / 25.4;
 // Digitale Fassung per Link (…/#d=ID): Die Seite zeigt nur das Blatt für Schülerinnen und Schüler
@@ -10206,7 +10211,7 @@ function tafelBoard(X) {
   // ---------- Werkzeuge: view = Anzeige (auch auf dem Beamer); die Knöpfe dazu stehen in TW_BED ----------
   const KW = {
     timer: {
-      def: { min: 5, snd: true }, init: (w, r) => { r.full = r.left = w.c.min * 60; r.run = false; },
+      def: { min: 5, snd: true, art: os ? 'r' : 's', zi: false }, init: (w, r) => { r.full = r.left = w.c.min * 60; r.run = false; },
       view: w => twTimerHTML(w.c, stand(w)),
       act: (w, r, a, v) => {
         if (a === 'go') { if (r.run) { r.left = Math.max(0, Math.round((r.end - Date.now()) / 1000)); r.run = false; } else { if (r.left <= 0) r.left = r.full; r.end = Date.now() + r.left * 1000; r.run = true; } }
@@ -10214,6 +10219,8 @@ function tafelBoard(X) {
         else if (a === 'set') { w.c.min = +v; r.run = false; r.full = r.left = +v * 60; }
         else if (a === 'reset') { r.run = false; r.left = r.full; }
         else if (a === 'snd') w.c.snd = !w.c.snd;
+        else if (a === 'art') w.c.art = w.c.art === 's' ? 'r' : 's';
+        else if (a === 'zi') w.c.zi = !w.c.zi;
       }
     },
     ampel: {
@@ -10313,7 +10320,7 @@ function tafelBoard(X) {
   const bed = w => { const c = w.el.querySelector('.tw-c'); if (KW[w.k].nach) KW[w.k].nach(w); if (c.contains(document.activeElement) && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) return; const h = twBedHTML(w.k, w.c, stand(w), { gs: !os, SYM, sym: symIc }, { gross: st.gross === w.id, frei: !!w.f }); if (w._b !== h) { const a = c.contains(document.activeElement) ? document.activeElement : null, q = a && a.dataset.ta ? `[data-ta="${a.dataset.ta}"]${a.dataset.v != null ? `[data-v="${a.dataset.v}"]` : ''}` : ''; w._b = h; c.innerHTML = h; if (q) { const n = c.querySelector(q); if (n) n.focus({ preventScroll: true }); } } };
   // Gruppen: Schrift so groß, wie sie in den Kasten passt (gemessen neben der Bühne in der Zielgröße)
   const grFit = w => { const r = R[w.id]; if (w.k !== 'gruppen' || !r.gr) return; const h0 = KW.gruppen.view(w, r), m = el(`<div class="tw-v" style="position:absolute;left:-9999px;top:0;width:${Math.round(w.w - 32)}px;height:${Math.round(w.h - 32)}px">${h0}</div>`); tb.appendChild(m); const g = m.firstChild; let f = 46; for (; f > 13; f -= 1.5) { g.style.fontSize = f + 'px'; if (g.scrollHeight <= g.clientHeight + 1 && [...g.children].every(d => d.scrollWidth <= d.clientWidth + 1 && d.scrollHeight <= d.clientHeight + 1)) break; } r.fs = f; m.remove(); upd(w); };
-  const waehle = id => { akt = id || ''; ws.querySelectorAll('.tw').forEach(e => e.classList.toggle('akt', e.dataset.tw === akt)); };
+  const waehle = id => { akt = id || ''; if (!akt && ws.contains(document.activeElement)) X.ov.focus(); ws.querySelectorAll('.tw').forEach(e => e.classList.toggle('akt', e.dataset.tw === akt)); };
   const cvFit = w => { const cv = w.el.querySelector('canvas'); if (!cv) return; const W2 = Math.max(10, cv.clientWidth * 2), H2 = Math.max(10, cv.clientHeight * 2); if (cv.width === W2 && cv.height === H2) return;
     const tmp = document.createElement('canvas'); tmp.width = cv.width; tmp.height = cv.height; tmp.getContext('2d').drawImage(cv, 0, 0); cv.width = W2; cv.height = H2; cv.getContext('2d').drawImage(tmp, 0, 0); };
   // ---------- Anordnung und Größe der Folie; beides gleitet an seinen Platz ----------
@@ -10493,7 +10500,7 @@ const TW_IC = {
   ton: '<path d="M6 10a6 6 0 0 1 12 0c0 5 2 6 2 6.5H4c0-.5 2-1.5 2-6.5zM10 19.5a2.2 2.2 0 0 0 4 0"/>', weg: '<path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 12.5h9l1-12.5M10.2 10.5v5.5M13.8 10.5v5.5"/>',
   gross: '<path d="M14 4.5h5.5V10M10 19.5H4.5V14M19.5 4.5l-6 6M4.5 19.5l6-6"/>', klein: '<path d="M19.5 10H14V4.5M4.5 14H10v5.5M14 10l6-6M10 14l-6 6"/>', ein: '<rect x="4" y="5" width="9.5" height="14" rx="1.5"/><path d="M17 5h3v5.5h-3zM17 13.5h3V19h-3z"/>',
   mik: '<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/>', liste: '<path d="M9 6.5h11M9 12h11M9 17.5h11M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01" stroke-width="2.4"/>', wurf: '<rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01" stroke-width="2.8"/>',
-  ziehen: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>', misch: '<path d="M3.5 7h3.8c4.7 0 4.7 10 9.4 10h3.8M3.5 17h3.8c1.7 0 2.8-1.3 3.7-3M13 10c.9-1.7 2-3 3.7-3h3.8M17.8 4.2L20.5 7l-2.7 2.8M17.8 14.2l2.7 2.8-2.7 2.8"/>', auto: '<path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9zM18.5 16l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>', nicht: '<path d="M4 9.5h11.5a4.5 4.5 0 0 1 0 9H8M7.5 5.5L3.5 9.5l4 4"/>'
+  ziehen: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>', misch: '<path d="M3.5 7h3.8c4.7 0 4.7 10 9.4 10h3.8M3.5 17h3.8c1.7 0 2.8-1.3 3.7-3M13 10c.9-1.7 2-3 3.7-3h3.8M17.8 4.2L20.5 7l-2.7 2.8M17.8 14.2l2.7 2.8-2.7 2.8"/>', auto: '<path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9zM18.5 16l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>', scheibe: '<circle cx="12" cy="12" r="8.5"/><path d="M12 12V3.5A8.5 8.5 0 0 0 4 15z" fill="currentColor"/>', ziffer: '<path d="M5 8.5L8 6v12M13 9a3 3 0 1 1 5.4 1.8L13 18h6"/>', nicht: '<path d="M4 9.5h11.5a4.5 4.5 0 0 1 0 9H8M7.5 5.5L3.5 9.5l4 4"/>'
 };
 const twIc = (k, s = 22) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TW_IC[k] || ''}</svg>`;
 const twK = (a, v, h, o = {}) => `<button type="button" data-ta="${a}"${v !== '' && v != null ? ` data-v="${v}"` : ''}${o.c ? ` class="${o.c}"` : ''}${o.on != null ? ` aria-pressed="${!!o.on}"` : ''}${o.t ? ` title="${esc(o.t)}" aria-label="${esc(o.t)}"` : ''}${o.s ? ` style="${o.s}"` : ''}>${h}</button>`;
@@ -10503,8 +10510,15 @@ const twNur = (a, ic, l, t, o = {}) => twK(a, '', `${twIc(ic)}<span class="lb">$
 const twMitIc = (ic, l) => `${twIc(ic)}<span>${l}</span>`;
 // Stand eines Werkzeugs, so wie ihn Anzeige und Companion brauchen (l = Restzeit in Sekunden)
 const twStand = (k, r, c, n) => (k === 'timer' ? { l: r.run ? Math.max(0, (r.end - Date.now()) / 1000) : r.left, f: r.full, u: !!r.run, z: r.run ? r.end : 0 } : k === 'laut' ? { on: !!r.on } : k === 'namen' ? { n } : k === 'gruppen' ? { n, da: !!r.gr } : k === 'zeichnen' ? { col: r.col, er: !!r.er } : {});
+// Scheibe (Grundschule): Die farbige Fläche ist die Restzeit und schrumpft im Uhrzeigersinn, jede Minute ist ein Stück. Ring: wie bisher mit Ziffern
+const twScheibe = (c, r, f, low, end, sek) => {
+  const n = Math.max(1, Math.round(r.f / 60)), C = 2 * Math.PI * 22, w = (1 - f) * 360, s = n === 1 ? .25 : n <= 20 ? 1 : 5, P = (a, q) => { const b = (a - 90) * Math.PI / 180; return [(50 + q * Math.cos(b)).toFixed(2), (50 + q * Math.sin(b)).toFixed(2)]; }, strich = (a, i, k) => { const [x, y] = P(a, i), [u, v] = P(a, k); return `M${x} ${y}L${u} ${v}`; };
+  let t = '', g = ''; for (let i = 0; i < n; i += s) { const a = 360 - i / n * 360; t += strich(a, 45.4, i % 1 ? 47.4 : 49); if (n > 1) g += strich(a, 0, 44); }
+  return `<div class="tw-tm scheibe${r.u ? ' run' : ''}${low ? ' low' : ''}${end ? ' end' : ''}${c.zi ? ' zi' : ''}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" class="feld"/>${end ? '' : `<circle cx="50" cy="50" r="22" class="rest" stroke-dasharray="${(C * f).toFixed(2)} ${C.toFixed(2)}" transform="rotate(${(w - 90).toFixed(2)} 50 50)"/>`}<path d="${g}" class="teil"/><path d="${t}" class="strich"/>${end || c.zi ? '' : `<path d="${strich(w, 0, 44)}" class="zeiger"/><circle cx="50" cy="50" r="4" class="nabe"/>`}</svg>${end ? `<b>${twIc('ton', 48)}Zeit um!</b>` : c.zi ? `<b>${twMmss(sek)}</b>` : ''}</div>`;
+};
 const twTimerHTML = (c, r) => {
   const sek = Math.round(r.l), f = r.f ? Math.max(0, Math.min(1, r.l / r.f)) : 1, C = 2 * Math.PI * 44, end = r.f && sek <= 0 && !r.u, low = !end && r.l <= r.f * .3 && sek < r.f;
+  if (c.art === 's') return twScheibe(c, r, f, low, end, sek);
   return `<div class="tw-tm${r.u ? ' run' : ''}${low ? ' low' : ''}${end ? ' end' : ''}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" class="bg"/><circle cx="50" cy="50" r="44" class="fg" style="stroke-dasharray:${C.toFixed(2)};stroke-dashoffset:${(C * (1 - f)).toFixed(2)}"/></svg><b>${end ? 'Zeit um!' : twMmss(sek)}</b></div>`;
 };
 // ---------- Bedienung je Werkzeug ----------
@@ -10512,7 +10526,7 @@ const TW_BED = {
   timer: (c, r) => { const neu = r.f && r.l > 0 && Math.round(r.l) < r.f;
     return twGr(twK('adj', -1, '−1', { t: 'Eine Minute weniger' }) + twK('go', '', twMitIc(r.u ? 'pause' : 'start', r.u ? 'Pause' : neu ? 'Weiter' : 'Start'), { c: 'haupt' }) + twK('adj', 1, '+1', { t: 'Eine Minute mehr' }), 'Timer')
       + twGr([1, 2, 3, 5, 10, 15, 20].map(n => twK('set', n, n, { c: 'rund', on: Math.round(r.f / 60) === n, t: `${n} ${n === 1 ? 'Minute' : 'Minuten'}` })).join(''), 'Minuten', 'min')
-      + twGr(twNur('reset', 'neu', 'Von vorn', 'Von vorn') + twNur('snd', 'ton', 'Ton', 'Klang am Ende', { on: c.snd }), ''); },
+      + twGr(twNur('reset', 'neu', 'Von vorn', 'Von vorn') + twNur('snd', 'ton', 'Ton', 'Klang am Ende', { on: c.snd }) + twNur('art', 'scheibe', 'Scheibe', c.art === 's' ? 'Als Ring mit Ziffern zeigen' : 'Als Scheibe zeigen, die kleiner wird', { on: c.art === 's' }) + (c.art === 's' ? twNur('zi', 'ziffer', 'Ziffern', 'Restzeit auch als Zahl zeigen', { on: !!c.zi }) : ''), ''); },
   ampel: c => twGr(['r', 'y', 'g'].map(k => twK('am', k, `<i></i><span>${TW_AMPEL[k]}</span>`, { c: 'licht ' + k, on: c.v === k })).join(''), 'Ampel', 'gr3'),
   symbol: (c, r, X) => twGr(twK('auto', '', twMitIc('auto', 'Automatisch'), { on: c.auto, t: 'Folgt der Sozialform der Aufgabe auf der Folie' }), '') + twGr(Object.entries(X.SYM).map(([k, x]) => twK('sym', k, `<i>${X.sym(k)}</i><span>${esc(x.l)}</span>`, { c: 'bildk', on: !c.auto && c.v === k })).join(''), 'Arbeitsform', 'bilder'),
   laut: (c, r) => twGr(twK('mic', '', twMitIc('mik', r.on ? 'Mikrofon aus' : 'Mikrofon an'), { c: 'haupt' }), '') + twGr(`<label class="regler"><span>Grenze</span><input type="range" min="15" max="95" value="${c.th}" data-ta="th" aria-label="Grenze für zu laut"></label>`, '') + '<small class="tnote">Misst nur die Lautstärke, nimmt nichts auf.</small>',
@@ -19914,7 +19928,7 @@ const HELP = [
     ['Alle Folien', 'Der Knopf „2 von 9“ (Taste G) zeigt alle Folien auf einen Blick, ein Klick springt hin.'],
     ['Timer', 'Geht auf jeder Folie: Hat sie eine Zeit, genügt „Start“, sonst wählst du die Minuten. Der kleine Pfeil daneben ändert die Zeit.'],
     ['Zwei Bildschirme', '⋯ → „Referentenansicht“: Der Beamer zeigt nur die Folie, du siehst Uhr, nächste Folie und Notizen.'],
-    ['Folie mit Timer', 'Unter ⋯. Die Folie wird etwas kleiner, daneben stehen Timer, Ampel, Arbeitsform, Namen oder Gruppen. Neue Werkzeuge suchen sich selbst einen freien Platz. Zeigst du auf eines oder tippst es an, erscheinen seine Knöpfe; Ziehen verschiebt es, „Groß zeigen“ legt es über die Folie.'],
+    ['Folie mit Timer', 'Unter ⋯. Die Folie wird etwas kleiner, daneben stehen Timer, Ampel, Arbeitsform, Namen oder Gruppen. Neue Werkzeuge suchen sich selbst einen freien Platz. Zeigst du auf eines oder tippst es an, erscheinen seine Knöpfe; Ziehen verschiebt es, „Groß zeigen“ legt es über die Folie. In der Grundschule zeigt der Timer eine Scheibe, die kleiner wird; Ziffern schaltest du dazu.'],
     ['Alle Tasten', 'Drück beim Präsentieren die Taste „?“.']]],
   ['iPad oder Handy als Tafel', [
     ['Verbinden', 'Auf dem iPad oder Handy LehrWerk mit demselben Konto öffnen. Sobald du am Rechner „Präsentieren“ anklickst, erscheint dort „Als Tafel verbinden“. Wer die Adresse mit ?tafel am Ende auf den Home-Bildschirm legt, muss gar nichts mehr antippen.'],
@@ -25027,7 +25041,7 @@ function lfcBedienfeld(X) {
       if (w.k === 'timer') { const z = zeit(w); X.main().querySelectorAll(`.lfc-bed [data-bz="${w.id}"]`).forEach(b => { if (b.textContent !== z) b.textContent = z; }); if (w.r.u && rest(w) <= 0) { w.r = { ...w.r, u: false, l: 0 }; zeichne(); } } }); };
   // Tipp sofort zeigen; der Rechner bestätigt oder berichtigt gleich danach
   const vorweg = (w, a, v) => { const c = w.c, r = w.r = { ...jetzt(w) }; TF().tw.forEach(q => { if (q !== w && q.k === 'timer') q.r = { ...jetzt(q) }; }); TF().at = Date.now(); const n = +v;
-    if (w.k === 'timer') { if (a === 'go') { if (!r.u && r.l <= 0) r.l = r.f; r.u = !r.u; } else if (a === 'adj') { r.l = Math.max(r.u ? 1 : 0, r.l + n * 60); r.f = Math.max(60, r.f + n * 60, r.l); } else if (a === 'set') { r.u = false; r.l = r.f = n * 60; } else if (a === 'reset') { r.u = false; r.l = r.f; } else if (a === 'snd') c.snd = !c.snd; }
+    if (w.k === 'timer') { if (a === 'go') { if (!r.u && r.l <= 0) r.l = r.f; r.u = !r.u; } else if (a === 'adj') { r.l = Math.max(r.u ? 1 : 0, r.l + n * 60); r.f = Math.max(60, r.f + n * 60, r.l); } else if (a === 'set') { r.u = false; r.l = r.f = n * 60; } else if (a === 'reset') { r.u = false; r.l = r.f; } else if (a === 'snd') c.snd = !c.snd; else if (a === 'art') c.art = c.art === 's' ? 'r' : 's'; else if (a === 'zi') c.zi = !c.zi; }
     else if (a === 'am') { c.v = v; const e = X.main().querySelector(`.lfc-prw [data-tw="${w.id}"] .tw-am`); if (e) { e.querySelectorAll('i').forEach(i => i.classList.toggle('on', i.dataset.v === v)); } }
     else if (a === 'sym') { c.v = v; c.auto = false; } else if (a === 'auto') c.auto = !c.auto; else if (a === 'nr') c.nr = !c.nr; else if (a === 'n') c.n = n; else if (a === 'g') c.g = Math.max(2, Math.min(10, c.g + n)); else if (a === 'cnt') c.n = Math.max(2, Math.min(40, c.n + n)); else if (a === 'col') c.col = v; else if (a === 'mic') r.on = !r.on; else if (a === 'gross') { const g = !w.g; L().forEach(q => { q.g = 0; }); w.g = g ? 1 : 0; }
     else if (a === 'x') { weg = Date.now(); TF().tw = L().filter(q => q !== w); wahl = ''; X.neu(); return; }

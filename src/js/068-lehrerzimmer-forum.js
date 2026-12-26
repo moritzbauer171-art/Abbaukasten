@@ -519,7 +519,7 @@ const HELP = [
     ['Alle Folien', 'Der Knopf „2 von 9“ (Taste G) zeigt alle Folien auf einen Blick, ein Klick springt hin.'],
     ['Timer', 'Geht auf jeder Folie: Hat sie eine Zeit, genügt „Start“, sonst wählst du die Minuten. Der kleine Pfeil daneben ändert die Zeit.'],
     ['Zwei Bildschirme', '⋯ → „Referentenansicht“: Der Beamer zeigt nur die Folie, du siehst Uhr, nächste Folie und Notizen.'],
-    ['Folie mit Timer', 'Unter ⋯. Die Folie wird etwas kleiner, daneben stehen Timer, Ampel, Arbeitsform, Namen oder Gruppen. Neue Werkzeuge suchen sich selbst einen freien Platz. Zeigst du auf eines oder tippst es an, erscheinen seine Knöpfe; Ziehen verschiebt es, „Groß zeigen“ legt es über die Folie.'],
+    ['Folie mit Timer', 'Unter ⋯. Die Folie wird etwas kleiner, daneben stehen Timer, Ampel, Arbeitsform, Namen oder Gruppen. Neue Werkzeuge suchen sich selbst einen freien Platz. Zeigst du auf eines oder tippst es an, erscheinen seine Knöpfe; Ziehen verschiebt es, „Groß zeigen“ legt es über die Folie. In der Grundschule zeigt der Timer eine Scheibe, die kleiner wird; Ziffern schaltest du dazu.'],
     ['Alle Tasten', 'Drück beim Präsentieren die Taste „?“.']]],
   ['iPad oder Handy als Tafel', [
     ['Verbinden', 'Auf dem iPad oder Handy LehrWerk mit demselben Konto öffnen. Sobald du am Rechner „Präsentieren“ anklickst, erscheint dort „Als Tafel verbinden“. Wer die Adresse mit ?tafel am Ende auf den Home-Bildschirm legt, muss gar nichts mehr antippen.'],

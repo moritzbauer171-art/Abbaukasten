@@ -19,7 +19,7 @@ def test_grosse_knoepfe_auf_jedem_geraet(lw, g):
     L = pad.evaluate("[...document.querySelectorAll('.lfc-bed .twb button')].map(e => { const r = e.getBoundingClientRect(); return [e.innerText, Math.round(r.width), Math.round(r.height)]; })"); assert len(L) >= 14 and all(x[1] >= 38 and x[2] >= 50 for x in L), L
     # Tipp wirkt hier sofort und dann am Rechner; beide zählen gleich
     assert pad.evaluate("() => { document.querySelector('.lfc-bed [data-ta=\"go\"]').click(); return !!document.querySelector('.lfc-prw .tw-tm.run') && document.querySelector('.lfc-bed [data-ta=\"go\"]').innerText.includes('Pause'); }")
-    pad.wait_for_timeout(2600); a, c = pad.locator('.lfc-prw .tw-tm b').inner_text(), pg.locator('.pr .tw-tm b').inner_text(); s = lambda t: int(t.split(':')[0]) * 60 + int(t.split(':')[1])
+    pad.wait_for_timeout(2600); pad.locator('.lfc-bed [data-ta="zi"]').evaluate('e => e.click()'); pad.wait_for_timeout(700); a, c = pad.locator('.lfc-prw .tw-tm b').inner_text(), pg.locator('.pr .tw-tm b').inner_text(); s = lambda t: int(t.split(':')[0]) * 60 + int(t.split(':')[1])
     assert pg.locator('.pr .tw-tm.run').count() == 1 and abs(s(a) - s(c)) <= 1 and s(a) < 299, (a, c)
     assert not lw.errs, lw.errs
 

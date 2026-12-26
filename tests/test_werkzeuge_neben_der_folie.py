@@ -40,13 +40,13 @@ def test_knoepfe_erst_beim_zeigen_und_ziehen_macht_frei(lw):
     pg.click('.pr .tw-timer [data-ta="gross"]'); pg.wait_for_timeout(500); assert pg.locator('.pr .tw-timer').bounding_box()['width'] < 400
     # Entfernen und zurückholen
     pg.click('.pr .tw-timer [data-ta="set"][data-v="10"]'); pg.click('.pr .tw-timer [data-ta="x"]'); pg.wait_for_timeout(400); assert pg.locator('.pr .tw-timer').count() == 0
-    pg.click('.pr [data-p="tools"]'); pg.click('.pr-tmenu [data-tundo]'); pg.wait_for_timeout(400); assert pg.locator('.pr .tw-timer .tw-tm b').inner_text() == '10:00'
+    pg.click('.pr [data-p="tools"]'); pg.click('.pr-tmenu [data-tundo]'); pg.wait_for_timeout(400); assert pg.locator('.pr .tw-timer [data-ta="set"][data-v="10"][aria-pressed="true"]').count() == 1
     assert not lw.errs, lw.errs
 
 def test_alte_anordnung_wird_eingeordnet(lw):
     alt = "localStorage.setItem('abw.tafel', JSON.stringify({ gk: { bg: 'wiese', w: [{ k: 'symbol', x: 1232, y: 24, w: 344, h: 290, c: { auto: true, v: 'ea' } }, { k: 'timer', x: 1232, y: 330, w: 344, h: 360, c: { min: 7, snd: false } }, { k: 'ampel', x: 300, y: 200, w: 170, h: 390, c: { v: 'r' } }, { k: 'uhr', x: 1240, y: 720, w: 320, h: 150, c: {} }] } }))"
     pg = lw.open(init="if (!localStorage.getItem('abw.tafel')) " + alt); lw.grundschule(pg); lw.new_lesson(pg); lw.setup(pg, BL); pg.evaluate("__OP(1)"); pg.wait_for_timeout(700); L = pg.evaluate(LAGE)
-    assert pg.locator('.pr .tw').count() == 4 and pg.locator('.pr .tw-ampel i.r.on').count() == 1 and pg.locator('.pr .tw-timer .tw-tm b').inner_text() == '7:00'
+    assert pg.locator('.pr .tw').count() == 4 and pg.locator('.pr .tw-ampel i.r.on').count() == 1 and pg.evaluate("document.querySelector('.pr .tw-tm .teil').getAttribute('d').split('M').length - 1") == 7
     assert all(schnitt(a[1:], L['f']) < 4 for a in L['w'])
     u = pg.evaluate("[...document.querySelectorAll('.pr .tw')].find(e => e.classList.contains('tw-uhr')).style.top"); assert u.startswith('720')
 
@@ -61,9 +61,24 @@ def test_namen_gruppen_und_beamerfenster(lw):
     # Am Beamer dieselben Werkzeuge an derselben Stelle, aber keine Knöpfe
     P = "() => [...document.querySelectorAll('.pr .tw')].map(e => [e.dataset.tw, e.style.left, e.style.top, e.style.width])"
     assert aw.evaluate(P) == pg.evaluate(P) and aw.locator('.tw-c, .tw-rs').count() == 0
-    pg.hover('.pr .tw-timer'); pg.click('.pr .tw-timer [data-ta="go"]'); pg.wait_for_timeout(2300); assert aw.locator('.tw-tm.run').count() == 1 and aw.locator('.tw-tm b').inner_text() in ('4:58', '4:57')
+    pg.hover('.pr .tw-timer'); pg.click('.pr .tw-timer [data-ta="go"]'); pg.wait_for_timeout(2300); assert aw.locator('.tw-tm.run').count() == 1; pg.click('.pr .tw-timer [data-ta="zi"]'); aw.wait_for_timeout(300); assert aw.locator('.tw-tm b').inner_text() in ('4:58', '4:57', '4:56')
     assert not lw.errs, lw.errs
 
 def test_oberschule_sachlich(lw):
     pg = start(lw, gs=False); assert pg.locator('.pr.pr-tos .tw').count() == 2; pg.click('.pr .tw-symbol'); assert pg.locator('.pr .tw-symbol .bildk').count() == 11
     pg.click('.pr .tw-symbol [data-ta="sym"][data-v="lesen"]'); assert pg.locator('.pr .tw-sy b').inner_text() == 'Lesen'
+
+REST = "(() => { const c = document.querySelector('.pr .tw-tm .rest'); if (!c) return null; const [a, b] = c.getAttribute('stroke-dasharray').split(' ').map(Number); return a / b; })()"
+def test_timer_als_scheibe(lw):
+    pg = start(lw); assert pg.locator('.pr .tw-tm.scheibe').count() == 1 and pg.locator('.pr .tw-tm b').count() == 0 and pg.evaluate(REST) == 1
+    # fünf Minuten = fünf Stücke
+    assert pg.evaluate("document.querySelector('.pr .tw-tm .teil').getAttribute('d').split('M').length - 1") == 5
+    pg.hover('.pr .tw-timer'); pg.click('.pr .tw-timer [data-ta="set"][data-v="1"]'); pg.click('.pr .tw-timer [data-ta="go"]'); pg.wait_for_timeout(6100); r = pg.evaluate(REST); assert .86 < r < .91, r
+    # Uhrzeigersinn: Die Fläche beginnt am Zeiger und endet oben
+    w = pg.evaluate("parseFloat(document.querySelector('.pr .tw-tm .rest').getAttribute('transform').slice(7)) + 90"); assert abs(w - (1 - pg.evaluate(REST)) * 360) < 4
+    pg.click('.pr .tw-timer [data-ta="zi"]'); assert pg.locator('.pr .tw-tm b').inner_text().startswith('0:5'); pg.click('.pr .tw-timer [data-ta="art"]'); assert pg.locator('.pr .tw-tm.scheibe').count() == 0 and pg.locator('.pr .tw-tm b').inner_text().startswith('0:5')
+    pg.click('.pr .tw-timer [data-ta="art"]'); pg.evaluate("() => { const o = Date.now; Date.now = () => o() + 60000; }"); pg.wait_for_timeout(700); assert 'Zeit um!' in pg.locator('.pr .tw-tm.end').inner_text()
+    assert not lw.errs, lw.errs
+
+def test_oberschule_behaelt_den_ring(lw):
+    pg = start(lw, gs=False); assert pg.locator('.pr .tw-tm.scheibe').count() == 0 and pg.locator('.pr .tw-tm b').inner_text() == '5:00'; pg.hover('.pr .tw-timer'); pg.click('.pr .tw-timer [data-ta="art"]'); assert pg.locator('.pr .tw-tm.scheibe').count() == 1

@@ -89,7 +89,7 @@ function tafelBoard(X) {
   // ---------- Werkzeuge: view = Anzeige (auch auf dem Beamer); die Knöpfe dazu stehen in TW_BED ----------
   const KW = {
     timer: {
-      def: { min: 5, snd: true }, init: (w, r) => { r.full = r.left = w.c.min * 60; r.run = false; },
+      def: { min: 5, snd: true, art: os ? 'r' : 's', zi: false }, init: (w, r) => { r.full = r.left = w.c.min * 60; r.run = false; },
       view: w => twTimerHTML(w.c, stand(w)),
       act: (w, r, a, v) => {
         if (a === 'go') { if (r.run) { r.left = Math.max(0, Math.round((r.end - Date.now()) / 1000)); r.run = false; } else { if (r.left <= 0) r.left = r.full; r.end = Date.now() + r.left * 1000; r.run = true; } }
@@ -97,6 +97,8 @@ function tafelBoard(X) {
         else if (a === 'set') { w.c.min = +v; r.run = false; r.full = r.left = +v * 60; }
         else if (a === 'reset') { r.run = false; r.left = r.full; }
         else if (a === 'snd') w.c.snd = !w.c.snd;
+        else if (a === 'art') w.c.art = w.c.art === 's' ? 'r' : 's';
+        else if (a === 'zi') w.c.zi = !w.c.zi;
       }
     },
     ampel: {
@@ -196,7 +198,7 @@ function tafelBoard(X) {
   const bed = w => { const c = w.el.querySelector('.tw-c'); if (KW[w.k].nach) KW[w.k].nach(w); if (c.contains(document.activeElement) && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) return; const h = twBedHTML(w.k, w.c, stand(w), { gs: !os, SYM, sym: symIc }, { gross: st.gross === w.id, frei: !!w.f }); if (w._b !== h) { const a = c.contains(document.activeElement) ? document.activeElement : null, q = a && a.dataset.ta ? `[data-ta="${a.dataset.ta}"]${a.dataset.v != null ? `[data-v="${a.dataset.v}"]` : ''}` : ''; w._b = h; c.innerHTML = h; if (q) { const n = c.querySelector(q); if (n) n.focus({ preventScroll: true }); } } };
   // Gruppen: Schrift so groß, wie sie in den Kasten passt (gemessen neben der Bühne in der Zielgröße)
   const grFit = w => { const r = R[w.id]; if (w.k !== 'gruppen' || !r.gr) return; const h0 = KW.gruppen.view(w, r), m = el(`<div class="tw-v" style="position:absolute;left:-9999px;top:0;width:${Math.round(w.w - 32)}px;height:${Math.round(w.h - 32)}px">${h0}</div>`); tb.appendChild(m); const g = m.firstChild; let f = 46; for (; f > 13; f -= 1.5) { g.style.fontSize = f + 'px'; if (g.scrollHeight <= g.clientHeight + 1 && [...g.children].every(d => d.scrollWidth <= d.clientWidth + 1 && d.scrollHeight <= d.clientHeight + 1)) break; } r.fs = f; m.remove(); upd(w); };
-  const waehle = id => { akt = id || ''; ws.querySelectorAll('.tw').forEach(e => e.classList.toggle('akt', e.dataset.tw === akt)); };
+  const waehle = id => { akt = id || ''; if (!akt && ws.contains(document.activeElement)) X.ov.focus(); ws.querySelectorAll('.tw').forEach(e => e.classList.toggle('akt', e.dataset.tw === akt)); };
   const cvFit = w => { const cv = w.el.querySelector('canvas'); if (!cv) return; const W2 = Math.max(10, cv.clientWidth * 2), H2 = Math.max(10, cv.clientHeight * 2); if (cv.width === W2 && cv.height === H2) return;
     const tmp = document.createElement('canvas'); tmp.width = cv.width; tmp.height = cv.height; tmp.getContext('2d').drawImage(cv, 0, 0); cv.width = W2; cv.height = H2; cv.getContext('2d').drawImage(tmp, 0, 0); };
   // ---------- Anordnung und Größe der Folie; beides gleitet an seinen Platz ----------
