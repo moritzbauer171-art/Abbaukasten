@@ -20,6 +20,7 @@ const TW_KINDS = {
   namen: { t: 'Namen ziehen', ic: '🎯', w: 400, h: 240 },
   gruppen: { t: 'Gruppen', ic: '🧩', w: 640, h: 380 },
   uhr: { t: 'Uhr', ic: '🕘', w: 320, h: 170 },
+  plan: { t: 'Tagesplan', ic: '🗓️', w: 344, h: 560 },
   zeichnen: { t: 'Zeichnen', ic: '✏️', w: 620, h: 420 },
   text: { t: 'Notiz', ic: '📝', w: 380, h: 240 },
   qr: { t: 'QR-Code', ic: '🔳', w: 290, h: 340 }
@@ -73,7 +74,7 @@ function tafelBoard(X) {
   const kid = X.klId; const acc = () => pageAcc(X.meta).c; const os = !X.gs; const SYM = os ? TW_SYM_OS : TW_SYM;
   const symIc = k => (SOZ[k] ? `<img src="${sozURI(k, acc(), '#fff')}" alt="">` : ARB[k] ? `<img src="${arbURI(k, acc())}" alt="">` : (SYM[k] && SYM[k].e) || '');
   const L = (lsGet('abw.tafel') || {})[kid] || null;
-  const st = { on: !!X.on, bg: (L && L.bg) || (os ? 'papier' : 'himmel'), img: null, w: [], seq: 0, fo: true, gross: '', sz: '', vor: null };
+  const st = { on: !!X.on, bg: (L && L.bg) || (os ? 'papier' : 'himmel'), img: null, w: [], seq: 0, fo: !X.ohne, gross: '', sz: '', vor: null };
   if (st.bg === 'bild') { st.img = lsGet('abw.tafelBild.' + kid); if (!st.img) st.bg = 'himmel'; }
   if (!TB_BG[st.bg] && st.bg !== 'bild') st.bg = 'himmel';
   const tb = el('<div class="tfl"><div class="tfl-ws ruhig"></div><div class="tfl-strip" role="navigation" aria-label="Ablauf der Stunde"></div></div>');
@@ -86,11 +87,11 @@ function tafelBoard(X) {
   let mausT = 0; X.ov.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; ws.classList.add('maus'); clearTimeout(mausT); mausT = setTimeout(() => { if (!ws.querySelector('.tw-c:hover')) ws.classList.remove('maus'); }, 2600); }); // Ruht die Maus, sind nur die Werkzeuge zu sehen
   let K = 1, dirty = 0, svT = 0, drag = null, akt = '', letzt = null; const R = {};
   const bgCss = () => (st.bg === 'bild' && st.img ? `center/cover no-repeat url("${st.img}"),#20242C` : TB_BG[st.bg].c);
-  const save = () => { clearTimeout(svT); svT = setTimeout(() => { const all = lsGet('abw.tafel') || {}; all[kid] = { bg: st.bg, w: st.vor || st.w.map(sichern) }; lsSet('abw.tafel', all); }, 300); };
+  const save = () => { clearTimeout(svT); svT = setTimeout(() => { const all = lsGet('abw.tafel') || {}; all[kid] = { bg: st.bg, w: st.vor || st.w.map(sichern), sz: X.ohne ? st.sz : ((all[kid] || {}).sz || '') }; lsSet('abw.tafel', all); }, 300); };
   const sichern = w => ({ k: w.k, ...(w.f ? { f: 1, x: Math.round(w.x), y: Math.round(w.y), w: Math.round(w.w), h: Math.round(w.h) } : { f: 0 }), c: { ...w.c } });
   const names = () => { const n = (lsGet('abw.namen') || {})[kid]; return Array.isArray(n) ? n : []; };
   const sync = () => { if (dirty) return; dirty = requestAnimationFrame(() => { dirty = 0; mirror(); if (X.onSync) X.onSync(); }); };
-  const stand = w => twStand(w.k, R[w.id], w.c, names().length);
+  const stand = w => (w.k === 'plan' ? { n: (plVon(kid)[plHeute()] || []).length, i: plStand(kid) } : twStand(w.k, R[w.id], w.c, names().length));
   // ---------- Werkzeuge: view = Anzeige (auch auf dem Beamer); die Knöpfe dazu stehen in TW_BED ----------
   const KW = {
     timer: {
@@ -160,6 +161,10 @@ function tafelBoard(X) {
       def: { art: 'd' }, view: w => twUhrHTML(w.c),
       act: (w, r, a) => { if (a === 'art') w.c.art = w.c.art === 'a' ? 'd' : 'a'; }
     },
+    plan: {
+      def: {}, view: () => plHTML(kid, !os),
+      act: (w, r, a, v) => { const n = (plVon(kid)[plHeute()] || []).length, i = plStand(kid); if (a === 'pl') plStandSetz(kid, i === +v ? +v + 1 : +v); else if (a === 'pln') plStandSetz(kid, Math.max(0, Math.min(n, i + +v))); else if (a === 'pled') plDialog(X.ov, 'am-pc', plVon(kid), plSetz); }
+    },
     zeichnen: {
       def: {}, once: true, init: (w, r) => { r.col = TW_PENS[0]; r.er = false; },
       view: () => '<canvas class="tw-cv" aria-label="Zeichenfläche"></canvas>',
@@ -178,6 +183,7 @@ function tafelBoard(X) {
       input: (w, r, a, t) => { if (a === 'url') w.c.u = t.value.trim().slice(0, 600); }
     }
   };
+  const plSetz = W => { plMerke(kid, W); st.w.forEach(w => { if (w.k === 'plan') { upd(w); bed(w); } }); sync(); };
   // Namensliste: liegt nur im Browser dieses Rechners
   const nameSetz = L2 => { const all = lsGet('abw.namen') || {}; all[kid] = L2.map(x => String(x).trim().slice(0, 40)).filter(Boolean).slice(0, 60); lsSet('abw.namen', all); st.w.forEach(w => { if (w.k === 'namen' || w.k === 'gruppen') { const r = R[w.id]; r.pool = null; r.cur = ''; if (w.k === 'gruppen') r.gr = null; upd(w); bed(w); } }); };
   const liste = w => { const da = X.ov.querySelector('.pr-namen'); if (da) { da.remove(); X.ov.focus(); return; }
@@ -240,20 +246,21 @@ function tafelBoard(X) {
     const l0 = letzt; st.w.filter(w => !neu.includes(w)).forEach(remove); letzt = l0; zurueckDa(); st.w = neu; neu.forEach(w => { ws.appendChild(w.el); upd(w); });
   };
   const szenen = () => szListe(kid, !os);
-  const szene = id => {
+  const szene = (id, still) => {
     const s = szenen().find(x => x.id === id); if (!s) return; if (!st.vor) st.vor = st.w.map(sichern); const m2 = X.S[X.idx()] ? prMin(X.S[X.idx()]) : 0;
-    st.sz = id; st.gross = ''; st.fo = s.fo !== false; waehle(''); ws.classList.remove('maus'); besetze(s.w, s.vor && !s.neu && st.fo && m2 ? m2 : 0); ordnen();
-    if (s.los) st.w.forEach(w => { if (w.k === 'timer') { KW.timer.act(w, R[w.id], 'go'); upd(w); bed(w); } }); mnSz(); save(); sync(); if (X.ui) X.ui();
+    st.sz = id; st.gross = ''; st.fo = !X.ohne && s.fo !== false; waehle(''); ws.classList.remove('maus'); besetze(s.w, s.vor && !s.neu && st.fo && m2 ? m2 : 0); ordnen();
+    if (s.los && !still) st.w.forEach(w => { if (w.k === 'timer') { KW.timer.act(w, R[w.id], 'go'); upd(w); bed(w); } }); mnSz(); save(); sync(); if (X.ui) X.ui();
   };
   // Szene beenden: wieder die eigene Anordnung der Klasse, die Folie ist wieder da
-  const szEnde = () => { if (!st.sz && st.fo) return; st.sz = ''; st.fo = true; st.gross = ''; waehle(''); if (st.vor) { const v = st.vor; st.vor = null; besetze(v); } ordnen(); mnSz(); save(); sync(); if (X.ui) X.ui(); };
+  const szEnde = () => { if (!st.sz && (st.fo || X.ohne)) return; st.sz = ''; st.fo = !X.ohne; st.gross = ''; waehle(''); if (st.vor) { const v = st.vor; st.vor = null; besetze(v); } ordnen(); mnSz(); save(); sync(); if (X.ui) X.ui(); };
   const szSichern = o => {
     if (o.a === 'weg') { const id = st.sz; if (!id) return; szWeg(kid, id); if (szenen().some(x => x.id === id)) szene(id); else szEnde(); return; }
     const id = o.a === 'ueber' && st.sz ? st.sz : 's' + uid().slice(0, 12), n = szMerke(kid, { id, l: o.l, ic: o.ic, fo: st.fo, los: !!o.los, w: st.w.map(sichern) }); if (!n) { toast(`Mehr als ${SZ_MAX} eigene Szenen gehen nicht. Lösche zuerst eine.`); return; }
     if (!st.vor) st.vor = st.w.map(sichern); st.sz = id; mnSz(); save(); sync();
   };
   const szFrage = () => { const s = szenen().find(x => x.id === st.sz) || null, t = st.w.find(w => w.k === 'timer'); return { l: s ? s.l : '', ic: s ? s.ic : 'stern', timer: !!t, los: s ? !!s.los : false, da: s ? s.l : '', eigen: !!(s && s.eigen), neu: !!(s && s.neu) }; };
-  const mnSz = () => { const n = mn.querySelector('.tm-sz'); if (!n) return; n.innerHTML = `<div class="tm-g">${szenen().map(s => `<button type="button" data-tsz="${esc(s.id)}" aria-pressed="${s.id === st.sz}"><i>${szIc(s.ic, 26)}</i>${esc(s.l)}</button>`).join('')}</div><div class="tm-row">${st.sz ? '<button type="button" data-tszx>Szene beenden</button>' : ''}<button type="button" data-tszs>${st.sz ? 'Szene speichern …' : 'Als Szene speichern …'}</button></div>`; };
+  const mnSz = () => { const br = X.ov.querySelector('.pro-szn'); if (br) br.innerHTML = szenen().map(s => `<button type="button" class="pro-t" data-tsz="${esc(s.id)}" aria-pressed="${s.id === st.sz}">${szIc(s.ic, 26)}<span>${esc(s.l)}</span></button>`).join('');
+    const n = mn.querySelector('.tm-sz'); if (!n) return; n.innerHTML = `<div class="tm-g">${szenen().map(s => `<button type="button" data-tsz="${esc(s.id)}" aria-pressed="${s.id === st.sz}"><i>${szIc(s.ic, 26)}</i>${esc(s.l)}</button>`).join('')}</div><div class="tm-row">${st.sz ? '<button type="button" data-tszx>Szene beenden</button>' : ''}<button type="button" data-tszs>${st.sz ? 'Szene speichern …' : 'Als Szene speichern …'}</button></div>`; };
   const defLayout = () => [{ k: 'symbol' }, { k: 'timer' }];
   // Ältere Anordnungen: Was die Folie verdeckt oder in der Standardspalte steht, ordnet sich jetzt selbst ein
   const alt = o => { if (o.f != null) return o; const dx = Math.min(1208, o.x + o.w) - Math.max(24, o.x), dy = Math.min(690, o.y + o.h) - Math.max(24, o.y), ov = dx > 0 && dy > 0 ? dx * dy / (o.w * o.h) : 0; return { ...o, f: ov > .2 || Math.abs(o.x - 1232) < 2 && o.y < 690 ? 0 : 1 }; };
@@ -299,7 +306,7 @@ function tafelBoard(X) {
       drag = { draw: true, w, cv, last: p(e), p, r }; const g = cv.getContext('2d'); g.globalCompositeOperation = r.er ? 'destination-out' : 'source-over'; g.fillStyle = r.col; g.beginPath(); g.arc(drag.last[0], drag.last[1], r.er ? 20 : 4, 0, 7); g.fill(); sync(); return; }
     const wEl = e.target.closest('.tw'); if (!wEl) return; const w = wOf(wEl); if (!w) return;
     // Am Touch-Bildschirm zeigt der erste Tipp die Knöpfe, erst der nächste löst sie aus
-    if (e.pointerType !== 'mouse' && akt !== w.id) { tippte = !e.target.closest('.tw-v [data-ta="am"], .tw-v [data-ta="roll"]'); waehle(w.id); }
+    if (e.pointerType !== 'mouse' && akt !== w.id) { tippte = !e.target.closest('.tw-v [data-ta="am"], .tw-v [data-ta="roll"], .tw-v [data-ta="pl"]'); waehle(w.id); }
     if (e.target.closest('.tw-c, .tw-tx') || st.gross === w.id) return; const rs = e.target.closest('.tw-rs');
     drag = { w, el: wEl, rs: !!rs, id: e.pointerId, sx: e.clientX, sy: e.clientY, x: w.x, y: w.y, ww: w.w, hh: w.h, los: false };
   });
@@ -325,6 +332,7 @@ function tafelBoard(X) {
     const t = e.target;
     if (!mn.hidden && !t.closest('.pr-tmenu, [data-p="tools"]')) menu(false);
     if (t.closest('.pr-namen, .sz-dlg')) return true;
+    { const s = t.closest('.pro-szn [data-tsz]'); if (s) { menu(false); if (s.dataset.tsz === st.sz) szEnde(); else szene(s.dataset.tsz); return true; } }
     const pb = t.closest('[data-p="mode"], [data-p="tools"]');
     if (pb) { if (pb.dataset.p === 'mode') { setOn(!st.on); setPresMode(st.on ? 'tafel' : 'folien'); } else menu(mn.hidden); return true; }
     if (t.closest('.pr-tmenu')) {
@@ -355,7 +363,7 @@ function tafelBoard(X) {
     let ch = false; const mm = new Date().getMinutes();
     st.w.forEach(w => { const r = R[w.id];
       if (w.k === 'timer' && r.run) { r.left = Math.max(0, Math.round((r.end - Date.now()) / 1000)); if (r.full >= 60 && r.left > 0 && r.left <= r.full * 0.3) { if (!r.lowRung && w.c.snd) tbSoft(); r.lowRung = true; } else if (r.left > r.full * 0.3) r.lowRung = false; if (r.left <= 0) { r.run = false; if (w.c.snd) tbChime(); } upd(w); bed(w); ch = true; }
-      else if (w.k === 'uhr' && mm !== lastMin) { upd(w); ch = true; } });
+      else if ((w.k === 'uhr' || w.k === 'plan') && mm !== lastMin) { upd(w); ch = true; } });
     lastMin = mm; if (ch) sync();
   }, 250);
   // Folienwechsel: Leiste, Arbeitsform und Timerzeit der Aufgabe übernehmen
@@ -373,6 +381,8 @@ function tafelBoard(X) {
     // Lage der Folie auf der Fläche 1600 × 900 (für Stift und Laser)
     lage: () => ({ s: SL, x: 24, y: 357 - 450 * SL }),
     place: k => { K = k; tb.style.transform = `translate(-50%,-50%) scale(${k})`; },
+    // Klassenbildschirm: mit der zuletzt offenen Szene beginnen, in der Grundschule beim ersten Mal mit dem Morgenkreis
+    start: () => { const s = L && L.sz != null ? L.sz : os ? '' : 'morgen'; if (s && szenen().some(x => x.id === s)) szene(s, true); },
     placeAw, mirror, click, keyIgnore, hat: k => st.on && st.w.some(w => w.k === k), ohneF: () => st.on && !st.fo, folie: szEnde, zu: () => { const d = X.ov.querySelector('.pr-namen, .sz-dlg'); if (d) { d.remove(); return true; } if (!mn.hidden) { menu(false); return true; } if (akt) { waehle(''); return true; } return false; }, slide: onSlide, isOn: () => st.on,
     // Momentaufnahme der Tafelansicht für das Companion-Gerät (ohne Bedienelemente, eigenes Hintergrundbild nicht mitgeschickt)
     snap: ohneNamen => { if (!st.on) return null; const t = tb.cloneNode(true), [ox, oy] = [800 * slZ - 776, -93];
@@ -388,7 +398,7 @@ function tafelBoard(X) {
       const SEL = /^(\[data-tw="tw\d{1,4}"\] )?\[data-(ta|tfl-go|tadd|tbg|tsz|p)="[\w-]{1,24}"\](\[data-v="[\w.#-]{1,24}"\])?$|^\[data-(tclear|tdef|tein|tundo|tszx)\]$/;
       if (m.t === 'tfc' || m.t === 'tfv') { const sel = String(m.sel || ''); if (!SEL.test(sel)) return false;
         const e = /^\[data-p=/.test(sel) ? X.ov.querySelector(sel) : /^\[data-(tadd|tbg|tsz|tszx|tclear|tdef|tein|tundo)/.test(sel) ? mn.querySelector(sel) : tb.querySelector(sel); if (!e) return false;
-        if (m.t === 'tfc') { if (/^\[data-tbg="bild"\]$/.test(sel) || /\[data-ta="list"\]/.test(sel)) return false; zog = tippte = false; e.click(); return true; }
+        if (m.t === 'tfc') { if (/^\[data-tbg="bild"\]$/.test(sel) || /\[data-ta="(list|pled)"\]/.test(sel)) return false; zog = tippte = false; e.click(); return true; }
         const v = String(m.v == null ? '' : m.v).slice(0, 2000);
         if (e.isContentEditable || e.classList.contains('tw-tx')) { e.innerText = v; e.dispatchEvent(new Event('input', { bubbles: true })); }
         else if (e.tagName === 'INPUT') { e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); }
@@ -397,10 +407,11 @@ function tafelBoard(X) {
         if (m.w != null) { w.w = n(m.w, 150, 1600); w.h = n(m.h, 110, 900); } if (m.x != null) { w.x = n(m.x, -w.w + 90, 1600 - 90); w.y = n(m.y, 0, 900 - 44); }
         ws.appendChild(w.el); st.w = st.w.filter(x => x !== w).concat(w); ordnen(); save(); sync(); return true; }
       if (m.t === 'tfs') { szSichern({ a: ['neu', 'ueber', 'weg'].includes(m.a) ? m.a : 'neu', l: String(m.l || ''), ic: String(m.ic || ''), los: !!m.los }); return true; }
+      if (m.t === 'tfp') { plSetz(m.W); return true; }
       if (m.t === 'tfn') { nameSetz(Array.isArray(m.L) ? m.L.slice(0, 60) : []); save(); sync(); return true; }
       return false;
     },
-    namen: names,
+    namen: names, plan: () => plVon(kid),
     destroy: () => { clearInterval(tick); cancelAnimationFrame(slR); st.w.forEach(w => { if (KW[w.k].stop) KW[w.k].stop(w, R[w.id]); }); save(); }
   };
 }

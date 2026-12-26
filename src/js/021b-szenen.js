@@ -14,7 +14,7 @@ const SZ_IC = {
 };
 const szIc = (k, n = 26) => `<svg viewBox="0 0 24 24" width="${n}" height="${n}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SZ_IC[k] || SZ_IC.stern}</svg>`;
 const SZ_GS = [
-  { id: 'morgen', l: 'Morgenkreis', ic: 'sonne', fo: false, w: [{ k: 'uhr', c: { art: 'a' } }, { k: 'symbol', c: { auto: false, v: 'kreis' } }] },
+  { id: 'morgen', l: 'Morgenkreis', ic: 'sonne', fo: false, w: [{ k: 'uhr', c: { art: 'a' } }, { k: 'symbol', c: { auto: false, v: 'kreis' } }, { k: 'plan' }] },
   { id: 'still', l: 'Stillarbeit', ic: 'stift', fo: true, los: true, w: [{ k: 'symbol', c: { auto: false, v: 'leise' } }, { k: 'ampel', c: { v: 'r', art: 'l' } }, { k: 'timer', c: { min: 10 } }] },
   { id: 'partner', l: 'Partnerarbeit', ic: 'zwei', fo: true, los: true, w: [{ k: 'symbol', c: { auto: false, v: 'pa' } }, { k: 'ampel', c: { v: 'y', art: 'l' } }, { k: 'timer', c: { min: 10 } }] },
   { id: 'auf', l: 'Aufräumen', ic: 'besen', fo: false, los: true, w: [{ k: 'symbol', c: { auto: false, v: 'aufr' } }, { k: 'timer', c: { min: 3 } }] }

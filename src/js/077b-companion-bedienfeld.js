@@ -4,7 +4,7 @@
 const LFC_TIC = {
   timer: '<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.6 1.8M9.5 3h5M12 3v3"/>', ampel: '<rect x="7.5" y="2.5" width="9" height="19" rx="4"/><circle cx="12" cy="7" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="17" r="1.7" fill="currentColor"/>',
   symbol: '<circle cx="8.5" cy="8" r="3"/><path d="M3 19c0-4 2.4-6 5.5-6s5.5 2 5.5 6"/><circle cx="16.8" cy="9" r="2.4"/><path d="M16.5 13.6c2.7 0 4.5 1.8 4.5 5.4"/>', laut: '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>',
-  wuerfel: TW_IC.wurf, namen: '<circle cx="12" cy="8" r="3.6"/><path d="M5 20c0-4.4 3-6.6 7-6.6s7 2.2 7 6.6"/>', gruppen: TW_IC.misch, uhr: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.4 2"/>', zeichnen: LFC_IC.pen, text: '<path d="M5 4h14v11l-5 5H5z"/><path d="M14 20v-5h5M8 8.5h8M8 12h5"/>', qr: '<rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h2.5v2.5M20 14v6h-3M14 20h.01"/>'
+  wuerfel: TW_IC.wurf, namen: '<circle cx="12" cy="8" r="3.6"/><path d="M5 20c0-4.4 3-6.6 7-6.6s7 2.2 7 6.6"/>', gruppen: TW_IC.misch, uhr: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.4 2"/>', zeichnen: LFC_IC.pen, plan: '<rect x="4" y="5" width="16" height="15.5" rx="2"/><path d="M4 9.5h16M8.5 3v4M15.5 3v4M8 13h.01M8 16.5h.01M11 13h5M11 16.5h5"/>', text: '<path d="M5 4h14v11l-5 5H5z"/><path d="M14 20v-5h5M8 8.5h8M8 12h5"/>', qr: '<rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h2.5v2.5M20 14v6h-3M14 20h.01"/>'
 };
 const lfcTic = (k, n = 26) => `<svg viewBox="0 0 24 24" width="${n}" height="${n}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LFC_TIC[k] || LFC_IC.tools}</svg>`;
 function lfcBedienfeld(X) {
@@ -46,7 +46,7 @@ function lfcBedienfeld(X) {
     else if (a === 'x') { weg = Date.now(); TF().tw = L().filter(q => q !== w); wahl = ''; X.neu(); return; }
     bild(); zeichne(); };
   const sel = (w, a, v) => `[data-tw="${w.id}"] [data-ta="${a}"]${v != null && v !== '' ? `[data-v="${v}"]` : ''}`;
-  const tun = (w, a, v) => { if (Date.now() - tippT < 60) return; tippT = Date.now(); if (a === 'list') { X.namen(); return; } X.send({ t: 'tfc', sel: sel(w, a, v) }); vorweg(w, a, v); };
+  const tun = (w, a, v) => { if (Date.now() - tippT < 60) return; tippT = Date.now(); if (a === 'list') { X.namen(); return; } if (a === 'pled') { X.plan(); return; } X.send({ t: 'tfc', sel: sel(w, a, v) }); vorweg(w, a, v); };
   const eing = X.drossel((w, a, v) => X.send({ t: 'tfv', id: w.id + a, sel: sel(w, a), v }), 180);
   return {
     html: () => '<div class="lfc-bed" hidden></div>', zeichne, bild, waehle, art, wahl: () => wahl, neu: () => { if (wahl && !von(wahl)) wahl = ''; },

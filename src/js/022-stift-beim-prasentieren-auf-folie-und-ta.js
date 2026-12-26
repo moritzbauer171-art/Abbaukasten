@@ -211,40 +211,45 @@ function inkLayer(X) {
     destroy: () => { cancelAnimationFrame(st.raf); }
   };
 }
+// Klassenbildschirm: ohne eine Stunde zu öffnen, für die Klasse kid
+function ksOpen(kid) { if (document.querySelector('.pr')) return; openPres(0, { ohne: true, kid: kid || state.klasse }); }
 function openPres(start, opts = {}) {
-  let S; if (opts.board) { S = [{ k: 'blank', pat: 'kariert', id: 'bl-' + uid() }]; S.bar = []; } else try { S = presSlides(); } catch (err) { console.error(err); toast('Die Präsentation ließ sich nicht erstellen.'); return; }
+  // ohne: Klassenbildschirm, also Werkzeuge und Szenen ohne eine Stunde dahinter
+  const klP = KL(opts.ohne ? opts.kid || state.klasse : state.sheet.klasse);
+  let S; if (opts.ohne) { S = [{ k: 'ohne' }]; S.bar = []; } else if (opts.board) { S = [{ k: 'blank', pat: 'kariert', id: 'bl-' + uid() }]; S.bar = []; } else try { S = presSlides(); } catch (err) { console.error(err); toast('Die Präsentation ließ sich nicht erstellen.'); return; }
   if (!S.length) { toast('Es ist keine Folie ausgewählt. Im Bereich „Präsentation“ lassen sich Folien wählen.'); return; }
-  const m = state.sheet.meta; const foot = opts.board ? '' : esc(state.sheet.abs ? stTitle(state.sheet) : [m.nr ? 'AB ' + m.nr : '', plainText(titelEcht(m) || '')].filter(Boolean).join(' · '));
-  const PO = { board: !!opts.board, pk: !opts.board && KL(state.sheet.klasse).fach === 'gp', fotos: !opts.board && fotoOK() && !!(state.sheet && state.sheet.id) };
-  const ov = el(`<div class="pr${opts.board ? ' pro-frei' : ''}" role="dialog" aria-label="Präsentation" tabindex="-1"><div class="pr-stage"><div class="pr-slide"></div></div>${proLeisteHTML(PO)}<aside class="pr-side" aria-label="Referentenansicht"></aside>${proObenHTML(PO)}</div>`);
+  const m = opts.ohne ? defaultMeta('', klP.id) : state.sheet.meta; const foot = opts.board || opts.ohne ? '' : esc(state.sheet.abs ? stTitle(state.sheet) : [m.nr ? 'AB ' + m.nr : '', plainText(titelEcht(m) || '')].filter(Boolean).join(' · '));
+  const PO = { board: !!opts.board, ohne: opts.ohne ? klP.id : '', pk: !opts.board && !opts.ohne && klP.fach === 'gp', fotos: !opts.board && !opts.ohne && fotoOK() && !!(state.sheet && state.sheet.id) };
+  const ov = el(`<div class="pr${opts.board ? ' pro-frei' : ''}${opts.ohne ? ' pr-ohne' : ''}" role="dialog" aria-label="${opts.ohne ? 'Klassenbildschirm' : 'Präsentation'}" tabindex="-1"><div class="pr-stage"><div class="pr-slide"></div></div>${proLeisteHTML(PO)}<aside class="pr-side" aria-label="Referentenansicht"></aside>${proObenHTML(PO)}</div>`);
   setAccent(ov, m);
   // Zeit ausblenden (für Klassen, die Zeitdruck stresst): Timer laufen weiter, sind aber unsichtbar; gemerkt je Klasse
-  const ntKey = KL(state.sheet.klasse).id;
+  const ntKey = klP.id;
   const ntSet = on => { ov.classList.toggle('pr-notime', on); const bt = ov.querySelector('[data-p="notime"]'); if (bt) bt.querySelector('b').textContent = on ? 'Zeit einblenden' : 'Zeit ausblenden'; };
   const ntToggle = () => { const on = !ov.classList.contains('pr-notime'); ntSet(on); mirror(); if (!state.prefs.noTime) state.prefs.noTime = {}; if (on) state.prefs.noTime[ntKey] = true; else delete state.prefs.noTime[ntKey]; savePrefs(); };
   ntSet(!!(state.prefs && state.prefs.noTime && state.prefs.noTime[ntKey])); document.body.appendChild(ov);
   const stage = ov.querySelector('.pr-stage'), slide = ov.querySelector('.pr-slide'), $p = q => ov.querySelector(q);
   const P = { i: Math.min(Math.max(0, +start || 0), S.length - 1), cur: 0, max: 0 };
-  const TBo = tafelBoard({ ov, stage, slide, S, meta: m, klId: ntKey, gs: KL(state.sheet.klasse).stufe === 'gs', on: presModeOf(state.sheet.klasse) === 'tafel', zoom: () => ZP.jetzt().z, idx: () => P.i, go: i => { P.i = i; show(); }, awOk: () => awOk(), aw: () => AW, rescale: () => { modus(); awScale(); INK.draw(); }, onSync: () => lfcTfl(), ui: () => { nextUi(); lfcHb(); } });
+  const TBo = tafelBoard({ ov, stage, slide, S, meta: m, klId: ntKey, gs: klP.stufe === 'gs', on: !!opts.ohne || presModeOf(klP.id) === 'tafel', ohne: !!opts.ohne, zoom: () => ZP.jetzt().z, idx: () => P.i, go: i => { P.i = i; show(); }, awOk: () => awOk(), aw: () => AW, rescale: () => { modus(); awScale(); INK.draw(); }, onSync: () => lfcTfl(), ui: () => { nextUi(); lfcHb(); } });
   // Stift: Notizen je Folie, mit der Stunde gespeichert (leere Tafelseiten und die freie Tafel nur für diese Präsentation)
   // Tafel über der Präsentation: eigene leere Seite, die beim Schließen bis zum Ende der Präsentation erhalten bleibt
   const BOARD = { open: false, kind: 'tafel', s: { k: 'blank', pat: 'kariert', id: 'bl-tafel' } };
   // Geschichte: Pro-und-Contra-Tafel zur Stundenfrage, mit der Stunde gespeichert
-  const pkOn = !opts.board && KL(state.sheet.klasse).fach === 'gp';
+  const pkOn = PO.pk;
   const pkSaved = state.sheet.pk && typeof state.sheet.pk === 'object' ? state.sheet.pk : {};
   BOARD.pk = { k: 'blank', pk: true, pat: 'weiss', id: 'pk', q: tfStr(m.frage).trim(), h: Math.max(900, Math.min(9000, +pkSaved.h || 900)), sy: 0, own: Array.isArray(pkSaved.lab) && pkSaved.lab.length === 2 ? pkSaved.lab.map(x => String(x || '').slice(0, 40)) : null };
   const pkLab = () => { const pk = BOARD.pk; const auto = pkAuto(pk.q); pk.lab = pk.own || auto || ['Pro', 'Contra']; pk.either = !!(pk.own ? !(pk.own[0] === 'Pro' && pk.own[1] === 'Contra') : auto); pk.auto = auto; };
   pkLab();
   const curSl = () => (BOARD.open ? (BOARD.kind === 'pk' ? BOARD.pk : BOARD.kind === 'foto' ? BOARD.foto : BOARD.s) : S[P.i]);
   // Fotos vom iPad/Handy: erst nur hier in der Vorschau; „Zeigen“ (hier oder am Gerät) legt sie als Sicherungsfolie auf den Beamer
-  const foOn = !opts.board && fotoOK() && !!(state.sheet && state.sheet.id);
+  // Ohne Stunde gibt es keine Fotos, aber iPad und Handy steuern die Werkzeuge genauso
+  const foOn = !opts.board && fotoOK() && !!(opts.ohne || state.sheet && state.sheet.id);
   const FO = { list: [], loaded: false };
   BOARD.foto = { k: 'foto', id: 'foto', items: [], view: { s: 1, cx: .5, cy: .5 }, live: null, las: null };
   const boarding = () => BOARD.open || !!opts.board;
   // Tafel immer bildschirmfüllend: ohne Tafelansicht-Rahmen und, ohne Beamerfenster, im Vollbild des Browsers
   const boardFull = on => { try { if (on && !awOk() && !document.fullscreenElement && document.documentElement.requestFullscreen) { BOARD.fs = true; document.documentElement.requestFullscreen().catch(() => { BOARD.fs = false; }); } else if (!on && BOARD.fs) { BOARD.fs = false; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } } catch {} };
-  const boardSet = (on, kind) => { if (opts.board) return; if (kind) BOARD.kind = kind; const was = BOARD.open; BOARD.open = on; ov.classList.toggle('pr-boarding', on); if (on !== was) boardFull(on); modus(); awScale();
-    ov.querySelectorAll('.pr-tafelbtn').forEach(b => { const mine = on && BOARD.kind === b.dataset.kind; b.setAttribute('aria-pressed', String(mine)); b.querySelector('span').textContent = mine ? 'Zur Folie' : b.dataset.label; }); show(); ov.focus(); };
+  const boardSet = (on, kind) => { if (opts.board) return; if (kind) BOARD.kind = kind; const was = BOARD.open; BOARD.open = on; ov.classList.toggle('pr-boarding', on); if (on !== was && !opts.ohne) boardFull(on); modus(); awScale();
+    ov.querySelectorAll('.pr-tafelbtn').forEach(b => { const mine = on && BOARD.kind === b.dataset.kind; b.setAttribute('aria-pressed', String(mine)); b.querySelector('span').textContent = mine ? (opts.ohne ? 'Tafel zu' : 'Zur Folie') : b.dataset.label; }); show(); ov.focus(); };
   const boardT = kind => (BOARD.open && BOARD.kind === kind ? boardSet(false) : boardSet(true, kind));
   const pkSave = () => { if (!pkOn) return; const L = inkStore.pk || []; if (!L.length && BOARD.pk.h <= 900 && !BOARD.pk.own) delete state.sheet.pk; else state.sheet.pk = { ink: L, h: BOARD.pk.h, ...(BOARD.pk.own ? { lab: BOARD.pk.own } : {}) }; if (state.sheet.example) state.sheet.example = false; state.touched = true; scheduleSave(); };
   const inkStore = { ...(pkOn && Array.isArray(pkSaved.ink) ? { pk: pkSaved.ink.filter(x => x && Array.isArray(x.p)).slice(0, 3000) } : {}) };
@@ -255,7 +260,7 @@ function openPres(start, opts = {}) {
   const ZP = presZoom({ buehnen: () => [stage, awOk() ? AW.document.querySelector('.pr-stage') : null].filter(Boolean), nach: z => { INK.zoom(z); $p('.pr-bar [data-p="zmaus"]').hidden = !ZP.an(); } });
   const T = { left: 0, full: 0, run: false, end: 0, id: 0, slide: -1, cid: 0 };
   // Uhrzeit-Plan der Stunde; gilt nur, solange die Uhr in der Stundenzeit liegt (sonst wie bisher Minuten herunterzählen)
-  let PLAN = uhrOn() ? stPlan() : null;
+  let PLAN = uhrOn() && !opts.ohne ? stPlan() : null;
   const slideBid = sl => (sl.k === 'step' ? sl.b && sl.b.id : sl.k === 'tasks' ? ((sl.items || []).find(x => (x.bmin || 0) === tsMin(sl)) || {}).bid : null);
   const clockEnd = sl => { if (!PLAN) return null; const n = nowMin(); if (n < PLAN.s0 - 10 || n > PLAN.end) return null; const r = planEnd(PLAN, slideBid(sl), n); if (!r) return null; return Date.now() + Math.max(1, r.end - n) * 60000; };
   const hhmm = ms => { const d = new Date(ms); return `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
@@ -276,8 +281,8 @@ function openPres(start, opts = {}) {
   const modus = () => { const f = fest(), was = ov.classList.contains('pro-fest'); ov.classList.toggle('pro-fest', f); ov.classList.toggle('pro-pal', INK.pen()); if (was !== f) UI.wach(); scale(); if (slide.firstChild) tmShow(); };
   const UI = proUI({ ov, stage, S, idx: () => P.i, go: i => { if (BL) blank(BL); if (BOARD.open) boardSet(false); P.i = i; show(); }, ink: { active: () => INK.active(), isLaser: () => INK.isLaser(), point: e => INK.point(e) }, store: inkStore, fest, ...PO });
   const nextUi = () => { const n = $p('[data-p="next"]'), last = P.i >= S.length - 1 && P.cur >= P.max, neu = !!opts.board && last;
-    const of = TBo.ohneF(); n.querySelector('b').textContent = BL ? 'Bild zeigen' : BOARD.open ? 'Zur Folie' : of ? 'Folie zeigen' : neu ? 'Neue Seite' : 'Weiter';
-    n.querySelector('small').textContent = BL ? '' : BOARD.open || of ? proLab(S[P.i]) : P.cur < P.max ? `Schritt ${P.cur + 1} von ${P.max}` : neu ? '' : last ? 'letzte Folie' : proLab(S[P.i + 1]);
+    const of = TBo.ohneF(); n.querySelector('b').textContent = BL ? 'Bild zeigen' : BOARD.open ? (opts.ohne ? 'Tafel zu' : 'Zur Folie') : of ? 'Folie zeigen' : neu ? 'Neue Seite' : 'Weiter';
+    n.querySelector('small').textContent = BL || opts.ohne ? '' : BOARD.open || of ? proLab(S[P.i]) : P.cur < P.max ? `Schritt ${P.cur + 1} von ${P.max}` : neu ? '' : last ? 'letzte Folie' : proLab(S[P.i + 1]);
     n.disabled = last && !BL && !BOARD.open && !neu && !of; $p('[data-p="prev"]').disabled = !P.i && !P.cur && !BL && !BOARD.open && !of; };
   const apply = () => {
     slide.querySelectorAll('[data-st]').forEach(e => e.classList.toggle('tf-hid', +e.dataset.st > P.cur));
@@ -299,7 +304,7 @@ function openPres(start, opts = {}) {
       el2.innerHTML = `<b>${main}</b>${sub ? `<small>${sub}</small>` : ''}`; el2.classList.toggle('pr-tm-ende', !over && md === 'ende' && !!bis); el2.classList.toggle('end', mine && T.left <= 0 && !T.run && T.full > 0); el2.classList.toggle('run', mine && T.run); el2.classList.toggle('low', low); }
     const tb = slide.querySelector('.pr-tbar'); if (tb) { const f = mine && T.full ? T.left / T.full : 1; tb.firstChild.style.width = (f * 100).toFixed(2) + '%'; tb.classList.toggle('end', mine && T.left <= 0 && T.full > 0); tb.classList.toggle('run', mine && T.run); tb.classList.toggle('low', low); }
     slide.classList.toggle('t-low', low && T.run);
-    if (!opts.board) {
+    if (!opts.board && !opts.ohne) {
       const c = $p('.pr-clock'), vp = vpOf(), z = vp.slot && zeitenOf(state.sheet.meta.school).find(x => x.id === vp.slot); c.hidden = !uhrOn(); c.querySelector('b').textContent = PLAN ? 'Zeit der Stunde ändern' : 'Stunde wählen'; let cs = c.querySelector('small'); if (!cs) { cs = document.createElement('small'); c.querySelector('span').appendChild(cs); } cs.textContent = PLAN ? `${z && z.l ? z.l + ' · ' : ''}${hmFmt(PLAN.s0)}–${hmFmt(PLAN.end)} Uhr` : 'Zeigt dir, wie lange die Stunde noch geht';
       // Timer in der Leiste: läuft er auf einer anderen Folie, steht das daneben
       const tb2 = $p('[data-p="timer"]'), an = T.run && mine, pau = !T.run && mine && T.left > 0 && T.left < T.full, um = mine && T.full > 0 && T.left <= 0 && !T.run, fremd = T.run && !mine;
@@ -337,9 +342,9 @@ function openPres(start, opts = {}) {
       const fL = FO.list.slice(-3).reverse(), fn = FO.list.filter(f => f._new).length;
       sd.innerHTML = `<div class="prs-top"><button type="button" class="prs-clock" data-p="slot" title="Zeit der Stunde wählen"></button><button type="button" class="pro-b rot" data-p="close" title="Präsentation beenden (Esc)">${PRO_X}<span>Beenden</span></button></div><div class="prs-rest"></div><div class="prs-tm"></div>
         ${foOn && fL.length ? `<div class="prs-fo${fn ? ' new' : ''}"><div class="prs-h">Fotos${fn ? ` <small>${fn} neu</small>` : ''}</div><div class="prs-fol">${fL.map(f => `<button type="button" class="prs-fot${f._new ? ' new' : ''}" data-foshow="${f.id}" title="Am Beamer zeigen"><img alt="" data-p="${esc(f.path)}"><span>Zeigen</span></button>`).join('')}</div></div>` : ''}
-        <div class="prs-h">Als Nächstes</div>${nxt}${nx ? `<div class="pr-thumb prs-next" style="--tw:${w}px;--k:${(w / 1600).toFixed(4)}"><div class="pr-slide pr-k-${nx.k}${bar.length ? ' has-bar' : ''}"><div class="pr-accent"></div>${presSlideHTML(nx, bar)}${presBarHTML(bar, nx.bi)}<div class="pr-foot"><span></span><span>${P.i + 2}</span></div></div></div>` : '<div class="prs-end">Das ist die letzte Folie.</div>'}
-        <div class="prs-h">Notizen</div><div class="prs-notes">${notes.join('') || '<p class="prs-none">Zu dieser Folie steht nichts.</p>'}</div>
-        <div class="prs-aw">${lfcIc('tv', 20)}<span>${awOk() ? 'Beamer zeigt nur die Folie' : 'Das Beamerfenster ist zu.'}</span></div>`;
+        ${opts.ohne ? '' : `<div class="prs-h">Als Nächstes</div>${nxt}${nx ? `<div class="pr-thumb prs-next" style="--tw:${w}px;--k:${(w / 1600).toFixed(4)}"><div class="pr-slide pr-k-${nx.k}${bar.length ? ' has-bar' : ''}"><div class="pr-accent"></div>${presSlideHTML(nx, bar)}${presBarHTML(bar, nx.bi)}<div class="pr-foot"><span></span><span>${P.i + 2}</span></div></div></div>` : '<div class="prs-end">Das ist die letzte Folie.</div>'}
+        <div class="prs-h">Notizen</div><div class="prs-notes">${notes.join('') || '<p class="prs-none">Zu dieser Folie steht nichts.</p>'}</div>`}
+        <div class="prs-aw">${lfcIc('tv', 20)}<span>${awOk() ? (opts.ohne ? 'Der Beamer zeigt alles ohne Knöpfe' : 'Beamer zeigt nur die Folie') : 'Das Beamerfenster ist zu.'}</span></div>`;
       if (foOn) fotoThumbs(sd);
       const ns = sd.querySelector('.prs-next .pr-slide'); if (ns) { try { prFit(ns, nx); tfDraw(ns); phbFit(ns); } catch {} }
     }
@@ -498,8 +503,8 @@ function openPres(start, opts = {}) {
     try { if (awOk() && AW.document.startViewTransition) AW.document.startViewTransition(() => new Promise(res => { try { const v = document.startViewTransition(fn); v.updateCallbackDone.then(res, res); } catch { fn(); res(); } }));
       else document.startViewTransition(fn); } catch { fn(); }
   };
-  const next = () => { if (BL) { blank(BL); return; } if (BOARD.open) { boardSet(false); return; } if (TBo.ohneF()) { TBo.folie(); return; } if (P.cur < P.max) { P.cur++; apply(); } else if (P.i < S.length - 1) vtGo('fwd', () => { P.i++; show(); }); else if (opts.board) { S.push({ k: 'blank', pat: S[P.i].pat || 'kariert', id: 'bl-' + uid() }); P.i++; show(); } };
-  const prev = () => { if (BL) { blank(BL); return; } if (BOARD.open) { boardSet(false); return; } if (TBo.ohneF()) { TBo.folie(); return; } if (P.cur > 0) { P.cur--; apply(); } else if (P.i > 0) vtGo('back', () => { P.i--; show(); P.cur = P.max; apply(); }); };
+  const next = () => { if (BL) { blank(BL); return; } if (BOARD.open) { boardSet(false); return; } if (opts.ohne) return; if (TBo.ohneF()) { TBo.folie(); return; } if (P.cur < P.max) { P.cur++; apply(); } else if (P.i < S.length - 1) vtGo('fwd', () => { P.i++; show(); }); else if (opts.board) { S.push({ k: 'blank', pat: S[P.i].pat || 'kariert', id: 'bl-' + uid() }); P.i++; show(); } };
+  const prev = () => { if (BL) { blank(BL); return; } if (BOARD.open) { boardSet(false); return; } if (opts.ohne) return; if (TBo.ohneF()) { TBo.folie(); return; } if (P.cur > 0) { P.cur--; apply(); } else if (P.i > 0) vtGo('back', () => { P.i--; show(); P.cur = P.max; apply(); }); };
   const tip = () => { const tp = slide.querySelector('.pr-tips'); if (!tp) return; const h = tp.querySelector('[hidden]'); tp.hidden = false; if (h) h.hidden = false; apply(); };
   const ehT = () => { const e2 = slide.querySelector('.pr-eh'); if (!e2) return; e2.hidden = !e2.hidden; apply(); };
   const close = () => tmWarn('Beim Beenden der Präsentation wird er abgebrochen.', 'Präsentation beenden', closeNow);
@@ -520,9 +525,10 @@ function openPres(start, opts = {}) {
       warnClose();
     }
     if (k === 'Escape' && TBo.zu()) { stop(); return; }
+    if (opts.ohne && /^[gtzhe+=_-]$/i.test(k)) return; // Tasten für Folien haben hier nichts zu tun
     if (UI.taste(e)) return;
     if (foOn && k === 'Escape' && !foPan().hidden) { stop(); foPanT(false); return; }
-    if (foOn && (k === 'f' || k === 'F')) { stop(); foPanT(); return; }
+    if (foOn && !opts.ohne && (k === 'f' || k === 'F')) { stop(); foPanT(); return; }
     if (k === 'ArrowRight' || k === ' ' || k === 'PageDown' || k === 'Enter') { stop(); next(); }
     else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'Backspace') { stop(); prev(); }
     else if (k === 'Home') { stop(); P.i = 0; show(); } else if (k === 'End') { stop(); P.i = S.length - 1; show(); }
@@ -576,11 +582,12 @@ function openPres(start, opts = {}) {
     else if (k === 'fotos') foPanT();
     else if (k === 'ytbig') ytBigSet(!ytBig);
     else if (k === 'ytauf') ytAufSet();
-    else if (k === 'slot') slotOpen(); else if (k === 'notime') ntToggle(); else if (k === 'timer') tmToggle(); else if (k === 'treset') tmReset(); else if (k === 'tmshow') { const ks = Object.keys(TM_SHOW); state.prefs.tmShow = ks[(ks.indexOf(tmMode()) + 1) % ks.length]; savePrefs(); b.textContent = 'Auf der Folie: ' + TM_SHOW[tmMode()].label; tmShow(); } else if (k === 'tplus') tmAdj(1); else if (k === 'tminus') tmAdj(-1);
+    else if (k === 'slot') { if (!opts.ohne) slotOpen(); } else if (k === 'notime') ntToggle(); else if (k === 'timer') tmToggle(); else if (k === 'treset') tmReset(); else if (k === 'tmshow') { const ks = Object.keys(TM_SHOW); state.prefs.tmShow = ks[(ks.indexOf(tmMode()) + 1) % ks.length]; savePrefs(); b.textContent = 'Auf der Folie: ' + TM_SHOW[tmMode()].label; tmShow(); } else if (k === 'tplus') tmAdj(1); else if (k === 'tminus') tmAdj(-1);
     else if (k === 'full') { try { if (document.fullscreenElement) document.exitFullscreen(); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => toast('Vollbild ist hier nicht möglich. Im Browser geht es mit F11.')); } catch { toast('Vollbild ist hier nicht möglich. Im Browser geht es mit F11.'); } }
   });
   document.addEventListener('keydown', key, true); window.addEventListener('resize', scale); const RO = new ResizeObserver(() => { scale(); if (ov.classList.contains('pr-ref')) { sideKey = ''; refSide(); } }); RO.observe(stage);
   if (opts.board) { ov.classList.add('pr-boarding'); boardFull(true); }
+  if (opts.ohne) { TBo.start(); boardFull(true); const w = $p('.pro-klw select'); if (w) w.addEventListener('change', () => { const kid = w.value; closeNow(); ksOpen(kid); }); }
   stage.insertAdjacentHTML('beforeend', '<button type="button" class="pr-more" title="Tafel nach unten erweitern" aria-label="Mehr Platz unten"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Platz</span></button><div class="pr-vscroll" hidden role="scrollbar" aria-label="Tafel verschieben" aria-orientation="vertical"><i></i></div>');
   { const hs = $p('.pr-vscroll'); let dr = null;
     hs.addEventListener('pointerdown', e => { const b2 = bl(); if (!b2) return; e.preventDefault(); e.stopPropagation(); const r = hs.getBoundingClientRect(), H = b2.h || 900;
@@ -605,7 +612,7 @@ function openPres(start, opts = {}) {
   function foPan() { return $p('.lf-pan'); }
   // Zustand für das Companion-Gerät
   var LFC = LFC || { sid: Math.random().toString(36).slice(2, 10), t0: Date.now(), t: 0, pt: 0 };
-  function lfcState() { const pk = BOARD.pk; return { t: 'pres', v: LW_BUILD, sid: LFC.sid, t0: LFC.t0, sheet: state.sheet.id, title: plainText(state.sheet.meta.title || '') || 'Stunde', gp: !!pkOn, i: P.i, n: S.length, lab: S[P.i] ? tbStripLab(S[P.i]) : '', nx: S[P.i + 1] ? tbStripLab(S[P.i + 1]) : '', yt: slide && slide.querySelector('.pr-yt') && !BOARD.open ? (ytOn === P.i ? 'on' : 'ready') : '', ytbig: ytBig, ytauf: ytAuf, ythas: !!(slide && slide.querySelector('.pr-yt-auf')), dg: { sl: inkZahl(INK.remote.keyed(inkKey(S[P.i]))), tafel: inkZahl(INK.remote.keyed(BOARD.s.id)), ...(pkOn ? { pk: inkZahl(INK.remote.keyed('pk')) } : {}) }, tm: !!TBo.isOn(), of: TBo.ohneF() ? 1 : 0, cur: P.cur, max: P.max, tbr: tbrState(), up: +state.sheet.updatedAt || 0, board: BOARD.open ? BOARD.kind : '', bl: BL, tafel: { h: BOARD.s.h || 900, sy: BOARD.s.sy || 0, pat: BOARD.s.pat || 'kariert' }, pk: pkOn ? { q: pk.q, lab: pk.lab, either: !!pk.either, h: pk.h || 900, sy: pk.sy || 0 } : null }; }
+  function lfcState() { const pk = BOARD.pk; return { t: 'pres', v: LW_BUILD, sid: LFC.sid, t0: LFC.t0, sheet: opts.ohne ? 'ohne' : state.sheet.id, oh: opts.ohne ? 1 : 0, title: opts.ohne ? 'Klassenbildschirm' : plainText(state.sheet.meta.title || '') || 'Stunde', gp: !!pkOn, i: P.i, n: S.length, lab: S[P.i] ? tbStripLab(S[P.i]) : '', nx: S[P.i + 1] ? tbStripLab(S[P.i + 1]) : '', yt: slide && slide.querySelector('.pr-yt') && !BOARD.open ? (ytOn === P.i ? 'on' : 'ready') : '', ytbig: ytBig, ytauf: ytAuf, ythas: !!(slide && slide.querySelector('.pr-yt-auf')), dg: { sl: inkZahl(INK.remote.keyed(inkKey(S[P.i]))), tafel: inkZahl(INK.remote.keyed(BOARD.s.id)), ...(pkOn ? { pk: inkZahl(INK.remote.keyed('pk')) } : {}) }, tm: !!TBo.isOn(), of: TBo.ohneF() && !opts.ohne ? 1 : 0, cur: P.cur, max: P.max, tbr: tbrState(), up: +state.sheet.updatedAt || 0, board: BOARD.open ? BOARD.kind : '', bl: BL, tafel: { h: BOARD.s.h || 900, sy: BOARD.s.sy || 0, pat: BOARD.s.pat || 'kariert' }, pk: pkOn ? { q: pk.q, lab: pk.lab, either: !!pk.either, h: pk.h || 900, sy: pk.sy || 0 } : null }; }
   function lfcHb() { if (!foOn || !LFC) return; clearTimeout(LFC.t); LFC.t = setTimeout(() => { if (document.body.contains(ov)) { fotoSend(lfcState()); lfcTfl(); } }, 120); }
   // Quittung: Das Gerät schickt jeden Strich und jedes Löschen so lange noch einmal, bis es hier angekommen ist
   const AK = {}; let akT = 0;
@@ -616,7 +623,7 @@ function openPres(start, opts = {}) {
   function lfcPushSoon() { if (!foOn || !LFC || (BOARD.open && BOARD.kind === 'foto')) return; const k = BOARD.open ? BOARD.kind : 'sl'; clearTimeout(LFC.pt); LFC.pt = setTimeout(() => lfcFull(k), 300); }
   function foBadge() { const n = FO.list.filter(f => f._new).length; ov.querySelectorAll('.pr-fobadge').forEach(i => { i.hidden = !n; i.textContent = n; }); ov.querySelectorAll('.pr-fobtn').forEach(b => b.classList.toggle('has-new', !!n)); sideKey = ''; refSide(); }
   function foRender() { const p = foPan(); if (!p || p.hidden) return; const bd = p.querySelector('.lf-body'); bd.innerHTML = fotoPanelHTML(state.sheet.id, FO.list, 'pres'); fotoThumbs(bd); }
-  async function foLoad() { try { const L = await fotoList(state.sheet.id); const old = new Map(FO.list.map(f => [f.id, f])); FO.list = L.map(f => ({ ...f, _new: old.has(f.id) ? !!old.get(f.id)._new : FO.loaded })); FO.loaded = true; } catch (err) { console.error(err); } foBadge(); foRender(); }
+  async function foLoad() { if (opts.ohne) return; try { const L = await fotoList(state.sheet.id); const old = new Map(FO.list.map(f => [f.id, f])); FO.list = L.map(f => ({ ...f, _new: old.has(f.id) ? !!old.get(f.id)._new : FO.loaded })); FO.loaded = true; } catch (err) { console.error(err); } foBadge(); foRender(); }
   function foPanT(on) { const p = foPan(); if (!p) return; on = on === undefined ? p.hidden : on; p.hidden = !on; ov.querySelectorAll('[data-p="fotos"]').forEach(b => b.setAttribute('aria-expanded', String(on))); if (on) { foRender(); setTimeout(() => { FO.list.forEach(f => { f._new = false; }); foBadge(); }, 2500); } else ov.focus(); }
   async function foShow(items, v) { items = (items || []).filter(Boolean).slice(0, 6); if (!items.length) return; await Promise.all(items.map(async f => { try { f.u = await fotoUrl(f.path); } catch { f.u = ''; } })); Object.assign(BOARD.foto, { items, view: v || { s: 1, cx: .5, cy: .5 }, live: null, las: null }); if (foPan()) foPan().hidden = true; boardSet(true, 'foto'); }
   const foSingle = id => (BOARD.open && BOARD.kind === 'foto' && BOARD.foto.items.length === 1 && BOARD.foto.items[0].id === id ? BOARD.foto.items[0] : null);
@@ -655,10 +662,11 @@ function openPres(start, opts = {}) {
       else if (m.t === 'bmore') { if (cur) blankMore(); else { bk.h = (bk.h || 900) + 900; if (key === 'pk') pkSave(); lfcHb(); } }
       // Namensliste: geht nur über den Live-Kanal, die Ersatzverbindung legt Nachrichten kurz in der Ablage ab
       else if (m.t === 'tfn' && !Array.isArray(m.L)) { if (!FB.on) fotoSend({ t: 'tfn', sid: LFC.sid, L: TBo.namen() }); }
-      else if (m.t === 'tfc' || m.t === 'tfv' || m.t === 'tfd' || m.t === 'tfn' || m.t === 'tfs') { LFC.peer = Date.now(); if (TBo.remote(m)) setTimeout(() => lfcTfl(true), 60); }
+      else if (m.t === 'tfp' && !m.W) fotoSend({ t: 'tfp', sid: LFC.sid, W: TBo.plan() });
+      else if (m.t === 'tfc' || m.t === 'tfv' || m.t === 'tfd' || m.t === 'tfn' || m.t === 'tfs' || m.t === 'tfp') { LFC.peer = Date.now(); if (TBo.remote(m)) setTimeout(() => lfcTfl(true), 60); }
       else if (m.t === 'tbr') { LFC.peer = Date.now(); tbrSet(m.bid, m.c, m.on == null ? null : !!m.on); }
       else if (m.t === 'bpat') { if (inkPatOk(m.pat)) { BOARD.s.pat = m.pat; if (BOARD.open && BOARD.kind === 'tafel') show(); else lfcHb(); } }
-      else if (m.t === 'nav') { if (m.a === 'slide') { if (TBo.ohneF()) TBo.folie(); if (BOARD.open) boardSet(false); if (BL) blank(BL); show(); lfcHb(); return; } if (m.a === 'goto') { const j = Math.max(0, Math.min(S.length - 1, +m.i || 0)); if (BOARD.open) boardSet(false); P.i = j; show(); lfcHb(); } else if (m.a === 'next') next(); else if (m.a === 'prev') prev(); else if (m.a === 'black') blank(BL || 's'); else if (m.a === 'ytplay') { if (ytOn !== P.i) ytPlay(); else ytCmd(awOk() ? AW.document : document, 'playVideo'); } else if (m.a === 'ytpause') ytCmd(awOk() ? AW.document : document, 'pauseVideo'); else if (m.a === 'ytstop') { if (ytOn === P.i) ytStop(); } else if (m.a === 'ytbig') { if (ytOn === P.i) ytBigSet(!ytBig); } else if (m.a === 'ytauf') { if (ytOn === P.i) ytAufSet(); } else if (m.a === 'mode') { const mb = $p('[data-p="mode"]'); if (mb) mb.click(); setTimeout(() => { lfcHb(); lfcTfl(true); }, 60); } }
+      else if (m.t === 'nav') { if (m.a === 'slide') { if (TBo.ohneF() && !opts.ohne) TBo.folie(); if (BOARD.open) boardSet(false); if (BL) blank(BL); show(); lfcHb(); return; } if (m.a === 'goto') { const j = Math.max(0, Math.min(S.length - 1, +m.i || 0)); if (BOARD.open) boardSet(false); P.i = j; show(); lfcHb(); } else if (m.a === 'next') next(); else if (m.a === 'prev') prev(); else if (m.a === 'black') blank(BL || 's'); else if (m.a === 'ytplay') { if (ytOn !== P.i) ytPlay(); else ytCmd(awOk() ? AW.document : document, 'playVideo'); } else if (m.a === 'ytpause') ytCmd(awOk() ? AW.document : document, 'pauseVideo'); else if (m.a === 'ytstop') { if (ytOn === P.i) ytStop(); } else if (m.a === 'ytbig') { if (ytOn === P.i) ytBigSet(!ytBig); } else if (m.a === 'ytauf') { if (ytOn === P.i) ytAufSet(); } else if (m.a === 'mode') { const mb = $p('[data-p="mode"]'); if (mb) mb.click(); setTimeout(() => { lfcHb(); lfcTfl(true); }, 60); } }
     });
     const fbB = () => { let x = ov.querySelector('.pr-fbst'); if (FB.on && !x) { ov.insertAdjacentHTML('beforeend', '<span class="pr-fbst" title="Dieses Netz sperrt den Live-Kanal. iPad und Laptop tauschen sich über normale Web-Anfragen aus – mit etwas Verzögerung.">Ersatzverbindung</span>'); } else if (!FB.on && x) x.remove(); };
     const fbH = () => fbB(); FB.h.add(fbH); fbB();

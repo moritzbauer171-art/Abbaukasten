@@ -18,7 +18,7 @@ function cmdItems() {
   C('Befehle', tlLinks() ? 'Textfelder links ausblenden, nur auf dem Blatt schreiben' : 'Textfelder auch links zeigen', () => tlLinksSet(!tlLinks()), '', 'schreiben bearbeiten eingabe textfeld');
   C('Befehle', 'Weiteres Arbeitsblatt in dieser Stunde', () => abAdd(), '', 'ab neu');
   C('Befehle', 'Rahmenlehrplan', clk('btn-rlp'), '', 'rlp standards');
-  if (!isBasis()) { C('Befehle', 'Tafel öffnen', clk('btn-tafel'), '', 'whiteboard stift'); C('Befehle', 'Lehrerzimmer', clk('btn-forum'), '', 'forum kollegium'); }
+  if (!isBasis()) { C('Befehle', 'Klassenbildschirm: Timer, Ampel, Tagesplan, Szenen', () => ksOpen(), '', 'classroomscreen werkzeuge morgenkreis lautstärke würfel gruppen namen uhr'); C('Befehle', 'Tafel öffnen', clk('btn-tafel'), '', 'whiteboard stift'); C('Befehle', 'Lehrerzimmer', clk('btn-forum'), '', 'forum kollegium'); }
   if (!isBasis()) { libFolders(KL(state.klasse).id).forEach(f => C('Befehle', 'Reihe planen: ' + f.name, () => rpOpen(f.id), '', 'reihenplanung termine ferien ordner')); C('Befehle', 'Neue Reihe planen', () => rpNeu(), '', 'reihenplanung ordner termine'); }
   C('Befehle', 'Hilfe und häufige Fragen', clk('btn-help'), '', 'kniffe tour faq');
   C('Befehle', 'Tastenkürzel', () => keysOpen(), '?', 'shortcuts tasten');

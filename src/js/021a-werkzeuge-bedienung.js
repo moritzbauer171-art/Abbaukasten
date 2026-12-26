@@ -43,6 +43,7 @@ const TW_BED = {
   namen: (c, r) => twGr(twK('draw', '', twMitIc('ziehen', 'Ziehen'), { c: 'haupt' }) + twK('nr', '', 'Ohne Wiederholung', { on: c.nr }), '') + twGr(twK('list', '', twMitIc('liste', r.n ? `Liste (${r.n})` : 'Liste')), ''),
   gruppen: (c, r) => twGr(twK('g', -1, '−', { t: 'Eine Gruppe weniger' }) + `<b class="wert">${c.g} Gruppen</b>` + twK('g', 1, '+', { t: 'Eine Gruppe mehr' }), 'Gruppen') + twGr(twK('mix', '', twMitIc('misch', r.da ? 'Neu mischen' : 'Mischen'), { c: 'haupt' }), '')
     + (r.n ? '' : twGr(twK('cnt', -1, '−', { t: 'Ein Kind weniger' }) + `<b class="wert">${c.n} Kinder</b>` + twK('cnt', 1, '+', { t: 'Ein Kind mehr' }), 'Kinder')),
+  plan: (c, r) => (r.n ? twGr(twK('pln', -1, twIc('nicht'), { t: 'Einen Schritt zurück' }) + twK('pln', 1, 'Fertig', { c: 'haupt', t: 'Abhaken, das Nächste ist dran' }), '') : '') + twGr(twK('pled', '', twMitIc('liste', r.n ? 'Bearbeiten' : 'Tagesplan anlegen'), r.n ? {} : { c: 'haupt' }), ''),
   uhr: c => twGr(twNur('art', 'uhr', 'Zeiger', c.art === 'a' ? 'Mit Ziffern zeigen' : 'Mit Zeigern zeigen', { on: c.art === 'a' }), ''),
   zeichnen: (c, r) => twGr(TW_PENS.map((p, i) => twK('pen', p, '', { c: 'farbe', s: `--pc:${p}`, on: !r.er && r.col === p, t: 'Stift ' + ['Schwarz', 'Rot', 'Blau', 'Grün'][i] })).join('') + twK('er', '', 'Radierer', { on: r.er }), 'Stifte') + twGr(twK('clr', '', 'Alles löschen'), ''),
   text: c => twGr(Object.entries(TW_TXC).map(([k, p]) => twK('col', k, '', { c: 'farbe', s: `--pc:${p}`, on: c.col === k, t: 'Farbe ' + ({ gelb: 'Gelb', rosa: 'Rosa', blau: 'Blau', gruen: 'Grün', weiss: 'Weiß' })[k] })).join(''), 'Farbe') + twGr(twK('fs', -6, 'A−', { t: 'Schrift kleiner' }) + twK('fs', 6, 'A+', { t: 'Schrift größer' }), 'Schrift'),
@@ -52,14 +53,14 @@ const TW_BED = {
 const twBedHTML = (k, c, r, X, o = {}) => (TW_BED[k] ? TW_BED[k](c, r, X) : '') + twGr(twNur('gross', o.gross ? 'klein' : 'gross', o.gross ? 'Klein' : 'Groß', o.gross ? 'Wieder klein' : 'Groß zeigen', { on: !!o.gross }) + (o.frei ? twNur('ein', 'ein', 'Einordnen', 'Wieder einordnen') : '') + twNur('x', 'weg', 'Entfernen', TW_KINDS[k].t + ' entfernen'), '', 'ende');
 /* ---------- Anordnung: Die Werkzeuge teilen sich den Platz neben der Folie. Reicht eine Spalte nicht, rückt die Folie zur Seite; verdeckt wird sie nie. ----------
    L = [{ id, k }] in Reihenfolge, folie = Folie zu sehen. Ergebnis: s = Größe der Folie, P = { id: [x, y, w, h] } */
-const TW_MASS = { timer: [180, 370], ampel: [140, 190], symbol: [170, 320], laut: [150, 230], wuerfel: [150, 230], namen: [140, 210], gruppen: [280, 660, 2], uhr: [110, 170], zeichnen: [280, 660, 2], text: [140, 240], qr: [230, 340] };
+const TW_MASS = { timer: [180, 370], ampel: [140, 190], symbol: [170, 320], laut: [150, 230], wuerfel: [150, 230], namen: [140, 210], gruppen: [280, 660, 2], uhr: [110, 170], plan: [280, 660, 0, 1.15], zeichnen: [280, 660, 2], text: [140, 240], qr: [230, 340] };
 function twOrdnung(L, folie) {
   const G = 16, X0 = 24, X1 = 1576, Y0 = 24, P = {}, mass = k => TW_MASS[k] || [170, 280];
   if (!folie) {
     const Y1 = 876, n = L.length, H = Y1 - Y0; if (!n) return { s: .74, P };
-    const gr = L.filter(o => mass(o.k)[2]), kl = L.filter(o => !mass(o.k)[2]); let S; // Spalten: [Gewicht, Werkzeuge]
+    const gr = L.filter(o => mass(o.k)[2] || mass(o.k)[3]), kl = L.filter(o => !gr.includes(o)); let S; // Spalten: [Gewicht, Werkzeuge]
     if (n === 1) { const w = gr.length ? X1 - X0 : 1080; P[L[0].id] = [(1600 - w) / 2, Y0, w, H]; return { s: .74, P }; }
-    if (gr.length) { S = gr.map(o => [1.55, [o]]); const sp = Math.max(1, Math.ceil(kl.length / 3)); if (kl.length) for (let i = 0; i < sp; i++) S.unshift([1, kl.filter((o, j) => j % sp === i)]); }
+    if (gr.length) { S = gr.map(o => [mass(o.k)[3] || 1.55, [o]]); const sp = Math.max(1, Math.ceil(kl.length / 3)); if (kl.length) for (let i = 0; i < sp; i++) S.unshift([1, kl.filter((o, j) => j % sp === i)]); }
     else { const sp = n <= 3 ? n : Math.ceil(n / 2); S = Array.from({ length: sp }, (_, i) => [1, kl.filter((o, j) => j % sp === i)]); }
     const sum = S.reduce((a, q) => a + q[0], 0), W = X1 - X0 - (S.length - 1) * G; let x = X0;
     S.forEach(([g, q]) => { const w = W * g / sum, t = q.reduce((a, o) => a + mass(o.k)[1], 0), h = H - (q.length - 1) * G; let y = Y0; q.forEach(o => { const hh = q.length > 1 ? h * mass(o.k)[1] / t : h; P[o.id] = [x, y, w, hh]; y += hh + G; }); x += w + G; });

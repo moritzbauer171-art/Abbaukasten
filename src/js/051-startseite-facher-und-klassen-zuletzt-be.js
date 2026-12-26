@@ -21,6 +21,7 @@ function relTime(t) {
   return new Date(t).toLocaleDateString('de-DE', { day: 'numeric', month: 'short', year: new Date(t).getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
 }
 const HM_IC = {
+  ks: '<rect x="1.8" y="2.5" width="12.4" height="8.8" rx="1.2"/><path d="M5.5 14l1.5-2.7M10.5 14 9 11.3"/><circle cx="5.7" cy="6.9" r="1.9"/><path d="M9.5 5.5h2.5M9.5 8.2h2.5"/>',
   plus: '<path d="M8 3v10M3 8h10"/>', go: '<path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/>', list: '<path d="M2.5 3.5h4l1.2 1.5h5.8v7.5h-11z"/>',
   share: '<circle cx="4" cy="8" r="1.8"/><circle cx="12" cy="4" r="1.8"/><circle cx="12" cy="12" r="1.8"/><path d="M5.6 7.2l4.8-2.4M5.6 8.8l4.8 2.4"/>',
   take: '<path d="M8 2.5v8M4.5 7 8 10.5 11.5 7"/><path d="M3 13.5h10"/>', doc: '<path d="M4 1.8h5.5l2.5 2.5v9.9H4z"/><path d="M9.5 1.8v2.5H12M6 8h4M6 10.5h4"/>'
@@ -60,7 +61,7 @@ function homeRenderNow() {
         <span class="hm-kl-n"><b>${L.length}</b><small>${L.length === 1 ? 'Stunde' : 'Stunden'}</small></span>
       </button>
       <div class="hm-kl-last">${last ? `<button type="button" class="link" data-hm="open" data-id="${esc(last.id)}">${hmI('doc')}<span>${esc(last.title || 'Ohne Titel')}</span></button><small>${esc(relTime(last.updatedAt))}</small>` : '<small>Noch keine Stunde</small>'}</div>
-      <div class="hm-kl-acts"><button type="button" class="link" data-hm="new" data-k="${esc(k.id)}">${hmI('plus')}Neue Stunde</button><button type="button" class="link" data-hm="all" data-k="${esc(k.id)}">${hmI('list')}Alle Stunden</button></div>
+      <div class="hm-kl-acts"><button type="button" class="link" data-hm="new" data-k="${esc(k.id)}">${hmI('plus')}Neue Stunde</button><button type="button" class="link" data-hm="all" data-k="${esc(k.id)}" title="Alle Stunden dieser Klasse">${hmI('list')}${isBasis() ? 'Alle Stunden' : 'Alle'}</button>${isBasis() ? '' : `<button type="button" class="link" data-hm="ks" data-k="${esc(k.id)}" title="Klassenbildschirm: Timer, Ampel, ${k.stufe === 'gs' ? 'Tagesplan, ' : ''}Gruppen und Szenen am Beamer, ohne eine Stunde zu öffnen">${hmI('ks')}Bildschirm</button>`}</div>
     </article>`; };
   const recent = lib.slice(0, 8);
   const recentH = recent.length ? `<ol class="hm-rec">${recent.map(d => { const k = KL(d.klasse), a = acc(k); return `<li><button type="button" data-hm="open" data-id="${esc(d.id)}" style="--ka:${a.c}">
@@ -98,7 +99,7 @@ function homeRenderNow() {
         <div class="hm-hero-in"><p class="hm-date">${esc(now.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' }))}</p>
           <h1 id="hm-t">${greet}${autor ? `, ${esc(autor)}` : ''}</h1>
           <p class="hm-lead">${lib.length ? `${lib.length} ${lib.length === 1 ? 'Stunde' : 'Stunden'} in ${KLASSEN.length} ${KLASSEN.length === 1 ? 'Klasse' : 'Klassen'}${nNew ? ` · <b>${nNew} neu geteilt</b>` : ''}` : `Leg deine erste Stunde an${nNew ? ` · <b>${nNew} neu geteilt</b>` : '.'}`}</p>
-          <div class="hm-hero-a"><button type="button" class="btn hm-cta" data-hm="new" data-k="${esc(state.klasse)}">${hmI('plus')}Neue Stunde in ${esc(KL(state.klasse).label)}</button><button type="button" class="btn hm-ghost" data-hm="vw" title="Am besten Word, sonst PDF oder Foto. LehrWerk baut das Blatt in Bausteinen nach">${vwIc('zau')}Blatt verwandeln${VW_BETA}</button>${cur ? `<button type="button" class="btn hm-ghost" data-hm="x">${hmI('go')}Weiterarbeiten</button>` : ''}${canShare() ? `<button type="button" class="btn hm-ghost" data-hm="shared">${hmI('share')}Geteilte Stunden${state.shared ? ` <span class="hm-cnt">${sharedVis().filter(x => !x.mine).length}</span>` : ''}${nNew ? ` <span class="hm-new">${nNew} neu</span>` : ''}</button>` : ''}</div></div>
+          <div class="hm-hero-a"><button type="button" class="btn hm-cta" data-hm="new" data-k="${esc(state.klasse)}">${hmI('plus')}Neue Stunde in ${esc(KL(state.klasse).label)}</button><button type="button" class="btn hm-ghost" data-hm="vw" title="Am besten Word, sonst PDF oder Foto. LehrWerk baut das Blatt in Bausteinen nach">${vwIc('zau')}Blatt verwandeln${VW_BETA}</button>${isBasis() ? '' : `<button type="button" class="btn hm-ghost" data-hm="ks" data-k="${esc(state.klasse)}" title="Timer, Ampel, Tagesplan, Gruppen und Szenen am Beamer, ohne eine Stunde zu öffnen">${hmI('ks')}Klassenbildschirm</button>`}${cur ? `<button type="button" class="btn hm-ghost" data-hm="x">${hmI('go')}Weiterarbeiten</button>` : ''}${canShare() ? `<button type="button" class="btn hm-ghost" data-hm="shared">${hmI('share')}Geteilte Stunden${state.shared ? ` <span class="hm-cnt">${sharedVis().filter(x => !x.mine).length}</span>` : ''}${nNew ? ` <span class="hm-new">${nNew} neu</span>` : ''}</button>` : ''}</div></div>
         ${isBasis() ? '' : giveH('hm-give-hero')}
       </section>
       ${rpHomeHTML()}<section class="hm-sec" aria-labelledby="hm-kt"><div class="hm-sec-h"><h2 id="hm-kt">Fächer und Klassen</h2><button type="button" class="link" data-hm="klassen">Klassen bearbeiten</button></div>
@@ -126,6 +127,7 @@ async function homeClick(e) {
   if (k === 'auto') { if (e.type === 'change') homeModeSet(a.value); return; }
   if (k === 'x') return homeClose();
   if (k === 'vw') return vwOpen();
+  if (k === 'ks') return ksOpen(a.dataset.k);
   if (k === 'kl') { const kl = a.dataset.k; homeClose(); if (kl === state.klasse) return; await switchKlasse(kl); return; }
   if (k === 'open') { const d = (state.lib || []).find(x => x.id === a.dataset.id); if (!d) return; homeClose(); await toKl(d.klasse); if (!state.sheet || state.sheet.id !== d.id) await openById(d.id); if (isNarrow()) setView('preview'); return; }
   if (k === 'new') { const kl = a.dataset.k; homeClose(); if (kl !== state.klasse) await switchKlasse(kl); openNew(); return; }
