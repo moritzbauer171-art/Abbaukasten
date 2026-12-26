@@ -219,6 +219,6 @@ function bkOpen() {
   if (isNarrow() && state.view !== 'edit') setView('edit');
   if (['pres', 'start', 'einst'].includes(state.area || 'blatt') || state.out === 'karten') setArea('blatt');
   state.bkOpen = true; state.bkQ = ''; renderEditor();
-  const box = $('#editor .bk'); if (box) { box.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); const q = box.querySelector('[data-bkq]'); if (q) q.focus({ preventScroll: true }); }
+  const box = $('#editor .bk'); if (box) { box.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); const q = box.querySelector('[data-bkq]'); if (q && !handy()) q.focus({ preventScroll: true }); }
 }
 function bkClose() { state.bkOpen = false; state.bkQ = ''; renderEditor(); }

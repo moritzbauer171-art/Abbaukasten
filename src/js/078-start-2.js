@@ -287,7 +287,7 @@ function boot() {
     if (act === 'pp-here') ppAct(act, a);
     if (act === 'lib-open') {
       state.libOpen = true; renderLib(); refreshLib().catch(() => {});
-      const q = $('#lib-q'); if (q && !window.matchMedia('(max-width: 899px)').matches) q.focus();
+      const q = $('#lib-q'); if (q && !isNarrow()) q.focus();
     }
     if (act === 'login') openDlg('login');
     if (act === 'saveas') openSaveAs();
@@ -360,11 +360,11 @@ function boot() {
     const bb = state.sheet.blocks.find(x => x.id === bid); const dzOn = !!(bb && DZ_TYPES.has(bb.type) && state.out === 'blatt' && !pvOn());
     // Auf Text wartet das Gestaltungsfenster kurz, ob ein zweiter Tipp folgt
     if (dzOn) { clearTimeout(IB.dz); const go = () => dzOpen('block', bid, n.getBoundingClientRect()); if (tap) IB.dz = setTimeout(() => { if (IB.tap === tap && !IB.el) go(); }, IB_DBL + 30); else go(); } else if (state.dz && state.dz.k === 'block' && state.dz.bid !== bid) { dzClose(); const t = $('#pv-tools [data-pv="dz"]'); if (t) t.classList.remove('on'); }
-    if (dzOn && window.matchMedia('(max-width: 899px)').matches) { renderEditor(); markSel(); return; }
+    if (dzOn && isNarrow()) { renderEditor(); markSel(); return; }
     // Volle Vorschau: Ein Klick auf Text lässt sie stehen, damit der zweite dieselbe Stelle trifft
     if (state.wide && tap) { renderEditor(); markSel(); return; }
     if (state.wide) { state.wide = false; applyResponsive(); }
-    if (window.matchMedia('(max-width: 899px)').matches) setView('edit');
+    if (isNarrow()) setView('edit');
     renderEditor(); markSel();
     const c = $(`#editor [data-bid="${bid}"]`); if (!c) return;
     // Bild mit Beschriftungen: Klick auf einen Kasten springt zu dessen Feldern, Klick aufs Bild zu den Pfeilzielen
@@ -374,7 +374,7 @@ function boot() {
       const f = lc && row.querySelector(`[data-k="lb.${lc.dataset.lbi}.h"]`); if (f) setTimeout(() => { try { f.focus({ preventScroll: true }); } catch { } }, 350); return; }
     c.scrollIntoView({ block: 'start', behavior: 'smooth' });
   });
-  window.matchMedia('(max-width: 899px)').addEventListener('change', () => { applyResponsive(); if (state.area === 'pres') { renderEditor(); clearTimeout(renderTimer); renderPreview(); } });
+  handyInit(); window.matchMedia('(max-width: 899px)').addEventListener('change', () => { applyResponsive(); if (state.area === 'pres') { renderEditor(); clearTimeout(renderTimer); renderPreview(); } });
   try { new ResizeObserver(() => applyScale()).observe($('#preview-scroll')); } catch { window.addEventListener('resize', applyScale); }
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkRemote(); });
   window.addEventListener('focus', () => checkRemote());

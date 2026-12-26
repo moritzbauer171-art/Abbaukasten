@@ -87,7 +87,7 @@ class LW:
         pg.wait_for_function("__S.klReady && Array.isArray(__S.prefs.klassen) && __S.prefs.klassen.length", timeout=15000); pg.wait_for_timeout(400)
         pg.evaluate("([jg, l]) => { const K = JSON.parse(JSON.stringify(__S.prefs.klassen || [])), i = Math.max(0, K.findIndex(k => k.id === __S.klasse)); Object.assign(K[i], { stufe: 'gs', jg, label: l, course: 'Deutsch' }); __S.prefs.klassen = K; __AK(); __PF(); }", [jg, name]); pg.wait_for_function("/stufe[^a-z]{1,6}gs/.test(localStorage.getItem('fakedb') || '')", timeout=8000)
     def new_lesson(self, pg):
-        pg.click('#btn-stunden'); pg.click('#mmore-pop [data-mm="btn-lib"]'); pg.wait_for_timeout(300)
+        pg.click('#btn-stunden:visible, #hd-wo:visible'); pg.click('#mmore-pop [data-mm="btn-lib"]'); pg.wait_for_timeout(300)
         pg.click('#lib-root [data-act="lib-new"]'); pg.wait_for_timeout(250)
         pg.click('#dlg-root [data-act="nw-tpl"][data-k="leer"]'); pg.click('#dlg-root [data-act="nw-go"]'); pg.wait_for_timeout(500)
     def setup(self, pg, blocks_js, title='Nähe und Distanz'):

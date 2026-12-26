@@ -6,7 +6,7 @@
    wartet der Neuaufbau, bis der Klick angekommen ist – sonst verschwände das angeklickte Ziel. */
 const IB = { el: null, n: null, bid: '', k: '', sheet: null, old: null, dirty: false, pend: false, fresh: null, down: false, flush: false, mat: false, grow: null, tap: null, from: '' };
 const IB_PH = { 'title': 'Titel', 'topic': 'Thema', 'text': 'Text', 'source': 'Quelle', 'author': 'Quelle', 'caption': 'Bildunterschrift' };
-const ibOK = () => state.out === 'blatt' && !MAPPE_LOCK && !DG_VIEW && !state.gapEdit && !hmS.open && !window.matchMedia('(max-width: 899px)').matches;
+const ibOK = () => state.out === 'blatt' && !MAPPE_LOCK && !DG_VIEW && !state.gapEdit && !hmS.open && !isNarrow();
 const ibGet = (o, k) => k.split('.').reduce((x, y) => (x == null ? x : x[y]), o);
 // Dieselbe Stelle kann mehrfach auf dem Blatt stehen (A5 zweimal, Fortsetzung auf der nächsten Seite): ord wählt die angeklickte
 const ibAll = (bid, k) => [...document.querySelectorAll('#pages [data-ib]')].filter(n => n.dataset.ib === k && (n.closest('[data-bid]') || { dataset: {} }).dataset.bid === bid);

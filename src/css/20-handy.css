@@ -1,0 +1,48 @@
+/* ================= Handy: eine Kopfzeile, Tippziele ab 44 px, Menüs von unten =================
+   Gilt nur unter body.handy (Handy hochkant oder quer, siehe js/038 und js/054a). Tablets und Rechner sind nicht betroffen. */
+#hd-wo{display:none}
+body.handy .bar{display:flex!important;flex-wrap:nowrap;align-items:center;gap:2px!important;padding:max(6px, env(safe-area-inset-top, 0px)) 0 6px!important}
+body.handy :is(.crumbs,.tabrow,.bar .tabs,#btn-stunden,.fach-btn,.bar .logo-l,.bar .logo-w,.bar .brand-c,.umfang-chip){display:none!important}
+body.handy .bar>*{order:3}body.handy .bar .brand{flex:none;position:static;order:1}body.handy .bar #hd-wo{order:2}body.handy .bar .status{order:3}body.handy .bar .hd-hist{order:4}body.handy .bar .actions{order:5}
+body.handy .bar .logo{width:44px;height:44px;margin-left:-8px;display:grid;place-items:center;padding:0}body.handy .bar .logo-i{width:27px;height:27px;margin:0}
+body.handy #hd-wo{display:flex;align-items:center;gap:9px;flex:1 1 0;min-width:0;height:44px;padding:0 6px 0 4px;border:0;border-radius:12px;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+body.handy #hd-wo:active,body.handy #hd-wo[aria-expanded="true"]{background:var(--panel)}
+#hd-wo i{width:9px;height:9px;border-radius:50%;flex:none}#hd-wo>span{min-width:0;display:flex;flex-direction:column;line-height:1.2}#hd-wo small{font-size:12px;color:var(--muted);font-weight:600}#hd-wo :is(small,b){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#hd-wo b{font-size:15.5px}#hd-wo svg{width:16px;height:16px;flex:none;color:var(--muted)}
+body.handy .bar .status{flex:none;margin:0 6px}
+body.handy .bar .hd-hist{display:flex!important;flex:none;gap:0}body.handy .bar .hd-hist .ib{width:42px;height:44px}body.handy .bar .hd-hist .ib svg{width:21px;height:21px}body.handy .bar .hd-hist .ib[data-act="redo"]:disabled{display:none}
+body.handy .bar .actions{flex:none}body.handy .bar #btn-mmore{width:44px;min-width:44px;height:44px;border-color:transparent;background:none;box-shadow:none;margin-right:-8px}body.handy .bar #btn-mmore svg{width:22px;height:22px}
+body.handy .fold-bar{display:none}
+/* Menüs liegen unten, in Reichweite des Daumens */
+body.handy :is(.mm-pop,.mn,.fach-pop):not([hidden]){position:fixed;inset:auto 8px calc(8px + env(safe-area-inset-bottom, 0px)) 8px!important;width:auto!important;max-width:none;max-height:min(78vh,640px);max-height:min(78dvh,640px);overflow-y:auto;overscroll-behavior:contain;z-index:120;padding:8px;border-radius:20px;border-color:transparent;box-shadow:0 0 0 200vmax rgba(15,20,40,.42),0 -10px 40px rgba(15,20,40,.25);animation:hdHoch .2s ease-out}
+@keyframes hdHoch{from{transform:translateY(24px);opacity:.4}}
+body.handy :is(.mm-pop,.mn,.fach-pop) button{min-height:48px;font-size:16px;padding:6px 14px;border-radius:12px;gap:12px}
+body.handy .mm-pop button>span:not(.mm-i,.mm-dot,.mm-k){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.handy .mm-pop button small{margin-left:auto;flex:none}.mm-ab{flex:none}
+body.handy .mm-pop button.on{background:var(--tinte-soft);font-weight:700}
+.mm-h2{font-size:12.5px;color:var(--muted);padding:4px 14px 2px}.mm-kl{display:flex;flex-wrap:wrap;gap:6px;padding:2px 8px 8px}
+body.handy .mm-kl button{flex:0 1 auto;border:1px solid var(--line-strong);padding:0 14px;min-height:44px;font-size:15px}body.handy .mm-kl button.on{border-color:var(--tinte)}
+body.handy .mn hr{margin:6px 8px}body.handy .fp-i{min-height:48px}
+/* Bereiche, Karten, Zeilen */
+body.handy .area-bar{margin-left:0;margin-right:0;padding:0 0 4px;background:none;border:0}body.handy .area-bar :is(.area-b,.area-mb){min-height:44px;font-size:14px}body.handy .area-bar .area-b{padding:0 12px;gap:6px}body.handy .area-bar .area-b em{display:none}body.handy .area-mp button{min-height:48px}
+body.handy #editor .card-h{min-height:56px}body.handy #editor .card-h .ib{width:44px!important;height:44px!important;min-width:44px;min-height:44px}body.handy #editor .card-h .ib svg{width:19px;height:19px}
+body.handy #editor .card-h .pres-tg{min-height:44px!important;padding:0 12px 0 10px!important}
+body.handy .pfx li button{min-height:44px;align-items:center;font-size:14.5px}
+body.handy .pv-bar{min-height:48px}body.handy .pv-bar :is(.seg button,.dz-btn,#btn-zoom){min-height:44px;min-width:44px}body.handy .pv-bar .dz-btn svg{width:20px;height:20px}
+body.handy .bk :is(input[type="search"],.bk-v,.bk-h .ib){min-height:44px}body.handy .bk .bk-h .ib{width:44px}body.handy .bk .bk-v{padding:0 14px;font-size:14px;font-weight:600}body.handy .bk-it{min-height:52px;align-items:center}body.handy .bk-it b{font-size:15px}body.handy .bk-it small{font-size:12.5px}body.handy .bk .hint,body.handy .bk kbd,body.handy .bk-open small{display:none}
+body.handy #editor :is(.btn,.seg button,select,input[type="text"],input[type="number"],input[type="time"],.sw,.ck-chip,.st-tp,.xs-tp,.tx){min-height:44px}
+body.handy #editor .link{min-height:44px;display:inline-flex;align-items:center}body.handy #editor .link[hidden]{display:none}
+/* Folienliste */
+body.handy .fm-row :is(button,select,input){min-height:44px}body.handy .fm-row :is(.ib,button.ib){width:44px}
+/* Fenster und Listen */
+body.handy .dlg :is(.btn,.seg button,select,input[type="text"],input[type="search"],input[type="email"],input[type="password"]){min-height:44px}body.handy .dlg .ib{width:44px;height:44px}
+body.handy .drawer :is(.btn,select,input[type="text"],input[type="search"],[role="tab"]){min-height:44px}body.handy .drawer .link{min-height:44px;display:inline-flex;align-items:center}body.handy .drawer .ib{width:44px;height:44px}
+/* Baustein wählen: füllt die Fläche, die Liste scrollt darin */
+body.handy #editor:has(>.bk.open){contain:none;overflow:hidden}
+body.handy .bk.open{position:fixed;inset:0;z-index:60;margin:0;border:0;border-radius:0;display:flex;flex-direction:column;padding:max(10px, env(safe-area-inset-top, 0px)) 14px 0;background:var(--desk)}
+body.handy .bk.open .bk-list{flex:1;min-height:0;max-height:none;padding-bottom:calc(20px + env(safe-area-inset-bottom, 0px))}body.handy .bk.open .bk-grid{grid-template-columns:minmax(0,1fr)}
+/* Dialoge kommen von unten, der wichtigste Knopf bleibt sichtbar */
+body.handy .dlg{inset:auto 0 0 0;transform:none;width:100%!important;max-width:none;max-height:92vh;max-height:92dvh;border-radius:20px 20px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom, 0px))}
+body.handy .out-2{grid-template-columns:minmax(0,1fr);gap:14px}body.handy .out-what{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px;gap:8px;border:0;position:static}
+body.handy .out-what :is(.ow-g,.ow:disabled,.ow small){display:none}body.handy .out-what .ow{flex:none;min-height:44px;padding:0 14px;border-color:var(--line-strong);border-radius:12px;background:var(--card)}body.handy .out-what .ow[aria-pressed="true"]{background:var(--tinte-soft)}body.handy .out-what .ow-all{order:9}
+body.handy .dlg-out .out-how>.row:last-child{position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom, 0px));margin:0 -16px;padding:10px 16px calc(14px + env(safe-area-inset-bottom, 0px));background:var(--panel);border-top:1px solid var(--line)}body.handy .dlg-out .out-how>.row:last-child .btn{min-height:50px;font-size:16px}body.handy .dlg-out .out-how>.row:last-child .btn.primary{flex:1 1 auto;justify-content:center}
+body.handy .drawer{width:100%}body.handy .lib-item .t{min-height:40px;align-items:center;font-size:16px}

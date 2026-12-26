@@ -36,6 +36,9 @@ function setupPWA() {
   add('meta', { name: 'apple-mobile-web-app-title', content: 'LehrWerk' });
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(r => { if (r.active) r.active.postMessage({ warm: [...Object.values(LIBS), 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js', 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js'] }); }).catch(err => console.warn('Offline-Speicher nicht verfügbar', err)));
 }
-const isNarrow = () => window.matchMedia('(max-width: 899px)').matches;
+const isNarrow = () => window.matchMedia('(max-width: 899px)').matches || handyQuer();
+// Handy hochkant oder quer gehalten. Tablets und Rechner bleiben von allem unberührt, was daran hängt
+const MQ_HOCH = window.matchMedia('(max-width: 640px)'), MQ_QUER = window.matchMedia('(max-height: 500px) and (max-width: 960px) and (pointer: coarse)');
+const handyQuer = () => !MQ_HOCH.matches && MQ_QUER.matches, handy = () => MQ_HOCH.matches || MQ_QUER.matches;
 const canPrint = location.protocol === 'file:' || (!isFramed && !window.claude);
 

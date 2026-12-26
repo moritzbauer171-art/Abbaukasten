@@ -5,7 +5,7 @@ function setView(v) {
   applyResponsive(); if (typeof mbarSync === 'function') mbarSync();
 }
 function applyResponsive() {
-  const narrow = window.matchMedia('(max-width: 899px)').matches;
+  const narrow = isNarrow();
   $('#editor').hidden = narrow ? state.view !== 'edit' : !!state.wide;
   $('.main').classList.toggle('wide', !narrow && !!state.wide);
   const wb = $('#btn-wide'); if (wb) { wb.setAttribute('aria-pressed', String(!!state.wide)); wb.title = state.wide ? 'Karten wieder einblenden' : 'Vorschau groß: Karten ausblenden'; }

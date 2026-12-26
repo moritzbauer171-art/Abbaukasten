@@ -5153,6 +5153,54 @@ body.pp-on .main{position:relative}#pp-raster{position:absolute;inset:0;z-index:
 .tk-weg{display:flex;gap:20px;justify-content:flex-end}.tk-weg .link:disabled{opacity:.4;cursor:default}.link.rot{color:var(--rot,#B3261E)}
 @media (pointer:coarse){.tk-mehrb,.tk-rk{min-height:44px}.task-ed-h .no,.task-ed-h input.no.no-in{width:40px;height:40px}.tk-mehr .tx-row :is(.tx,.ck-chip,.ph-sel){min-height:44px}.tk-weg .link{min-height:44px}}
 @media (max-width:480px){.tk-rk span{display:inline}.tk-rk{padding:0 14px 0 11px}.tk-meta .soz,.tk-meta .soz.arb{gap:4px}.tk-meta .soz button,.tk-meta .soz.arb button{padding-left:0;padding-right:0}.tk-meta .soz button span,.tk-meta .soz.arb button[aria-pressed] span{font-size:11px;letter-spacing:-.015em}}
+/* ================= Handy: eine Kopfzeile, Tippziele ab 44 px, Menüs von unten =================
+   Gilt nur unter body.handy (Handy hochkant oder quer, siehe js/038 und js/054a). Tablets und Rechner sind nicht betroffen. */
+#hd-wo{display:none}
+body.handy .bar{display:flex!important;flex-wrap:nowrap;align-items:center;gap:2px!important;padding:max(6px, env(safe-area-inset-top, 0px)) 0 6px!important}
+body.handy :is(.crumbs,.tabrow,.bar .tabs,#btn-stunden,.fach-btn,.bar .logo-l,.bar .logo-w,.bar .brand-c,.umfang-chip){display:none!important}
+body.handy .bar>*{order:3}body.handy .bar .brand{flex:none;position:static;order:1}body.handy .bar #hd-wo{order:2}body.handy .bar .status{order:3}body.handy .bar .hd-hist{order:4}body.handy .bar .actions{order:5}
+body.handy .bar .logo{width:44px;height:44px;margin-left:-8px;display:grid;place-items:center;padding:0}body.handy .bar .logo-i{width:27px;height:27px;margin:0}
+body.handy #hd-wo{display:flex;align-items:center;gap:9px;flex:1 1 0;min-width:0;height:44px;padding:0 6px 0 4px;border:0;border-radius:12px;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+body.handy #hd-wo:active,body.handy #hd-wo[aria-expanded="true"]{background:var(--panel)}
+#hd-wo i{width:9px;height:9px;border-radius:50%;flex:none}#hd-wo>span{min-width:0;display:flex;flex-direction:column;line-height:1.2}#hd-wo small{font-size:12px;color:var(--muted);font-weight:600}#hd-wo :is(small,b){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#hd-wo b{font-size:15.5px}#hd-wo svg{width:16px;height:16px;flex:none;color:var(--muted)}
+body.handy .bar .status{flex:none;margin:0 6px}
+body.handy .bar .hd-hist{display:flex!important;flex:none;gap:0}body.handy .bar .hd-hist .ib{width:42px;height:44px}body.handy .bar .hd-hist .ib svg{width:21px;height:21px}body.handy .bar .hd-hist .ib[data-act="redo"]:disabled{display:none}
+body.handy .bar .actions{flex:none}body.handy .bar #btn-mmore{width:44px;min-width:44px;height:44px;border-color:transparent;background:none;box-shadow:none;margin-right:-8px}body.handy .bar #btn-mmore svg{width:22px;height:22px}
+body.handy .fold-bar{display:none}
+/* Menüs liegen unten, in Reichweite des Daumens */
+body.handy :is(.mm-pop,.mn,.fach-pop):not([hidden]){position:fixed;inset:auto 8px calc(8px + env(safe-area-inset-bottom, 0px)) 8px!important;width:auto!important;max-width:none;max-height:min(78vh,640px);max-height:min(78dvh,640px);overflow-y:auto;overscroll-behavior:contain;z-index:120;padding:8px;border-radius:20px;border-color:transparent;box-shadow:0 0 0 200vmax rgba(15,20,40,.42),0 -10px 40px rgba(15,20,40,.25);animation:hdHoch .2s ease-out}
+@keyframes hdHoch{from{transform:translateY(24px);opacity:.4}}
+body.handy :is(.mm-pop,.mn,.fach-pop) button{min-height:48px;font-size:16px;padding:6px 14px;border-radius:12px;gap:12px}
+body.handy .mm-pop button>span:not(.mm-i,.mm-dot,.mm-k){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.handy .mm-pop button small{margin-left:auto;flex:none}.mm-ab{flex:none}
+body.handy .mm-pop button.on{background:var(--tinte-soft);font-weight:700}
+.mm-h2{font-size:12.5px;color:var(--muted);padding:4px 14px 2px}.mm-kl{display:flex;flex-wrap:wrap;gap:6px;padding:2px 8px 8px}
+body.handy .mm-kl button{flex:0 1 auto;border:1px solid var(--line-strong);padding:0 14px;min-height:44px;font-size:15px}body.handy .mm-kl button.on{border-color:var(--tinte)}
+body.handy .mn hr{margin:6px 8px}body.handy .fp-i{min-height:48px}
+/* Bereiche, Karten, Zeilen */
+body.handy .area-bar{margin-left:0;margin-right:0;padding:0 0 4px;background:none;border:0}body.handy .area-bar :is(.area-b,.area-mb){min-height:44px;font-size:14px}body.handy .area-bar .area-b{padding:0 12px;gap:6px}body.handy .area-bar .area-b em{display:none}body.handy .area-mp button{min-height:48px}
+body.handy #editor .card-h{min-height:56px}body.handy #editor .card-h .ib{width:44px!important;height:44px!important;min-width:44px;min-height:44px}body.handy #editor .card-h .ib svg{width:19px;height:19px}
+body.handy #editor .card-h .pres-tg{min-height:44px!important;padding:0 12px 0 10px!important}
+body.handy .pfx li button{min-height:44px;align-items:center;font-size:14.5px}
+body.handy .pv-bar{min-height:48px}body.handy .pv-bar :is(.seg button,.dz-btn,#btn-zoom){min-height:44px;min-width:44px}body.handy .pv-bar .dz-btn svg{width:20px;height:20px}
+body.handy .bk :is(input[type="search"],.bk-v,.bk-h .ib){min-height:44px}body.handy .bk .bk-h .ib{width:44px}body.handy .bk .bk-v{padding:0 14px;font-size:14px;font-weight:600}body.handy .bk-it{min-height:52px;align-items:center}body.handy .bk-it b{font-size:15px}body.handy .bk-it small{font-size:12.5px}body.handy .bk .hint,body.handy .bk kbd,body.handy .bk-open small{display:none}
+body.handy #editor :is(.btn,.seg button,select,input[type="text"],input[type="number"],input[type="time"],.sw,.ck-chip,.st-tp,.xs-tp,.tx){min-height:44px}
+body.handy #editor .link{min-height:44px;display:inline-flex;align-items:center}body.handy #editor .link[hidden]{display:none}
+/* Folienliste */
+body.handy .fm-row :is(button,select,input){min-height:44px}body.handy .fm-row :is(.ib,button.ib){width:44px}
+/* Fenster und Listen */
+body.handy .dlg :is(.btn,.seg button,select,input[type="text"],input[type="search"],input[type="email"],input[type="password"]){min-height:44px}body.handy .dlg .ib{width:44px;height:44px}
+body.handy .drawer :is(.btn,select,input[type="text"],input[type="search"],[role="tab"]){min-height:44px}body.handy .drawer .link{min-height:44px;display:inline-flex;align-items:center}body.handy .drawer .ib{width:44px;height:44px}
+/* Baustein wählen: füllt die Fläche, die Liste scrollt darin */
+body.handy #editor:has(>.bk.open){contain:none;overflow:hidden}
+body.handy .bk.open{position:fixed;inset:0;z-index:60;margin:0;border:0;border-radius:0;display:flex;flex-direction:column;padding:max(10px, env(safe-area-inset-top, 0px)) 14px 0;background:var(--desk)}
+body.handy .bk.open .bk-list{flex:1;min-height:0;max-height:none;padding-bottom:calc(20px + env(safe-area-inset-bottom, 0px))}body.handy .bk.open .bk-grid{grid-template-columns:minmax(0,1fr)}
+/* Dialoge kommen von unten, der wichtigste Knopf bleibt sichtbar */
+body.handy .dlg{inset:auto 0 0 0;transform:none;width:100%!important;max-width:none;max-height:92vh;max-height:92dvh;border-radius:20px 20px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom, 0px))}
+body.handy .out-2{grid-template-columns:minmax(0,1fr);gap:14px}body.handy .out-what{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px;gap:8px;border:0;position:static}
+body.handy .out-what :is(.ow-g,.ow:disabled,.ow small){display:none}body.handy .out-what .ow{flex:none;min-height:44px;padding:0 14px;border-color:var(--line-strong);border-radius:12px;background:var(--card)}body.handy .out-what .ow[aria-pressed="true"]{background:var(--tinte-soft)}body.handy .out-what .ow-all{order:9}
+body.handy .dlg-out .out-how>.row:last-child{position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom, 0px));margin:0 -16px;padding:10px 16px calc(14px + env(safe-area-inset-bottom, 0px));background:var(--panel);border-top:1px solid var(--line)}body.handy .dlg-out .out-how>.row:last-child .btn{min-height:50px;font-size:16px}body.handy .dlg-out .out-how>.row:last-child .btn.primary{flex:1 1 auto;justify-content:center}
+body.handy .drawer{width:100%}body.handy .lib-item .t{min-height:40px;align-items:center;font-size:16px}
 </style>
 </head>
 <body>
@@ -5165,6 +5213,7 @@ body.pp-on .main{position:relative}#pp-raster{position:absolute;inset:0;z-index:
       <button type="button" class="cr" id="cr-st" data-mmk="st" aria-haspopup="true" aria-expanded="false" title="Stunde wechseln"></button><i class="cr-sep" aria-hidden="true">›</i>
       <button type="button" class="cr" id="cr-ab" data-mmk="ab" aria-haspopup="true" aria-expanded="false" title="Arbeitsblatt dieser Stunde wechseln"></button>
     </nav>
+    <button type="button" id="hd-wo" data-mmk="wo" aria-haspopup="true" aria-expanded="false" title="Stunde, Arbeitsblatt oder Klasse wechseln"></button>
     <div class="tabs" role="group" aria-label="Ansicht">
       <button type="button" id="tab-edit" data-act="tab" data-v="edit" aria-pressed="true">Bearbeiten</button>
       <button type="button" id="tab-prev" data-act="tab" data-v="preview" aria-pressed="false">Vorschau</button>
@@ -5256,7 +5305,7 @@ body.pp-on .main{position:relative}#pp-raster{position:absolute;inset:0;z-index:
 (() => {
 'use strict';
 
-const LW_BUILD = '1972f9171c';
+const LW_BUILD = '4a03bb9c1d';
 /* ================= Grundlagen ================= */
 const MMPX = 96 / 25.4;
 // Digitale Fassung per Link (…/#d=ID): Die Seite zeigt nur das Blatt für Schülerinnen und Schüler
@@ -7729,7 +7778,7 @@ function bkOpen() {
   if (isNarrow() && state.view !== 'edit') setView('edit');
   if (['pres', 'start', 'einst'].includes(state.area || 'blatt') || state.out === 'karten') setArea('blatt');
   state.bkOpen = true; state.bkQ = ''; renderEditor();
-  const box = $('#editor .bk'); if (box) { box.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); const q = box.querySelector('[data-bkq]'); if (q) q.focus({ preventScroll: true }); }
+  const box = $('#editor .bk'); if (box) { box.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); const q = box.querySelector('[data-bkq]'); if (q && !handy()) q.focus({ preventScroll: true }); }
 }
 function bkClose() { state.bkOpen = false; state.bkQ = ''; renderEditor(); }
 /* ===== Tastenkürzel: ? zeigt die Übersicht, F5 präsentiert ===== */
@@ -14015,7 +14064,10 @@ function setupPWA() {
   add('meta', { name: 'apple-mobile-web-app-title', content: 'LehrWerk' });
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(r => { if (r.active) r.active.postMessage({ warm: [...Object.values(LIBS), 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js', 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js'] }); }).catch(err => console.warn('Offline-Speicher nicht verfügbar', err)));
 }
-const isNarrow = () => window.matchMedia('(max-width: 899px)').matches;
+const isNarrow = () => window.matchMedia('(max-width: 899px)').matches || handyQuer();
+// Handy hochkant oder quer gehalten. Tablets und Rechner bleiben von allem unberührt, was daran hängt
+const MQ_HOCH = window.matchMedia('(max-width: 640px)'), MQ_QUER = window.matchMedia('(max-height: 500px) and (max-width: 960px) and (pointer: coarse)');
+const handyQuer = () => !MQ_HOCH.matches && MQ_QUER.matches, handy = () => MQ_HOCH.matches || MQ_QUER.matches;
 const canPrint = location.protocol === 'file:' || (!isFramed && !window.claude);
 
 /* ================= Blatt setzen (Messen + Umbrechen) ================= */
@@ -17513,7 +17565,7 @@ function pvAct(act) {
   const bid = PVT.bid; const blocks = state.sheet.blocks; const idx = blocks.findIndex(x => x.id === bid); const b = blocks[idx]; if (!b) return;
   if (act === 'tbm') { pvHide(); tbmOpen(bid); return; }
   if (act === 'dz') { const n = PVT.el; if (state.dz && state.dz.k === 'block' && state.dz.bid === bid) dzClose(); else { state.sel = bid; markSel(); dzOpen('block', bid, n && n.isConnected ? n.getBoundingClientRect() : null); const tr = $('#pv-tools').getBoundingClientRect(); state.dz.x = Math.round(tr.right - Math.min(360, innerWidth - 24)); state.dz.y = Math.round(tr.bottom + 6); dzRender(); } const t = $('#pv-tools [data-pv="dz"]'); if (t) t.classList.toggle('on', !!state.dz); return; }
-  if (act === 'edit') { state.sel = bid; if (state.allOpen) state.closed.delete(bid); else openOnly(bid); saveClosed(); if (window.matchMedia('(max-width: 899px)').matches) setView('edit'); renderEditor(); const c = $(`#editor [data-bid="${bid}"]`); if (c) { c.scrollIntoView({ block: 'start', behavior: 'smooth' }); c.classList.add('flash'); setTimeout(() => c.classList.remove('flash'), 1200); } return; }
+  if (act === 'edit') { state.sel = bid; if (state.allOpen) state.closed.delete(bid); else openOnly(bid); saveClosed(); if (isNarrow()) setView('edit'); renderEditor(); const c = $(`#editor [data-bid="${bid}"]`); if (c) { c.scrollIntoView({ block: 'start', behavior: 'smooth' }); c.classList.add('flash'); setTimeout(() => c.classList.remove('flash'), 1200); } return; }
   if (act === 'up' || act === 'down') {
     const ord = pvOrder(); const k = ord.findIndex(([x]) => x.id === bid); const o = ord[act === 'up' ? k - 1 : k + 1]; if (!o) return;
     flipDo(bid, () => { blocks.splice(idx, 1); const j = blocks.indexOf(o[0]); blocks.splice(act === 'up' ? j : j + 1, 0, b);
@@ -17556,7 +17608,7 @@ function pvInit() {
    wartet der Neuaufbau, bis der Klick angekommen ist – sonst verschwände das angeklickte Ziel. */
 const IB = { el: null, n: null, bid: '', k: '', sheet: null, old: null, dirty: false, pend: false, fresh: null, down: false, flush: false, mat: false, grow: null, tap: null, from: '' };
 const IB_PH = { 'title': 'Titel', 'topic': 'Thema', 'text': 'Text', 'source': 'Quelle', 'author': 'Quelle', 'caption': 'Bildunterschrift' };
-const ibOK = () => state.out === 'blatt' && !MAPPE_LOCK && !DG_VIEW && !state.gapEdit && !hmS.open && !window.matchMedia('(max-width: 899px)').matches;
+const ibOK = () => state.out === 'blatt' && !MAPPE_LOCK && !DG_VIEW && !state.gapEdit && !hmS.open && !isNarrow();
 const ibGet = (o, k) => k.split('.').reduce((x, y) => (x == null ? x : x[y]), o);
 // Dieselbe Stelle kann mehrfach auf dem Blatt stehen (A5 zweimal, Fortsetzung auf der nächsten Seite): ord wählt die angeklickte
 const ibAll = (bid, k) => [...document.querySelectorAll('#pages [data-ib]')].filter(n => n.dataset.ib === k && (n.closest('[data-bid]') || { dataset: {} }).dataset.bid === bid);
@@ -18442,6 +18494,13 @@ function mmoreHTML(kind) {
   if (kind === 'stunden') return it('btn-new', ICON.plus, 'Neue Stunde') + `<button type="button" role="menuitem" data-cra="vw"><span class="mm-i">${vwIc('zau')}</span>Vorhandenes Blatt verwandeln …${VW_BETA}</button>` + it('btn-lib', ICON.folder, 'Meine Stunden') + it('btn-saveas', ICON.save, 'Speichern unter …', 'Strg ⇧ S') + `<button type="button" role="menuitem" data-cra="fass"><span class="mm-i"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 8a5.2 5.2 0 1 0 1.6-3.8"/><path d="M2.5 2.8v2.6h2.6"/><path d="M8 5.2V8l2 1.3"/></svg></span>Frühere Fassungen …</button>` + (isBasis() ? '' : SEP + it('btn-home', ICON.home, 'Startseite'));
   if (kind === 'kl') { const fk = fachKey(state.klasse);
     return H('Klasse') + KLASSEN.filter(k => k.fach === fk).map(k => `<button type="button" role="menuitem" data-crk="${esc(k.id)}" class="${state.klasse === k.id ? 'on' : ''}"><span class="mm-dot" style="background:${(ACCENTS[k.accent] || ACCENTS.tinte).c}"></span>${esc(k.label)}<small>${(state.lib || []).filter(d => d.klasse === k.id).length || ''}</small></button>`).join('') + SEP + `<button type="button" role="menuitem" data-cra="klassen"><span class="mm-i">${ICON.plus}</span>Klassen anlegen und bearbeiten</button>`; }
+  // Handy: alles, was mit „Wo bin ich?“ zu tun hat, in einem Blatt: Arbeitsblatt, Stunde, Klasse, Fach
+  if (kind === 'wo') { const L = (state.lib || []).filter(d => d.klasse === state.klasse).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)).slice(0, 5), cur = state.sheet, A = cur ? stABs() : [], F = [...new Set(KLASSEN.map(k => k.fach))];
+    return (A.length > 1 ? H('Arbeitsblatt') + A.map(x => `<button type="button" role="menuitem" data-crab="${x.k}" class="${x.k === (cur.abActive || 0) ? 'on' : ''}"><b class="mm-ab">${esc(abLabel(x.meta, x.k))}</b><span>${esc(plainText(x.meta.title || '') || 'ohne Titel')}</span></button>`).join('') + SEP : '')
+      + H('Stunde') + L.map(d => `<button type="button" role="menuitem" data-cro="${esc(d.id)}" class="${cur && cur.id === d.id ? 'on' : ''}"><span>${esc(d.title || 'Ohne Titel')}</span><small>${esc(relTime(d.updatedAt))}</small></button>`).join('')
+      + it('btn-new', ICON.plus, 'Neue Stunde') + it('btn-lib', ICON.folder, 'Alle Stunden …') + `<button type="button" role="menuitem" data-cra="vw"><span class="mm-i">${vwIc('zau')}</span>Blatt verwandeln …${VW_BETA}</button>` + (isBasis() ? '' : `<button type="button" role="menuitem" data-cra="abx-add"><span class="mm-i">${ICON.plus}</span>Weiteres Arbeitsblatt in dieser Stunde</button>`) + SEP
+      + H('Klasse') + F.map(f => (F.length > 1 ? `<div class="mm-h2">${esc((FAECHER[f] || FAECHER.deutsch).label)}</div>` : '') + '<div class="mm-kl">' + KLASSEN.filter(k => k.fach === f).map(k => `<button type="button" role="menuitem" data-crk="${esc(k.id)}" class="${state.klasse === k.id ? 'on' : ''}"><span class="mm-dot" style="background:${(ACCENTS[k.accent] || ACCENTS.tinte).c}"></span>${esc(k.label)}</button>`).join('') + '</div>').join('')
+      + `<button type="button" role="menuitem" data-cra="klassen"><span class="mm-i">${ICON.plus}</span>Klassen und Fächer bearbeiten</button>`; }
   if (kind === 'st') { const cur = state.sheet; const L = (state.lib || []).filter(d => d.klasse === state.klasse).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)).slice(0, 8);
     return H('Stunden · ' + esc((KL(state.klasse) || {}).label || '')) + (L.length ? L.map(d => `<button type="button" role="menuitem" data-cro="${esc(d.id)}" class="${cur && cur.id === d.id ? 'on' : ''}">${esc(d.title || 'Ohne Titel')}<small>${esc(relTime(d.updatedAt))}</small></button>`).join('') : '<div class="mm-h" style="text-transform:none;letter-spacing:0;font-weight:500">Noch keine gespeicherten Stunden</div>')
       + SEP + it('btn-lib', ICON.folder, 'Alle Stunden …') + it('btn-new', ICON.plus, 'Neue Stunde'); }
@@ -18466,6 +18525,7 @@ function mmoreToggle(open, kind) {
 }
 // Pfad oben: Klasse › Stunde › Arbeitsblatt
 function crumbsRender() {
+  handyKopf();
   const kl = $('#cr-kl'), st = $('#cr-st'), ab = $('#cr-ab'); if (!kl) return; const CH = '<svg class="cr-ch" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 6.5 8 10l3.5-3.5"/></svg>';
   const k = KL(state.klasse) || {}; kl.innerHTML = `<i class="cr-dot" style="background:${(ACCENTS[k.accent] || ACCENTS.tinte).c}"></i><span>${esc(k.label || 'Klasse')}</span>${CH}`;
   const P = state.sheet; st.hidden = ab.hidden = !P; if (!P) return;
@@ -18562,6 +18622,22 @@ async function rlpChange(e) {
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && rlpv.open) { e.preventDefault(); e.stopImmediatePropagation(); rlpClose(); } }, true);
 
+/* ================= Handy: eine Kopfzeile, Menüs von unten =================
+   body.handy steht am Handy hochkant und quer, body.quer nur quer (siehe handy() in 038). Die Regeln dazu liegen in css/20-handy.css. */
+// Kopfzeile: links das Logo, in der Mitte Klasse und Stunde als ein Knopf, rechts Rückgängig und ⋯
+function handyKopf() {
+  const n = $('#hd-wo'); if (!n) return; const k = KL(state.klasse) || {}, P = state.sheet, A = P ? stABs() : [], x = P && (A[P.abActive || 0] || A[0]);
+  n.innerHTML = `<i style="background:${(ACCENTS[k.accent] || ACCENTS.tinte).c}"></i><span><small>${esc([k.label || 'Klasse', x ? abLabel(x.meta, x.k) : ''].filter(Boolean).join(' · '))}</small><b>${esc(P ? plainText(stTitle(P) || '') || 'Ohne Titel' : 'Stunde wählen')}</b></span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 6.5 8 10l3.5-3.5"/></svg>`;
+}
+const handyKl = () => { const c = document.body.classList; c.toggle('handy', handy()); c.toggle('quer', handyQuer()); };
+function handyInit() {
+  const um = () => { const vor = document.body.className; handyKl(); if (vor === document.body.className) return; applyResponsive(); renderEditor(); clearTimeout(renderTimer); renderPreview(); };
+  handyKl(); MQ_HOCH.addEventListener('change', um); MQ_QUER.addEventListener('change', um);
+  // Ein Tipp neben ein Menü schließt nur das Menü und löst dahinter nichts aus. Gemerkt wird beim Aufsetzen des Fingers, weil sich das Menü an der Karte schon dann schließt
+  const M = [['#mmore-pop:not([hidden])', () => mmoreToggle(false)], ['#fach-pop:not([hidden])', () => toggleFachPop(false)], ['#mn', closeMenu]]; let auf = null;
+  window.addEventListener('pointerdown', e => { const m = handy() && e.target.closest ? M.find(([s]) => document.querySelector(s)) : null; auf = m && !e.target.closest(m[0]) ? m : null; }, true);
+  window.addEventListener('click', e => { if (!auf) return; const m = auf; auf = null; e.preventDefault(); e.stopPropagation(); m[1](); }, true);
+}
 /* ---------- Status ---------- */
 const STATUS = {
   pending: 'Wird geladen …', saving: 'Speichert …',
@@ -24402,7 +24478,7 @@ function setView(v) {
   applyResponsive(); if (typeof mbarSync === 'function') mbarSync();
 }
 function applyResponsive() {
-  const narrow = window.matchMedia('(max-width: 899px)').matches;
+  const narrow = isNarrow();
   $('#editor').hidden = narrow ? state.view !== 'edit' : !!state.wide;
   $('.main').classList.toggle('wide', !narrow && !!state.wide);
   const wb = $('#btn-wide'); if (wb) { wb.setAttribute('aria-pressed', String(!!state.wide)); wb.title = state.wide ? 'Karten wieder einblenden' : 'Vorschau groß: Karten ausblenden'; }
@@ -25871,7 +25947,7 @@ function boot() {
     if (act === 'pp-here') ppAct(act, a);
     if (act === 'lib-open') {
       state.libOpen = true; renderLib(); refreshLib().catch(() => {});
-      const q = $('#lib-q'); if (q && !window.matchMedia('(max-width: 899px)').matches) q.focus();
+      const q = $('#lib-q'); if (q && !isNarrow()) q.focus();
     }
     if (act === 'login') openDlg('login');
     if (act === 'saveas') openSaveAs();
@@ -25944,11 +26020,11 @@ function boot() {
     const bb = state.sheet.blocks.find(x => x.id === bid); const dzOn = !!(bb && DZ_TYPES.has(bb.type) && state.out === 'blatt' && !pvOn());
     // Auf Text wartet das Gestaltungsfenster kurz, ob ein zweiter Tipp folgt
     if (dzOn) { clearTimeout(IB.dz); const go = () => dzOpen('block', bid, n.getBoundingClientRect()); if (tap) IB.dz = setTimeout(() => { if (IB.tap === tap && !IB.el) go(); }, IB_DBL + 30); else go(); } else if (state.dz && state.dz.k === 'block' && state.dz.bid !== bid) { dzClose(); const t = $('#pv-tools [data-pv="dz"]'); if (t) t.classList.remove('on'); }
-    if (dzOn && window.matchMedia('(max-width: 899px)').matches) { renderEditor(); markSel(); return; }
+    if (dzOn && isNarrow()) { renderEditor(); markSel(); return; }
     // Volle Vorschau: Ein Klick auf Text lässt sie stehen, damit der zweite dieselbe Stelle trifft
     if (state.wide && tap) { renderEditor(); markSel(); return; }
     if (state.wide) { state.wide = false; applyResponsive(); }
-    if (window.matchMedia('(max-width: 899px)').matches) setView('edit');
+    if (isNarrow()) setView('edit');
     renderEditor(); markSel();
     const c = $(`#editor [data-bid="${bid}"]`); if (!c) return;
     // Bild mit Beschriftungen: Klick auf einen Kasten springt zu dessen Feldern, Klick aufs Bild zu den Pfeilzielen
@@ -25958,7 +26034,7 @@ function boot() {
       const f = lc && row.querySelector(`[data-k="lb.${lc.dataset.lbi}.h"]`); if (f) setTimeout(() => { try { f.focus({ preventScroll: true }); } catch { } }, 350); return; }
     c.scrollIntoView({ block: 'start', behavior: 'smooth' });
   });
-  window.matchMedia('(max-width: 899px)').addEventListener('change', () => { applyResponsive(); if (state.area === 'pres') { renderEditor(); clearTimeout(renderTimer); renderPreview(); } });
+  handyInit(); window.matchMedia('(max-width: 899px)').addEventListener('change', () => { applyResponsive(); if (state.area === 'pres') { renderEditor(); clearTimeout(renderTimer); renderPreview(); } });
   try { new ResizeObserver(() => applyScale()).observe($('#preview-scroll')); } catch { window.addEventListener('resize', applyScale); }
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkRemote(); });
   window.addEventListener('focus', () => checkRemote());
