@@ -117,7 +117,7 @@ function stundeCard() {
       ${P.abs ? `<label class="f"><span>Titel der Stunde</span><input type="text" data-st="title" value="${esc(stTitle(P))}" placeholder="Titel der Stunde"></label>` : fText('title', 'Titel der Stunde (zugleich Titel des Arbeitsblatts)', m.title, 'Titel')}
       <div class="row">${(() => { const Z = zeitenOf(m.school); return `<label class="f"><span>Zeitfenster</span><select data-k="vp.slot"><option value="">${Z.length ? 'eigene Zeit' : 'eigene Zeit (Zeitfenster in den Einstellungen)'}</option>${Z.filter(z => z.s && z.e).map(z => `<option value="${esc(z.id)}"${vp.slot === z.id ? ' selected' : ''}>${esc([z.l, z.s + '–' + z.e].filter(Boolean).join(' · '))}</option>`).join('')}</select></label>`; })()}</div>
       <div class="row"><label class="f narrow"><span>Beginn</span><input type="text" data-k="vp.start" value="${esc(vp.start || '')}" placeholder="08:00"></label>${Number.isFinite(hm(vp.start)) ? `<div class="f"><span>Ende</span><div class="st-end">${hmFmt(hm(vp.start) + (Number(m.lesson) || 45))} Uhr · ${Number(m.lesson) || 45} Min.${vp.slot ? '' : ' <button class="link" type="button" data-act="settings" data-tab="zeiten">Zeitfenster einrichten</button>'}</div></div>` : ''}</div>
-      ${fText('frage', 'Stundenfrage', m.frage, 'z. B. Wie erzeugen Politikerinnen und Politiker in sozialen Medien Nähe?')}
+      ${fText('frage', 'Stundenfrage', m.frage, bspFrage())}
       ${ablaufHTML()}
       <div class="chks">${fCheck('groupsOn', 'Gruppen (eigene Blätter und Aufgaben je Gruppe)', m.groupsOn)}</div>
       ${m.groupsOn ? grpEdHTML(m) : ''}

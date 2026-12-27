@@ -76,7 +76,7 @@ function ppSetPh(v) {
 // Unter der Folie: Notizen und Impuls
 function ppPanelHTML() {
   const s = PP.S[PP.cur], k = s && slImpKey(s); if (!k) return '';
-  return `<div class="pp-imp"><label for="pp-imp-t"><b>Notizen und Impuls</b> <small>nur für dich, nie am Beamer. Steht in der Referentenansicht und auf dem iPad.</small></label><textarea id="pp-imp-t" data-imp="${esc(k)}" placeholder="z. B. „Schauen Sie sich die Antwort noch einmal genau an: Wer spricht hier eigentlich, und zu wem?“">${esc((state.sheet.imp || {})[k] || '')}</textarea></div>`;
+  return `<div class="pp-imp"><label for="pp-imp-t"><b>Notizen und Impuls</b> <small>nur für dich, nie am Beamer. Steht in der Referentenansicht und auf dem iPad.</small></label><textarea id="pp-imp-t" data-imp="${esc(k)}" placeholder="${esc(bspImpuls())}">${esc((state.sheet.imp || {})[k] || '')}</textarea></div>`;
 }
 document.addEventListener('input', e => { const t = e.target.closest && e.target.closest('[data-imp]'); if (!t || !state.sheet) return; const P = state.sheet; P.imp = P.imp || {}; if (t.value.trim()) P.imp[t.dataset.imp] = t.value; else delete P.imp[t.dataset.imp]; changed(false); });
 // Rechts: was sich nicht auf der Folie selbst schreiben lässt

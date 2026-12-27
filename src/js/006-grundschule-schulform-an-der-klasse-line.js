@@ -1,4 +1,7 @@
 /* ================= Grundschule: Schulform an der Klasse, Lineaturen, Silben, einfache Handlungsverben, eigene Aufgabenformate ================= */
+// Beispiele in leeren Feldern: Grundschule in Du-Form mit eigenem Beispiel, sonst nach der Anrede der Stunde
+const bspFrage = () => (isGS() ? 'z. B. Wie kommt der Igel durch den Winter?' : 'z. B. Wie erzeugen Politikerinnen und Politiker in sozialen Medien Nähe?');
+const bspImpuls = () => (isGS() ? 'z. B. „Schaut noch einmal genau hin: Was entdeckt ihr auf dem Bild?“' : state.sheet && state.sheet.meta.anrede === 'du' ? 'z. B. „Schau dir die Antwort noch einmal genau an: Wer spricht hier eigentlich, und zu wem?“' : 'z. B. „Schauen Sie sich die Antwort noch einmal genau an: Wer spricht hier eigentlich, und zu wem?“');
 const isGS = kl => KL(kl || (state.sheet ? state.sheet.klasse : state.klasse)).stufe === 'gs';
 const gsJg = kl => { const k = KL(kl || (state.sheet ? state.sheet.klasse : state.klasse)); return k.stufe === 'gs' ? (+k.jg || 3) : 0; };
 // Anrede beim Anlegen: Grundschule und bis Klasse 10 „du“, Oberstufe „Sie“
