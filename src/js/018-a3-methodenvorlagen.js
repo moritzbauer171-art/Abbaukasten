@@ -441,7 +441,8 @@ function presSlideHTML(s, bar) {
       return `<div class="pr-body pr-tbody">${m.nr ? `<div class="pr-nr"><small>AB</small><b>${esc(m.nr)}</b></div>` : ''}<div class="pr-h1">${inlineHTML(m.title || 'Arbeitsblatt')}</div>${m.topic ? `<div class="pr-sub">${esc(deQuoteStr(m.topic))}</div>` : ''}<div class="pr-course">${esc([m.course, m.school].filter(Boolean).join(' · '))}</div></div>`;
     case 'mat': {
       let h = ''; s.lines.forEach((l, i) => { if (i && (l.st || (l.h && !s.lines[i - 1].h))) h += '<span class="pr-gap"></span><span class="pr-gap"></span>'; h += `<span class="pr-ln">${esc(l.num)}</span><span class="pr-lt${l.h ? ' pr-mh' : ''}">${esc(l.t)}</span>`; });
-      return presHead(esc(s.tag), inlineHTML(matTitle(s.b) || '') + (s.of > 1 ? ` <small>${s.part}/${s.of}</small>` : ''), '') + `<div class="pr-body"><div class="pr-fit pr-lines${s.poem ? ' poem' : ''}">${h}</div></div>${s.part === s.of && s.b.source ? `<div class="pr-src">${inlineHTML(s.b.source)}</div>` : ''}`;
+      if (s.fl) h = s.lines.map(l => `<p${l.h ? ' class="pr-mh"' : ''}>${esc(l.t)}</p>`).join('');
+      return presHead(esc(s.tag), inlineHTML(matTitle(s.b) || '') + (s.of > 1 ? ` <small>${s.part}/${s.of}</small>` : ''), '') + `<div class="pr-body"><div class="pr-fit ${s.fl ? 'pr-task pr-flt' : 'pr-lines' + (s.poem ? ' poem' : '')}">${h}</div></div>${s.part === s.of && s.b.source ? `<div class="pr-src">${inlineHTML(s.b.source)}</div>` : ''}`;
     }
     case 'tasks': {
       const multi = s.items.length > 1; const mn = tsMin(s); const sz = tsSoz(s); const stufig = !!(ppAnyBlock(s.bid) || {}).stufig; let stN = 0;

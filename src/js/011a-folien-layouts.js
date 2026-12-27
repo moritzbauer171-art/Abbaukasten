@@ -84,13 +84,15 @@ function layWechsel(b, v) {
 /* ---------- Folie ---------- */
 const alK = (b, k) => (b && b.al && /^[lcr]$/.test(b.al[k] || '') ? ' al-' + b.al[k] : ''), vaK = b => (b && b.va === 'o' ? ' va-o' : '');
 // Größte Schrift einer Folie in Folienpixeln (1600 breit): von Hand gewählt (fpx) oder so groß wie möglich
-function prMax(s) { const m = PR_MAX[s.k]; if (!m) return 0; const b = s.k === 'tasks' ? ppAnyBlock(s.bid) : s.b, v = b && +b.fpx; return v >= 12 && v <= 200 ? v : s.k === 'step' && s.fol === 'tab' ? 40 : m; }
+function prMax(s) { const gs = isGS(), m = (gs ? PR_MAX_GS : PR_MAX)[s.k]; if (!m) return 0; const b = s.k === 'tasks' ? ppAnyBlock(s.bid) : s.b, v = b && +b.fpx; return v >= 12 && v <= 200 ? v : s.k === 'step' && s.fol === 'tab' ? (gs ? 54 : 40) : m; }
 // Lange Überschriften: erst kleiner, dann zwei Zeilen, statt mit „…“ abzuschneiden
 function prTtlFit(sl) {
   const t = sl.querySelector('.pr-ttl'); if (!t) return; t.style.fontSize = ''; t.classList.remove('zwei'); const w = t.clientWidth; if (!w || t.scrollWidth <= w + 1) return; let z = parseFloat(getComputedStyle(t).fontSize); const f = w / t.scrollWidth * .985; if (f >= .72) { t.style.fontSize = (z * f).toFixed(1) + 'px'; return; }
   t.classList.add('zwei'); for (z *= .76; z >= 22; z -= 2) { t.style.fontSize = z.toFixed(1) + 'px'; if (t.offsetHeight <= z * 1.12 * 2.3) break; }
 }
-function prFit(sl, s) { prTtlFit(sl); const f = sl.querySelector('.pr-fit'), body = sl.querySelector('.pr-body'), m = f && body && s ? prMax(s) : 0; if (m) fitUp(f, body, m); }
+// Titelfolie: ein langer Titel wird kleiner, bis alles Platz hat
+function prH1Fit(sl) { const b = sl.querySelector('.pr-tbody'), t = b && b.querySelector('.pr-h1'); if (!t) return; t.style.fontSize = ''; let z = parseFloat(getComputedStyle(t).fontSize); while (z > 40 && (b.scrollHeight > b.clientHeight + 1 || t.scrollWidth > t.clientWidth + 1)) t.style.fontSize = (z -= 4) + 'px'; }
+function prFit(sl, s) { prTtlFit(sl); prH1Fit(sl); const f = sl.querySelector('.pr-fit'), body = sl.querySelector('.pr-body'), m = f && body && s ? prMax(s) : 0; if (m) fitUp(f, body, m); }
 function layHTML(s, { chips, qr, hq, pops }) {
   const b = s.b, m = state.sheet.meta, f = s.fol, ed = !!s.ed, H = tfStr(b.head).trim(), top = H || ed || chips ? presHead('', H ? inlineHTML(b.head) : '', chips) : '', nk = { n: 0 };
   const tx = k => { const o = { text: tfStr(b[k]) }; const L = prLinesRaw(o, m), liste = L.length > 1 && L.some(x => PR_SUB_B.test(x) || PR_SUB_N.test(x)); return b.stufig ? prStufig(o, m, nk) : (f === 'zwei' || f === 'vgl') && !liste ? prLinesOf(o, m).map(x => `<p>${x}</p>`).join('') : prTaskHTML(o, m); }, st = () => (b.stufig && nk.n++ ? ` data-st="${nk.n - 1}"` : '');

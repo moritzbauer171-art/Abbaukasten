@@ -5278,6 +5278,14 @@ body.quer #dz:not(.hb){inset:0 0 0 auto!important;width:min(460px,58vw)!importan
 body.quer .hm-hh{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px;padding:12px 14px}body.quer .hm-hh .hm-date{grid-column:1/-1;margin-bottom:8px}body.quer .hm-kas{margin-top:0}body.quer .hm-hh>.hm-kas:last-child:nth-child(2){grid-column:1/-1}
 body.handy .bar .actions>:not(#btn-mmore),body.handy :is(.area-bar .qbar,.pv-bar #pagecount,.pv-bar #btn-wide,.hm-auto){display:none!important}
 body.handy .ab-bar button{min-height:44px}
+/* ================= Folien der Grundschule: größer, damit sie auch neben Timer und Arbeitsform aus der letzten Reihe zu lesen sind =================
+   kl-gs setzt setAccent() nach der Schulform der Klasse; die größte Schrift im Textfeld steht in PR_MAX_GS (js/017) */
+.kl-gs .pr-kick{font-size:26px}.kl-gs .pr-ttl{font-size:64px}
+.kl-gs .pr-chip:not(.pr-timer){gap:12px;padding:8px 22px;font-size:28px}.kl-gs .pr-chip img{height:34px}.kl-gs .pr-chip.pr-tps{padding:6px 9px}.kl-gs .pr-tps-s img{height:28px}
+.kl-gs .pr-h1{font-size:112px}.kl-gs .pr-h1.sm{font-size:86px}.kl-gs .pr-sub{font-size:54px}.kl-gs .pr-course{font-size:32px}
+.kl-gs .pr-zw-t{font-size:58px}.kl-gs .pr-yt-auf{font-size:40px}.kl-gs .pr-bc{font-size:34px}.kl-gs .pr-src{font-size:20px}.kl-gs .pr-pop{font-size:36px}
+.kl-gs .pr-st-qr{font-size:22px}.kl-gs .pr-foot{font-size:18px}
+.pr-flt{line-height:1.42}.pr-flt p+p{margin-top:.45em}.pr-flt .pr-mh{font-weight:700}
 </style>
 </head>
 <body>
@@ -5382,7 +5390,7 @@ body.handy .ab-bar button{min-height:44px}
 (() => {
 'use strict';
 
-const LW_BUILD = '2deab2305d';
+const LW_BUILD = '51f7a1a73f';
 /* ================= Grundlagen ================= */
 const MMPX = 96 / 25.4;
 // Digitale Fassung per Link (…/#d=ID): Die Seite zeigt nur das Blatt für Schülerinnen und Schüler
@@ -7588,13 +7596,15 @@ function layWechsel(b, v) {
 /* ---------- Folie ---------- */
 const alK = (b, k) => (b && b.al && /^[lcr]$/.test(b.al[k] || '') ? ' al-' + b.al[k] : ''), vaK = b => (b && b.va === 'o' ? ' va-o' : '');
 // Größte Schrift einer Folie in Folienpixeln (1600 breit): von Hand gewählt (fpx) oder so groß wie möglich
-function prMax(s) { const m = PR_MAX[s.k]; if (!m) return 0; const b = s.k === 'tasks' ? ppAnyBlock(s.bid) : s.b, v = b && +b.fpx; return v >= 12 && v <= 200 ? v : s.k === 'step' && s.fol === 'tab' ? 40 : m; }
+function prMax(s) { const gs = isGS(), m = (gs ? PR_MAX_GS : PR_MAX)[s.k]; if (!m) return 0; const b = s.k === 'tasks' ? ppAnyBlock(s.bid) : s.b, v = b && +b.fpx; return v >= 12 && v <= 200 ? v : s.k === 'step' && s.fol === 'tab' ? (gs ? 54 : 40) : m; }
 // Lange Überschriften: erst kleiner, dann zwei Zeilen, statt mit „…“ abzuschneiden
 function prTtlFit(sl) {
   const t = sl.querySelector('.pr-ttl'); if (!t) return; t.style.fontSize = ''; t.classList.remove('zwei'); const w = t.clientWidth; if (!w || t.scrollWidth <= w + 1) return; let z = parseFloat(getComputedStyle(t).fontSize); const f = w / t.scrollWidth * .985; if (f >= .72) { t.style.fontSize = (z * f).toFixed(1) + 'px'; return; }
   t.classList.add('zwei'); for (z *= .76; z >= 22; z -= 2) { t.style.fontSize = z.toFixed(1) + 'px'; if (t.offsetHeight <= z * 1.12 * 2.3) break; }
 }
-function prFit(sl, s) { prTtlFit(sl); const f = sl.querySelector('.pr-fit'), body = sl.querySelector('.pr-body'), m = f && body && s ? prMax(s) : 0; if (m) fitUp(f, body, m); }
+// Titelfolie: ein langer Titel wird kleiner, bis alles Platz hat
+function prH1Fit(sl) { const b = sl.querySelector('.pr-tbody'), t = b && b.querySelector('.pr-h1'); if (!t) return; t.style.fontSize = ''; let z = parseFloat(getComputedStyle(t).fontSize); while (z > 40 && (b.scrollHeight > b.clientHeight + 1 || t.scrollWidth > t.clientWidth + 1)) t.style.fontSize = (z -= 4) + 'px'; }
+function prFit(sl, s) { prTtlFit(sl); prH1Fit(sl); const f = sl.querySelector('.pr-fit'), body = sl.querySelector('.pr-body'), m = f && body && s ? prMax(s) : 0; if (m) fitUp(f, body, m); }
 function layHTML(s, { chips, qr, hq, pops }) {
   const b = s.b, m = state.sheet.meta, f = s.fol, ed = !!s.ed, H = tfStr(b.head).trim(), top = H || ed || chips ? presHead('', H ? inlineHTML(b.head) : '', chips) : '', nk = { n: 0 };
   const tx = k => { const o = { text: tfStr(b[k]) }; const L = prLinesRaw(o, m), liste = L.length > 1 && L.some(x => PR_SUB_B.test(x) || PR_SUB_N.test(x)); return b.stufig ? prStufig(o, m, nk) : (f === 'zwei' || f === 'vgl') && !liste ? prLinesOf(o, m).map(x => `<p>${x}</p>`).join('') : prTaskHTML(o, m); }, st = () => (b.stufig && nk.n++ ? ` data-st="${nk.n - 1}"` : '');
@@ -9129,6 +9139,8 @@ function tafelEditor(b) {
 /* ================= Präsentation: Folien aus dem Arbeitsblatt (im Browser und als PowerPoint) =================
    Material mit denselben Zeilen und Zeilennummern wie auf dem Blatt, je Aufgabe eine Folie, Erwartung und Tipps für die Lehrkraft. */
 const PR_MAX = { chat: 30, tasks: 60, step: 60, mat: 40, tafel: 36, info: 46, quote: 60, table: 32, phr: 34, match: 40 };
+// Grundschule: Beim Präsentieren steht die Folie kleiner neben den Werkzeugen, und gelesen wird sie von Leseanfängern in der letzten Reihe
+const PR_MAX_GS = { chat: 40, tasks: 84, step: 84, mat: 56, tafel: 48, info: 68, quote: 80, table: 46, phr: 48, match: 54 };
 function presCollect(quiet) {
   const keep = { fassung: state.fassung, out: state.out, gapEdit: state.gapEdit, bookPages: state.bookPages, grp: state.grp };
   const mats = {}; let pages = [];
@@ -9159,6 +9171,15 @@ function presChunks(L, poem) {
   }
   const k = Math.ceil(L.length / max), per = Math.ceil(L.length / k); const out = [];
   for (let i = 0; i < L.length; i += per) out.push(L.slice(i, i + per));
+  return out;
+}
+// Grundschule: Texte ohne Zeilennummern fließen neu und stehen groß auf der Folie statt in den Zeilen des Blatts; längere verteilen sich am Satzende auf mehrere Folien
+const PR_FLIESS = 460;
+function presFliess(L) {
+  const A = []; L.forEach((l, i) => { const v = L[i - 1], a = A[A.length - 1]; if (!i || l.st || l.h !== v.h) A.push({ num: '', t: l.t, st: !!i, h: l.h }); else a.t = /\p{L}-$/u.test(a.t) && /^\p{Ll}/u.test(l.t) ? a.t.slice(0, -1) + l.t : a.t + ' ' + l.t; });
+  const ges = A.reduce((n, a) => n + a.t.length, 0), k = Math.ceil(ges / PR_FLIESS); if (k < 2) return [A]; const max = Math.max(200, ges / k * 1.08), out = [[]]; let n = 0;
+  A.forEach(a => { const S = a.h ? [a.t] : a.t.match(/.+?(?:[.!?…]+["“”«»‘’]*(?=\s|$)|$)/gu) || [a.t]; let da = null; S.map(x => x.trim()).filter(Boolean).forEach(x => { if (n && n + x.length > max) { out.push([]); n = 0; da = null; } if (da) da.t += ' ' + x; else out[out.length - 1].push(da = { ...a, t: x, st: !!out[out.length - 1].length }); n += x.length; }); });
+  for (let i = out.length - 2; i >= 0; i--) { const u = out[i][out[i].length - 1]; if (u && u.h && out[i].length > 1) { out[i].pop(); out[i + 1].unshift({ ...u, st: false }); if (out[i + 1][1]) out[i + 1][1].st = true; } } // keine Überschrift allein am Ende
   return out;
 }
 function presSlides(quiet) {
@@ -9314,7 +9335,7 @@ function presSlidesAB(off, lab, abId) {
       if (!f0 && f && (layNeu(wf) || ['bild', 'video', 'zitat', 'quiz'].includes(wf))) { S.push(wf === 'quiz' ? { k: 'step', b, fol: wf, qz: qzNorm(b)[0], qx: 0, qi: 0, qn: 1 } : wf === 'bild' || wf === 'video' ? { k: 'step', b, fol: wf, leer: wf } : { k: 'step', b, fol: wf, ed }); return; }
       if (f === 'quiz') { const Q = qzList(b); Q.forEach((x, i) => S.push({ k: 'step', b, fol: f, qz: x, qx: b.qz.indexOf(x), qi: i, qn: Q.length })); } else if (f) S.push({ k: 'step', b, fol: f, ...(ed ? { ed } : {}) }); return; }
     const M = mats[b.id];
-    if (M && M.lines.length) { const poem = b.form === 'gedicht'; const parts = presChunks(M.lines, poem); parts.forEach((p, i) => S.push({ k: 'mat', b, tag: M.tag || 'M', lines: p, part: i + 1, of: parts.length, poem })); return; }
+    if (M && M.lines.length) { const poem = b.form === 'gedicht', fl = isGS() && !poem && !M.lines.some(l => l.num); const parts = fl ? presFliess(M.lines) : presChunks(M.lines, poem); parts.forEach((p, i) => S.push({ k: 'mat', b, tag: M.tag || 'M', lines: p, part: i + 1, of: parts.length, poem, ...(fl ? { fl } : {}) })); return; }
     if (b.type === 'tafel') { tfNorm(b); if (tfHas(b, tfTpl(b))) S.push({ k: 'tafel', b }); return; }
     if (b.type === 'info' && (plainText(b.text || '').trim() || tfStr(b.title).trim())) S.push({ k: 'info', b });
     else if (b.type === 'quote' && plainText(b.text || '').trim()) S.push({ k: 'quote', b });
@@ -9848,7 +9869,8 @@ function presSlideHTML(s, bar) {
       return `<div class="pr-body pr-tbody">${m.nr ? `<div class="pr-nr"><small>AB</small><b>${esc(m.nr)}</b></div>` : ''}<div class="pr-h1">${inlineHTML(m.title || 'Arbeitsblatt')}</div>${m.topic ? `<div class="pr-sub">${esc(deQuoteStr(m.topic))}</div>` : ''}<div class="pr-course">${esc([m.course, m.school].filter(Boolean).join(' · '))}</div></div>`;
     case 'mat': {
       let h = ''; s.lines.forEach((l, i) => { if (i && (l.st || (l.h && !s.lines[i - 1].h))) h += '<span class="pr-gap"></span><span class="pr-gap"></span>'; h += `<span class="pr-ln">${esc(l.num)}</span><span class="pr-lt${l.h ? ' pr-mh' : ''}">${esc(l.t)}</span>`; });
-      return presHead(esc(s.tag), inlineHTML(matTitle(s.b) || '') + (s.of > 1 ? ` <small>${s.part}/${s.of}</small>` : ''), '') + `<div class="pr-body"><div class="pr-fit pr-lines${s.poem ? ' poem' : ''}">${h}</div></div>${s.part === s.of && s.b.source ? `<div class="pr-src">${inlineHTML(s.b.source)}</div>` : ''}`;
+      if (s.fl) h = s.lines.map(l => `<p${l.h ? ' class="pr-mh"' : ''}>${esc(l.t)}</p>`).join('');
+      return presHead(esc(s.tag), inlineHTML(matTitle(s.b) || '') + (s.of > 1 ? ` <small>${s.part}/${s.of}</small>` : ''), '') + `<div class="pr-body"><div class="pr-fit ${s.fl ? 'pr-task pr-flt' : 'pr-lines' + (s.poem ? ' poem' : '')}">${h}</div></div>${s.part === s.of && s.b.source ? `<div class="pr-src">${inlineHTML(s.b.source)}</div>` : ''}`;
     }
     case 'tasks': {
       const multi = s.items.length > 1; const mn = tsMin(s); const sz = tsSoz(s); const stufig = !!(ppAnyBlock(s.bid) || {}).stufig; let stN = 0;
@@ -11407,7 +11429,7 @@ function openPres(start, opts = {}) {
     [...document.documentElement.attributes].forEach(a => { if (a.name !== 'style') d.documentElement.setAttribute(a.name, a.value); });
     document.querySelectorAll('style, link[rel="stylesheet"]').forEach(n => d.head.appendChild(d.importNode(n, true)));
     d.body.style.cssText = 'margin:0;background:#000;overflow:hidden';
-    d.body.innerHTML = `<div class="pr pr-aud" style="${esc(ov.style.cssText)}"><div class="pr-stage"><div class="pr-slide"></div></div><div class="pr-aud-hint"><b>Beamerfenster</b><span>${hint}</span></div></div>`;
+    d.body.innerHTML = `<div class="pr pr-aud ${[...ov.classList].filter(c => /^d-|^tone$|^kl-gs$/.test(c)).join(' ')}" style="${esc(ov.style.cssText)}"><div class="pr-stage"><div class="pr-slide"></div></div><div class="pr-aud-hint"><b>Beamerfenster</b><span>${hint}</span></div></div>`;
     const hd = () => { const h = d.querySelector('.pr-aud-hint'); if (h) h.hidden = !!d.fullscreenElement; awScale(); };
     d.addEventListener('fullscreenchange', hd);
     d.addEventListener('click', e => { if (e.target.closest('.pr-yt-go')) { ytPlay(); return; } if (e.target.closest('.pr-yt.on')) return; if (!AWnative && !d.fullscreenElement && d.documentElement.requestFullscreen) { d.documentElement.requestFullscreen().catch(() => {}); return; } next(); });
@@ -14618,7 +14640,7 @@ function setAccent(node, meta) {
   node.style.setProperty('--phf', ps.px + 'px'); node.style.setProperty('--phh', ps.h + 'px');
   node.style.setProperty('--acc', a.c); node.style.setProperty('--acc-tint', a.t); node.style.setProperty('--acc-mark', markColor(meta));
   Object.keys(DESIGNS).forEach(k => node.classList.toggle('d-' + k, k === d));
-  node.classList.toggle('tone', d === 'akte' && meta.tone !== false);
+  node.classList.toggle('tone', d === 'akte' && meta.tone !== false); node.classList.toggle('kl-gs', isGS());
 }
 
 // Bild mit Beschriftungen: Bild in der Mitte, Kästen links, rechts, oben oder unten. Die Pfeile zeichnet lbArrows() nach dem Setzen.

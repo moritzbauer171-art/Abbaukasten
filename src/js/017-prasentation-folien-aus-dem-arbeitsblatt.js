@@ -1,6 +1,8 @@
 /* ================= Präsentation: Folien aus dem Arbeitsblatt (im Browser und als PowerPoint) =================
    Material mit denselben Zeilen und Zeilennummern wie auf dem Blatt, je Aufgabe eine Folie, Erwartung und Tipps für die Lehrkraft. */
 const PR_MAX = { chat: 30, tasks: 60, step: 60, mat: 40, tafel: 36, info: 46, quote: 60, table: 32, phr: 34, match: 40 };
+// Grundschule: Beim Präsentieren steht die Folie kleiner neben den Werkzeugen, und gelesen wird sie von Leseanfängern in der letzten Reihe
+const PR_MAX_GS = { chat: 40, tasks: 84, step: 84, mat: 56, tafel: 48, info: 68, quote: 80, table: 46, phr: 48, match: 54 };
 function presCollect(quiet) {
   const keep = { fassung: state.fassung, out: state.out, gapEdit: state.gapEdit, bookPages: state.bookPages, grp: state.grp };
   const mats = {}; let pages = [];
@@ -31,6 +33,15 @@ function presChunks(L, poem) {
   }
   const k = Math.ceil(L.length / max), per = Math.ceil(L.length / k); const out = [];
   for (let i = 0; i < L.length; i += per) out.push(L.slice(i, i + per));
+  return out;
+}
+// Grundschule: Texte ohne Zeilennummern fließen neu und stehen groß auf der Folie statt in den Zeilen des Blatts; längere verteilen sich am Satzende auf mehrere Folien
+const PR_FLIESS = 460;
+function presFliess(L) {
+  const A = []; L.forEach((l, i) => { const v = L[i - 1], a = A[A.length - 1]; if (!i || l.st || l.h !== v.h) A.push({ num: '', t: l.t, st: !!i, h: l.h }); else a.t = /\p{L}-$/u.test(a.t) && /^\p{Ll}/u.test(l.t) ? a.t.slice(0, -1) + l.t : a.t + ' ' + l.t; });
+  const ges = A.reduce((n, a) => n + a.t.length, 0), k = Math.ceil(ges / PR_FLIESS); if (k < 2) return [A]; const max = Math.max(200, ges / k * 1.08), out = [[]]; let n = 0;
+  A.forEach(a => { const S = a.h ? [a.t] : a.t.match(/.+?(?:[.!?…]+["“”«»‘’]*(?=\s|$)|$)/gu) || [a.t]; let da = null; S.map(x => x.trim()).filter(Boolean).forEach(x => { if (n && n + x.length > max) { out.push([]); n = 0; da = null; } if (da) da.t += ' ' + x; else out[out.length - 1].push(da = { ...a, t: x, st: !!out[out.length - 1].length }); n += x.length; }); });
+  for (let i = out.length - 2; i >= 0; i--) { const u = out[i][out[i].length - 1]; if (u && u.h && out[i].length > 1) { out[i].pop(); out[i + 1].unshift({ ...u, st: false }); if (out[i + 1][1]) out[i + 1][1].st = true; } } // keine Überschrift allein am Ende
   return out;
 }
 function presSlides(quiet) {
@@ -186,7 +197,7 @@ function presSlidesAB(off, lab, abId) {
       if (!f0 && f && (layNeu(wf) || ['bild', 'video', 'zitat', 'quiz'].includes(wf))) { S.push(wf === 'quiz' ? { k: 'step', b, fol: wf, qz: qzNorm(b)[0], qx: 0, qi: 0, qn: 1 } : wf === 'bild' || wf === 'video' ? { k: 'step', b, fol: wf, leer: wf } : { k: 'step', b, fol: wf, ed }); return; }
       if (f === 'quiz') { const Q = qzList(b); Q.forEach((x, i) => S.push({ k: 'step', b, fol: f, qz: x, qx: b.qz.indexOf(x), qi: i, qn: Q.length })); } else if (f) S.push({ k: 'step', b, fol: f, ...(ed ? { ed } : {}) }); return; }
     const M = mats[b.id];
-    if (M && M.lines.length) { const poem = b.form === 'gedicht'; const parts = presChunks(M.lines, poem); parts.forEach((p, i) => S.push({ k: 'mat', b, tag: M.tag || 'M', lines: p, part: i + 1, of: parts.length, poem })); return; }
+    if (M && M.lines.length) { const poem = b.form === 'gedicht', fl = isGS() && !poem && !M.lines.some(l => l.num); const parts = fl ? presFliess(M.lines) : presChunks(M.lines, poem); parts.forEach((p, i) => S.push({ k: 'mat', b, tag: M.tag || 'M', lines: p, part: i + 1, of: parts.length, poem, ...(fl ? { fl } : {}) })); return; }
     if (b.type === 'tafel') { tfNorm(b); if (tfHas(b, tfTpl(b))) S.push({ k: 'tafel', b }); return; }
     if (b.type === 'info' && (plainText(b.text || '').trim() || tfStr(b.title).trim())) S.push({ k: 'info', b });
     else if (b.type === 'quote' && plainText(b.text || '').trim()) S.push({ k: 'quote', b });

@@ -465,7 +465,7 @@ function setAccent(node, meta) {
   node.style.setProperty('--phf', ps.px + 'px'); node.style.setProperty('--phh', ps.h + 'px');
   node.style.setProperty('--acc', a.c); node.style.setProperty('--acc-tint', a.t); node.style.setProperty('--acc-mark', markColor(meta));
   Object.keys(DESIGNS).forEach(k => node.classList.toggle('d-' + k, k === d));
-  node.classList.toggle('tone', d === 'akte' && meta.tone !== false);
+  node.classList.toggle('tone', d === 'akte' && meta.tone !== false); node.classList.toggle('kl-gs', isGS());
 }
 
 // Bild mit Beschriftungen: Bild in der Mitte, Kästen links, rechts, oben oder unten. Die Pfeile zeichnet lbArrows() nach dem Setzen.
