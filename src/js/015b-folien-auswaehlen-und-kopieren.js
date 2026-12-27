@@ -18,7 +18,7 @@ function ppVieleHTML() {
   const V = ppAusw(), P0 = V.map(i => ppPhOf(PP.S[i])).filter(x => x != null), cur = P0.length && P0.every(p => p === P0[0]) ? P0[0] : '', eig = V.every(i => ppOwn(PP.S[i]));
   return `<div class="card pp-card"><section class="ps-link"><b>${V.length} Folien ausgewählt</b><p>Ziehen verschiebt sie zusammen. Zum Einfügen in eine andere Stunde: kopieren, die Stunde öffnen, Strg+V.</p>
     <div class="ps-vb"><button class="btn sm" type="button" data-act="pp-kopf" data-v="c">Kopieren</button><button class="btn sm" type="button" data-act="pp-kopf" data-v="x">Ausschneiden</button><button class="btn sm" type="button" data-act="pp-dup">Duplizieren</button><button class="btn sm" type="button" data-act="pp-del">${eig ? 'Löschen' : 'Entfernen'}</button></div></section>
-    <section class="ps auf"><div class="ps-h"><b>Phase für alle</b></div><div class="ps-b"><div class="pp-ph" role="group" aria-label="Phase der ausgewählten Folien">${Object.entries(PHASEN).map(([k, x]) => `<button type="button" data-act="pp-ph" data-v="${k}" style="--phc:${x.c}" aria-pressed="${cur === k}">${x.label}</button>`).join('')}<button type="button" class="pp-ph0" data-act="pp-ph" data-v="">keine</button></div></div></section></div>`;
+    <section class="ps auf"><div class="ps-h"><b>Phase für alle</b></div><div class="ps-b"><div class="pp-ph" role="group" aria-label="Phase der ausgewählten Folien">${Object.entries(PHASEN).map(([k, x]) => `<button type="button" data-act="pp-ph" data-v="${k}" style="--phc:${x.c}" aria-pressed="${cur === k}">${x.label}</button>`).join('')}<button type="button" class="pp-ph0" data-act="pp-ph" data-v="">keine</button></div></div></section>${wzAn() ? `<section class="ps auf"><div class="ps-h"><b>Neben allen ausgewählten</b></div><div class="ps-b">${wzWahlHTML('', true)}</div></section>` : ''}</div>`;
 }
 function ppVielePh(v) {
   v = PHASEN[v] ? v : ''; const setz = o => { if (v) o.ph = v; else delete o.ph; };
@@ -31,7 +31,7 @@ function ppVieleWeg(still) {
   toast(still || [eig.length ? ppN(eig.length) + ' gelöscht' : '', blatt.length ? ppN(blatt.length) + ' ausgeblendet (auf dem Blatt bleibt alles)' : ''].filter(Boolean).join(', '), 'Rückgängig', ppRk);
 }
 /* ---------- Kopieren, Ausschneiden, Einfügen ---------- */
-const ppNimm = I => { const m = state.sheet.meta, da = new Set(), L = []; let nicht = 0; I.forEach(i => { const s = PP.S[i], k = s.b && ppOwn(s) ? s.b.id : ''; if (k && da.has(k)) return; da.add(k); const b = ppEigen(s); if (!b) { nicht++; return; } delete b.timerRun; const imp = (state.sheet.imp || {})[slImpKey(s)]; L.push({ b, ...(imp ? { imp } : {}), ...(b.fol === 'frage' && tfStr(m.frage).trim() ? { frage: m.frage } : {}) }); }); return { L, nicht }; };
+const ppNimm = I => { const m = state.sheet.meta, da = new Set(), L = []; let nicht = 0; I.forEach(i => { const s = PP.S[i], k = s.b && ppOwn(s) ? s.b.id : ''; if (k && da.has(k)) return; da.add(k); const b = ppEigen(s); if (!b) { nicht++; return; } delete b.timerRun; const imp = (state.sheet.imp || {})[slImpKey(s)], wz = wzNorm((state.sheet.wz || {})[slImpKey(s)]); L.push({ b, ...(imp ? { imp } : {}), ...(wz ? { wz } : {}), ...(b.fol === 'frage' && tfStr(m.frage).trim() ? { frage: m.frage } : {}) }); }); return { L, nicht }; };
 const PP_LS = 'abw-folien';
 function ppClipL() { if (PP.clip) return PP.clip; const o = lsGet(PP_LS); return o && Array.isArray(o.L) && Date.now() - o.t < 864e5 ? o.L : null; }
 const ppClip = () => (ppClipL() || []).length;
@@ -48,7 +48,7 @@ function ppKopier(weg) { PP.kopf = false; ppFokus(); PP.weg = weg; let ok = fals
 function ppEinfuegen(L, hinter) {
   if (!L || !L.length) return; if (hist.timer) histCommit(); feAus(); const V = ppAusw(), i = hinter != null ? hinter : V.length ? V[V.length - 1] : PP.S.length - 1, s = PP.S[i], blk = ppBlockOf(s), A = ppABof(blk), P = state.sheet; if (A && P.abs && A.k !== (P.abActive || 0)) abSwitch(A.k);
   const blocks = state.sheet.blocks, at = blk && blocks.includes(blk) ? blocks.indexOf(blk) + 1 : s && (s.k === 'title' || s.k === 'abhead') ? 0 : blocks.length;
-  const N = L.map(x => { const b = clone(x.b); b.id = 'b' + uid(); b.pp = true; if (x.imp) (P.imp = P.imp || {})['step:' + b.id] = x.imp; if (x.frage && !tfStr(P.meta.frage).trim()) P.meta.frage = x.frage; return b; });
+  const N = L.map(x => { const b = clone(x.b); b.id = 'b' + uid(); b.pp = true; if (x.imp) (P.imp = P.imp || {})['step:' + b.id] = x.imp; const wz = wzNorm(x.wz); if (wz) (P.wz = P.wz || {})['step:' + b.id] = wz; if (x.frage && !tfStr(P.meta.frage).trim()) P.meta.frage = x.frage; return b; });
   blocks.splice(at, 0, ...N); changed(true); ppSlides(); PP.cur = Math.max(0, PP.S.findIndex(x => x.b === N[0])); PP.mk = new Set(PP.S.filter(x => N.includes(x.b)).map(ppKey)); PP.anker = PP.cur; ppRefresh(true); ppFokus(); toast(ppN(N.length) + ' eingefügt', 'Rückgängig', ppRk);
 }
 function ppVieleDup() { const V = ppAusw(), { L } = ppNimm(V); if (!L.length) { toast('Diese Folien lassen sich nicht duplizieren.'); return; } ppEinfuegen(L, V[V.length - 1]); }

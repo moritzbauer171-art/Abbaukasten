@@ -428,7 +428,7 @@ const prPops = (tips, eh) => '<div class="pr-pops">'
 const prCk = c => String(c == null ? '' : c).replace(/^\s*\[\s*\]\s*$/, '☐').replace(/^\s*\[[xX]\]\s*$/, '☒');
 function presSlideHTML(s, bar) {
   const m = state.sheet.meta; const acc = pageAcc(m).c; const barOn = !!(bar && bar.length);
-  const sozChip = it => (it && SOZ[it.soz] ? `<span class="pr-chip"><img src="${sozURI(it.soz, acc, pageAcc(m).t || '#fff')}" alt="">${SOZ[it.soz].label}</span>` : '') + arbOf(it).map(k => `<span class="pr-chip"><img class="arb" src="${arbURI(k, acc)}" alt="">${ARB[k].label}</span>`).join('');
+  const sozChip = it => (it && SOZ[it.soz] ? `<span class="pr-chip pr-soz"><img src="${sozURI(it.soz, acc, pageAcc(m).t || '#fff')}" alt="">${SOZ[it.soz].label}</span>` : '') + arbOf(it).map(k => `<span class="pr-chip"><img class="arb" src="${arbURI(k, acc)}" alt="">${ARB[k].label}</span>`).join('');
   const phChip = ph => (s.res ? '<span class="pr-chip res">Reserve</span>' : '') + (ph && !barOn ? `<span class="pr-chip ph" style="--phc:${PHASEN[ph].c}">${PHASEN[ph].label}</span>` : '');
   const minChip = (mn, mode) => (!mn ? '' : mode ? `<span class="pr-chip pr-timer" data-min="${mn}"${mode === 'auto' ? ' data-auto="1"' : ''} title="Timer: ${mn} Min. · anklicken oder T zum Starten und Anhalten">${mn} Min.</span>` : `<span class="pr-chip pr-min">${mn} Min.</span>`);
   switch (s.k) {

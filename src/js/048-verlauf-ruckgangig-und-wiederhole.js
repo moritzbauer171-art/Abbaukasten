@@ -130,7 +130,7 @@ function onClick(e) {
   const a = e.target.closest('[data-act]'); if (!a || a.disabled) return;
   if (hist.timer && !/^(toggle|undo|redo|ins-open|ins-close|sub-toggle|fmt-toggle)$/.test(a.dataset.act)) histCommit();
   const act = a.dataset.act; if (act.startsWith('abx-') || act.startsWith('stz-')) { abAct(act, a); return; }
-  if (act.startsWith('pp-')) { ppAct(act, a); return; }
+  if (act.startsWith('pp-')) { ppAct(act, a); return; } if (/^wz(-|$)/.test(act)) { wzTu(act, a); return; }
   if (act === 'bk-open') { bkOpen(); return; }
   if (act === 'ol-go') { olGo(a.dataset.ob); return; }
   if (act === 'bk-close') { state.insAt = null; bkClose(); return; }

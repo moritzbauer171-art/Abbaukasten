@@ -82,12 +82,19 @@ const tbStripLab = s => {
 };
 const tbStripIc = s => (s.k === 'tasks' ? '✏️' : s.k === 'step' ? ({ video: '▶️', quiz: '❓', zitat: '💬', bild: '🖼️', frage: '❔' }[s.fol] || '💡') : { blank: '✍️', mat: '📄', tafel: '🖍️', info: '💡', quote: '💬', image: '🖼️', table: '📋', phr: '🗂️', match: '🔗', qr: '🔳' }[s.k] || '•');
 const tbSoz = s => (!s ? '' : s.k === 'tasks' ? tsSoz(s) : s.k === 'step' && s.b && SOZ[s.b.soz] ? s.b.soz : '');
+// Arbeitsform für das Werkzeug „Automatisch“: Steht keine an der Folie, zeigt es die der ersten Aufgabe; Folien ohne Aufgabe sehen alle gemeinsam an
+const tbForm = s => tbSoz(s) || (!s || ['blank', 'foto', 'ohne'].includes(s.k) ? '' : s.k === 'tasks' ? (s.items.map(x => x.it.soz).find(k => SOZ[k]) || 'ea') : 'pl');
+
+// Standard, solange die Klasse nichts anderes gemerkt hat
+const TW_START = [{ k: 'symbol' }, { k: 'timer' }];
+// Ältere Anordnungen: Was die Folie verdeckt oder in der Standardspalte steht, ordnet sich jetzt selbst ein
+const twAlt = o => { if (!o || o.f != null) return o; const dx = Math.min(1208, o.x + o.w) - Math.max(24, o.x), dy = Math.min(690, o.y + o.h) - Math.max(24, o.y), ov = dx > 0 && dy > 0 ? dx * dy / (o.w * o.h) : 0; return { ...o, f: ov > .2 || Math.abs(o.x - 1232) < 2 && o.y < 690 ? 0 : 1 }; };
 
 function tafelBoard(X) {
   const kid = X.klId; const acc = () => pageAcc(X.meta).c; const os = !X.gs; const SYM = os ? TW_SYM_OS : TW_SYM;
   const symIc = k => (SOZ[k] ? `<img src="${sozURI(k, acc(), '#fff')}" alt="">` : ARB[k] ? `<img src="${arbURI(k, acc())}" alt="">` : (SYM[k] && SYM[k].e) || '');
   const L = (lsGet('abw.tafel') || {})[kid] || null;
-  const st = { on: !!X.on, bg: (L && L.bg) || (os ? 'papier' : 'himmel'), img: null, w: [], seq: 0, fo: !X.ohne, gross: '', sz: '', vor: null };
+  const st = { on: !!X.on, bg: (L && L.bg) || (os ? 'papier' : 'himmel'), img: null, w: [], seq: 0, fo: !X.ohne, gross: '', sz: '', vor: null, fk: '' };
   if (st.bg === 'bild') { st.img = lsGet('abw.tafelBild.' + kid); if (!st.img) st.bg = 'himmel'; }
   if (!TB_BG[st.bg] && st.bg !== 'bild') st.bg = 'himmel';
   const tb = el('<div class="tfl"><div class="tfl-ws ruhig"></div><div class="tfl-strip" role="navigation" aria-label="Ablauf der Stunde"></div></div>');
@@ -107,7 +114,7 @@ function tafelBoard(X) {
   const platzLaden = (L2, W) => L2.forEach((o, i) => { W[i].pl = !o.f && Number.isInteger(o.s) && W[o.s] ? W[o.s].id : ''; });
   const tausch = (a, b) => { [a.pl, b.pl] = [b.pl || b.id, a.pl || a.id]; };
   // Rückgängig für alles, was Werkzeuge, Szene oder Hintergrund verändert; ein entfernter Timer läuft dabei weiter
-  const HIST = []; const merke = () => { HIST.push({ w: st.w.map(w => ({ id: w.id, k: w.k, c: { ...w.c }, f: w.f, pl: w.pl, x: w.x, y: w.y, w: w.w, h: w.h, r: { ...R[w.id] } })), sz: st.sz, vor: st.vor, fo: st.fo, bg: st.bg, gross: st.gross }); if (HIST.length > 30) HIST.shift(); };
+  const HIST = []; const merke = () => { HIST.push({ w: st.w.map(w => ({ id: w.id, k: w.k, c: { ...w.c }, f: w.f, pl: w.pl, x: w.x, y: w.y, w: w.w, h: w.h, r: { ...R[w.id] } })), sz: st.sz, vor: st.vor, fo: st.fo, fk: st.fk, bg: st.bg, gross: st.gross }); if (HIST.length > 30) HIST.shift(); };
   const names = () => { const n = (lsGet('abw.namen') || {})[kid]; return Array.isArray(n) ? n : []; };
   const sync = () => { if (dirty) return; dirty = requestAnimationFrame(() => { dirty = 0; mirror(); if (X.onSync) X.onSync(); }); };
   const stand = w => (w.k === 'plan' ? { n: (plVon(kid)[plHeute()] || []).length, i: plStand(kid) } : twStand(w.k, R[w.id], w.c, names().length));
@@ -134,7 +141,7 @@ function tafelBoard(X) {
     symbol: {
       def: { auto: true, v: 'ea' },
       view: w => { const k = SYM[w.c.v] ? w.c.v : 'ea'; return `<div class="tw-sy"><span class="tw-sy-i">${symIc(k)}</span><b>${esc(SYM[k].l)}</b></div>`; },
-      act: (w, r, a, v) => { if (a === 'sym' && SYM[v]) { w.c.v = v; w.c.auto = false; } else if (a === 'auto') { w.c.auto = !w.c.auto; const z = tbSoz(X.S[X.idx()]); if (w.c.auto && z) w.c.v = z; } }
+      act: (w, r, a, v) => { if (a === 'sym' && SYM[v]) { w.c.v = v; w.c.auto = false; } else if (a === 'auto') { w.c.auto = !w.c.auto; const z = tbForm(X.S[X.idx()]); if (w.c.auto && z) w.c.v = z; } }
     },
     laut: {
       def: { th: 60 },
@@ -244,16 +251,16 @@ function tafelBoard(X) {
   const cvFit = w => { const cv = w.el.querySelector('canvas'); if (!cv) return; const W2 = Math.max(10, cv.clientWidth * 2), H2 = Math.max(10, cv.clientHeight * 2); if (cv.width === W2 && cv.height === H2) return;
     const tmp = document.createElement('canvas'); tmp.width = cv.width; tmp.height = cv.height; tmp.getContext('2d').drawImage(cv, 0, 0); cv.width = W2; cv.height = H2; cv.getContext('2d').drawImage(tmp, 0, 0); };
   // ---------- Anordnung und Größe der Folie; beides gleitet an seinen Platz ----------
-  let SL = .74, slZ = .74, slR = 0;
-  const slFahr = (z, sofort) => { slZ = z; if (sofort || !st.on || document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) { cancelAnimationFrame(slR); slR = 0; if (SL !== z) { SL = z; X.rescale(); } return; } if (slR) return; const a = SL, t0 = performance.now(), geh = t => { const f = Math.min(1, Math.max(0, (t - t0) / 320)), g = 1 - (1 - f) ** 3; SL = a + (slZ - a) * g; slR = f < 1 ? requestAnimationFrame(geh) : 0; X.rescale(); }; slR = requestAnimationFrame(geh); };
-  const folR = () => [24, 357 - 450 * slZ, 1600 * slZ, 900 * slZ];
+  let SL = .74, slZ = .74, slR = 0, SX = 24, sxZ = 24; // Größe und linker Rand der Folie, gerade und am Ziel; steht nichts daneben, rückt sie in die Mitte
+  const slFahr = (z, x, sofort) => { slZ = z; sxZ = x; if (sofort || !st.on || document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) { cancelAnimationFrame(slR); slR = 0; if (SL !== z || SX !== x) { SL = z; SX = x; X.rescale(); } return; } if (slR) return; const a = SL, ax = SX, t0 = performance.now(), geh = t => { const f = Math.min(1, Math.max(0, (t - t0) / 320)), g = 1 - (1 - f) ** 3; SL = a + (slZ - a) * g; SX = ax + (sxZ - ax) * g; slR = f < 1 ? requestAnimationFrame(geh) : 0; X.rescale(); }; slR = requestAnimationFrame(geh); };
+  const folR = () => [sxZ, 357 - 450 * slZ, 1600 * slZ, 900 * slZ];
   const ordnen = sofort => {
     const g = st.w.find(w => w.id === st.gross); if (!g) st.gross = '';
     const A = st.w.filter(w => !w.f && w !== g), pl = new Set(A.map(w => w.pl || w.id)), gut = pl.size === A.length && A.every(w => pl.has(w.id)); if (!gut && !g) A.forEach(w => { w.pl = ''; });
-    const O = twOrdnung(A, st.fo); A.forEach(w => { const p = O.P[gut ? w.pl || w.id : w.id]; if (p) [w.x, w.y, w.w, w.h] = p; }); slFahr(O.s, sofort);
+    const O = twOrdnung(A, st.fo); A.forEach(w => { const p = O.P[gut ? w.pl || w.id : w.id]; if (p) [w.x, w.y, w.w, w.h] = p; }); slFahr(O.s, st.w.length ? 24 : 800 - 800 * O.s, sofort);
     if (g) { const r = st.fo ? folR() : [24, 24, 1552, 852]; if (g._r == null) g._r = [g.x, g.y, g.w, g.h]; [g.x, g.y, g.w, g.h] = r; }
     st.w.forEach(w => { pos(w); bed(w); grFit(w); }); if (st.w.some(w => w.k === 'zeichnen')) setTimeout(() => st.w.forEach(cvFit), 340);
-    tb.classList.toggle('ohnef', !st.fo); X.ov.classList.toggle('pr-ohnef', st.on && !st.fo);
+    tb.classList.toggle('ohnef', !st.fo); X.ov.classList.toggle('pr-ohnef', st.on && !st.fo); X.ov.classList.toggle('pr-wt', st.w.some(w => w.k === 'timer')); X.ov.classList.toggle('pr-ws', st.w.some(w => w.k === 'symbol'));
   };
   const add = (k, o = {}) => {
     const D = TW_KINDS[k]; if (!D) return null;
@@ -261,7 +268,7 @@ function tafelBoard(X) {
     const r = R[w.id] = {}; if (KW[k].init) KW[k].init(w, r);
     w.el = el(`<div class="tw tw-${k}" data-tw="${w.id}" role="group" aria-label="${esc(D.t)}" tabindex="0"><div class="tw-b"><div class="tw-v"></div></div><div class="tw-c twb tw-ctl"></div><span class="tw-rs tw-ctl" aria-hidden="true"></span></div>`);
     w._v = KW[k].view(w, r); w.el.querySelector('.tw-v').innerHTML = w._v; ws.appendChild(w.el); st.w.push(w);
-    if (k === 'symbol' && w.c.auto) { const z = tbSoz(X.S[X.idx()]); if (z) { w.c.v = z; upd(w); } }
+    if (k === 'symbol' && w.c.auto) { const z = tbForm(X.S[X.idx()]); if (z) { w.c.v = z; upd(w); } }
     return w;
   };
   const remove = w => { const r = R[w.id]; letzt = { ...sichern(w), i: st.w.indexOf(w) }; if (KW[w.k].stop) KW[w.k].stop(w, r); w.el.remove(); st.w = st.w.filter(x => x !== w); delete R[w.id]; if (akt === w.id) akt = ''; zurueckDa(); };
@@ -272,7 +279,7 @@ function tafelBoard(X) {
   const besetze = (L2, zeit) => {
     const frei = st.w.slice(), neu = [];
     L2.forEach(o => { const i = frei.findIndex(w => w.k === o.k); let w;
-      if (i >= 0) { w = frei.splice(i, 1)[0]; const r = R[w.id]; if (KW[w.k].stop && w.k !== 'laut') KW[w.k].stop(w, r); w.c = { ...KW[w.k].def, ...(o.c || {}) }; w.f = o.f ? 1 : 0; if (o.f) [w.x, w.y, w.w, w.h] = [o.x, o.y, o.w, o.h]; w._r = null; if (w.k === 'timer' || w.k === 'wuerfel' && r.vals.length !== w.c.n) KW[w.k].init(w, r); txNeu(w); if (w.k === 'symbol' && w.c.auto) { const z = tbSoz(X.S[X.idx()]); if (z) w.c.v = z; } }
+      if (i >= 0) { w = frei.splice(i, 1)[0]; const r = R[w.id]; if (KW[w.k].stop && w.k !== 'laut') KW[w.k].stop(w, r); w.c = { ...KW[w.k].def, ...(o.c || {}) }; w.f = o.f ? 1 : 0; if (o.f) [w.x, w.y, w.w, w.h] = [o.x, o.y, o.w, o.h]; w._r = null; if (w.k === 'timer' || w.k === 'wuerfel' && r.vals.length !== w.c.n) KW[w.k].init(w, r); txNeu(w); if (w.k === 'symbol' && w.c.auto) { const z = tbForm(X.S[X.idx()]); if (z) w.c.v = z; } }
       else w = add(o.k, o);
       if (w.k === 'timer' && zeit) { const r = R[w.id]; w.c.min = zeit; r.run = false; r.full = r.left = zeit * 60; }
       neu.push(w); });
@@ -280,16 +287,32 @@ function tafelBoard(X) {
   };
   const rueck = () => { const h = HIST.pop(); if (!h) return false; const da = new Map(st.w.map(w => [w.id, w])), l0 = letzt; waehle('');
     const neu = h.w.map(o => { let w = da.get(o.id); if (w) da.delete(o.id); else w = add(o.k, o); w.c = { ...o.c }; [w.x, w.y, w.w, w.h, w.f, w.pl, w._r] = [o.x, o.y, o.w, o.h, o.f, o.pl, null]; if (o.k !== 'laut') Object.assign(R[w.id], o.r, { dreh: 0, spin: false, roll: false }); txNeu(w); return w; });
-    da.forEach(w => remove(w)); letzt = l0; zurueckDa(); st.w = neu; Object.assign(st, { sz: h.sz, vor: h.vor, fo: h.fo, gross: h.gross }); if (st.bg !== h.bg && (h.bg !== 'bild' || st.img)) { st.bg = h.bg; applyBg(); }
+    da.forEach(w => remove(w)); letzt = l0; zurueckDa(); st.w = neu; Object.assign(st, { sz: h.sz, vor: h.vor, fo: h.fo, fk: h.fk, gross: h.gross }); if (st.bg !== h.bg && (h.bg !== 'bild' || st.img)) { st.bg = h.bg; applyBg(); }
     neu.forEach(w => { ws.appendChild(w.el); upd(w); }); ordnen(); mnSz(); save(); sync(); if (X.ui) X.ui(); return true; };
   const szenen = () => szListe(kid, !os);
   const szene = (id, still) => {
     const s = szenen().find(x => x.id === id); if (!s) return; if (!still) merke(); if (!st.vor) st.vor = alle(); const m2 = X.S[X.idx()] ? prMin(X.S[X.idx()]) : 0;
-    st.sz = id; st.gross = ''; st.fo = !X.ohne && s.fo !== false; waehle(''); ws.classList.remove('maus'); besetze(s.w, s.vor && !s.neu && st.fo && m2 ? m2 : 0); ordnen();
+    if (st.fk) { fwMerk(); st.fk = ''; } st.sz = id; st.gross = ''; st.fo = !X.ohne && s.fo !== false; waehle(''); ws.classList.remove('maus'); besetze(s.w, s.vor && !s.neu && st.fo && m2 ? m2 : 0); ordnen();
     if (s.los && !still) st.w.forEach(w => { if (w.k === 'timer') { KW.timer.act(w, R[w.id], 'go'); upd(w); bed(w); } }); mnSz(); save(); sync(); if (X.ui) X.ui();
   };
   // Szene beenden: wieder die eigene Anordnung der Klasse, die Folie ist wieder da
-  const szEnde = () => { if (!st.sz && (st.fo || X.ohne)) return; merke(); st.sz = ''; st.fo = !X.ohne; st.gross = ''; waehle(''); if (st.vor) { const v = st.vor; st.vor = null; besetze(v); } ordnen(); mnSz(); save(); sync(); if (X.ui) X.ui(); };
+  const szEnde = () => { if (!st.sz && (st.fo || X.ohne)) return; merke(); st.sz = ''; st.fo = !X.ohne; st.gross = ''; waehle(''); const F = fwVon(X.idx()); if (F) fwEin(F, X.idx()); else if (st.vor) { const v = st.vor; st.vor = null; besetze(v); } ordnen(); mnSz(); save(); sync(); if (X.ui) X.ui(); };
+  // ---------- Werkzeuge der Folie (021e): kommen und gehen mit ihr. FM merkt sich je Folie den Stand, wenn man weiterblättert ('' = Standard der Klasse) ----------
+  const FM = new Map(); const fwVon = i => (X.fw && !X.ohne && st.on ? X.fw(X.S[i]) : null);
+  const fwTm = () => { const w = st.w.find(q => q.k === 'timer'); return w ? { ...R[w.id], dreh: 0 } : null; };
+  const fwTmSetz = r => { const w = st.w.find(q => q.k === 'timer'); if (!w || !r) return; Object.assign(R[w.id], r, { dreh: 0 }); if (r.run && r.end <= Date.now()) Object.assign(R[w.id], { run: false, left: 0 }); upd(w); bed(w); };
+  const fwMerk = () => { FM.set(st.fk, { w: st.fk ? alle() : null, t: fwTm() }); };
+  const fwEin = (F, i) => {
+    const vt = fwTm(), war = st.fk; if (!st.vor) st.vor = alle(); st.sz = ''; st.fo = true; st.gross = ''; st.fk = F.key; const M = FM.get(F.key); besetze(M ? M.w : F.w); const w = st.w.find(q => q.k === 'timer'); if (!w) return; const r = R[w.id], m2 = X.S[i] ? prMin(X.S[i]) : 0; r.von = null;
+    if (M && M.t) { fwTmSetz(vt && vt.von === F.key ? { ...vt, von: null } : M.t); return; }
+    // Hat die Folie eine eigene Zeit, gilt sie. Sonst läuft ein Timer, der schon läuft, einfach weiter
+    const zeit = w.c.fest ? w.c.min : m2; if (zeit) { w.c.min = zeit; r.run = false; r.full = r.left = zeit * 60; } else if (vt && vt.run) fwTmSetz({ ...vt, von: war }); if (F.los && !r.run) KW.timer.act(w, r, 'go'); upd(w); bed(w);
+  };
+  const fuerFolie = i => {
+    const F = fwVon(i), key = F ? F.key : ''; if (key === st.fk) return; const lief = fwTm(), war = st.fk; if (war || !st.sz) fwMerk(); HIST.length = 0; waehle('');
+    if (F) fwEin(F, i); else { const v = st.vor; st.vor = null; st.fk = ''; if (v) besetze(v); const M = FM.get(''), q = M && M.t && M.t.von ? FM.get(M.t.von) : null; if (M && M.t && !(q && q.t && !q.t.run)) fwTmSetz(lief && lief.von === '' ? { ...lief, von: null } : M.t); if (lief && lief.run && lief.von !== '' && !(M && M.t && M.t.run)) fwTmSetz({ ...lief, von: war }); }
+    ordnen(); mnSz(); if (X.ui) X.ui();
+  };
   const szSichern = o => {
     if (o.a === 'weg') { const id = st.sz; if (!id) return; szWeg(kid, id); if (szenen().some(x => x.id === id)) szene(id); else szEnde(); return; }
     const id = o.a === 'ueber' && st.sz ? st.sz : 's' + uid().slice(0, 12), n = szMerke(kid, { id, l: o.l, ic: o.ic, fo: st.fo, los: !!o.los, w: alle() }); if (!n) { toast(`Mehr als ${SZ_MAX} eigene Szenen gehen nicht. Lösche zuerst eine.`); return; }
@@ -298,10 +321,8 @@ function tafelBoard(X) {
   const szFrage = () => { const s = szenen().find(x => x.id === st.sz) || null, t = st.w.find(w => w.k === 'timer'); return { l: s ? s.l : '', ic: s ? s.ic : 'stern', timer: !!t, los: s ? !!s.los : false, da: s ? s.l : '', eigen: !!(s && s.eigen), neu: !!(s && s.neu) }; };
   const mnSz = () => { const br = X.ov.querySelector('.pro-szn'); if (br) br.innerHTML = szenen().map(s => `<button type="button" class="pro-t" data-tsz="${esc(s.id)}" aria-pressed="${s.id === st.sz}">${szIc(s.ic, 26)}<span>${esc(s.l)}</span></button>`).join('');
     const n = mn.querySelector('.tm-sz'); if (!n) return; n.innerHTML = `<div class="tm-g">${szenen().map(s => `<button type="button" data-tsz="${esc(s.id)}" aria-pressed="${s.id === st.sz}"><i>${szIc(s.ic, 26)}</i>${esc(s.l)}</button>`).join('')}</div><div class="tm-row">${st.sz ? '<button type="button" data-tszx>Szene beenden</button>' : ''}<button type="button" data-tszs>${st.sz ? 'Szene speichern …' : 'Als Szene speichern …'}</button></div>`; };
-  const defLayout = () => [{ k: 'symbol' }, { k: 'timer' }];
-  // Ältere Anordnungen: Was die Folie verdeckt oder in der Standardspalte steht, ordnet sich jetzt selbst ein
-  const alt = o => { if (o.f != null) return o; const dx = Math.min(1208, o.x + o.w) - Math.max(24, o.x), dy = Math.min(690, o.y + o.h) - Math.max(24, o.y), ov = dx > 0 && dy > 0 ? dx * dy / (o.w * o.h) : 0; return { ...o, f: ov > .2 || Math.abs(o.x - 1232) < 2 && o.y < 690 ? 0 : 1 }; };
-  { const gibt = o => TW_KINDS[o.k] && (o.k !== 'bild' || o.c && TWB.has(o.c.b)); let L2 = L && Array.isArray(L.w) ? L.w.map(alt) : defLayout(); if (!L2.every(gibt)) L2 = L2.filter(gibt).map(({ s, ...o }) => o); platzLaden(L2, L2.map(o => add(o.k, o))); }
+  const defLayout = () => TW_START;
+  { const gibt = o => TW_KINDS[o.k] && (o.k !== 'bild' || o.c && TWB.has(o.c.b)); let L2 = L && Array.isArray(L.w) ? L.w.map(twAlt) : defLayout(); if (!L2.every(gibt)) L2 = L2.filter(gibt).map(({ s, ...o }) => o); platzLaden(L2, L2.map(o => add(o.k, o))); }
   // ---------- Ablaufleiste: Bausteine der Stunde, „Wir sind hier“, Erledigtes abgehakt ----------
   const stripRender = i => {
     const items = []; X.S.forEach((s, j) => { if (s.k === 'title' || s.k === 'abhead') return; const key = s.b ? 'b:' + s.b.id : s.bid ? 'b:' + s.bid : 'i' + j; const last = items[items.length - 1]; if (last && last.key === key) { last.i1 = j; return; } items.push({ key, i0: j, i1: j, s }); });
@@ -314,7 +335,7 @@ function tafelBoard(X) {
   const placeAw = (d, k) => { const t = d.querySelector('.pr-stage > .tfl'); if (t) t.style.transform = `translate(-50%,-50%) scale(${k})`; };
   function mirror() {
     if (!X.awOk()) return; const d = X.aw().document; const pr = d.querySelector('.pr'), stg = d.querySelector('.pr-stage'); if (!pr || !stg) return;
-    const was = pr.classList.contains('pr-tafel'); pr.classList.toggle('pr-tafel', st.on); pr.classList.toggle('pr-tos', os); pr.classList.toggle('pr-ohnef', st.on && !st.fo); pr.classList.toggle('pr-ohne', !!X.ohne); pr.style.setProperty('--tbg', bgCss());
+    const was = pr.classList.contains('pr-tafel'); pr.classList.toggle('pr-tafel', st.on); pr.classList.toggle('pr-tos', os); pr.classList.toggle('pr-ohnef', st.on && !st.fo); pr.classList.toggle('pr-ohne', !!X.ohne); pr.classList.toggle('pr-wt', st.w.some(w => w.k === 'timer')); pr.classList.toggle('pr-ws', st.w.some(w => w.k === 'symbol')); pr.style.setProperty('--tbg', bgCss());
     let t = stg.querySelector(':scope > .tfl'); if (!t) { t = d.createElement('div'); t.className = 'tfl'; stg.appendChild(t); }
     tflAbgleich(t, tb); t.querySelectorAll('[contenteditable]').forEach(e => e.removeAttribute('contenteditable')); t.querySelectorAll('.tw-ctl').forEach(e => e.remove());
     const a = tb.querySelectorAll('canvas'), b = t.querySelectorAll('canvas'); a.forEach((cv, i) => { const c2 = b[i]; if (!c2) return; c2.width = cv.width; c2.height = cv.height; try { c2.getContext('2d').drawImage(cv, 0, 0); } catch {} });
@@ -323,7 +344,7 @@ function tafelBoard(X) {
   }
   const menu = on => { mn.hidden = !on; const b = X.ov.querySelector('[data-p="tools"]'); if (b) b.setAttribute('aria-expanded', String(on)); };
   const modeBtn = () => { const b = X.ov.querySelector('[data-p="mode"]'); if (b) { b.querySelector('b').textContent = st.on ? 'Nur die Folie' : 'Folie mit Timer'; const x = b.querySelector('small'); if (x) x.textContent = st.on ? 'Folie groß, ohne Ablauf und Werkzeuge · je Klasse gemerkt' : 'Folie etwas kleiner, daneben Timer, Arbeitsform, Würfel … · je Klasse gemerkt'; } };
-  const setOn = on => { if (st.sz || !st.fo) szEnde(); st.on = on; X.ov.classList.toggle('pr-tafel', on); modeBtn(); if (!on) { menu(false); waehle(''); } ordnen(true); X.rescale(); stripRender(X.idx()); sync(); };
+  const setOn = on => { if (st.sz || !st.fo) szEnde(); st.on = on; X.ov.classList.toggle('pr-tafel', on); modeBtn(); if (!on) { menu(false); waehle(''); } if (on) fuerFolie(X.idx()); ordnen(true); X.rescale(); stripRender(X.idx()); sync(); };
   const bgFile = f => {
     if (!f || !/^image\//.test(f.type)) return; const rd = new FileReader();
     rd.onload = () => { const im = new Image(); im.onload = () => { const s = Math.min(1, 1920 / im.naturalWidth, 1200 / im.naturalHeight); const c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * s); c.height = Math.round(im.naturalHeight * s); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
@@ -362,6 +383,8 @@ function tafelBoard(X) {
   const ziel = q => ws.querySelectorAll('.tw').forEach(e => e.classList.toggle('ziel', !!q && e === q.el));
   const up = () => { if (!drag) return; const d = drag; drag = null; const zl = d.los && d.auto ? st.w.find(q => q.el.classList.contains('ziel')) : null; ziel(null); if (zl) { d.el.classList.remove('zieht'); d.w.f = 0; tausch(d.w, zl); waehle(''); ordnen(); save(); sync(); setTimeout(() => { zog = false; }, 60); return; } if (!d.draw && d.los) { d.el.classList.remove('zieht'); if (ws.lastElementChild !== d.el) { ws.appendChild(d.el); st.w = st.w.filter(x => x !== d.w).concat(d.w); } waehle(d.w.id); ordnen(); save(); setTimeout(() => { zog = false; }, 60); } sync(); };
   X.ov.addEventListener('pointerup', up); X.ov.addEventListener('pointercancel', up);
+  // Mit Werkzeug „Timer“ gibt es nur diesen einen: Die Taste T, die Zeitknöpfe und „startet mit der Folie“ meinen ihn, der auf der Folie ist ausgeblendet
+  const wTm = () => (st.on && st.w.find(w => w.k === 'timer')) || null;
   const tun = (w, a, v) => {
     if (/^(x|gross|ein)$/.test(a)) merke();
     if (a === 'x') remove(w); else if (a === 'gross') { if (st.gross === w.id) { st.gross = ''; if (w.f && w._r) [w.x, w.y, w.w, w.h] = w._r; w._r = null; } else { const g = st.w.find(q => q.id === st.gross); if (g && g.f && g._r) { [g.x, g.y, g.w, g.h] = g._r; g._r = null; } st.gross = w.id; w._r = null; } } else if (a === 'ein') w.f = 0;
@@ -410,24 +433,24 @@ function tafelBoard(X) {
   }, 250);
   // Folienwechsel: Leiste, Arbeitsform und Timerzeit der Aufgabe übernehmen
   let lastI = -1; const onSlide = i => {
-    if (!st.fo && lastI >= 0 && i !== lastI) szEnde(); lastI = i; stripRender(i); const s = X.S[i]; const z = tbSoz(s); const m2 = s ? prMin(s) : 0;
+    if (i !== lastI) { if (!st.fo && lastI >= 0) szEnde(); fuerFolie(i); } lastI = i; stripRender(i); const s = X.S[i]; const z = tbForm(s); const m2 = s ? prMin(s) : 0;
     st.w.forEach(w => { const r = R[w.id];
       if (w.k === 'symbol' && w.c.auto && z && w.c.v !== z) { w.c.v = z; upd(w); bed(w); }
-      if (w.k === 'timer' && m2 && !r.run && (r.left === r.full || r.left <= 0) && r.full !== m2 * 60) { w.c.min = m2; r.full = r.left = m2 * 60; upd(w); bed(w); } });
+      if (w.k === 'timer' && m2 && !w.c.fest && !r.run && (r.left === r.full || r.left <= 0) && r.full !== m2 * 60) { w.c.min = m2; r.full = r.left = m2 * 60; upd(w); bed(w); } });
     sync();
   };
   X.ov.classList.toggle('pr-tafel', st.on); X.ov.classList.toggle('pr-tos', os); tb.classList.toggle('tfl-os', os); applyBg(); modeBtn(); mnSz(); setTimeout(() => { ordnen(true); requestAnimationFrame(() => requestAnimationFrame(() => ws.classList.remove('ruhig'))); }, 0);
-  const oxy = () => [800 * SL - 776, -93];
+  const oxy = () => [SX + 800 * SL - 800, -93];
   return {
     slideTf: k => { if (!st.on) return `translate(-50%,-50%) scale(${k})`; const [x, y] = oxy(); return `translate(calc(-50% + ${(x * k).toFixed(2)}px), calc(-50% + ${(y * k).toFixed(2)}px)) scale(${(k * SL).toFixed(5)})`; },
     // Lage der Folie auf der Fläche 1600 × 900 (für Stift und Laser)
-    lage: () => ({ s: SL, x: 24, y: 357 - 450 * SL }),
+    lage: () => ({ s: SL, x: SX, y: 357 - 450 * SL }),
     place: k => { K = k; tb.style.transform = `translate(-50%,-50%) scale(${k})`; },
     // Klassenbildschirm: mit der zuletzt offenen Szene beginnen, in der Grundschule beim ersten Mal mit dem Morgenkreis
     start: () => { const s = L && L.sz != null ? L.sz : os ? '' : 'morgen'; if (s && szenen().some(x => x.id === s)) szene(s, true); },
-    placeAw, mirror, click, keyIgnore, hat: k => st.on && st.w.some(w => w.k === k), ohneF: () => st.on && !st.fo, folie: szEnde, sz: () => st.sz, zu: () => { const d = X.ov.querySelector('.pr-namen, .sz-dlg'); if (d) { d.remove(); return true; } if (!mn.hidden) { menu(false); return true; } if (akt) { waehle(''); return true; } return false; }, slide: onSlide, isOn: () => st.on,
+    placeAw, mirror, click, keyIgnore, hat: k => st.on && st.w.some(w => w.k === k), ohneF: () => st.on && !st.fo, wt: () => !!wTm(), tm: (a, v) => { const w = wTm(); if (w) tun(w, a, v); }, los: () => { const w = wTm(), k = 'los' + X.idx(); if (!w || FM.has(k)) return; FM.set(k, 1); if (!R[w.id].run) tun(w, 'go'); }, folie: szEnde, sz: () => st.sz, zu: () => { const d = X.ov.querySelector('.pr-namen, .sz-dlg'); if (d) { d.remove(); return true; } if (!mn.hidden) { menu(false); return true; } if (akt) { waehle(''); return true; } return false; }, slide: onSlide, isOn: () => st.on,
     // Momentaufnahme der Tafelansicht für das Companion-Gerät (ohne Bedienelemente, eigenes Hintergrundbild nicht mitgeschickt)
-    snap: ohneNamen => { if (!st.on) return null; const t = tb.cloneNode(true), [ox, oy] = [800 * slZ - 776, -93];
+    snap: ohneNamen => { if (!st.on) return null; const t = tb.cloneNode(true), [ox, oy] = [sxZ + 800 * slZ - 800, -93];
       t.querySelectorAll('[contenteditable]').forEach(e => e.removeAttribute('contenteditable')); t.querySelectorAll('.tw-ctl').forEach(e => e.remove()); t.querySelectorAll('canvas').forEach(e => e.remove()); t.querySelectorAll('img[data-bild]').forEach(e => e.removeAttribute('src')); t.querySelectorAll('.zieht,.akt').forEach(e => e.classList.remove('zieht', 'akt')); t.querySelectorAll('.tw').forEach(e => e.removeAttribute('tabindex')); t.querySelector('.tfl-ws').classList.remove('ruhig', 'maus');
       if (ohneNamen) t.querySelectorAll('.tw-nm b:not(.sm), .tw-gr span').forEach(e => { e.textContent = '•••'; });
       // Laufende Uhren zählt das Gerät selbst weiter: So muss nicht jede Sekunde etwas hinübergehen

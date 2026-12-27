@@ -236,7 +236,7 @@ function openPres(start, opts = {}) {
   ntSet(!!(state.prefs && state.prefs.noTime && state.prefs.noTime[ntKey])); document.body.appendChild(ov);
   const stage = ov.querySelector('.pr-stage'), slide = ov.querySelector('.pr-slide'), $p = q => ov.querySelector(q);
   const P = { i: Math.min(Math.max(0, +start || 0), S.length - 1), cur: 0, max: 0 };
-  const TBo = tafelBoard({ ov, stage, slide, S, meta: m, klId: ntKey, gs: klP.stufe === 'gs', on: !!opts.ohne || presModeOf(klP.id) === 'tafel', ohne: !!opts.ohne, zoom: () => ZP.jetzt().z, idx: () => P.i, go: i => { P.i = i; show(); }, awOk: () => awOk(), aw: () => AW, rescale: () => { modus(); awScale(); INK.draw(); }, onSync: () => lfcTfl(), ui: () => { ksSeite(); nextUi(); lfcHb(); } });
+  const TBo = tafelBoard({ ov, stage, slide, S, meta: m, klId: ntKey, gs: klP.stufe === 'gs', on: !!opts.ohne || presModeOf(klP.id) === 'tafel', ohne: !!opts.ohne, fw: opts.board || opts.ohne ? null : s => wzVon(state.sheet, s), zoom: () => ZP.jetzt().z, idx: () => P.i, go: i => { P.i = i; show(); }, awOk: () => awOk(), aw: () => AW, rescale: () => { modus(); awScale(); INK.draw(); }, onSync: () => lfcTfl(), ui: () => { ksSeite(); nextUi(); lfcHb(); } });
   // Klassenbildschirm: Jede Szene hat ihre eigene Schreibfläche über den Werkzeugen
   const ksSeite = () => { if (!opts.ohne) return; const k = TBo.sz() || 'frei'; if (S[0].bid === k) return; S[0].bid = k; if (!BOARD.open) INK.slide(S[0]); if (LFC) lfcFull('sl'); };
   let ksT = 0; const ksMerk = () => { if (!opts.ohne) return; clearTimeout(ksT); ksT = setTimeout(() => { const O = {}; Object.entries(inkStore).forEach(([k, L]) => { if (/^ohne:/.test(k) && L.length) O[k] = L.slice(-1500); }); ksInkSetz(klP.id, O); }, 700); };
@@ -439,6 +439,7 @@ function openPres(start, opts = {}) {
   // Timer auf eine bestimmte Zeit stellen und gleich loslaufen lassen
   const tmSet = mn => { if (BOARD.open || opts.board) return; const los = () => { clearInterval(T.id); tmBauen(mn); const e = slide.querySelector('.pr-timer'); if (e) e.dataset.min = mn; T.slide = P.i; T.full = T.left = mn * 60; T.lowRung = false; T.end = Date.now() + T.left * 1000; T.run = true; T.id = setInterval(tick, 250); tmShow(); }; if (T.run && T.slide !== P.i) tmWarn('Der neue Timer ersetzt ihn.', 'Neuen Timer starten', los); else los(); };
   const tmToggle = () => {
+    if (!T.run && TBo.wt() && !BOARD.open) { TBo.tm('go'); return; }
     if (!slide.querySelector('.pr-timer') && tmMin()) { const los = () => { tmBauen(tmMin()); tmStart(); }; if (T.run && T.slide !== P.i) tmWarn('Der Timer dieser Folie ersetzt ihn.', 'Neuen Timer starten', los); else los(); return; }
     if (!slide.querySelector('.pr-timer') && !T.run) { if (!BOARD.open && !opts.board) { UI.wach(6000); UI.tmp(); } return; }
     if (T.run && T.slide !== P.i && slide.querySelector('.pr-timer')) { tmWarn('Der Timer dieser Folie ersetzt ihn.', 'Neuen Timer starten', tmStart); return; }
@@ -453,6 +454,7 @@ function openPres(start, opts = {}) {
   };
   // ±1 Minute: läuft der Timer, verschiebt sich das Ende; sonst ändert sich die Startzeit dieser Folie (nur für diese Präsentation)
   const tmAdj = d => {
+    if (!T.run && TBo.wt() && !BOARD.open) { TBo.tm('adj', d); return; }
     const el2 = slide.querySelector('.pr-timer');
     if (!T.run && (T.slide !== P.i || T.left <= 0)) { if (!el2) return; T.slide = P.i; T.full = T.left = +el2.dataset.min * 60; }
     if (!T.run && T.slide !== P.i) return;
@@ -460,7 +462,7 @@ function openPres(start, opts = {}) {
     T.left += dd; T.full = Math.max(T.left, T.full + dd); if (T.run) T.end += dd * 1000;
     tmShow(); toast((dd > 0 ? '+' : '−') + Math.abs(Math.round(dd / 60)) + ' Min. · noch ' + fmt(T.left));
   };
-  const tmReset = () => tmWarn('Zurücksetzen bricht ihn ab.', 'Zurücksetzen', tmResetNow);
+  const tmReset = () => !T.run && TBo.wt() && !BOARD.open ? TBo.tm('reset') : tmWarn('Zurücksetzen bricht ihn ab.', 'Zurücksetzen', tmResetNow);
   const tmResetNow = () => { clearInterval(T.id); T.run = false; const el2 = slide.querySelector('.pr-timer'); T.slide = el2 ? P.i : -1; T.full = T.left = el2 ? +el2.dataset.min * 60 : 0; tmShow(); };
   const fit = () => { slide.querySelectorAll('.tf-hid').forEach(e => e.classList.remove('tf-hid')); prFit(slide, S[P.i]); tfDraw(slide); phbFit(slide); apply(); };
   // Tabellen-Erwartungen aufdecken: je Tabelle die aufgedeckten Zellen („Zeile.Spalte“)
@@ -483,7 +485,7 @@ function openPres(start, opts = {}) {
     const im = slide.querySelector('img.pr-img'); if (im && !im.complete) im.onload = fit;
     fit(); bubScan(slide); TBo.slide(P.i); INK.slide(sl); try { if (sl.k !== 'blank' && !BOARD.open && foOn && LFC) { clearTimeout(LFC.st); LFC.st = setTimeout(() => lfcFull('sl'), 160); } } catch {} ov.classList.toggle('pr-blankcur', sl.k === 'blank'); ov.classList.toggle('pr-pkcur', !!sl.pk); hsSync();
     warnClose();
-    if (slide.querySelector('.pr-timer[data-auto]') && T.slide !== P.i) tmWarn('Diese Folie startet ihren eigenen Timer und ersetzt ihn.', 'Neuen Timer starten', tmStart);
+    if (slide.querySelector('.pr-timer[data-auto]') && TBo.wt()) TBo.los(); else if (slide.querySelector('.pr-timer[data-auto]') && T.slide !== P.i) tmWarn('Diese Folie startet ihren eigenen Timer und ersetzt ihn.', 'Neuen Timer starten', tmStart);
     lfcHb();
   };
   // Tafel nach unten erweitern; rechts erscheint eine Scrollleiste

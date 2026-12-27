@@ -2,7 +2,7 @@
    Links die Folien (ziehen ordnet um), in der Mitte die Folie so groß wie möglich, darunter Notizen und Impuls,
    rechts alles Übrige in aufklappbaren Abschnitten. Geschrieben wird mit Doppelklick direkt auf der Folie (015a).
    Folien aus dem Arbeitsblatt bleiben verknüpft, bis man „Nur diese Folie ändern“ wählt. */
-const PP = { cur: 0, S: [], edit: false, auf: new Set(['inhalt', 'zeit']), mk: new Set(), raster: false, clip: null };
+const PP = { cur: 0, S: [], edit: false, auf: new Set(['inhalt', 'zeit', 'wz']), mk: new Set(), raster: false, clip: null };
 const ppTW = () => (innerWidth < 1500 ? 160 : 192);
 const ppOn = () => state.area === 'pres' && state.out === 'pres' && !state.ppList && !isNarrow();
 const PP_KIND = { title: 'Titelfolie', abhead: 'Zwischentitel', tasks: 'Aufgaben', mat: 'Material', tafel: 'Tafelbild', info: 'Infokasten', quote: 'Zitat', image: 'Bild', table: 'Tabelle', phr: 'Formulierungshilfen', match: 'Zuordnen', qr: 'QR-Code', step: 'Eigene Folie' };
@@ -51,7 +51,7 @@ function ppStripHTML() {
   if (S.length) h += gap(S.length - 1);
   return `<div class="pp-strip" id="pp-strip" style="--k:${(tw / 1600).toFixed(4)};--tw:${tw}px"><button type="button" class="btn primary pp-new" data-act="pp-gal"><span aria-hidden="true">+</span>Neue Folie</button>${h || '<div class="pv-empty" style="padding:20px 8px">Noch keine Folien. Aufgaben im Arbeitsblatt kommen von selbst auf die Folien.</div>'}</div>`;
 }
-const ppThumb = (x, i, bar) => ppSlideBox(x, i, bar) + (ppOwn(x) ? '' : `<em class="pp-ab" title="Steht auch auf dem Arbeitsblatt">${PP_IC.link}</em>`);
+const ppThumb = (x, i, bar) => ppSlideBox(x, i, bar) + (wzAn() && wzVon(state.sheet, x) ? `<em class="pp-wz" title="Neben dieser Folie: ${esc(wzName(x))}">${twIc('ein', 13)}</em>` : '') + (ppOwn(x) ? '' : `<em class="pp-ab" title="Steht auch auf dem Arbeitsblatt">${PP_IC.link}</em>`);
 function ppAfterStrip() { ppRasterNeu(); const st = document.getElementById('pp-strip'); if (!st) return; ppFit(st, PP.S); const on = st.querySelector('.pp-th.on'); if (on) { const r = on.getBoundingClientRect(), er = $('#editor').getBoundingClientRect(); if (r.top < er.top + 40 || r.bottom > er.bottom) on.scrollIntoView({ block: 'nearest' }); } }
 // Die Folie bekommt allen Platz zwischen Leiste, Notizen und Seitenleiste und ist immer ganz zu sehen
 function ppStage(host) {
@@ -101,11 +101,13 @@ function ppSideHTML() {
   const s = PP.S[PP.cur]; if (!s) return ''; if (ppAusw().length > 1) return ppVieleHTML(); const own = ppOwn(s), blk = ppBlockOf(s), A = ppABof(blk), lab = A ? abLabel(A.meta, A.k) : ''; let h = '';
   const ph = blk && ppPhOf(s), mn = blk ? itMin(blk) : 0, zeitSt = [ph && PHASEN[ph] ? PHASEN[ph].label : '', mn ? mn + ' Min.' : ''].filter(Boolean).join(' · ');
   const zeit = () => ppPhaseHTML(s) + (blk && (own || s.k === 'tasks') ? ppZeitHTML(blk) : ''), aus = `<button type="button" class="link" data-act="settings" data-tab="pres">Schrift der Phasenleiste, Größe des Timers …</button>`;
+  // Neben der Folie: in der Grundschule immer da, sonst sobald die Klasse mit Timer präsentiert
+  const wz = wzKey(s) && (wzAn() || isGS()) ? ppSecHTML('wz', 'Neben der Folie', esc(wzStatus(s)), () => wzTeilHTML(s)) : '';
   if (own) {
     const b = s.b; if (state.sheet.blocks.indexOf(b) < 0) return '<section class="ps-link"><b>Diese Folie gehört zu einem anderen Arbeitsblatt.</b></section>';
     const T = stepEditor(b, 'teile'), eh = ehLines(b);
     if (T.inhalt) h += ppSecHTML('inhalt', T.fol === 'quiz' ? 'Quizfragen' : T.fol === 'video' ? 'Video' : 'Bild', '', () => T.inhalt);
-    h += ppSecHTML('aus', 'Aussehen', esc(layLab(T.fol)), () => `<button type="button" class="ps-layb" data-act="pp-layout">${layIcon(T.fol)}<span><b>${esc(layLab(T.fol))}</b><small>Layout ändern</small></span></button>${ppAusHTML(b, T.fol)}${T.link}${aus}`)
+    h += ppSecHTML('aus', 'Aussehen', esc(layLab(T.fol)), () => `<button type="button" class="ps-layb" data-act="pp-layout">${layIcon(T.fol)}<span><b>${esc(layLab(T.fol))}</b><small>Layout ändern</small></span></button>${ppAusHTML(b, T.fol)}${T.link}${aus}`) + wz
       + ppSecHTML('zeit', 'Phase und Zeit', esc(zeitSt), () => zeit() + `<label class="ps-f"><span>Sozialform</span><select data-k="soz"><option value="">–</option>${Object.entries(SOZ).map(([k, x]) => `<option value="${k}"${b.soz === k ? ' selected' : ''}>${x.label}</option>`).join('')}</select></label>`)
       + ppSecHTML('eh', 'Erwartung', eh.length ? '<em>eingetragen</em>' : '', () => `<textarea data-k="eh" rows="4" placeholder="ein Punkt je Zeile" aria-label="Erwartung">${esc(tfStr(b.eh))}</textarea><small class="hint">Beim Präsentieren zeigst du sie mit „Erwartung“ oder der Taste E.</small>`)
       + (isBasis() && !b.exit ? '' : ppSecHTML('plan', 'Für den Verlaufsplan', '', () => T.plan));
@@ -115,9 +117,9 @@ function ppSideHTML() {
   h = `<section class="ps-link"><b>${PP_IC.link}Steht auch auf ${esc(wo)}</b><p>${direkt ? 'Was du hier schreibst, ändert sich auch auf dem Blatt.' : s.k === 'qr' ? 'Der Code führt zur digitalen Fassung.' : 'Den Inhalt bearbeitest du auf dem Blatt, die Folie zieht mit.'}</p>${can ? '<button class="btn sm" type="button" data-act="pp-unlink">Nur diese Folie ändern</button>' : ''}<button class="${direkt ? 'link' : 'btn sm'}" type="button" data-act="pp-ab">Auf dem Blatt bearbeiten</button></section>`;
   if (s.k === 'tasks' && blk) {
     const L = s.items.filter(x => blk.items && blk.items.includes(x.it)), n = L.filter(x => ehLines(x.it).length).length;
-    h += ppSecHTML('aus', 'Aussehen', blk.stufig ? 'schrittweise' : '', () => ppStufigHTML(blk) + aus) + ppSecHTML('zeit', 'Phase und Zeit', esc(zeitSt), zeit)
+    h += ppSecHTML('aus', 'Aussehen', blk.stufig ? 'schrittweise' : '', () => ppStufigHTML(blk) + aus) + wz + ppSecHTML('zeit', 'Phase und Zeit', esc(zeitSt), zeit)
       + ppSecHTML('eh', 'Erwartung', n ? `<em>${n === L.length ? 'eingetragen' : `${n} von ${L.length}`}</em>` : '', () => L.map(x => `<label class="ps-f"><span>${x.no ? 'Aufgabe ' + x.no : 'Auftrag'}</span>${rtField(`items.${blk.items.indexOf(x.it)}.eh`, x.it.eh || '', { mode: 'inline', rows: 2, ph: 'ein Punkt je Zeile', aria: 'Erwartung' })}</label>`).join('') + '<small class="hint">Steht auch in der Lehrerfassung.</small>');
-  } else if (ppPhaseHTML(s)) h += ppSecHTML('zeit', 'Phase', esc(zeitSt), () => ppPhaseHTML(s));
+  } else h += wz + (ppPhaseHTML(s) ? ppSecHTML('zeit', 'Phase', esc(zeitSt), () => ppPhaseHTML(s)) : '');
   return `<div class="card pp-card"${blk ? ` data-bid="${blk.id}"` : ''}>${h}</div>`;
 }
 function ppPanelRender(force) {
@@ -147,7 +149,7 @@ function ppMenu(L, x, y) {
 }
 function ppMehr(a) {
   const pm = presModeOf(state.sheet.klasse), cur = (state.prefs && state.prefs.trans) || 'none', r = a.getBoundingClientRect();
-  ppMenu([{ l: 'Von vorn präsentieren', kb: 'F5', f: () => presLos(0) }, { l: 'Beim Präsentieren: nur die Folie', an: pm !== 'tafel', f: () => { setPresMode('folien'); } }, { l: 'Beim Präsentieren: Folie mit Timer', an: pm === 'tafel', f: () => { setPresMode('tafel'); } }, '|',
+  ppMenu([{ l: 'Von vorn präsentieren', kb: 'F5', f: () => presLos(0) }, { l: 'Beim Präsentieren: nur die Folie', an: pm !== 'tafel', f: () => { setPresMode('folien'); ppRefresh(); } }, { l: 'Beim Präsentieren: Folie mit Timer', an: pm === 'tafel', f: () => { setPresMode('tafel'); PP.auf.add('wz'); ppRefresh(); } }, '|',
     { l: 'Zeitplan und Folienauswahl', f: () => ppAct('pp-list', a) }, { l: 'Als PowerPoint oder PDF …', f: () => openFolienOut() }, { l: 'Einstellungen der Folien', f: () => openSettings('pres') },
     ...(ADM.is ? ['|', ...Object.entries(PR_VT).map(([k, l]) => ({ l: 'Übergang: ' + l, an: cur === k, f: () => ppAct('pp-trans', { dataset: { v: k } }) }))] : [])], r.right - 270, r.bottom + 6);
 }
@@ -191,8 +193,8 @@ function ppEigen(s) {
   else if (s.k === 'match') Object.assign(n, { fol: 'zwei', title: b.sort ? 'Sortieren' : 'Zuordnen', head: tfStr(b.title) || (b.sort ? 'Sortieren' : 'Zuordnen'), text: s.M.left.map((x, i) => `**${i + 1}** ${x.a}`).join('\n'), text2: s.M.right.map((x, i) => `**${String.fromCharCode(65 + i)}** ${x.b}`).join('\n') });
   if (!n.ph && b && itPh(b)) n.ph = itPh(b); return n;
 }
-// Notiz und Impuls ziehen mit um
-function ppImpMit(s, nb) { const I = state.sheet.imp, t = I && I[slImpKey(s)]; if (t && nb && !I['step:' + nb.id]) I['step:' + nb.id] = t; }
+// Notiz, Impuls und die Werkzeuge neben der Folie ziehen mit um
+function ppImpMit(s, nb) { const I = state.sheet.imp, t = I && I[slImpKey(s)]; if (t && nb && !I['step:' + nb.id]) I['step:' + nb.id] = t; const W = state.sheet.wz, w = W && W[slImpKey(s)]; if (w && nb && !W['step:' + nb.id]) W['step:' + nb.id] = clone(w); }
 // Verknüpfung einer Folie lösen: aus dem Inhalt des Bausteins wird eine eigene Folie (Unterrichtsschritt mit Folie), der Baustein verschwindet von den Folien
 function ppUnlinkDo(s, kopie) {
   const blk = ppBlockOf(s); const A = s.k === 'title' ? null : ppABof(blk); if (s.k !== 'title' && !A) return;
@@ -289,7 +291,7 @@ function ppAct(act, a) {
   if (act === 'pp-kopf') return ppKopier(a.dataset.v === 'x');
   if (act === 'pp-opt') { const b = s && s.b, k = a.dataset.k, v = a.dataset.v; if (!b) return; if (k === 'va') { if (v === 'o') b.va = 'o'; else delete b.va; } else if (k === 'pos' && b.fimg) b.fimg.pos = v; changed(true); ppRefresh(); return; }
   if (act === 'pp-here') return presLos(PP.cur, true);
-  if (act === 'pp-mode') { setPresMode(a.dataset.v); renderOut(); return; }
+  if (act === 'pp-mode') { setPresMode(a.dataset.v); ppRefresh(); return; }
   if (act === 'pp-trans') { if (PR_VT[a.dataset.v] && ADM.is) { state.prefs.trans = a.dataset.v; savePrefs(); renderOut(); toast('Folienübergang: ' + PR_VT[a.dataset.v]); } return; }
   if (act === 'pp-list') { state.ppList = !state.ppList; renderEditor(); clearTimeout(renderTimer); renderPreview(); ppPanelRender(true); applyResponsive(); return; }
   if (!s) return;

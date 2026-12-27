@@ -146,7 +146,7 @@ function lfcStart(O = {}) {
   };
   // Kommen die Klassen des Kontos erst nach der Folie an: Folie neu aufbauen
   const klNeu = () => { if (!SL.sh) return; try { SL.S = withSh(() => presSlides(true)); } catch {} if (tab === 'fol' && an() && !T.live) renderMain(); }; window.addEventListener('lw-klassen', klNeu); offs.push(() => window.removeEventListener('lw-klassen', klNeu));
-  let TF = null, TFhold = 0;
+  let TF = null, TFhold = 0; const tfKl = () => ((TF.tw || []).some(w => w.k === 'timer') ? ' pr-wt' : '') + ((TF.tw || []).some(w => w.k === 'symbol') ? ' pr-ws' : '');
   const slOk = () => oh() || !!(PR && SL.S && SL.id === PR.sheet && SL.S.length === PR.n);
   const slPaint = (host, i, w, steps) => withSh(() => {
     const x = SL.S[i]; if (!x) { host.innerHTML = ''; return; } const bar = SL.S.bar || [];
@@ -160,7 +160,7 @@ function lfcStart(O = {}) {
   const slPaintOh = (host, w) => { host.innerHTML = TF ? `<div class="lfc-sw lfc-tm" style="width:${w}px;height:${w * 9 / 16}px"><div class="pr pr-aud pr-tafel pr-ohnef${TF.os ? ' pr-tos' : ''} lfc-prw" style="--tbg:${esc(TF.bg)};transform:scale(${(w / 1600).toFixed(5)})"><div class="pr-stage"><div class="pr-slide"></div><div class="${esc(TF.cls)}">${TF.html}</div></div></div></div>` : '<div class="lfc-fc"><b>Klassenbildschirm</b><span>Wird geladen …</span></div>'; };
   const slPaintTm = (host, i, w, steps) => withSh(() => {
     const x = SL.S[i]; if (!x) { host.innerHTML = ''; return; } const bar = SL.S.bar || [];
-    host.innerHTML = `<div class="lfc-sw lfc-tm" style="width:${w}px;height:${w * 9 / 16}px"><div class="pr pr-aud pr-tafel${TF.os ? ' pr-tos' : ''}${TF.fo === false ? ' pr-ohnef' : ''} lfc-prw" style="--tbg:${esc(TF.bg)};transform:scale(${(w / 1600).toFixed(5)})"><div class="pr-stage"><div class="pr-slide pr-k-${x.k}${prMin(x) ? ' has-timer' : ''}${bar.length ? ' has-bar' : ''}" style="transform:translate(calc(-50% + ${TF.ox}px),calc(-50% + ${TF.oy}px)) scale(${TF.sk})"><div class="pr-accent"></div>${presSlideHTML(x, bar)}${presBarHTML(bar, x.bi)}<div class="pr-foot"><span></span><span>${i + 1}</span></div></div><div class="${esc(TF.cls)}">${TF.html}</div></div></div></div>`;
+    host.innerHTML = `<div class="lfc-sw lfc-tm" style="width:${w}px;height:${w * 9 / 16}px"><div class="pr pr-aud pr-tafel${TF.os ? ' pr-tos' : ''}${TF.fo === false ? ' pr-ohnef' : ''}${tfKl()} lfc-prw" style="--tbg:${esc(TF.bg)};transform:scale(${(w / 1600).toFixed(5)})"><div class="pr-stage"><div class="pr-slide pr-k-${x.k}${prMin(x) ? ' has-timer' : ''}${bar.length ? ' has-bar' : ''}" style="transform:translate(calc(-50% + ${TF.ox}px),calc(-50% + ${TF.oy}px)) scale(${TF.sk})"><div class="pr-accent"></div>${presSlideHTML(x, bar)}${presBarHTML(bar, x.bi)}<div class="pr-foot"><span></span><span>${i + 1}</span></div></div><div class="${esc(TF.cls)}">${TF.html}</div></div></div></div>`;
     const sl = host.querySelector('.pr-slide'); setAccent(host.querySelector('.lfc-prw'), SL.sh.meta);
     try { prFit(sl, x); tfDraw(sl); phbFit(sl); } catch {}
     if (steps != null) sl.querySelectorAll('[data-st]').forEach(e => e.classList.toggle('tf-hid', +e.dataset.st > steps));
@@ -171,7 +171,7 @@ function lfcStart(O = {}) {
     const o = (PR && PR.tbr) || {}; r.querySelectorAll('[data-tbid]').forEach(t => { const L = o[t.dataset.tbid] || []; t.querySelectorAll('[data-tc]').forEach(c => c.classList.toggle('on', L.includes(c.dataset.tc))); }); };
   // Die Folie liegt unter der Zeichenfläche und nimmt keine Zeiger an: Zelle über ihre Lage finden
   const tbrHit = (x, y) => [...main.querySelectorAll('.lfc-sl [data-tbid] [data-tc]')].find(c => { const r = c.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom; }) || null;
-  const tflUpd = () => { const p = main.querySelector('.lfc-prw'), t = p && p.querySelector('.pr-stage > .tfl'); if (!t || !TF) return false; const q = document.createElement('div'); q.className = TF.cls; q.innerHTML = TF.html; tflAbgleich(t, q); p.style.setProperty('--tbg', TF.bg); p.classList.toggle('pr-ohnef', TF.fo === false);
+  const tflUpd = () => { const p = main.querySelector('.lfc-prw'), t = p && p.querySelector('.pr-stage > .tfl'); if (!t || !TF) return false; const q = document.createElement('div'); q.className = TF.cls; q.innerHTML = TF.html; tflAbgleich(t, q); p.style.setProperty('--tbg', TF.bg); p.classList.toggle('pr-ohnef', TF.fo === false); ['pr-wt', 'pr-ws'].forEach(c => p.classList.toggle(c, tfKl().includes(c)));
     p.querySelector('.pr-slide').style.transform = `translate(calc(-50% + ${TF.ox}px),calc(-50% + ${TF.oy}px)) scale(${TF.sk})`; return true; };
   // Notizen der aktuellen Folie für die Referentenansicht (nur auf diesem Gerät)
   const impOf = i => (SL.S && SL.S[i] && SL.sh ? slImp(SL.sh, SL.S[i]) : '');
