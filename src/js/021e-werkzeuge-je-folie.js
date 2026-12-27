@@ -23,6 +23,8 @@ function wzVon(sh, s) { const k = wzKey(s), W = sh && sh.wz; const x = k && W &&
 function wzSetz(s, x) { const P = state.sheet, k = wzKey(s); if (!k) return; const W = { ...(P.wz || {}) }; if (x) W[k] = wzNorm(x); else delete W[k]; if (Object.keys(W).length) P.wz = W; else delete P.wz; }
 const wzStandard = () => { const L = (lsGet('abw.tafel') || {})[KL(state.sheet.klasse).id]; return (L && Array.isArray(L.w) ? wzNorm({ w: L.w.map(twAlt) }) : wzNorm({ w: TW_START })).w; };
 const wzAn = () => !!state.sheet && presModeOf(state.sheet.klasse) === 'tafel';
+// Steht dieses Werkzeug beim Präsentieren neben der Folie?
+const wzHat = (s, k) => wzAn() && !!wzKey(s) && (wzVon(state.sheet, s) || { w: wzStandard() }).w.some(o => o.k === k);
 // Szenen der Klasse, die neben einer Folie stehen können
 const wzSzenen = () => szListe(KL(state.sheet.klasse).id, isGS()).filter(z => z.fo !== false);
 const wzSig = W => W.map(o => o.k + (o.k === 'symbol' ? (o.c.auto === false ? ':' + o.c.v : ':auto') : '')).sort().join(' ');
@@ -36,10 +38,11 @@ const wzWahlHTML = (cur, viele) => `<div class="wz-g" role="group" aria-label="W
 function wzTeilHTML(s) {
   const an = wzAn(), seg = `<div class="seg sm wz-m" role="group" aria-label="Beim Präsentieren">${[['folien', 'Nur Folie'], ['tafel', 'Folie mit Timer']].map(([v, l]) => `<button type="button" data-act="pp-mode" data-v="${v}" aria-pressed="${an === (v === 'tafel')}">${l}</button>`).join('')}</div>`;
   if (!an) return seg + '<small class="hint">Die Folie füllt beim Präsentieren die ganze Wand. Gilt für die Klasse.</small>';
-  const F = wzVon(state.sheet, s), W = F ? F.w : wzStandard(), z = !F ? { id: '' } : !F.w.length ? { id: '-' } : wzSzenen().find(q => wzSig(wzNorm(q).w) === wzSig(F.w)), gs = isGS();
-  return seg + wzWahlHTML(z ? z.id : null) + `<div class="wz-l">${W.map((o, i) => `<span class="wz-t">${gs ? `<i aria-hidden="true">${TW_KINDS[o.k].ic}</i>` : ''}${esc(TW_KINDS[o.k].t)}<button type="button" data-act="wz-weg" data-i="${i}" aria-label="${esc(TW_KINDS[o.k].t)} entfernen" title="Entfernen">×</button></span>`).join('')}<button type="button" class="wz-t neu" data-act="wz-neu" aria-haspopup="true">+ Werkzeug</button></div>`
+  const F = wzVon(state.sheet, s), W = F ? F.w : wzStandard(), z = !F ? { id: '' } : !F.w.length ? { id: '-' } : wzSzenen().find(q => wzSig(wzNorm(q).w) === wzSig(F.w)), gs = isGS(), hg = ((lsGet('abw.tafel') || {})[KL(state.sheet.klasse).id] || {}).bg || (gs ? 'himmel' : 'papier');
+  return seg + wzWahlHTML(z ? z.id : null) + `<div class="wz-l"><button type="button" class="wz-t neu" data-act="wz-neu" aria-haspopup="true">+ Werkzeug</button>${W.length ? '<small class="hint">Zum Ändern anklicken, zum Umstellen ziehen.</small>' : ''}</div>`
     + (W.some(o => o.k === 'timer') ? `<label class="chk wz-los"><input type="checkbox" data-wzlos${wzLos(s) ? ' checked' : ''}><span>Timer startet mit der Folie</span></label>` : '')
-    + (F ? `<button type="button" class="link" data-act="wz-std">Als Standard für ${esc(KL(state.sheet.klasse).label)} übernehmen</button>` : `<small class="hint">${W.some(o => o.k === 'symbol') ? 'Arbeitsform und Zeit kommen von der Aufgabe. ' : ''}Beim Weiterklicken wechseln die Werkzeuge von selbst.</small>`);
+    + (F ? `<button type="button" class="link" data-act="wz-std">Als Standard für ${esc(KL(state.sheet.klasse).label)} übernehmen</button>` : `<small class="hint">${W.some(o => o.k === 'symbol') ? 'Arbeitsform und Zeit kommen von der Aufgabe. ' : ''}Beim Weiterklicken wechseln die Werkzeuge von selbst.</small>`)
+    + `<div class="wz-hg" role="group" aria-label="Hintergrund für ${esc(KL(state.sheet.klasse).label)}"><span>Hintergrund der Klasse</span><div>${Object.entries(TB_BG).map(([k, x]) => `<button type="button" data-act="wz-hg" data-v="${k}" title="${esc(x.l)}" aria-label="${esc(x.l)}" aria-pressed="${hg === k}" style="background:${x.c}"></button>`).join('')}<button type="button" class="wz-hb" data-act="wz-hg" data-v="bild" title="Eigenes Bild …" aria-label="Eigenes Bild als Hintergrund" aria-pressed="${hg === 'bild'}">${twIc('bild', 17)}</button></div></div>`;
 }
 // Eine Änderung an den Folien I: Standard (''), nichts ('-') oder eine Szene
 function wzWaehle(I, id) {
@@ -49,7 +52,7 @@ function wzAendern(s, fn) { const F = wzVon(state.sheet, s), W = (F ? F.w : wzSt
 function wzTu(act, a) {
   const s = PP.S[PP.cur]; if (!s) return;
   if (act === 'wz') return wzWaehle(ppAusw(), a.dataset.v);
-  if (act === 'wz-weg') { const i = +a.dataset.i; return wzAendern(s, W => { W.splice(i, 1); W.forEach(o => { delete o.s; }); }); }
+  if (act === 'wz-hg') { if (WD.B) { WD.B.hg(a.dataset.v); ppPanelRender(true); } return; }
   if (act === 'wz-neu') { const r = a.getBoundingClientRect(), da = new Set((wzVon(state.sheet, s) || { w: wzStandard() }).w.map(o => o.k)); ppMenu(twWahl(twLautOn()).filter(k => WZ_C[k] && !da.has(k)).map(k => ({ l: TW_KINDS[k].t, f: () => wzAendern(s, W => { W.push({ k, c: {}, f: 0 }); }) })), r.left, r.bottom + 4); return; }
   if (act === 'wz-std') { const F = wzVon(state.sheet, s), id = KL(state.sheet.klasse).id, all = lsGet('abw.tafel') || {}; if (!F) return; all[id] = { bg: isGS() ? 'himmel' : 'papier', sz: '', ...(all[id] || {}), w: F.w }; lsSet('abw.tafel', all); wzSetz(s, null); changed(true); ppRefresh(); toast(`Steht jetzt in ${KL(state.sheet.klasse).label} neben jeder Folie, für die du nichts anderes wählst.`); }
 }

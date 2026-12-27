@@ -57,10 +57,11 @@ function ppAfterStrip() { ppRasterNeu(); const st = document.getElementById('pp-
 function ppStage(host) {
   const S = ppSlides(); const bar = S.bar || []; const x = S[PP.cur], sc = $('#preview-scroll');
   if (feHold()) { ppThumbNeu(x, bar); return S.length; }
-  if (!x) { sc.style.flex = ''; host.innerHTML = '<div class="pv-empty">Noch keine Folie. Über „Neue Folie“ legst du eine an; Aufgaben aus dem Arbeitsblatt erscheinen von selbst.</div>'; return 0; }
+  if (!x) { wdWeg(); sc.style.flex = ''; host.innerHTML = '<div class="pv-empty">Noch keine Folie. Über „Neue Folie“ legst du eine an; Aufgaben aus dem Arbeitsblatt erscheinen von selbst.</div>'; return 0; }
   const pv = $('#preview'), platz = pv.clientHeight - ($('.pv-bar').offsetHeight || 46) - 132;
   const w = Math.floor(Math.max(300, Math.min(sc.clientWidth - 28, platz * 16 / 9))); sc.style.flex = `0 0 ${Math.ceil(w * 9 / 16) + 18}px`;
-  host.innerHTML = `<div class="pp-stage"><div class="pp-big" style="--k:${(w / 1600).toFixed(5)};--tw:${w}px" data-i="${PP.cur}">${ppSlideBox(x, PP.cur, bar)}</div></div>`;
+  if (wzAn()) wdBau(host, x, w, bar); else { wdWeg(); host.innerHTML = `<div class="pp-stage"><div class="pp-big" style="--k:${(w / 1600).toFixed(5)};--tw:${w}px" data-i="${PP.cur}">${ppSlideBox(x, PP.cur, bar)}</div></div>`; }
+  document.body.classList.toggle('pp-wd', wzAn());
   ppFit(host, S); feMark(host); ppThumbNeu(x, bar);
   return S.length;
 }
@@ -86,7 +87,7 @@ function ppPhaseHTML(s) {
   const cur = ppPhOf(s), oft = ['ein', 'era', 'sich'], alle = PP.phAlle || (cur && cur !== '__mix' && !oft.includes(cur));
   return `<div class="pp-ph" role="group" aria-label="Phase dieser Folie">${Object.entries(PHASEN).filter(([k]) => alle || oft.includes(k)).map(([k, x]) => `<button type="button" data-act="pp-ph" data-v="${k}" style="--phc:${x.c}" aria-pressed="${cur === k}">${x.label}</button>`).join('')}${cur ? '<button type="button" class="pp-ph0" data-act="pp-ph" data-v="">keine</button>' : ''}${alle ? '' : '<button type="button" class="pp-ph0" data-act="pp-phalle">mehr …</button>'}${cur === '__mix' ? '<small>Die Aufgaben haben verschiedene Phasen.</small>' : ''}</div>`;
 }
-const ppZeitHTML = b => `<div class="ps-zt"><label class="ps-f"><span>Zeit</span>${minInHTML(b)}</label><label class="ps-f" title="Feste Uhrzeit, zu der dieser Teil fertig sein muss (optional)"><span>fertig bis</span><input type="time" data-k="until" value="${esc(hmOk(b.until))}"></label></div><label class="ps-f"><span>Timer beim Präsentieren</span><select data-k="timer">${[['', 'von Hand starten'], ['klick', 'groß auf der Folie, Start per Klick'], ['auto', 'startet mit der Folie']].map(([v, l]) => `<option value="${v}"${(b.timer || '') === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`;
+const ppZeitHTML = b => `<div class="ps-zt"><label class="ps-f"><span>Zeit</span>${minInHTML(b)}</label><label class="ps-f" title="Feste Uhrzeit, zu der dieser Teil fertig sein muss (optional)"><span>fertig bis</span><input type="time" data-k="until" value="${esc(hmOk(b.until))}"></label></div>${wzHat(PP.S[PP.cur], 'timer') ? '' : `<label class="ps-f"><span>Timer beim Präsentieren</span><select data-k="timer">${[['', 'von Hand starten'], ['klick', 'groß auf der Folie, Start per Klick'], ['auto', 'startet mit der Folie']].map(([v, l]) => `<option value="${v}"${(b.timer || '') === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`}`;
 const ppStufigHTML = b => `<label class="chk ps-stu"><input type="checkbox" data-ppst="1"${b.stufig ? ' checked' : ''}><span>Schritt für Schritt aufdecken<small>Mit jedem „Weiter“ kommt ${b.type === 'tasks' ? 'der nächste Auftrag' : b.fol === 'bilder' ? 'das nächste Bild' : b.fol === 'tab' ? 'die nächste Zeile' : 'der nächste Satz oder die nächste Zeile'}.</small></span></label>`;
 // Was zum Layout einer eigenen Folie einzustellen ist
 function ppAusHTML(b, fol) {
@@ -127,7 +128,7 @@ function ppPanelRender(force) {
     const p = document.getElementById(id); if (!p) return; if (!on) { p.hidden = true; p.innerHTML = ''; return; }
     const a = document.activeElement; if (!force && a && p.contains(a) && (a.matches('input:not([type="checkbox"]),textarea,select') || a.isContentEditable)) return;
     const st = p.scrollTop; p.innerHTML = f(); p.hidden = !p.innerHTML; p.scrollTop = st; });
-  if (!on) { $('#preview-scroll').style.flex = ''; feBarWeg(); }
+  if (!on) { $('#preview-scroll').style.flex = ''; feBarWeg(); wdWeg(); document.body.classList.remove('pp-wd'); }
   // Oben rechts startet die Präsentation bei der Folie, die gerade zu sehen ist
   const b = $('#btn-pres'); if (b) { b.dataset.act = on ? 'pp-here' : 'pres-go'; b.querySelector('span').textContent = on ? 'Ab hier präsentieren' : 'Präsentieren'; b.title = on ? 'Präsentation ab dieser Folie (Umschalt+F5), von vorn mit F5' : 'Präsentation der Stunde am Beamer zeigen (F5)'; }
 }

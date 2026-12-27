@@ -2519,7 +2519,7 @@ html:has(body.cam-mode),body.cam-mode{overflow:hidden;overscroll-behavior:none;b
 .tfl-it.on::before{content:"Wir sind hier";position:absolute;left:50%;top:-40px;transform:translateX(-50%);white-space:nowrap;font-size:17px;color:#fff;background:var(--phc);padding:3px 12px;border-radius:999px}
 .tw{position:absolute;pointer-events:auto;display:flex;flex-direction:column;border-radius:24px;background:#fff;box-shadow:0 10px 30px rgba(15,25,45,.24);cursor:grab;outline:none;touch-action:none;user-select:none;-webkit-user-select:none;transition:left .32s cubic-bezier(.2,.8,.2,1),top .32s cubic-bezier(.2,.8,.2,1),width .32s cubic-bezier(.2,.8,.2,1),height .32s cubic-bezier(.2,.8,.2,1),box-shadow .2s}
 .tfl-ws.ruhig .tw,.tw.zieht{transition:none}.tw.zieht{cursor:grabbing;box-shadow:0 22px 50px rgba(15,25,45,.36);z-index:7}
-.tw.gross{z-index:4;cursor:default}
+.tw.frei{z-index:2}.tw.gross{z-index:4;cursor:default}
 .tw-b{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding:16px;overflow:hidden;border-radius:inherit}
 .tw-v{flex:1 1 auto;min-height:0;container-type:size;display:flex;align-items:center;justify-content:center}
 /* Bedienung am Rechner: erscheint beim Zeigen mit der Maus oder nach dem Antippen; am Beamer nie */
@@ -5292,9 +5292,21 @@ body.handy .ab-bar button{min-height:44px}
 .wz-m{display:flex}.wz-m button{flex:1;padding:7px 6px}
 .wz-g{display:flex;flex-wrap:wrap;gap:6px}.wz-g button{display:inline-flex;align-items:center;gap:6px;max-width:100%;min-height:36px;padding:4px 11px;border:1.5px solid var(--line-strong);border-radius:18px;background:none;color:var(--ink);font:inherit;font-size:13px;font-weight:650;line-height:1.15;text-align:left;cursor:pointer}.wz-g svg{flex:none;margin-left:-3px;color:var(--tinte)}.wz-g span{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .wz-g button:hover{border-color:var(--tinte)}.wz-g button[aria-pressed="true"]{border-color:var(--tinte);background:var(--tinte-soft);color:var(--tinte)}
-.wz-l{display:flex;flex-wrap:wrap;gap:6px}.wz-t{display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 3px 0 10px;border-radius:16px;background:var(--panel);color:var(--ink);font-size:12.5px;font-weight:600}.wz-t i{font-style:normal;font-size:15px}.wz-t button{display:grid;place-items:center;width:26px;height:26px;padding:0;border:0;border-radius:50%;background:none;color:var(--muted);font:600 17px/1 var(--f-ui);cursor:pointer}.wz-t button:hover{background:var(--line);color:var(--ink)}
+.wz-l{display:flex;flex-wrap:wrap;align-items:center;gap:5px 9px}.wz-l .hint{flex:1 1 100%;margin:0;line-height:1.35}.wz-t{flex:none;display:inline-flex;align-items:center;height:34px;border-radius:17px;white-space:nowrap}
+.wz-hg{display:flex;flex-direction:column;gap:6px;padding-top:10px;border-top:1px solid var(--line)}.wz-hg>span{color:var(--muted);font-size:12.5px;font-weight:650}.wz-hg>div{display:flex;flex-wrap:wrap;gap:7px}.wz-hg button{display:grid;place-items:center;width:28px;height:28px;padding:0;border:1px solid var(--line-strong);border-radius:50%;color:var(--ink);cursor:pointer}.wz-hg button[aria-pressed="true"]{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--tinte)}.wz-hg .wz-hb{background:var(--panel)}
 button.wz-t.neu{padding:0 12px;border:1.5px dashed var(--line-strong);background:none;color:var(--tinte);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}button.wz-t.neu:hover{border-color:var(--tinte);background:var(--tinte-soft)}
 .pp-wz{position:absolute;left:4px;bottom:4px;display:grid;place-items:center;width:20px;height:18px;border-radius:6px;background:rgba(255,255,255,.94);color:#1E7A46;box-shadow:0 0 0 1px rgba(30,122,70,.3)}
+/* ---------- Folien-Editor: die Folie an der Wand (js/015d) ---------- */
+.pp-wand{position:relative;flex:none;border-radius:8px;background:var(--tbg,#DDF0FF);box-shadow:0 6px 26px rgba(20,30,60,.2);outline:none}
+.pp-wand .pp-big{position:absolute;border-radius:calc(var(--k) * 34px);box-shadow:0 calc(var(--k) * 18px) calc(var(--k) * 50px) rgba(15,25,45,.28)}.pp-wand.pr-tos .pp-big{border-radius:calc(var(--k) * 14px);box-shadow:0 calc(var(--k) * 8px) calc(var(--k) * 30px) rgba(15,25,45,.22)}
+/* Die Leiste eines Werkzeugs darf über die Wand hinausragen und ist auch auf kleinen Bildschirmen gut zu treffen */
+body.pp-wd #preview-scroll{position:relative;z-index:3;overflow:visible;contain:none}body.pp-wd #pages{overflow:visible}
+.pp-wand .tw-c{transform:scale(var(--wz,1));transform-origin:0 0}.pp-wand .tw.tc-r .tw-c{transform-origin:100% 0}.pp-wand .tw.tc-i .tw-c{transform-origin:0 100%}.pp-wand .tw.tc-i.tc-r .tw-c{transform-origin:100% 100%}
+.pp-wand .tw:hover:not(.akt,.zieht){box-shadow:0 0 0 5px rgba(43,69,184,.45),0 10px 30px rgba(15,25,45,.24)}
+/* Beim Vorbereiten läuft nichts: keine Knöpfe zum Starten, Würfeln, Mischen, Ziehen, Großzeigen */
+.pp-wand .twb :is([data-ta="go"],[data-ta="reset"],[data-ta="mic"],[data-ta="roll"],[data-ta="draw"],[data-ta="mix"],[data-ta="clr"],[data-ta="pen"],[data-ta="er"],[data-ta="pln"],[data-ta="gross"]){display:none}.pp-wand .twb .tg:not(:has(button:not([data-ta="go"],[data-ta="reset"],[data-ta="mic"],[data-ta="roll"],[data-ta="draw"],[data-ta="mix"],[data-ta="clr"],[data-ta="pen"],[data-ta="er"],[data-ta="pln"],[data-ta="gross"]),input)){display:none}
+.pp-wand :is(.tw-cv,.tw-dw,.tw-am i,.pl-r){pointer-events:none}
+.pp-wand :is(.pr-namen,.sz-dlg){position:fixed;z-index:95}
 </style>
 </head>
 <body>
@@ -5399,7 +5411,7 @@ button.wz-t.neu{padding:0 12px;border:1.5px dashed var(--line-strong);background
 (() => {
 'use strict';
 
-const LW_BUILD = '564ce4c37d';
+const LW_BUILD = 'c725f05843';
 /* ================= Grundlagen ================= */
 const MMPX = 96 / 25.4;
 // Digitale Fassung per Link (…/#d=ID): Die Seite zeigt nur das Blatt für Schülerinnen und Schüler
@@ -8212,10 +8224,11 @@ function ppAfterStrip() { ppRasterNeu(); const st = document.getElementById('pp-
 function ppStage(host) {
   const S = ppSlides(); const bar = S.bar || []; const x = S[PP.cur], sc = $('#preview-scroll');
   if (feHold()) { ppThumbNeu(x, bar); return S.length; }
-  if (!x) { sc.style.flex = ''; host.innerHTML = '<div class="pv-empty">Noch keine Folie. Über „Neue Folie“ legst du eine an; Aufgaben aus dem Arbeitsblatt erscheinen von selbst.</div>'; return 0; }
+  if (!x) { wdWeg(); sc.style.flex = ''; host.innerHTML = '<div class="pv-empty">Noch keine Folie. Über „Neue Folie“ legst du eine an; Aufgaben aus dem Arbeitsblatt erscheinen von selbst.</div>'; return 0; }
   const pv = $('#preview'), platz = pv.clientHeight - ($('.pv-bar').offsetHeight || 46) - 132;
   const w = Math.floor(Math.max(300, Math.min(sc.clientWidth - 28, platz * 16 / 9))); sc.style.flex = `0 0 ${Math.ceil(w * 9 / 16) + 18}px`;
-  host.innerHTML = `<div class="pp-stage"><div class="pp-big" style="--k:${(w / 1600).toFixed(5)};--tw:${w}px" data-i="${PP.cur}">${ppSlideBox(x, PP.cur, bar)}</div></div>`;
+  if (wzAn()) wdBau(host, x, w, bar); else { wdWeg(); host.innerHTML = `<div class="pp-stage"><div class="pp-big" style="--k:${(w / 1600).toFixed(5)};--tw:${w}px" data-i="${PP.cur}">${ppSlideBox(x, PP.cur, bar)}</div></div>`; }
+  document.body.classList.toggle('pp-wd', wzAn());
   ppFit(host, S); feMark(host); ppThumbNeu(x, bar);
   return S.length;
 }
@@ -8241,7 +8254,7 @@ function ppPhaseHTML(s) {
   const cur = ppPhOf(s), oft = ['ein', 'era', 'sich'], alle = PP.phAlle || (cur && cur !== '__mix' && !oft.includes(cur));
   return `<div class="pp-ph" role="group" aria-label="Phase dieser Folie">${Object.entries(PHASEN).filter(([k]) => alle || oft.includes(k)).map(([k, x]) => `<button type="button" data-act="pp-ph" data-v="${k}" style="--phc:${x.c}" aria-pressed="${cur === k}">${x.label}</button>`).join('')}${cur ? '<button type="button" class="pp-ph0" data-act="pp-ph" data-v="">keine</button>' : ''}${alle ? '' : '<button type="button" class="pp-ph0" data-act="pp-phalle">mehr …</button>'}${cur === '__mix' ? '<small>Die Aufgaben haben verschiedene Phasen.</small>' : ''}</div>`;
 }
-const ppZeitHTML = b => `<div class="ps-zt"><label class="ps-f"><span>Zeit</span>${minInHTML(b)}</label><label class="ps-f" title="Feste Uhrzeit, zu der dieser Teil fertig sein muss (optional)"><span>fertig bis</span><input type="time" data-k="until" value="${esc(hmOk(b.until))}"></label></div><label class="ps-f"><span>Timer beim Präsentieren</span><select data-k="timer">${[['', 'von Hand starten'], ['klick', 'groß auf der Folie, Start per Klick'], ['auto', 'startet mit der Folie']].map(([v, l]) => `<option value="${v}"${(b.timer || '') === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`;
+const ppZeitHTML = b => `<div class="ps-zt"><label class="ps-f"><span>Zeit</span>${minInHTML(b)}</label><label class="ps-f" title="Feste Uhrzeit, zu der dieser Teil fertig sein muss (optional)"><span>fertig bis</span><input type="time" data-k="until" value="${esc(hmOk(b.until))}"></label></div>${wzHat(PP.S[PP.cur], 'timer') ? '' : `<label class="ps-f"><span>Timer beim Präsentieren</span><select data-k="timer">${[['', 'von Hand starten'], ['klick', 'groß auf der Folie, Start per Klick'], ['auto', 'startet mit der Folie']].map(([v, l]) => `<option value="${v}"${(b.timer || '') === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`}`;
 const ppStufigHTML = b => `<label class="chk ps-stu"><input type="checkbox" data-ppst="1"${b.stufig ? ' checked' : ''}><span>Schritt für Schritt aufdecken<small>Mit jedem „Weiter“ kommt ${b.type === 'tasks' ? 'der nächste Auftrag' : b.fol === 'bilder' ? 'das nächste Bild' : b.fol === 'tab' ? 'die nächste Zeile' : 'der nächste Satz oder die nächste Zeile'}.</small></span></label>`;
 // Was zum Layout einer eigenen Folie einzustellen ist
 function ppAusHTML(b, fol) {
@@ -8282,7 +8295,7 @@ function ppPanelRender(force) {
     const p = document.getElementById(id); if (!p) return; if (!on) { p.hidden = true; p.innerHTML = ''; return; }
     const a = document.activeElement; if (!force && a && p.contains(a) && (a.matches('input:not([type="checkbox"]),textarea,select') || a.isContentEditable)) return;
     const st = p.scrollTop; p.innerHTML = f(); p.hidden = !p.innerHTML; p.scrollTop = st; });
-  if (!on) { $('#preview-scroll').style.flex = ''; feBarWeg(); }
+  if (!on) { $('#preview-scroll').style.flex = ''; feBarWeg(); wdWeg(); document.body.classList.remove('pp-wd'); }
   // Oben rechts startet die Präsentation bei der Folie, die gerade zu sehen ist
   const b = $('#btn-pres'); if (b) { b.dataset.act = on ? 'pp-here' : 'pres-go'; b.querySelector('span').textContent = on ? 'Ab hier präsentieren' : 'Präsentieren'; b.title = on ? 'Präsentation ab dieser Folie (Umschalt+F5), von vorn mit F5' : 'Präsentation der Stunde am Beamer zeigen (F5)'; }
 }
@@ -8892,6 +8905,40 @@ function ptGriffe(host) {
   if (!G) { G = document.createElement('div'); G.className = 'pt-g'; G.innerHTML = '<button type="button" data-pt="z+" title="Zeile anfügen" aria-label="Zeile anfügen">+</button><button type="button" data-pt="s+" title="Spalte anfügen" aria-label="Spalte anfügen">+</button>'; G.addEventListener('mousedown', e => e.preventDefault()); G.addEventListener('click', e => { const a = e.target.closest('[data-pt]'); if (!a) return; e.stopPropagation(); const T = layTab(b); ptTu(a.dataset.pt, a.dataset.pt === 'z+' ? { r: T.rows.length - 1, c: 0 } : { r: -1, c: T.cols.length - 1 }); }); h.append(G); }
   const q = h.getBoundingClientRect(), r = t.getBoundingClientRect(), [z, s] = G.children; z.style.cssText = `left:${r.left - q.left}px;top:${Math.min(q.height - 24, r.bottom - q.top + 4)}px;width:${r.width}px`; s.style.cssText = `left:${Math.min(q.width - 24, r.right - q.left + 4)}px;top:${r.top - q.top}px;height:${r.height}px`; z.hidden = layTab(b).rows.length >= LAY_MAXR; s.hidden = layTab(b).cols.length >= LAY_MAXC;
 }
+/* ===================== Folien-Editor: die Folie an der Wand =====================
+   Präsentiert die Klasse mit „Folie mit Timer“, zeigt der Editor dasselbe Bild wie der Beamer: Hintergrund, Werkzeuge, Ablauf und die Folie in der Größe,
+   die sie dort hat. Es ist dieselbe Tafel wie beim Präsentieren (tafelBoard in 021, hier mit X.ed); was sich an den Werkzeugen ändert, wird an der Folie
+   gespeichert (021e). Die Tafel bleibt beim Blättern stehen, damit die Werkzeuge an ihren Platz gleiten. */
+const WD = { B: null, el: null, big: null, kid: '', w: 0, sig: '', basis: '', min: 0, bg: '' };
+function wdWeg() { const B = WD.B; WD.B = WD.el = WD.big = null; if (B) try { B.destroy(); } catch (e) { console.error(e); } }
+const wdSig = s => JSON.stringify([wzKey(s), wzVon(state.sheet, s), wzStandard(), prMin(s), (lsGet('abw.tafel') || {})[WD.kid]?.bg || '', pageAcc(state.sheet.meta).c]);
+// Zeit der Aufgabe und automatische Arbeitsform gehören nicht zur Auswahl
+const wdKern = (W, s) => JSON.stringify(W.map(o => { const c = { ...o.c }; if (o.k === 'timer' && wzZeitB(s)) delete c.min; if (o.k === 'symbol' && c.auto) delete c.v; return { ...o, c }; }));
+function wdLage() {
+  if (!WD.B) return; const k = WD.w / 1600, { s, x, y } = WD.B.lage(); WD.big.style.cssText = `left:${(x * k).toFixed(2)}px;top:${(y * k).toFixed(2)}px;--k:${(k * s).toFixed(5)};--tw:${(1600 * k * s).toFixed(2)}px`; if (FE.e) feBar();
+}
+function wdSichern(W, bg) {
+  let s = PP.S[PP.cur]; if (!s || !WD.B) return; const all = lsGet('abw.tafel') || {}, L = all[WD.kid]; if (bg !== WD.bg) { WD.bg = bg; all[WD.kid] = { sz: '', ...(L || {}), bg }; lsSet('abw.tafel', all); }
+  const t = W.find(o => o.k === 'timer'), b = wzZeitB(s), F = wzVon(state.sheet, s); let neu = false;
+  if (t && t.c.min !== WD.min) { WD.min = t.c.min; if (b) { b.min = String(t.c.min); neu = true; ppSlides(); s = PP.S[PP.cur]; } }
+  if (F || wdKern(W, s) !== WD.basis) { const vor = JSON.stringify(F && F.w); wzSetz(s, { w: W, los: !!(F && F.los) }); neu = neu || JSON.stringify(wzVon(state.sheet, s).w) !== vor; }
+  WD.sig = wdSig(s); if (!neu) return; changed(false); ppThumbNeu(s, PP.S.bar || []); clearTimeout(WD.pt); WD.pt = setTimeout(() => { if (ppOn()) { ppPanelRender(); const r = document.querySelector('.pp-rib [data-pv="pp-zeit"] span'), m = b && itMin(b); if (r && m) r.textContent = m + ' Min.'; } }, 60);
+}
+// Zeichnet Folie und Umgebung; w = Breite der Wand in Pixeln
+function wdBau(host, s, w, bar) {
+  const kid = KL(state.sheet.klasse).id, i = PP.cur, html = ppSlideBox(s, i, bar), gs = isGS();
+  if (!WD.B || !host.contains(WD.el) || WD.kid !== kid || WD.gs !== gs || WD.meta !== state.sheet.meta) {
+    wdWeg(); host.innerHTML = '<div class="pp-stage"><div class="pp-wand" tabindex="-1"><div class="pp-big"></div></div></div>'; const el = host.querySelector('.pp-wand'), F = wzVon(state.sheet, s); Object.assign(WD, { el, big: el.firstChild, kid, gs, w, sig: '', meta: state.sheet.meta });
+    WD.B = tafelBoard({ ov: el, stage: el, slide: WD.big, get S() { return PP.S; }, meta: state.sheet.meta, klId: kid, gs, on: true, ohne: false, idx: () => PP.cur, go: ppSelect, awOk: () => false, aw: () => null, rescale: wdLage, ed: { w: F ? F.w : wzStandard(), zeit: () => !!wzZeitB(PP.S[PP.cur]), sichern: wdSichern } });
+    el.addEventListener('click', e => { if (WD.B && WD.B.click(e)) e.stopPropagation(); });
+    el.addEventListener('keydown', e => { if (!WD.B || !e.target.closest('.tw,.pr-namen,.sz-dlg')) return; if (WD.B.keyIgnore(e)) { e.stopPropagation(); return; } if (e.key === 'Escape') { e.stopPropagation(); WD.B.zu(); } else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); e.stopPropagation(); WD.B.weg(); } });
+  }
+  const neuW = WD.w !== w; WD.w = w; WD.el.style.cssText += `;width:${w}px;height:${w * 9 / 16}px;--wz:${Math.max(1, Math.min(1.7, 1320 / w)).toFixed(3)}`;
+  WD.big.dataset.i = i; WD.big.innerHTML = html; const sig = wdSig(s); if (sig !== WD.sig || neuW) { const F = wzVon(state.sheet, s); WD.B.place(w / 1600); WD.B.neu(F ? F.w : wzStandard(), i); const W = WD.B.alle(), t = W.find(o => o.k === 'timer'); WD.min = t ? t.c.min : 0; WD.bg = WD.B.bg(); WD.basis = F ? '' : wdKern(W, s); WD.sig = wdSig(s); } else WD.B.slide(i);
+  wdLage();
+}
+// Klick neben die Wand: Werkzeug nicht mehr ausgewählt
+document.addEventListener('pointerdown', e => { if (WD.B && WD.el.isConnected && !WD.el.contains(e.target)) WD.B.zu(); }, true);
 /* ================= Tafelbild =================
    Ein Baustein, drei Wege: auf dem Arbeitsblatt (vollständig oder als Lückentafelbild), als Ausgabe A4 quer, am Beamer zum Aufdecken.
    [eckige Klammern] markieren Wörter, die in der Lückenfassung fehlen. */
@@ -10468,7 +10515,8 @@ const twAlt = o => { if (!o || o.f != null) return o; const dx = Math.min(1208, 
 function tafelBoard(X) {
   const kid = X.klId; const acc = () => pageAcc(X.meta).c; const os = !X.gs; const SYM = os ? TW_SYM_OS : TW_SYM;
   const symIc = k => (SOZ[k] ? `<img src="${sozURI(k, acc(), '#fff')}" alt="">` : ARB[k] ? `<img src="${arbURI(k, acc())}" alt="">` : (SYM[k] && SYM[k].e) || '');
-  const L = (lsGet('abw.tafel') || {})[kid] || null;
+  // X.ed: Tafel im Folien-Editor (015d). Sie zeigt X.ed.w und meldet Änderungen an X.ed.sichern, statt sie für die Klasse zu merken
+  const L0 = (lsGet('abw.tafel') || {})[kid] || null, L = X.ed ? { ...(L0 || {}), w: X.ed.w } : L0;
   const st = { on: !!X.on, bg: (L && L.bg) || (os ? 'papier' : 'himmel'), img: null, w: [], seq: 0, fo: !X.ohne, gross: '', sz: '', vor: null, fk: '' };
   if (st.bg === 'bild') { st.img = lsGet('abw.tafelBild.' + kid); if (!st.img) st.bg = 'himmel'; }
   if (!TB_BG[st.bg] && st.bg !== 'bild') st.bg = 'himmel';
@@ -10478,11 +10526,11 @@ function tafelBoard(X) {
   const mn = el(`<div class="pr-tmenu" hidden role="dialog" aria-label="Werkzeuge für die Tafel"><h3>Szenen</h3><div class="tm-sz"></div><h3>Werkzeug dazunehmen</h3><div class="tm-g">${twWahl(twLautOn()).map(k => `<button type="button" data-tadd="${k}"><i>${TW_KINDS[k].ic}</i>${esc(TW_KINDS[k].t)}</button>`).join('')}</div>
     <h3>Hintergrund</h3><div class="tm-bg">${Object.entries(TB_BG).map(([k, x]) => `<button type="button" data-tbg="${k}" style="background:${x.c};color:${x.dark ? '#fff' : '#1C1F27'}">${esc(x.l)}</button>`).join('')}<button type="button" data-tbg="bild" class="tm-img">Eigenes Bild …</button></div><input type="file" accept="image/*" hidden class="tm-file">
     <div class="tm-row"><button type="button" data-tundo hidden>Entferntes zurückholen</button><button type="button" data-tein>Alles einordnen</button><button type="button" data-tdef>Nur Arbeitsform und Timer</button><button type="button" data-tclear>Alle entfernen</button></div><p class="tm-note">Werkzeuge ordnen sich selbst neben der Folie an. Ziehen verschiebt sie, die Ecke unten rechts ändert die Größe. Die Auswahl wird je Klasse gemerkt.</p></div>`);
-  X.ov.appendChild(mn);
-  let mausT = 0; X.ov.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; ws.classList.add('maus'); clearTimeout(mausT); mausT = setTimeout(() => { if (!ws.querySelector('.tw-c:hover')) ws.classList.remove('maus'); }, 2600); }); // Ruht die Maus, sind nur die Werkzeuge zu sehen
+  if (!X.ed) X.ov.appendChild(mn); // im Folien-Editor steht die Auswahl in der Seitenleiste
+  let mausT = 0; X.ov.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || X.ed) return; ws.classList.add('maus'); clearTimeout(mausT); mausT = setTimeout(() => { if (!ws.querySelector('.tw-c:hover')) ws.classList.remove('maus'); }, 2600); }); // Ruht die Maus, sind nur die Werkzeuge zu sehen
   let K = 1, dirty = 0, svT = 0, drag = null, akt = '', letzt = null; const R = {};
   const bgCss = () => (st.bg === 'bild' && st.img ? `center/cover no-repeat url("${st.img}"),#20242C` : TB_BG[st.bg].c);
-  const save = () => { clearTimeout(svT); svT = setTimeout(() => { const all = lsGet('abw.tafel') || {}; all[kid] = { bg: st.bg, w: st.vor || alle(), sz: X.ohne ? st.sz : ((all[kid] || {}).sz || '') }; lsSet('abw.tafel', all); }, 300); };
+  const save = () => { if (X.ed) { X.ed.sichern(alle(), st.bg); return; } clearTimeout(svT); svT = setTimeout(() => { const all = lsGet('abw.tafel') || {}; all[kid] = { bg: st.bg, w: st.vor || alle(), sz: X.ohne ? st.sz : ((all[kid] || {}).sz || '') }; lsSet('abw.tafel', all); }, 300); };
   const sichern = w => ({ k: w.k, ...(w.f ? { f: 1, x: Math.round(w.x), y: Math.round(w.y), w: Math.round(w.w), h: Math.round(w.h) } : { f: 0 }), c: { ...w.c } });
   // Getauschte Plätze: w.pl = Werkzeug, dessen Platz es beim Einordnen bekommt; gespeichert als Nummer in der Reihe (s)
   const alle = () => st.w.map(w => { const o = sichern(w), i = !w.f && w.pl && w.pl !== w.id ? st.w.findIndex(q => q.id === w.pl) : -1; if (i >= 0) o.s = i; return o; });
@@ -10591,7 +10639,7 @@ function tafelBoard(X) {
   // Bild vom Rechner: Datei wählen oder einfügen (Strg+V)
   const bildDazu = (id, w) => { if (!id) return; merke(); if (w && st.w.includes(w)) { w.c = { ...w.c, b: id, dr: 0 }; upd(w); bed(w); } else add('bild', { c: { b: id } }); ordnen(); save(); sync(); };
   const bildWahl = w => { const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.addEventListener('change', () => { if (f.files && f.files[0]) twbDatei(f.files[0]).then(id => bildDazu(id, w)).catch(() => toast('Dieses Bild ließ sich nicht öffnen.')); }); f.click(); };
-  const einf = e => { if (!st.on || !document.body.contains(X.ov) || e.target.closest && e.target.closest('input,textarea,[contenteditable]')) return; const f = [...((e.clipboardData || {}).files || [])].find(x => /^image\//.test(x.type)); if (!f) return; e.preventDefault(); twbDatei(f).then(id => bildDazu(id)).catch(() => {}); };
+  const einf = e => { if (X.ed || !st.on || !document.body.contains(X.ov) || e.target.closest && e.target.closest('input,textarea,[contenteditable]')) return; const f = [...((e.clipboardData || {}).files || [])].find(x => /^image\//.test(x.type)); if (!f) return; e.preventDefault(); twbDatei(f).then(id => bildDazu(id)).catch(() => {}); };
   document.addEventListener('paste', einf);
   const hgBild = id => { const b = TWB.get(id); if (!b) return; merke(); st.img = b.d; st.bg = 'bild'; st.bgb = id; if (!lsSet('abw.tafelBild.' + kid, st.img)) toast('Das Bild ist zu groß zum Merken und bleibt nur bis zum Schließen.'); applyBg(); save(); sync(); };
   // Eigenes Hintergrundbild auch am iPad zeigen: unter einer Kennung bereitstellen
@@ -10617,7 +10665,7 @@ function tafelBoard(X) {
   };
   const micOff = r => { r.on = false; cancelAnimationFrame(r.raf); try { r.stream && r.stream.getTracks().forEach(t => t.stop()); } catch {} try { r.ac && r.ac.close(); } catch {} r.stream = r.ac = null; };
   // Die dunkle Leiste steht unter dem Werkzeug, bei tief sitzenden darin; rechts sitzende öffnen sie nach links
-  const pos = w => { const s = w.el.style; s.left = w.x.toFixed(1) + 'px'; s.top = w.y.toFixed(1) + 'px'; s.width = w.w.toFixed(1) + 'px'; s.height = w.h.toFixed(1) + 'px'; w.el.classList.toggle('tc-r', w.x + w.w / 2 > 800); w.el.classList.toggle('tc-i', w.y + w.h > 730); w.el.classList.toggle('gross', st.gross === w.id); };
+  const pos = w => { const s = w.el.style; s.left = w.x.toFixed(1) + 'px'; s.top = w.y.toFixed(1) + 'px'; s.width = w.w.toFixed(1) + 'px'; s.height = w.h.toFixed(1) + 'px'; w.el.classList.toggle('tc-r', w.x + w.w / 2 > 800); w.el.classList.toggle('tc-i', w.y + w.h > 730); w.el.classList.toggle('gross', st.gross === w.id); w.el.classList.toggle('frei', !!w.f); };
   const upd = w => { if (KW[w.k].once) return; const v = w.el.querySelector('.tw-v'), h = KW[w.k].view(w, R[w.id]); if (w._v !== h) { w._v = h; v.innerHTML = h; } };
   const bed = w => { const c = w.el.querySelector('.tw-c'); if (KW[w.k].nach) KW[w.k].nach(w); if (c.contains(document.activeElement) && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) return; const h = twBedHTML(w.k, w.c, stand(w), { gs: !os, SYM, sym: symIc }, { gross: st.gross === w.id, frei: !!w.f }); if (w._b !== h) { const a = c.contains(document.activeElement) ? document.activeElement : null, q = a && a.dataset.ta ? `[data-ta="${a.dataset.ta}"]${a.dataset.v != null ? `[data-v="${a.dataset.v}"]` : ''}` : ''; w._b = h; c.innerHTML = h; if (q) { const n = c.querySelector(q); if (n) n.focus({ preventScroll: true }); } } };
   // Gruppen: Schrift so groß, wie sie in den Kasten passt (gemessen neben der Bühne in der Zielgröße)
@@ -10750,7 +10798,7 @@ function tafelBoard(X) {
     const kz = K * (X.zoom ? X.zoom() : 1), dx = (e.clientX - drag.sx) / kz, dy = (e.clientY - drag.sy) / kz, w = drag.w;
     if (!drag.los) { if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 6) return; drag.los = zog = true; merke(); drag.auto = !drag.rs && !w.f; try { drag.el.setPointerCapture(drag.id); } catch {} drag.el.classList.add('zieht'); w.f = 1; }
     if (drag.rs) { w.w = Math.max(150, Math.min(1600, drag.ww + dx)); w.h = Math.max(110, Math.min(900, drag.hh + dy)); }
-    else { w.x = Math.max(-w.w + 90, Math.min(1600 - 90, drag.x + dx)); w.y = Math.max(0, Math.min(900 - 44, drag.y + dy)); }
+    else if (X.ed) { w.x = Math.max(0, Math.min(1600 - w.w, drag.x + dx)); w.y = Math.max(0, Math.min(900 - w.h, drag.y + dy)); } else { w.x = Math.max(-w.w + 90, Math.min(1600 - 90, drag.x + dx)); w.y = Math.max(0, Math.min(900 - 44, drag.y + dy)); }
     ziel(drag.auto ? unter(w, e.clientX, e.clientY) : null); pos(w); sync();
   });
   // Auf ein anderes Werkzeug gezogen: Die beiden tauschen den Platz. Sonst bleibt es frei liegen, wo es losgelassen wurde
@@ -10763,7 +10811,7 @@ function tafelBoard(X) {
   const tun = (w, a, v) => {
     if (/^(x|gross|ein)$/.test(a)) merke();
     if (a === 'x') remove(w); else if (a === 'gross') { if (st.gross === w.id) { st.gross = ''; if (w.f && w._r) [w.x, w.y, w.w, w.h] = w._r; w._r = null; } else { const g = st.w.find(q => q.id === st.gross); if (g && g.f && g._r) { [g.x, g.y, g.w, g.h] = g._r; g._r = null; } st.gross = w.id; w._r = null; } } else if (a === 'ein') w.f = 0;
-    else { if (KW[w.k].act) KW[w.k].act(w, R[w.id], a, v); upd(w); bed(w); grFit(w); }
+    else { if (KW[w.k].act) KW[w.k].act(w, R[w.id], a, v); if (X.ed && w.k === 'timer' && /^(set|adj)$/.test(a)) { if (X.ed.zeit()) delete w.c.fest; else w.c.fest = true; } upd(w); bed(w); grFit(w); }
     if (/^(x|gross|ein)$/.test(a)) ordnen(); save(); sync();
   };
   // Klicks: true = von der Tafel erledigt (kein Weiterblättern)
@@ -10861,7 +10909,10 @@ function tafelBoard(X) {
       return false;
     },
     namen: names, plan: () => plVon(kid),
-    destroy: () => { clearInterval(tick); document.removeEventListener('paste', einf); cancelAnimationFrame(slR); st.w.forEach(w => { if (KW[w.k].stop) KW[w.k].stop(w, R[w.id]); }); save(); }
+    // Folien-Editor: andere Werkzeuge gleiten an ihren Platz; beim ersten Mal stehen sie gleich da
+    neu: (W, i) => { const erst = ws.classList.contains('ruhig'); waehle(''); HIST.length = 0; letzt = null; besetze(W); lastI = -1; onSlide(i); const g = (lsGet('abw.tafel') || {})[kid]; if (g && (TB_BG[g.bg] || g.bg === 'bild' && st.img) && g.bg !== st.bg) { st.bg = g.bg; applyBg(); } ordnen(erst); },
+    alle, bg: () => st.bg, weg: () => { const w = st.w.find(q => q.id === akt); if (w) tun(w, 'x'); }, hg: k => { if (k === 'bild') { if (st.img) { st.bg = 'bild'; applyBg(); save(); } mn.querySelector('.tm-file').click(); } else if (TB_BG[k]) { st.bg = k; applyBg(); save(); } },
+    destroy: () => { clearInterval(tick); document.removeEventListener('paste', einf); cancelAnimationFrame(slR); st.w.forEach(w => { if (KW[w.k].stop) KW[w.k].stop(w, R[w.id]); }); if (!X.ed) save(); }
   };
 }
 /* ================= Werkzeuge neben der Folie: gemeinsame Anzeige und Bedienung =================
@@ -11114,6 +11165,8 @@ function wzVon(sh, s) { const k = wzKey(s), W = sh && sh.wz; const x = k && W &&
 function wzSetz(s, x) { const P = state.sheet, k = wzKey(s); if (!k) return; const W = { ...(P.wz || {}) }; if (x) W[k] = wzNorm(x); else delete W[k]; if (Object.keys(W).length) P.wz = W; else delete P.wz; }
 const wzStandard = () => { const L = (lsGet('abw.tafel') || {})[KL(state.sheet.klasse).id]; return (L && Array.isArray(L.w) ? wzNorm({ w: L.w.map(twAlt) }) : wzNorm({ w: TW_START })).w; };
 const wzAn = () => !!state.sheet && presModeOf(state.sheet.klasse) === 'tafel';
+// Steht dieses Werkzeug beim Präsentieren neben der Folie?
+const wzHat = (s, k) => wzAn() && !!wzKey(s) && (wzVon(state.sheet, s) || { w: wzStandard() }).w.some(o => o.k === k);
 // Szenen der Klasse, die neben einer Folie stehen können
 const wzSzenen = () => szListe(KL(state.sheet.klasse).id, isGS()).filter(z => z.fo !== false);
 const wzSig = W => W.map(o => o.k + (o.k === 'symbol' ? (o.c.auto === false ? ':' + o.c.v : ':auto') : '')).sort().join(' ');
@@ -11127,10 +11180,11 @@ const wzWahlHTML = (cur, viele) => `<div class="wz-g" role="group" aria-label="W
 function wzTeilHTML(s) {
   const an = wzAn(), seg = `<div class="seg sm wz-m" role="group" aria-label="Beim Präsentieren">${[['folien', 'Nur Folie'], ['tafel', 'Folie mit Timer']].map(([v, l]) => `<button type="button" data-act="pp-mode" data-v="${v}" aria-pressed="${an === (v === 'tafel')}">${l}</button>`).join('')}</div>`;
   if (!an) return seg + '<small class="hint">Die Folie füllt beim Präsentieren die ganze Wand. Gilt für die Klasse.</small>';
-  const F = wzVon(state.sheet, s), W = F ? F.w : wzStandard(), z = !F ? { id: '' } : !F.w.length ? { id: '-' } : wzSzenen().find(q => wzSig(wzNorm(q).w) === wzSig(F.w)), gs = isGS();
-  return seg + wzWahlHTML(z ? z.id : null) + `<div class="wz-l">${W.map((o, i) => `<span class="wz-t">${gs ? `<i aria-hidden="true">${TW_KINDS[o.k].ic}</i>` : ''}${esc(TW_KINDS[o.k].t)}<button type="button" data-act="wz-weg" data-i="${i}" aria-label="${esc(TW_KINDS[o.k].t)} entfernen" title="Entfernen">×</button></span>`).join('')}<button type="button" class="wz-t neu" data-act="wz-neu" aria-haspopup="true">+ Werkzeug</button></div>`
+  const F = wzVon(state.sheet, s), W = F ? F.w : wzStandard(), z = !F ? { id: '' } : !F.w.length ? { id: '-' } : wzSzenen().find(q => wzSig(wzNorm(q).w) === wzSig(F.w)), gs = isGS(), hg = ((lsGet('abw.tafel') || {})[KL(state.sheet.klasse).id] || {}).bg || (gs ? 'himmel' : 'papier');
+  return seg + wzWahlHTML(z ? z.id : null) + `<div class="wz-l"><button type="button" class="wz-t neu" data-act="wz-neu" aria-haspopup="true">+ Werkzeug</button>${W.length ? '<small class="hint">Zum Ändern anklicken, zum Umstellen ziehen.</small>' : ''}</div>`
     + (W.some(o => o.k === 'timer') ? `<label class="chk wz-los"><input type="checkbox" data-wzlos${wzLos(s) ? ' checked' : ''}><span>Timer startet mit der Folie</span></label>` : '')
-    + (F ? `<button type="button" class="link" data-act="wz-std">Als Standard für ${esc(KL(state.sheet.klasse).label)} übernehmen</button>` : `<small class="hint">${W.some(o => o.k === 'symbol') ? 'Arbeitsform und Zeit kommen von der Aufgabe. ' : ''}Beim Weiterklicken wechseln die Werkzeuge von selbst.</small>`);
+    + (F ? `<button type="button" class="link" data-act="wz-std">Als Standard für ${esc(KL(state.sheet.klasse).label)} übernehmen</button>` : `<small class="hint">${W.some(o => o.k === 'symbol') ? 'Arbeitsform und Zeit kommen von der Aufgabe. ' : ''}Beim Weiterklicken wechseln die Werkzeuge von selbst.</small>`)
+    + `<div class="wz-hg" role="group" aria-label="Hintergrund für ${esc(KL(state.sheet.klasse).label)}"><span>Hintergrund der Klasse</span><div>${Object.entries(TB_BG).map(([k, x]) => `<button type="button" data-act="wz-hg" data-v="${k}" title="${esc(x.l)}" aria-label="${esc(x.l)}" aria-pressed="${hg === k}" style="background:${x.c}"></button>`).join('')}<button type="button" class="wz-hb" data-act="wz-hg" data-v="bild" title="Eigenes Bild …" aria-label="Eigenes Bild als Hintergrund" aria-pressed="${hg === 'bild'}">${twIc('bild', 17)}</button></div></div>`;
 }
 // Eine Änderung an den Folien I: Standard (''), nichts ('-') oder eine Szene
 function wzWaehle(I, id) {
@@ -11140,7 +11194,7 @@ function wzAendern(s, fn) { const F = wzVon(state.sheet, s), W = (F ? F.w : wzSt
 function wzTu(act, a) {
   const s = PP.S[PP.cur]; if (!s) return;
   if (act === 'wz') return wzWaehle(ppAusw(), a.dataset.v);
-  if (act === 'wz-weg') { const i = +a.dataset.i; return wzAendern(s, W => { W.splice(i, 1); W.forEach(o => { delete o.s; }); }); }
+  if (act === 'wz-hg') { if (WD.B) { WD.B.hg(a.dataset.v); ppPanelRender(true); } return; }
   if (act === 'wz-neu') { const r = a.getBoundingClientRect(), da = new Set((wzVon(state.sheet, s) || { w: wzStandard() }).w.map(o => o.k)); ppMenu(twWahl(twLautOn()).filter(k => WZ_C[k] && !da.has(k)).map(k => ({ l: TW_KINDS[k].t, f: () => wzAendern(s, W => { W.push({ k, c: {}, f: 0 }); }) })), r.left, r.bottom + 4); return; }
   if (act === 'wz-std') { const F = wzVon(state.sheet, s), id = KL(state.sheet.klasse).id, all = lsGet('abw.tafel') || {}; if (!F) return; all[id] = { bg: isGS() ? 'himmel' : 'papier', sz: '', ...(all[id] || {}), w: F.w }; lsSet('abw.tafel', all); wzSetz(s, null); changed(true); ppRefresh(); toast(`Steht jetzt in ${KL(state.sheet.klasse).label} neben jeder Folie, für die du nichts anderes wählst.`); }
 }
@@ -18635,7 +18689,7 @@ const TOUR = [
   { sel: () => handy() ? '#mbar [data-mb="preview"]' : '#preview-scroll', prep: tourBlatt, t: 'Direkt auf dem Blatt arbeiten', d: () => handy() ? 'In der Vorschau öffnet ein Tipp auf einen Baustein ihn von unten, mit Text und Gestaltung. Zwei Finger vergrößern das Blatt. Am Rechner und am Tablet schreibst du direkt auf dem Blatt.' : isNarrow() ? 'Auf dem Handy schreibst du in den Karten, verschiebst sie über ⋯ und siehst das Ergebnis in der Vorschau. Am Rechner und am Tablet geht beides direkt auf dem Blatt.' : 'Ein Klick wählt einen Baustein aus, ein Doppelklick schreibt, Esc beendet. Ziehst du ihn an eine andere Stelle, machen die anderen Platz. Links stehen die Einstellungen dazu, etwa Sozialform, Arbeitsform und Rakete.' },
   { sel: '#preview-scroll', prep: tourBlatt, t: 'Wörter und Phrasen erklären', d: () => isNarrow() ? 'Markier in der Materialkarte ein Wort oder eine Phrase und tipp auf „Erklären“. Die Fußnote entsteht von selbst.' : 'Doppelklick auf ein Wort im Material, dann „Erklären“ in der Leiste darüber. Für eine Phrase markierst du die Wörter vorher. Die Fußnote entsteht von selbst. Ein Klick auf eine Zeilennummer ergibt eine Zeilenangabe.' },
   { sel: () => ppOn() ? '#pp-strip' : '#editor .area-b[data-v="pres"]', prep: () => setArea('pres'), t: 'Die Präsentation entsteht mit', d: () => ppOn() ? 'Titel, Aufgaben und Unterrichtsschritte werden von selbst zu Folien. Material, Bilder und anderes kommen dazu, wenn du an der Karte „Auf die Folie“ wählst. Eigene Folien ziehst du hier an die richtige Stelle.' : 'Titel, Aufgaben und Unterrichtsschritte werden von selbst zu Folien. Darunter stehen sie der Reihe nach, mit Phase und Zeit. „+ Zwischenfolie“ fügt eine eigene ein.' },
-  { sel: () => ppOn() ? '.pp-big' : '#editor .fm-top', prep: () => setArea('pres'), t: 'Folien bearbeiten wie in PowerPoint', d: () => ppOn() ? 'Doppelklick auf einen Text, und du schreibst direkt auf der Folie. Darüber stehen Layout, Bild und Zeit, links „+ Neue Folie“. Folien mit Ketten-Zeichen stehen auch auf dem Arbeitsblatt und ändern sich dort mit.' : 'Am Rechner und am Tablet schreibst du direkt auf der Folie, mit Layouts, Farben und Tabellen. Auf dem Handy bearbeitest du die Karten und siehst die Folien in der Vorschau.' },
+  { sel: () => ppOn() ? (document.querySelector('.pp-wand') ? '.pp-wand' : '.pp-big') : '#editor .fm-top', prep: () => setArea('pres'), t: 'Folien bearbeiten wie in PowerPoint', d: () => ppOn() ? 'Doppelklick auf einen Text, und du schreibst direkt auf der Folie. Darüber stehen Layout, Bild und Zeit, links „+ Neue Folie“. Folien mit Ketten-Zeichen stehen auch auf dem Arbeitsblatt und ändern sich dort mit.' + (wzAn() ? ' Daneben siehst du Timer und Arbeitsform wie an der Wand: anklicken und für diese Folie einstellen.' : '') : 'Am Rechner und am Tablet schreibst du direkt auf der Folie, mit Layouts, Farben und Tabellen. Auf dem Handy bearbeitest du die Karten und siehst die Folien in der Vorschau.' },
   { sel: () => getComputedStyle(document.getElementById('mbar')).display !== 'none' ? '#mbar [data-mb="out"]' : '#btn-out', mit: '#btn-pres', prep: () => setArea('pres'), t: 'Präsentieren und ausgeben', d: '„Präsentieren“ zeigt die Folien, mit zwei Bildschirmen auch mit Referentenansicht. „Ausgeben“ macht aus dem Blatt PDF, Word oder einen Ausdruck, aus den Folien PowerPoint oder PDF, auch als Handzettel zum Mitschreiben.' },
   { sel: tourWo('#btn-stunden'), prep: tourBlatt, t: 'Meine Stunden', d: () => 'Alles wird von selbst gespeichert. Hier liegen deine Stunden, die Startseite und die geteilten Stunden aus dem Kollegium.' + (isBasis() ? '' : ' Über „Teilen“ gibst du eigene weiter, der Kalender am Ordner plant eine ganze Reihe mit Terminen.') },
   { sel: '#btn-mmore', t: 'Fertig!', d: () => 'Hinter den drei Punkten stehen „Hilfe und häufige Fragen“' + (isBasis() ? '' : ' und das Lehrerzimmer, das Forum fürs Kollegium') + '. In der Hilfe kannst du diese Tour jederzeit noch einmal starten. Viel Freude beim Bauen!' }
@@ -20697,6 +20751,7 @@ const HELP = [
     ['Timer', 'Geht auf jeder Folie: Hat sie eine Zeit, genügt „Start“, sonst wählst du die Minuten. Der kleine Pfeil daneben ändert die Zeit.'],
     ['Zwei Bildschirme', '⋯ → „Referentenansicht“: Der Beamer zeigt nur die Folie, du siehst Uhr, nächste Folie und Notizen.'],
     ['Folie mit Timer', 'Unter ⋯. Die Folie wird etwas kleiner, daneben stehen Timer, Arbeitsform, Namen oder Gruppen. Neue Werkzeuge suchen sich selbst einen freien Platz. Zeigst du auf eines oder tippst es an, erscheinen seine Knöpfe; Ziehen verschiebt es, „Groß zeigen“ legt es über die Folie. In der Grundschule zeigt der Timer eine Scheibe, die kleiner wird; Ziffern schaltest du dazu.'],
+    ['Werkzeuge je Folie', 'Präsentiert die Klasse mit „Folie mit Timer“, zeigt der Bereich Präsentation die Folie schon so, wie sie an der Wand steht. Rechts unter „Neben der Folie“ wählst du, was dort steht, zum Beispiel Stillarbeit bei Aufgabe 1 und Partnerarbeit bei Aufgabe 2. Oder du klickst Timer und Arbeitsform direkt an der Wand an. Die Minuten am Timer sind die Zeit der Aufgabe. Beim Weiterklicken wechselt alles von selbst; ein laufender Timer geht dabei nicht verloren. Ohne eigene Wahl gilt der Standard der Klasse.'],
     ['Szenen', 'Bei „Folie mit Timer“ unter „Werkzeuge“: Ein Klick auf „Stillarbeit“ zeigt ein ruhiges Bild und den Timer, ein zweiter stellt alles zurück. Ampel und Lautstärke fehlen von Haus aus; wenn du damit arbeitest, schaltest du sie in den Einstellungen unter „Präsentation“ zu. Morgenkreis und Aufräumen füllen den ganzen Bildschirm, „Folie zeigen“ bringt die Stunde zurück. Mit „Als Szene speichern“ merkst du dir deine eigene Anordnung.'],
     ['Klassenbildschirm', 'Timer, Uhr, Tagesplan, Gruppen und Szenen am Beamer, ohne eine Stunde zu öffnen: auf der Startseite „Klassenbildschirm“ oder bei einer Klasse „Bildschirm“ (auch unter ⋯ und mit Strg+K). Unten wechselst du Szene und Klasse, „Tafel“ öffnet eine leere Seite zum Schreiben. iPad und Handy steuern ihn genauso. Öffnest du ihn direkt auf dem iPad, etwa zum Spiegeln auf den Beamer, blendet „Nur das Bild“ alle Leisten aus.'],
     ['Tagesplan', 'Ein Werkzeug für den Klassenbildschirm und für „Folie mit Timer“. Mit „Bearbeiten“ tippst du für jeden Wochentag an, was drankommt; das legst du nur einmal an. Ein Tipp auf einen Eintrag hakt ihn ab. Trägst du Uhrzeiten ein, rückt der Plan von selbst weiter.'],

@@ -93,7 +93,8 @@ const twAlt = o => { if (!o || o.f != null) return o; const dx = Math.min(1208, 
 function tafelBoard(X) {
   const kid = X.klId; const acc = () => pageAcc(X.meta).c; const os = !X.gs; const SYM = os ? TW_SYM_OS : TW_SYM;
   const symIc = k => (SOZ[k] ? `<img src="${sozURI(k, acc(), '#fff')}" alt="">` : ARB[k] ? `<img src="${arbURI(k, acc())}" alt="">` : (SYM[k] && SYM[k].e) || '');
-  const L = (lsGet('abw.tafel') || {})[kid] || null;
+  // X.ed: Tafel im Folien-Editor (015d). Sie zeigt X.ed.w und meldet Änderungen an X.ed.sichern, statt sie für die Klasse zu merken
+  const L0 = (lsGet('abw.tafel') || {})[kid] || null, L = X.ed ? { ...(L0 || {}), w: X.ed.w } : L0;
   const st = { on: !!X.on, bg: (L && L.bg) || (os ? 'papier' : 'himmel'), img: null, w: [], seq: 0, fo: !X.ohne, gross: '', sz: '', vor: null, fk: '' };
   if (st.bg === 'bild') { st.img = lsGet('abw.tafelBild.' + kid); if (!st.img) st.bg = 'himmel'; }
   if (!TB_BG[st.bg] && st.bg !== 'bild') st.bg = 'himmel';
@@ -103,11 +104,11 @@ function tafelBoard(X) {
   const mn = el(`<div class="pr-tmenu" hidden role="dialog" aria-label="Werkzeuge für die Tafel"><h3>Szenen</h3><div class="tm-sz"></div><h3>Werkzeug dazunehmen</h3><div class="tm-g">${twWahl(twLautOn()).map(k => `<button type="button" data-tadd="${k}"><i>${TW_KINDS[k].ic}</i>${esc(TW_KINDS[k].t)}</button>`).join('')}</div>
     <h3>Hintergrund</h3><div class="tm-bg">${Object.entries(TB_BG).map(([k, x]) => `<button type="button" data-tbg="${k}" style="background:${x.c};color:${x.dark ? '#fff' : '#1C1F27'}">${esc(x.l)}</button>`).join('')}<button type="button" data-tbg="bild" class="tm-img">Eigenes Bild …</button></div><input type="file" accept="image/*" hidden class="tm-file">
     <div class="tm-row"><button type="button" data-tundo hidden>Entferntes zurückholen</button><button type="button" data-tein>Alles einordnen</button><button type="button" data-tdef>Nur Arbeitsform und Timer</button><button type="button" data-tclear>Alle entfernen</button></div><p class="tm-note">Werkzeuge ordnen sich selbst neben der Folie an. Ziehen verschiebt sie, die Ecke unten rechts ändert die Größe. Die Auswahl wird je Klasse gemerkt.</p></div>`);
-  X.ov.appendChild(mn);
-  let mausT = 0; X.ov.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; ws.classList.add('maus'); clearTimeout(mausT); mausT = setTimeout(() => { if (!ws.querySelector('.tw-c:hover')) ws.classList.remove('maus'); }, 2600); }); // Ruht die Maus, sind nur die Werkzeuge zu sehen
+  if (!X.ed) X.ov.appendChild(mn); // im Folien-Editor steht die Auswahl in der Seitenleiste
+  let mausT = 0; X.ov.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || X.ed) return; ws.classList.add('maus'); clearTimeout(mausT); mausT = setTimeout(() => { if (!ws.querySelector('.tw-c:hover')) ws.classList.remove('maus'); }, 2600); }); // Ruht die Maus, sind nur die Werkzeuge zu sehen
   let K = 1, dirty = 0, svT = 0, drag = null, akt = '', letzt = null; const R = {};
   const bgCss = () => (st.bg === 'bild' && st.img ? `center/cover no-repeat url("${st.img}"),#20242C` : TB_BG[st.bg].c);
-  const save = () => { clearTimeout(svT); svT = setTimeout(() => { const all = lsGet('abw.tafel') || {}; all[kid] = { bg: st.bg, w: st.vor || alle(), sz: X.ohne ? st.sz : ((all[kid] || {}).sz || '') }; lsSet('abw.tafel', all); }, 300); };
+  const save = () => { if (X.ed) { X.ed.sichern(alle(), st.bg); return; } clearTimeout(svT); svT = setTimeout(() => { const all = lsGet('abw.tafel') || {}; all[kid] = { bg: st.bg, w: st.vor || alle(), sz: X.ohne ? st.sz : ((all[kid] || {}).sz || '') }; lsSet('abw.tafel', all); }, 300); };
   const sichern = w => ({ k: w.k, ...(w.f ? { f: 1, x: Math.round(w.x), y: Math.round(w.y), w: Math.round(w.w), h: Math.round(w.h) } : { f: 0 }), c: { ...w.c } });
   // Getauschte Plätze: w.pl = Werkzeug, dessen Platz es beim Einordnen bekommt; gespeichert als Nummer in der Reihe (s)
   const alle = () => st.w.map(w => { const o = sichern(w), i = !w.f && w.pl && w.pl !== w.id ? st.w.findIndex(q => q.id === w.pl) : -1; if (i >= 0) o.s = i; return o; });
@@ -216,7 +217,7 @@ function tafelBoard(X) {
   // Bild vom Rechner: Datei wählen oder einfügen (Strg+V)
   const bildDazu = (id, w) => { if (!id) return; merke(); if (w && st.w.includes(w)) { w.c = { ...w.c, b: id, dr: 0 }; upd(w); bed(w); } else add('bild', { c: { b: id } }); ordnen(); save(); sync(); };
   const bildWahl = w => { const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.addEventListener('change', () => { if (f.files && f.files[0]) twbDatei(f.files[0]).then(id => bildDazu(id, w)).catch(() => toast('Dieses Bild ließ sich nicht öffnen.')); }); f.click(); };
-  const einf = e => { if (!st.on || !document.body.contains(X.ov) || e.target.closest && e.target.closest('input,textarea,[contenteditable]')) return; const f = [...((e.clipboardData || {}).files || [])].find(x => /^image\//.test(x.type)); if (!f) return; e.preventDefault(); twbDatei(f).then(id => bildDazu(id)).catch(() => {}); };
+  const einf = e => { if (X.ed || !st.on || !document.body.contains(X.ov) || e.target.closest && e.target.closest('input,textarea,[contenteditable]')) return; const f = [...((e.clipboardData || {}).files || [])].find(x => /^image\//.test(x.type)); if (!f) return; e.preventDefault(); twbDatei(f).then(id => bildDazu(id)).catch(() => {}); };
   document.addEventListener('paste', einf);
   const hgBild = id => { const b = TWB.get(id); if (!b) return; merke(); st.img = b.d; st.bg = 'bild'; st.bgb = id; if (!lsSet('abw.tafelBild.' + kid, st.img)) toast('Das Bild ist zu groß zum Merken und bleibt nur bis zum Schließen.'); applyBg(); save(); sync(); };
   // Eigenes Hintergrundbild auch am iPad zeigen: unter einer Kennung bereitstellen
@@ -242,7 +243,7 @@ function tafelBoard(X) {
   };
   const micOff = r => { r.on = false; cancelAnimationFrame(r.raf); try { r.stream && r.stream.getTracks().forEach(t => t.stop()); } catch {} try { r.ac && r.ac.close(); } catch {} r.stream = r.ac = null; };
   // Die dunkle Leiste steht unter dem Werkzeug, bei tief sitzenden darin; rechts sitzende öffnen sie nach links
-  const pos = w => { const s = w.el.style; s.left = w.x.toFixed(1) + 'px'; s.top = w.y.toFixed(1) + 'px'; s.width = w.w.toFixed(1) + 'px'; s.height = w.h.toFixed(1) + 'px'; w.el.classList.toggle('tc-r', w.x + w.w / 2 > 800); w.el.classList.toggle('tc-i', w.y + w.h > 730); w.el.classList.toggle('gross', st.gross === w.id); };
+  const pos = w => { const s = w.el.style; s.left = w.x.toFixed(1) + 'px'; s.top = w.y.toFixed(1) + 'px'; s.width = w.w.toFixed(1) + 'px'; s.height = w.h.toFixed(1) + 'px'; w.el.classList.toggle('tc-r', w.x + w.w / 2 > 800); w.el.classList.toggle('tc-i', w.y + w.h > 730); w.el.classList.toggle('gross', st.gross === w.id); w.el.classList.toggle('frei', !!w.f); };
   const upd = w => { if (KW[w.k].once) return; const v = w.el.querySelector('.tw-v'), h = KW[w.k].view(w, R[w.id]); if (w._v !== h) { w._v = h; v.innerHTML = h; } };
   const bed = w => { const c = w.el.querySelector('.tw-c'); if (KW[w.k].nach) KW[w.k].nach(w); if (c.contains(document.activeElement) && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) return; const h = twBedHTML(w.k, w.c, stand(w), { gs: !os, SYM, sym: symIc }, { gross: st.gross === w.id, frei: !!w.f }); if (w._b !== h) { const a = c.contains(document.activeElement) ? document.activeElement : null, q = a && a.dataset.ta ? `[data-ta="${a.dataset.ta}"]${a.dataset.v != null ? `[data-v="${a.dataset.v}"]` : ''}` : ''; w._b = h; c.innerHTML = h; if (q) { const n = c.querySelector(q); if (n) n.focus({ preventScroll: true }); } } };
   // Gruppen: Schrift so groß, wie sie in den Kasten passt (gemessen neben der Bühne in der Zielgröße)
@@ -375,7 +376,7 @@ function tafelBoard(X) {
     const kz = K * (X.zoom ? X.zoom() : 1), dx = (e.clientX - drag.sx) / kz, dy = (e.clientY - drag.sy) / kz, w = drag.w;
     if (!drag.los) { if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 6) return; drag.los = zog = true; merke(); drag.auto = !drag.rs && !w.f; try { drag.el.setPointerCapture(drag.id); } catch {} drag.el.classList.add('zieht'); w.f = 1; }
     if (drag.rs) { w.w = Math.max(150, Math.min(1600, drag.ww + dx)); w.h = Math.max(110, Math.min(900, drag.hh + dy)); }
-    else { w.x = Math.max(-w.w + 90, Math.min(1600 - 90, drag.x + dx)); w.y = Math.max(0, Math.min(900 - 44, drag.y + dy)); }
+    else if (X.ed) { w.x = Math.max(0, Math.min(1600 - w.w, drag.x + dx)); w.y = Math.max(0, Math.min(900 - w.h, drag.y + dy)); } else { w.x = Math.max(-w.w + 90, Math.min(1600 - 90, drag.x + dx)); w.y = Math.max(0, Math.min(900 - 44, drag.y + dy)); }
     ziel(drag.auto ? unter(w, e.clientX, e.clientY) : null); pos(w); sync();
   });
   // Auf ein anderes Werkzeug gezogen: Die beiden tauschen den Platz. Sonst bleibt es frei liegen, wo es losgelassen wurde
@@ -388,7 +389,7 @@ function tafelBoard(X) {
   const tun = (w, a, v) => {
     if (/^(x|gross|ein)$/.test(a)) merke();
     if (a === 'x') remove(w); else if (a === 'gross') { if (st.gross === w.id) { st.gross = ''; if (w.f && w._r) [w.x, w.y, w.w, w.h] = w._r; w._r = null; } else { const g = st.w.find(q => q.id === st.gross); if (g && g.f && g._r) { [g.x, g.y, g.w, g.h] = g._r; g._r = null; } st.gross = w.id; w._r = null; } } else if (a === 'ein') w.f = 0;
-    else { if (KW[w.k].act) KW[w.k].act(w, R[w.id], a, v); upd(w); bed(w); grFit(w); }
+    else { if (KW[w.k].act) KW[w.k].act(w, R[w.id], a, v); if (X.ed && w.k === 'timer' && /^(set|adj)$/.test(a)) { if (X.ed.zeit()) delete w.c.fest; else w.c.fest = true; } upd(w); bed(w); grFit(w); }
     if (/^(x|gross|ein)$/.test(a)) ordnen(); save(); sync();
   };
   // Klicks: true = von der Tafel erledigt (kein Weiterblättern)
@@ -486,6 +487,9 @@ function tafelBoard(X) {
       return false;
     },
     namen: names, plan: () => plVon(kid),
-    destroy: () => { clearInterval(tick); document.removeEventListener('paste', einf); cancelAnimationFrame(slR); st.w.forEach(w => { if (KW[w.k].stop) KW[w.k].stop(w, R[w.id]); }); save(); }
+    // Folien-Editor: andere Werkzeuge gleiten an ihren Platz; beim ersten Mal stehen sie gleich da
+    neu: (W, i) => { const erst = ws.classList.contains('ruhig'); waehle(''); HIST.length = 0; letzt = null; besetze(W); lastI = -1; onSlide(i); const g = (lsGet('abw.tafel') || {})[kid]; if (g && (TB_BG[g.bg] || g.bg === 'bild' && st.img) && g.bg !== st.bg) { st.bg = g.bg; applyBg(); } ordnen(erst); },
+    alle, bg: () => st.bg, weg: () => { const w = st.w.find(q => q.id === akt); if (w) tun(w, 'x'); }, hg: k => { if (k === 'bild') { if (st.img) { st.bg = 'bild'; applyBg(); save(); } mn.querySelector('.tm-file').click(); } else if (TB_BG[k]) { st.bg = k; applyBg(); save(); } },
+    destroy: () => { clearInterval(tick); document.removeEventListener('paste', einf); cancelAnimationFrame(slR); st.w.forEach(w => { if (KW[w.k].stop) KW[w.k].stop(w, R[w.id]); }); if (!X.ed) save(); }
   };
 }
