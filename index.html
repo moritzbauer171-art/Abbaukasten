@@ -5540,7 +5540,7 @@ body.wa-on :is(#pagecount,#outsw,#btn-fit,#pv-hint,#btn-zoom,#btn-wide){display:
 (() => {
 'use strict';
 
-const LW_BUILD = 'df1c4011e0';
+const LW_BUILD = '3afd38ac8e';
 /* ================= Grundlagen ================= */
 const MMPX = 96 / 25.4;
 // Digitale Fassung per Link (…/#d=ID): Die Seite zeigt nur das Blatt für Schülerinnen und Schüler
@@ -25866,7 +25866,7 @@ function lfcStart(O = {}) {
   const oh = () => !!(PR && PR.oh);
   // Wände statt Folien (021f): Tasten (077d) und Bild der Wand
   const wd = () => !!(PR && PR.wd), deck = () => tab === 'deck' && wd();
-  const modes = () => wd() ? [['fol', 'Wand'], ['tafel', 'Tafel'], ...(PR.gp ? [['pk', 'Pro/Contra']] : []), ['cam', 'Fotos']] : oh() ? [['fol', 'Werkzeuge'], ['tafel', 'Tafel']] : [['fol', 'Folie'], ['tafel', 'Tafel'], ...(PR && PR.gp ? [['pk', 'Pro/Contra']] : []), ['cam', 'Fotos']];
+  const modes = () => wd() ? [['deck', 'Tasten'], ['fol', 'Bild'], ['tafel', 'Tafel'], ...(PR.gp ? [['pk', 'Pro/Contra']] : []), ['cam', 'Fotos']] : oh() ? [['fol', 'Werkzeuge'], ['tafel', 'Tafel']] : [['fol', 'Folie'], ['tafel', 'Tafel'], ...(PR && PR.gp ? [['pk', 'Pro/Contra']] : []), ['cam', 'Fotos']];
   // ---------- Aufbau je nach Gerät: iPad quer, hochkant, Handy, Handy quer ----------
   const ORT = () => { const w = innerWidth, h = innerHeight; return h < 500 && w > h ? 'flach' : w < 600 ? 'handy' : h > w ? 'hoch' : 'quer'; };
   let PUR = false, LINKS = false, MAL = false; try { LINKS = localStorage.getItem('abw.lfclinks') === '1'; } catch {}
@@ -26345,7 +26345,7 @@ function lfcStart(O = {}) {
     const panning = Date.now() - T.panT < 900;
     if (m.tafel) { B.tafel.h = m.tafel.h || 900; B.tafel.pat = m.tafel.pat || 'kariert'; if (!panning) B.tafel.sy = m.tafel.sy || 0; }
     if (m.pk) { Object.assign(B.pk, { q: m.pk.q || '', lab: m.pk.lab || ['Pro', 'Contra'], either: !!m.pk.either, h: m.pk.h || 900 }); if (!panning) B.pk.sy = m.pk.sy || 0; }
-    if (!was || old.sheet !== m.sheet || old.gp !== m.gp) { if (old.sheet !== m.sheet) { B.tafel.ink = []; B.pk.ink = []; B.sl = { ink: [], h: 900, sy: 0, i: -1 }; T.undo = { sl: [], tafel: [], pk: [] }; } if (!was) send({ t: 'hi' }); render(); if (tab === 'fol') hinweis(); return; }
+    if (!was || old.sheet !== m.sheet || old.gp !== m.gp) { if (old.sheet !== m.sheet) { B.tafel.ink = []; B.pk.ink = []; B.sl = { ink: [], h: 900, sy: 0, i: -1 }; T.undo = { sl: [], tafel: [], pk: [] }; } if (!was) send({ t: 'hi' }); if (m.wd && tab === 'fol' && (!old.wd || old.sheet !== m.sheet)) tab = 'deck'; render(); if (tab === 'fol') hinweis(); return; }
     leisten(); if (deck()) { if (!main.querySelector('.dk')) renderMain(); else { if (old.up !== m.up) slLoad(); DK.zeichne(); } }
     if (tab === 'fol' && (old.i !== m.i || old.cur !== m.cur || old.up !== m.up || old.tm !== m.tm || old.yt !== m.yt)) { if (!T.live) renderMain(); if (OV) overview(true); }
     if ((tab === 'tafel' || tab === 'pk') && !T.live) { drawSl(); drawInk(); }
