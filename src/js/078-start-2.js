@@ -393,7 +393,8 @@ function boot() {
   homeTouch(); setInterval(homeTouch, 5 * 6e4);
   renderTabs(); renderEditor(); applyResponsive(); renderPreview(); setStatus('pending');
   Promise.race([Promise.all(FONT_SPECS.map(f => document.fonts.load(f))), wait(3500)]).then(() => { fontsOK = true; renderPreview(); }).catch(() => {});
-  if (document.fonts) document.fonts.addEventListener('loadingdone', () => scheduleRender(60));
+  // Kommt eine Schrift erst jetzt an, passt nichts mehr, was mit der Ersatzschrift ausgemessen wurde: Blatt, Wände, laufende Präsentation und iPad messen neu
+  if (document.fonts) document.fonts.addEventListener('loadingdone', () => { window.dispatchEvent(new Event('lw-schrift')); scheduleRender(60); });
   initBackend().catch(err => { console.error(err); useBackend(localB); });
   if (CAM_ID) { camInit(); return; }
   if (TAFEL_APP) { lfcPage(); return; }

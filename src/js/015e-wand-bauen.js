@@ -17,6 +17,7 @@ function waSichern(W, bg) {
   const all = lsGet('abw.tafel') || {}, L0 = all[WX.kid]; if (!L0 || L0.bg !== bg) { all[WX.kid] = { sz: '', ...(L0 || {}), bg }; lsSet('abw.tafel', all); }
   const L = waStand(), w = L[WX.cur]; if (!w) return; const fehlt = w.w.filter(t => t.k === 'karte' && !waM(t.c.r)); w.w = waNorm({ ...w, w: [...W, ...fehlt] }, 0).w; const neu = waSig(w); if (neu === WX.sig) return; WX.sig = neu; waSchreib(L); waMarken(); waThumb(WX.cur);
 }
+window.addEventListener('lw-schrift', () => { WX.rev++; });
 /* ---------- Links: der Vorrat ---------- */
 const WA_WZ = ['timer', 'symbol', 'namen', 'gruppen', 'wuerfel', 'uhr', 'plan', 'text', 'qr', 'zeichnen', 'ampel', 'laut'], WA_WZN = { symbol: 'Arbeitsform', namen: 'Namen', qr: 'QR-Code', text: 'Notiz', plan: 'Tagesplan' };
 const WA_EIGEN = [['frei', 'Text', 'k-text'], ['bild', 'Bild', 'k-bild'], ['video', 'Video', 'k-video'], ['equiz', 'Quiz', 'k-frage'], ['tab', 'Tabelle', 'k-tab']];

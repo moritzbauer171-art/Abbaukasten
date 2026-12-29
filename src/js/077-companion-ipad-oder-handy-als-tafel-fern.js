@@ -532,7 +532,7 @@ function lfcStart(O = {}) {
     else if (a === 'clr') { sheet(''); const k = kOf(); if (!B[k].ink.length || !(oh() && tab === 'fol') && !confirm(tab === 'fol' ? 'Alles löschen, was auf dieser Folie geschrieben wurde? Das sieht man sofort auch am Beamer.' : 'Alles auf dieser Tafel löschen? Das sieht man sofort auch am Beamer.')) return; T.undo[k].push({ t: 'rm', L: B[k].ink.slice() }); send({ t: 'bop', key: k, op: 'clr', ks: B[k].ink.map(x => x.k).filter(Boolean) }); B[k].ink = []; drawInk(); leisten(); }
   });
   let rsT = 0; const onRs = () => { clearTimeout(rsT); rsT = setTimeout(() => { if (!an()) return; leisten(); if (tab !== 'cam') renderMain(); }, 150); };
-  window.addEventListener('resize', onRs);
+  window.addEventListener('resize', onRs); const schrift = () => { if ((tab === 'fol' || deck()) && an() && !T.live) { SL.rev = (SL.rev || 0) + 1; renderMain(); } }; window.addEventListener('lw-schrift', schrift); offs.push(() => window.removeEventListener('lw-schrift', schrift));
   // ---------- Live-Kanal ----------
   const takePres = m => {
     // Läuft im selben Konto noch eine ältere Präsentation (etwa am Rechner zu Hause), gilt die zuletzt gestartete

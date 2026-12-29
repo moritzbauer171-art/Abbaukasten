@@ -49,6 +49,7 @@ FAKE = (FIX / 'fake_supabase.js').read_text()
 def _route(r):
     u = r.request.url
     if u.startswith('file:'): return r.continue_()
+    if 'fonts.g' in u: return r.fulfill(status=200, body='', content_type='text/css')   # überall dieselbe Ersatzschrift: kommt eine Schrift mitten im Test aus dem Netz, verrutscht alles
     if 'supabase-js' in u: return r.fulfill(status=200, body=FAKE, content_type='application/javascript')
     if NODE:   # node_modules mit pdfjs-dist, tesseract.js und dem deutschen Sprachpaket, für Umgebungen ohne Netz
         m = re.search(r'jsdelivr\.net/npm/((?:@[^/]+/)?[^/@]+)@[^/]+/(.+)$', u); m2 = re.search(r'@tesseract\.js-data/deu/(.+)$', u); f = NODE / m.group(1) / m.group(2) if m else None

@@ -5541,7 +5541,7 @@ body.wa-on :is(#pagecount,#outsw,#btn-fit,#pv-hint,#btn-zoom,#btn-wide){display:
 (() => {
 'use strict';
 
-const LW_BUILD = '7afb3aec44';
+const LW_BUILD = '68407c705a';
 /* ================= Grundlagen ================= */
 const MMPX = 96 / 25.4;
 // Digitale Fassung per Link (…/#d=ID): Die Seite zeigt nur das Blatt für Schülerinnen und Schüler
@@ -9093,6 +9093,7 @@ function waSichern(W, bg) {
   const all = lsGet('abw.tafel') || {}, L0 = all[WX.kid]; if (!L0 || L0.bg !== bg) { all[WX.kid] = { sz: '', ...(L0 || {}), bg }; lsSet('abw.tafel', all); }
   const L = waStand(), w = L[WX.cur]; if (!w) return; const fehlt = w.w.filter(t => t.k === 'karte' && !waM(t.c.r)); w.w = waNorm({ ...w, w: [...W, ...fehlt] }, 0).w; const neu = waSig(w); if (neu === WX.sig) return; WX.sig = neu; waSchreib(L); waMarken(); waThumb(WX.cur);
 }
+window.addEventListener('lw-schrift', () => { WX.rev++; });
 /* ---------- Links: der Vorrat ---------- */
 const WA_WZ = ['timer', 'symbol', 'namen', 'gruppen', 'wuerfel', 'uhr', 'plan', 'text', 'qr', 'zeichnen', 'ampel', 'laut'], WA_WZN = { symbol: 'Arbeitsform', namen: 'Namen', qr: 'QR-Code', text: 'Notiz', plan: 'Tagesplan' };
 const WA_EIGEN = [['frei', 'Text', 'k-text'], ['bild', 'Bild', 'k-bild'], ['video', 'Video', 'k-video'], ['equiz', 'Quiz', 'k-frage'], ['tab', 'Tabelle', 'k-tab']];
@@ -12235,7 +12236,7 @@ function openPres(start, opts = {}) {
   const ehT = () => { const e2 = slide.querySelector('.pr-eh'); if (!e2) return; e2.hidden = !e2.hidden; apply(); };
   const close = () => tmWarn('Beim Beenden der Präsentation wird er abgebrochen.', 'Präsentation beenden', closeNow);
   const wake = keepAwake();
-  const closeNow = () => { ov.dispatchEvent(new Event('lw-close')); TBo.destroy(); INK.destroy(); ZP.stop(); UI.destroy(); RO.disconnect(); wake(); refClose(); clearInterval(T.id); clearInterval(T.cid); document.removeEventListener('keydown', key, true); window.removeEventListener('resize', scale); try { if (document.fullscreenElement) document.exitFullscreen(); } catch {} ov.remove(); };
+  const closeNow = () => { ov.dispatchEvent(new Event('lw-close')); TBo.destroy(); INK.destroy(); ZP.stop(); UI.destroy(); RO.disconnect(); wake(); refClose(); clearInterval(T.id); clearInterval(T.cid); document.removeEventListener('keydown', key, true); window.removeEventListener('resize', scale); window.removeEventListener('lw-schrift', schrift); try { if (document.fullscreenElement) document.exitFullscreen(); } catch {} ov.remove(); };
   const key = e => {
     if (e.target && e.target.closest && e.target.closest('.pr-pkdlg')) return;
     if (TBo.keyIgnore(e)) return;
@@ -12315,6 +12316,7 @@ function openPres(start, opts = {}) {
     else if (k === 'slot') { if (!opts.ohne) slotOpen(); } else if (k === 'notime') ntToggle(); else if (k === 'timer') tmToggle(); else if (k === 'treset') tmReset(); else if (k === 'tmshow') { const ks = Object.keys(TM_SHOW); state.prefs.tmShow = ks[(ks.indexOf(tmMode()) + 1) % ks.length]; savePrefs(); b.textContent = 'Auf der Folie: ' + TM_SHOW[tmMode()].label; tmShow(); } else if (k === 'tplus') tmAdj(1); else if (k === 'tminus') tmAdj(-1);
     else if (k === 'full') { try { if (document.fullscreenElement) document.exitFullscreen(); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => toast('Vollbild ist hier nicht möglich. Im Browser geht es mit F11.')); } catch { toast('Vollbild ist hier nicht möglich. Im Browser geht es mit F11.'); } }
   });
+  const schrift = () => { if (wand) TBo.wandNeu(); else if (!opts.ohne && slide.getClientRects().length) fit(); }; window.addEventListener('lw-schrift', schrift);
   document.addEventListener('keydown', key, true); window.addEventListener('resize', scale); const RO = new ResizeObserver(() => { scale(); if (ov.classList.contains('pr-ref')) { sideKey = ''; refSide(); } }); RO.observe(stage);
   if (opts.board) { ov.classList.add('pr-boarding'); boardFull(true); }
   ov.addEventListener('lw-zu', () => closeNow());
@@ -26349,7 +26351,7 @@ function lfcStart(O = {}) {
     else if (a === 'clr') { sheet(''); const k = kOf(); if (!B[k].ink.length || !(oh() && tab === 'fol') && !confirm(tab === 'fol' ? 'Alles löschen, was auf dieser Folie geschrieben wurde? Das sieht man sofort auch am Beamer.' : 'Alles auf dieser Tafel löschen? Das sieht man sofort auch am Beamer.')) return; T.undo[k].push({ t: 'rm', L: B[k].ink.slice() }); send({ t: 'bop', key: k, op: 'clr', ks: B[k].ink.map(x => x.k).filter(Boolean) }); B[k].ink = []; drawInk(); leisten(); }
   });
   let rsT = 0; const onRs = () => { clearTimeout(rsT); rsT = setTimeout(() => { if (!an()) return; leisten(); if (tab !== 'cam') renderMain(); }, 150); };
-  window.addEventListener('resize', onRs);
+  window.addEventListener('resize', onRs); const schrift = () => { if ((tab === 'fol' || deck()) && an() && !T.live) { SL.rev = (SL.rev || 0) + 1; renderMain(); } }; window.addEventListener('lw-schrift', schrift); offs.push(() => window.removeEventListener('lw-schrift', schrift));
   // ---------- Live-Kanal ----------
   const takePres = m => {
     // Läuft im selben Konto noch eine ältere Präsentation (etwa am Rechner zu Hause), gilt die zuletzt gestartete
@@ -27043,7 +27045,8 @@ function boot() {
   homeTouch(); setInterval(homeTouch, 5 * 6e4);
   renderTabs(); renderEditor(); applyResponsive(); renderPreview(); setStatus('pending');
   Promise.race([Promise.all(FONT_SPECS.map(f => document.fonts.load(f))), wait(3500)]).then(() => { fontsOK = true; renderPreview(); }).catch(() => {});
-  if (document.fonts) document.fonts.addEventListener('loadingdone', () => scheduleRender(60));
+  // Kommt eine Schrift erst jetzt an, passt nichts mehr, was mit der Ersatzschrift ausgemessen wurde: Blatt, Wände, laufende Präsentation und iPad messen neu
+  if (document.fonts) document.fonts.addEventListener('loadingdone', () => { window.dispatchEvent(new Event('lw-schrift')); scheduleRender(60); });
   initBackend().catch(err => { console.error(err); useBackend(localB); });
   if (CAM_ID) { camInit(); return; }
   if (TAFEL_APP) { lfcPage(); return; }
