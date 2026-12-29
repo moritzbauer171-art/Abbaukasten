@@ -37,9 +37,9 @@ function presChunks(L, poem) {
 }
 // Grundschule: Texte ohne Zeilennummern fließen neu und stehen groß auf der Folie statt in den Zeilen des Blatts; längere verteilen sich am Satzende auf mehrere Folien
 const PR_FLIESS = 460;
-function presFliess(L) {
+function presFliess(L, je = PR_FLIESS) {
   const A = []; L.forEach((l, i) => { const v = L[i - 1], a = A[A.length - 1]; if (!i || l.st || l.h !== v.h) A.push({ num: '', t: l.t, st: !!i, h: l.h }); else a.t = /\p{L}-$/u.test(a.t) && /^\p{Ll}/u.test(l.t) ? a.t.slice(0, -1) + l.t : a.t + ' ' + l.t; });
-  const ges = A.reduce((n, a) => n + a.t.length, 0), k = Math.ceil(ges / PR_FLIESS); if (k < 2) return [A]; const max = Math.max(200, ges / k * 1.08), out = [[]]; let n = 0;
+  const ges = A.reduce((n, a) => n + a.t.length, 0), k = Math.ceil(ges / je); if (k < 2) return [A]; const max = Math.max(200, ges / k * 1.08), out = [[]]; let n = 0;
   A.forEach(a => { const S = a.h ? [a.t] : a.t.match(/.+?(?:[.!?…]+["“”«»‘’]*(?=\s|$)|$)/gu) || [a.t]; let da = null; S.map(x => x.trim()).filter(Boolean).forEach(x => { if (n && n + x.length > max) { out.push([]); n = 0; da = null; } if (da) da.t += ' ' + x; else out[out.length - 1].push(da = { ...a, t: x, st: !!out[out.length - 1].length }); n += x.length; }); });
   for (let i = out.length - 2; i >= 0; i--) { const u = out[i][out[i].length - 1]; if (u && u.h && out[i].length > 1) { out[i].pop(); out[i + 1].unshift({ ...u, st: false }); if (out[i + 1][1]) out[i + 1][1].st = true; } } // keine Überschrift allein am Ende
   return out;
@@ -182,7 +182,7 @@ function presMerge(S, m) {
   return R;
 }
 const PRES_OPT = new Set(['chat', 'material', 'tafel', 'info', 'quote', 'image', 'table', 'phrases', 'match']);
-const presOn = b => b.pres === true;
+const presOn = b => WA_ALLE || b.pres === true;
 const presBtn = b => PRES_OPT.has(b.type) ? `<button type="button" class="pres-tg${presOn(b) ? ' on' : ''}" data-act="pres-tg" aria-pressed="${presOn(b)}" title="${presOn(b) ? 'Steht in der Präsentation auf einer eigenen Folie · klicken zum Entfernen' : 'Steht nicht in der Präsentation · klicken, um ihn auf eine Folie zu bringen'}"><svg viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.5" y="1.5" width="17" height="10" rx="1.2"/><path d="M10 11.5v3M7 14.5h6"/>${presOn(b) ? '<path d="m7 6.5 2 2 4-4"/>' : ''}</svg><span>${presOn(b) ? 'Auf der Folie' : 'Auf die Folie'}</span></button>` : '';
 function presSlidesAB(off, lab, abId) {
   const sh = state.sheet, m = sh.meta; const v = { ...sheetView(), lehrer: false, grp: 'all', pres: true };

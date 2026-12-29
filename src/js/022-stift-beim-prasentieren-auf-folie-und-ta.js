@@ -223,11 +223,14 @@ function ksOpen(kid) { if (document.querySelector('.pr:not(.lfc-prw)') || docume
 function openPres(start, opts = {}) {
   // ohne: Klassenbildschirm, also Werkzeuge und Szenen ohne eine Stunde dahinter
   const klP = KL(opts.ohne ? opts.kid || state.klasse : state.sheet.klasse);
-  let S; if (opts.ohne) { S = [{ k: 'ohne', bid: 'frei' }]; S.bar = []; } else if (opts.board) { S = [{ k: 'blank', pat: 'kariert', id: 'bl-' + uid() }]; S.bar = []; } else try { S = presSlides(); } catch (err) { console.error(err); toast('Die Präsentation ließ sich nicht erstellen.'); return; }
+  // Wände statt Folien: Die Klasse präsentiert, was die Lehrkraft gebaut hat (021f)
+  const wand = !opts.ohne && !opts.board && !opts.folien && wandAn(); let WK = wand ? waKarten() : null;
+  let S; if (wand) { S = waFolien(WK); S.bar = []; } else if (opts.ohne) { S = [{ k: 'ohne', bid: 'frei' }]; S.bar = []; } else if (opts.board) { S = [{ k: 'blank', pat: 'kariert', id: 'bl-' + uid() }]; S.bar = []; } else try { S = presSlides(); } catch (err) { console.error(err); toast('Die Präsentation ließ sich nicht erstellen.'); return; }
+  if (wand && !S.length) { toast('In dieser Stunde ist noch nichts, was an die Wand kann. Leg zuerst eine Aufgabe oder einen Text an.'); return; }
   if (!S.length) { toast('Es ist keine Folie ausgewählt. Im Bereich „Präsentation“ lassen sich Folien wählen.'); return; }
   const m = opts.ohne ? defaultMeta('', klP.id) : state.sheet.meta; const foot = opts.board || opts.ohne ? '' : esc(state.sheet.abs ? stTitle(state.sheet) : [m.nr ? 'AB ' + m.nr : '', plainText(titelEcht(m) || '')].filter(Boolean).join(' · '));
-  const PO = { board: !!opts.board, ohne: opts.ohne ? klP.id : '', pk: !opts.board && !opts.ohne && klP.fach === 'gp', fotos: !opts.board && !opts.ohne && fotoOK() && !!(state.sheet && state.sheet.id) };
-  const ov = el(`<div class="pr${opts.board ? ' pro-frei' : ''}${opts.ohne ? ' pr-ohne' : ''}${opts.vorort ? ' pr-unten' : ''}" role="dialog" aria-label="${opts.ohne ? 'Klassenbildschirm' : 'Präsentation'}" tabindex="-1"><div class="pr-stage"><div class="pr-slide"></div></div>${proLeisteHTML(PO)}<aside class="pr-side" aria-label="Referentenansicht"></aside>${proObenHTML(PO)}</div>`);
+  const PO = { board: !!opts.board, wand, ohne: opts.ohne ? klP.id : '', pk: !opts.board && !opts.ohne && klP.fach === 'gp', fotos: !opts.board && !opts.ohne && fotoOK() && !!(state.sheet && state.sheet.id) };
+  const ov = el(`<div class="pr${opts.board ? ' pro-frei' : ''}${opts.ohne ? ' pr-ohne' : ''}${wand ? ' pr-wand' : ''}${opts.vorort ? ' pr-unten' : ''}" role="dialog" aria-label="${opts.ohne ? 'Klassenbildschirm' : 'Präsentation'}" tabindex="-1"><div class="pr-stage"><div class="pr-slide"></div></div>${proLeisteHTML(PO)}<aside class="pr-side" aria-label="Referentenansicht"></aside>${proObenHTML(PO)}</div>`);
   setAccent(ov, m);
   // Zeit ausblenden (für Klassen, die Zeitdruck stresst): Timer laufen weiter, sind aber unsichtbar; gemerkt je Klasse
   const ntKey = klP.id;
@@ -236,7 +239,7 @@ function openPres(start, opts = {}) {
   ntSet(!!(state.prefs && state.prefs.noTime && state.prefs.noTime[ntKey])); document.body.appendChild(ov);
   const stage = ov.querySelector('.pr-stage'), slide = ov.querySelector('.pr-slide'), $p = q => ov.querySelector(q);
   const P = { i: Math.min(Math.max(0, +start || 0), S.length - 1), cur: 0, max: 0 };
-  const TBo = tafelBoard({ ov, stage, slide, S, meta: m, klId: ntKey, gs: klP.stufe === 'gs', on: !!opts.ohne || presModeOf(klP.id) === 'tafel', ohne: !!opts.ohne, fw: opts.board || opts.ohne ? null : s => wzVon(state.sheet, s), zoom: () => ZP.jetzt().z, idx: () => P.i, go: i => { P.i = i; show(); }, awOk: () => awOk(), aw: () => AW, rescale: () => { modus(); awScale(); INK.draw(); }, onSync: () => lfcTfl(), ui: () => { ksSeite(); nextUi(); lfcHb(); } });
+  const TBo = tafelBoard({ ov, stage, slide, S, meta: m, klId: ntKey, gs: klP.stufe === 'gs', on: !!opts.ohne || wand || presModeOf(klP.id) === 'tafel', ohne: !!opts.ohne || wand, wand: wand ? { M: r => WK.M.get(r), rev: () => +state.sheet.updatedAt || 0, reihe: (id, L) => { const w = (state.sheet.waende || []).find(q => q && q.id === id); if (w) { w.t = L; state.touched = true; scheduleSave(); } } } : null, fw: opts.board || opts.ohne || wand ? null : s => wzVon(state.sheet, s), zoom: () => ZP.jetzt().z, idx: () => P.i, go: i => { P.i = i; show(); }, awOk: () => awOk(), aw: () => AW, rescale: () => { modus(); awScale(); INK.draw(); }, onSync: () => lfcTfl(), ui: () => { ksSeite(); nextUi(); lfcHb(); } });
   // Klassenbildschirm: Jede Szene hat ihre eigene Schreibfläche über den Werkzeugen
   const ksSeite = () => { if (!opts.ohne) return; const k = TBo.sz() || 'frei'; if (S[0].bid === k) return; S[0].bid = k; if (!BOARD.open) INK.slide(S[0]); if (LFC) lfcFull('sl'); };
   let ksT = 0; const ksMerk = () => { if (!opts.ohne) return; clearTimeout(ksT); ksT = setTimeout(() => { const O = {}; Object.entries(inkStore).forEach(([k, L]) => { if (/^ohne:/.test(k) && L.length) O[k] = L.slice(-1500); }); ksInkSetz(klP.id, O); }, 700); };
@@ -263,7 +266,7 @@ function openPres(start, opts = {}) {
   const boardT = kind => (BOARD.open && BOARD.kind === kind ? boardSet(false) : boardSet(true, kind));
   const pkSave = () => { if (!pkOn) return; const L = inkStore.pk || []; if (!L.length && BOARD.pk.h <= 900 && !BOARD.pk.own) delete state.sheet.pk; else state.sheet.pk = { ink: L, h: BOARD.pk.h, ...(BOARD.pk.own ? { lab: BOARD.pk.own } : {}) }; if (state.sheet.example) state.sheet.example = false; state.touched = true; scheduleSave(); };
   const inkStore = { ...(opts.ohne ? ksInk(klP.id) : {}), ...(pkOn && Array.isArray(pkSaved.ink) ? { pk: pkSaved.ink.filter(x => x && Array.isArray(x.p)).slice(0, 3000) } : {}) };
-  const INK = inkLayer({ ov, stage, store: inkStore, tafel: () => TBo.isOn() && !boarding() && !opts.ohne, lage: () => TBo.lage(), sperre: () => TBo.ohneF() && !boarding() && !opts.ohne, awOk: () => awOk(), aw: () => AW, saved: remote => { ksMerk(); if (curSl().id === 'pk') pkSave(); if (!remote || (LFC && Object.values(LFC.devs || {}).filter(t => Date.now() - t < 90000).length > 1)) lfcPushSoon(); },
+  const INK = inkLayer({ ov, stage, store: inkStore, tafel: () => TBo.isOn() && !boarding() && !opts.ohne && !wand, lage: () => TBo.lage(), sperre: () => TBo.ohneF() && !boarding() && !opts.ohne, awOk: () => awOk(), aw: () => AW, saved: remote => { ksMerk(); if (curSl().id === 'pk') pkSave(); if (!remote || (LFC && Object.values(LFC.devs || {}).filter(t => Date.now() - t < 90000).length > 1)) lfcPushSoon(); },
     off: () => { const b2 = curSl(); return b2 && b2.k === 'blank' ? b2.sy || 0 : 0; },
     setPat: v => { curSl().pat = v; show(); }, curPat: () => (curSl() || {}).pat || 'weiss', modus: () => modus() });
   // Ausschnitt, den die Companion-App mit zwei Fingern wählt
@@ -292,8 +295,12 @@ function openPres(start, opts = {}) {
   const UI = proUI({ ov, stage, S, idx: () => P.i, go: i => { if (BL) blank(BL); if (BOARD.open) boardSet(false); P.i = i; show(); }, ink: { active: () => INK.active(), isLaser: () => INK.isLaser(), point: e => INK.point(e) }, store: inkStore, fest, ...PO });
   const nextUi = () => { const n = $p('[data-p="next"]'), last = P.i >= S.length - 1 && P.cur >= P.max, neu = !!opts.board && last;
     const of = TBo.ohneF(); n.querySelector('b').textContent = BL ? 'Bild zeigen' : BOARD.open ? (opts.ohne ? 'Tafel zu' : 'Zur Folie') : of ? 'Folie zeigen' : neu ? 'Neue Seite' : 'Weiter';
+    if (wand) { const z = TBo.zuL()[0], nw = S[P.i + 1]; n.querySelector('b').textContent = BL ? 'Bild zeigen' : BOARD.open ? 'Zur Wand' : 'Weiter'; n.querySelector('small').textContent = BL || BOARD.open ? '' : z ? z[0] : nw ? 'Wand: ' + nw.W.l : 'letzte Wand'; n.disabled = !z && !nw && !BL && !BOARD.open; $p('[data-p="prev"]').disabled = false; waLeiste(); return; }
     n.querySelector('small').textContent = BL || opts.ohne ? '' : BOARD.open || of ? proLab(S[P.i]) : P.cur < P.max ? `Schritt ${P.cur + 1} von ${P.max}` : neu ? '' : last ? 'letzte Folie' : proLab(S[P.i + 1]);
     n.disabled = last && !BL && !BOARD.open && !neu && !of; $p('[data-p="prev"]').disabled = !P.i && !P.cur && !BL && !BOARD.open && !of; };
+  // Tasten für die Teile der Wand, am Rechner in einem kleinen Feld über der Leiste (am iPad: 077d)
+  const waLeiste = () => { const n = $p('.pr-teile'), n2 = $p('.prs-teile'), b = $p('[data-p="teile"]'); if (!n) return; const L = TBo.teile(), h = L.map(x => `<button type="button" data-twz="${esc(x.i)}" aria-pressed="${x.an}" title="${x.an ? 'Verdecken' : 'An die Wand holen'}"><i>${lfcTic(waTic(x), 24)}</i><span><b>${esc(x.n[0])}</b>${x.n[1] ? `<small>${esc(x.n[1])}</small>` : ''}</span>${twIc(x.an ? 'auge' : 'zu', 20)}</button>`).join('') || '<p>Auf dieser Wand steht noch nichts.</p>'; [n, n2].forEach(q => { if (q && q._h !== h) { q._h = h; q.innerHTML = h; } }); const z = L.filter(x => !x.an).length, q = b && b.querySelector('em'); if (q) { q.hidden = !z; q.textContent = z; } };
+  const waAuf2 = on => { const n = $p('.pr-teile'), b = $p('[data-p="teile"]'); if (!n) return; on = on === undefined ? n.hidden : on; n.hidden = !on; if (b) b.setAttribute('aria-expanded', String(on)); if (on) waLeiste(); };
   const apply = () => {
     slide.querySelectorAll('[data-st]').forEach(e => e.classList.toggle('tf-hid', +e.dataset.st > P.cur));
     $p('.pr-n').textContent = `${P.i + 1} / ${S.length}` + (P.max ? ` · Schritt ${P.cur} von ${P.max}` : '');
@@ -352,10 +359,10 @@ function openPres(start, opts = {}) {
       const fL = FO.list.slice(-3).reverse(), fn = FO.list.filter(f => f._new).length;
       sd.innerHTML = `<div class="prs-top"><button type="button" class="prs-clock" data-p="slot" title="Zeit der Stunde wählen"></button><button type="button" class="pro-b rot" data-p="close" title="Präsentation beenden (Esc)">${PRO_X}<span>Beenden</span></button></div><div class="prs-rest"></div><div class="prs-tm"></div>
         ${foOn && fL.length ? `<div class="prs-fo${fn ? ' new' : ''}"><div class="prs-h">Fotos${fn ? ` <small>${fn} neu</small>` : ''}</div><div class="prs-fol">${fL.map(f => `<button type="button" class="prs-fot${f._new ? ' new' : ''}" data-foshow="${f.id}" title="Am Beamer zeigen"><img alt="" data-p="${esc(f.path)}"><span>Zeigen</span></button>`).join('')}</div></div>` : ''}
-        ${opts.ohne ? '' : `<div class="prs-h">Als Nächstes</div>${nxt}${nx ? `<div class="pr-thumb prs-next" style="--tw:${w}px;--k:${(w / 1600).toFixed(4)}"><div class="pr-slide pr-k-${nx.k}${bar.length ? ' has-bar' : ''}"><div class="pr-accent"></div>${presSlideHTML(nx, bar)}${presBarHTML(bar, nx.bi)}<div class="pr-foot"><span></span><span>${P.i + 2}</span></div></div></div>` : '<div class="prs-end">Das ist die letzte Folie.</div>'}
+        ${opts.ohne ? '' : wand ? `<div class="prs-h">Teile dieser Wand</div><div class="prs-teile"></div><div class="prs-h">Notizen</div><div class="prs-notes">${notes.join('') || '<p class="prs-none">Zu dieser Wand steht nichts.</p>'}</div>` : `<div class="prs-h">Als Nächstes</div>${nxt}${nx ? `<div class="pr-thumb prs-next" style="--tw:${w}px;--k:${(w / 1600).toFixed(4)}"><div class="pr-slide pr-k-${nx.k}${bar.length ? ' has-bar' : ''}"><div class="pr-accent"></div>${presSlideHTML(nx, bar)}${presBarHTML(bar, nx.bi)}<div class="pr-foot"><span></span><span>${P.i + 2}</span></div></div></div>` : '<div class="prs-end">Das ist die letzte Folie.</div>'}
         <div class="prs-h">Notizen</div><div class="prs-notes">${notes.join('') || '<p class="prs-none">Zu dieser Folie steht nichts.</p>'}</div>`}
-        <div class="prs-aw">${lfcIc('tv', 20)}<span>${awOk() ? (opts.ohne ? 'Der Beamer zeigt alles ohne Knöpfe' : 'Beamer zeigt nur die Folie') : 'Das Beamerfenster ist zu.'}</span></div>`;
-      if (foOn) fotoThumbs(sd);
+        <div class="prs-aw">${lfcIc('tv', 20)}<span>${awOk() ? (opts.ohne || wand ? 'Der Beamer zeigt alles ohne Knöpfe' : 'Beamer zeigt nur die Folie') : 'Das Beamerfenster ist zu.'}</span></div>`;
+      if (foOn) fotoThumbs(sd); if (wand) waLeiste();
       const ns = sd.querySelector('.prs-next .pr-slide'); if (ns) { try { prFit(ns, nx); tfDraw(ns); phbFit(ns); } catch {} }
     }
     refClock();
@@ -468,7 +475,7 @@ function openPres(start, opts = {}) {
   // Tabellen-Erwartungen aufdecken: je Tabelle die aufgedeckten Zellen („Zeile.Spalte“)
   const TBR = {};
   const tbrApply = r => { if (!r) return; r.querySelectorAll('[data-tbid]').forEach(t => { const S2 = TBR[t.dataset.tbid]; t.querySelectorAll('[data-tc]').forEach(c => c.classList.toggle('on', !!(S2 && S2.has(c.dataset.tc)))); }); };
-  const tbrSet = (bid, c, on) => { bid = String(bid || ''); if (!/^[\w-]{1,40}$/.test(bid)) return; const S2 = TBR[bid] = TBR[bid] || new Set();
+  const tbrSet = (bid, c, on) => { bid = String(bid || ''); if (!/^[\w-]{1,40}$/.test(bid)) return; if (wand) { if (/^\d{1,3}\.\d{1,3}$/.test(String(c || ''))) TBo.zelle(bid, String(c), on); return; } const S2 = TBR[bid] = TBR[bid] || new Set();
     const all = [...slide.querySelectorAll(`[data-tbid="${bid}"] [data-tc]`)].map(e => e.dataset.tc);
     if (c === '*') { if (on == null) on = all.some(k => !S2.has(k)); all.forEach(k => (on ? S2.add(k) : S2.delete(k))); }
     else { c = String(c || ''); if (!/^\d{1,3}\.\d{1,3}$/.test(c)) return; if (on == null) on = !S2.has(c); if (on) S2.add(c); else S2.delete(c); }
@@ -515,8 +522,8 @@ function openPres(start, opts = {}) {
     try { if (awOk() && AW.document.startViewTransition) AW.document.startViewTransition(() => new Promise(res => { try { const v = document.startViewTransition(fn); v.updateCallbackDone.then(res, res); } catch { fn(); res(); } }));
       else document.startViewTransition(fn); } catch { fn(); }
   };
-  const next = () => { if (BL) { blank(BL); return; } if (BOARD.open) { boardSet(false); return; } if (opts.ohne) return; if (TBo.ohneF()) { TBo.folie(); return; } if (P.cur < P.max) { P.cur++; apply(); } else if (P.i < S.length - 1) vtGo('fwd', () => { P.i++; show(); }); else if (opts.board) { S.push({ k: 'blank', pat: S[P.i].pat || 'kariert', id: 'bl-' + uid() }); P.i++; show(); } };
-  const prev = () => { if (BL) { blank(BL); return; } if (BOARD.open) { boardSet(false); return; } if (opts.ohne) return; if (TBo.ohneF()) { TBo.folie(); return; } if (P.cur > 0) { P.cur--; apply(); } else if (P.i > 0) vtGo('back', () => { P.i--; show(); P.cur = P.max; apply(); }); };
+  const next = () => { if (BL) { blank(BL); return; } if (BOARD.open) { boardSet(false); return; } if (opts.ohne || wand && TBo.vor()) return; if (TBo.ohneF()) { TBo.folie(); return; } if (P.cur < P.max) { P.cur++; apply(); } else if (P.i < S.length - 1) vtGo('fwd', () => { P.i++; show(); }); else if (opts.board) { S.push({ k: 'blank', pat: S[P.i].pat || 'kariert', id: 'bl-' + uid() }); P.i++; show(); } };
+  const prev = () => { if (BL) { blank(BL); return; } if (BOARD.open) { boardSet(false); return; } if (opts.ohne || wand && TBo.zur()) return; if (TBo.ohneF()) { TBo.folie(); return; } if (P.cur > 0) { P.cur--; apply(); } else if (P.i > 0) vtGo('back', () => { P.i--; show(); P.cur = P.max; apply(); }); };
   const tip = () => { const tp = slide.querySelector('.pr-tips'); if (!tp) return; const h = tp.querySelector('[hidden]'); tp.hidden = false; if (h) h.hidden = false; apply(); };
   const ehT = () => { const e2 = slide.querySelector('.pr-eh'); if (!e2) return; e2.hidden = !e2.hidden; apply(); };
   const close = () => tmWarn('Beim Beenden der Präsentation wird er abgebrochen.', 'Präsentation beenden', closeNow);
@@ -537,6 +544,7 @@ function openPres(start, opts = {}) {
       warnClose();
     }
     if (k === 'Escape' && TBo.zu()) { stop(); return; }
+    if (wand && /^[gzhe]$/i.test(k)) return;
     if (opts.ohne && /^[gtzhe+=_-]$/i.test(k)) return; // Tasten für Folien haben hier nichts zu tun
     if (UI.taste(e)) return;
     if (foOn && k === 'Escape' && !foPan().hidden) { stop(); foPanT(false); return; }
@@ -573,6 +581,8 @@ function openPres(start, opts = {}) {
   // Klick in den Player zieht den Fokus ins Video: zurückholen, damit Presenter und Pfeiltasten weiter schalten
   window.addEventListener('blur', () => setTimeout(() => { if (document.body.contains(ov) && document.activeElement && document.activeElement.tagName === 'IFRAME') ov.focus(); }, 60));
   ov.addEventListener('click', e => {
+    if (wand && e.target.closest('.tw-karte .pr-yt') && !e.target.closest('.tw-c') && TBo.video(e)) { e.stopPropagation(); return; }
+    if (wand && !e.target.closest('.pr-teile,[data-p="teile"]')) waAuf2(false);
     const yb = e.target.closest('.pr-yt-go, [data-yt]');
     if (yb) { e.stopPropagation(); const a = yb.dataset.yt; if (!a) ytPlay(); else if (a === 'stop') ytStop(); else ytCmd(awOk() ? AW.document : document, a === 'pause' ? 'pauseVideo' : 'playVideo'); return; }
     if (e.target.closest('.pr-slide .pr-yt.on, .pr-slide .pr-yt.remote')) return;
@@ -587,8 +597,9 @@ function openPres(start, opts = {}) {
     if (INK.eats(e)) return;
     if (TBo.click(e)) return;
     { const tc = e.target.closest('.pr-slide [data-tc]'); const tt = tc && tc.closest('[data-tbid]'); if (tt) { tbrSet(tt.dataset.tbid, tc.dataset.tc); return; } }
-    const b = e.target.closest('[data-p]'); if (!b) { if (e.target.closest('.pr-stage') && !e.target.closest('.pr-pop')) next(); return; }
+    const b = e.target.closest('[data-p]'); if (!b) { if (!wand && e.target.closest('.pr-stage') && !e.target.closest('.pr-pop')) next(); return; }
     const k = b.dataset.p;
+    if (k === 'teile') { waAuf2(); return; }
     if (k === 'next') next(); else if (k === 'prev') prev(); else if (k === 'close') close(); else if (k === 'tip') tip(); else if (k === 'eh') ehT();
     else if (k === 'ref') refOpen(); else if (k === 'black') blank(BL || 's'); else if (k === 'zmaus') ZP.aus(); else if (k === 'swap') { if (window.abDesktop && window.abDesktop.audSwap) window.abDesktop.audSwap().then(r => { if (r && r.ok) setTimeout(() => { scale(); awScale(); }, 200); else toast('Zum Tauschen braucht es zwei Bildschirme.'); }); } else if (k === 'board') boardT(b.dataset.kind || 'tafel'); else if (k === 'laser') zeigen(); else if (k === 'pen' || k === 'hl' || k === 'er') INK.tool(k); else if (k === 'ovw') UI.ovw(); else if (k === 'menu') UI.menu(); else if (k === 'tmmore') UI.tmp(); else if (k === 'tmset') { UI.tmp(false); tmSet(+b.dataset.v); } else if (k === 'keys') UI.keys();
     else if (k === 'fotos') foPanT();
@@ -600,6 +611,7 @@ function openPres(start, opts = {}) {
   document.addEventListener('keydown', key, true); window.addEventListener('resize', scale); const RO = new ResizeObserver(() => { scale(); if (ov.classList.contains('pr-ref')) { sideKey = ''; refSide(); } }); RO.observe(stage);
   if (opts.board) { ov.classList.add('pr-boarding'); boardFull(true); }
   ov.addEventListener('lw-zu', () => closeNow());
+  if (wand) ov.insertAdjacentHTML('beforeend', '<div class="pr-teile" hidden role="group" aria-label="Teile dieser Wand zeigen oder verdecken"></div>');
   if (opts.ohne) { TBo.start(); boardFull(true); const w = $p('.pro-klw select'); if (w) w.addEventListener('change', () => { const kid = w.value; closeNow(); ksOpen(kid); }); }
   stage.insertAdjacentHTML('beforeend', '<button type="button" class="pr-more" title="Tafel nach unten erweitern" aria-label="Mehr Platz unten"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Platz</span></button><div class="pr-vscroll" hidden role="scrollbar" aria-label="Tafel verschieben" aria-orientation="vertical"><i></i></div>');
   { const hs = $p('.pr-vscroll'); let dr = null;
@@ -625,7 +637,7 @@ function openPres(start, opts = {}) {
   function foPan() { return $p('.lf-pan'); }
   // Zustand für das Companion-Gerät
   var LFC = LFC || { sid: Math.random().toString(36).slice(2, 10), t0: Date.now(), t: 0, pt: 0 };
-  function lfcState() { const pk = BOARD.pk; return { t: 'pres', v: LW_BUILD, sid: LFC.sid, t0: LFC.t0, sheet: opts.ohne ? 'ohne' : state.sheet.id, pc: VG.id, kl: klP.id, oh: opts.ohne ? 1 : 0, sk: opts.ohne ? S[0].bid : '', title: opts.ohne ? 'Klassenbildschirm' : plainText(state.sheet.meta.title || '') || 'Stunde', gp: !!pkOn, i: P.i, n: S.length, lab: S[P.i] ? tbStripLab(S[P.i]) : '', nx: S[P.i + 1] ? tbStripLab(S[P.i + 1]) : '', yt: slide && slide.querySelector('.pr-yt') && !BOARD.open ? (ytOn === P.i ? 'on' : 'ready') : '', ytbig: ytBig, ytauf: ytAuf, ythas: !!(slide && slide.querySelector('.pr-yt-auf')), dg: { sl: inkZahl(INK.remote.keyed(inkKey(S[P.i]))), tafel: inkZahl(INK.remote.keyed(BOARD.s.id)), ...(pkOn ? { pk: inkZahl(INK.remote.keyed('pk')) } : {}) }, tm: !!TBo.isOn(), of: TBo.ohneF() && !opts.ohne ? 1 : 0, cur: P.cur, max: P.max, tbr: tbrState(), up: +state.sheet.updatedAt || 0, board: BOARD.open ? BOARD.kind : '', bl: BL, tafel: { h: BOARD.s.h || 900, sy: BOARD.s.sy || 0, pat: BOARD.s.pat || 'kariert' }, pk: pkOn ? { q: pk.q, lab: pk.lab, either: !!pk.either, h: pk.h || 900, sy: pk.sy || 0 } : null }; }
+  function lfcState() { const pk = BOARD.pk; return { t: 'pres', v: LW_BUILD, sid: LFC.sid, t0: LFC.t0, sheet: opts.ohne ? 'ohne' : state.sheet.id, pc: VG.id, kl: klP.id, oh: opts.ohne ? 1 : 0, wd: wand ? 1 : 0, sk: opts.ohne ? S[0].bid : '', title: opts.ohne ? 'Klassenbildschirm' : plainText(state.sheet.meta.title || '') || 'Stunde', gp: !!pkOn, i: P.i, n: S.length, lab: S[P.i] ? tbStripLab(S[P.i]) : '', nx: S[P.i + 1] ? tbStripLab(S[P.i + 1]) : '', yt: slide && slide.querySelector('.pr-yt') && !BOARD.open ? (ytOn === P.i ? 'on' : 'ready') : '', ytbig: ytBig, ytauf: ytAuf, ythas: !!(slide && slide.querySelector('.pr-yt-auf')), dg: { sl: inkZahl(INK.remote.keyed(inkKey(S[P.i]))), tafel: inkZahl(INK.remote.keyed(BOARD.s.id)), ...(pkOn ? { pk: inkZahl(INK.remote.keyed('pk')) } : {}) }, tm: !!TBo.isOn(), of: TBo.ohneF() && !opts.ohne ? 1 : 0, cur: P.cur, max: P.max, tbr: tbrState(), up: +state.sheet.updatedAt || 0, board: BOARD.open ? BOARD.kind : '', bl: BL, tafel: { h: BOARD.s.h || 900, sy: BOARD.s.sy || 0, pat: BOARD.s.pat || 'kariert' }, pk: pkOn ? { q: pk.q, lab: pk.lab, either: !!pk.either, h: pk.h || 900, sy: pk.sy || 0 } : null }; }
   function lfcHb() { if (!foOn || !LFC) return; clearTimeout(LFC.t); LFC.t = setTimeout(() => { if (document.body.contains(ov)) { fotoSend(lfcState()); lfcTfl(); } }, 120); }
   // Quittung: Das Gerät schickt jeden Strich und jedes Löschen so lange noch einmal, bis es hier angekommen ist
   // Bilder gehen in Stücken hin und her; über die Ersatzverbindung nicht, sie legt Nachrichten kurz in der Ablage ab

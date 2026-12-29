@@ -2,7 +2,7 @@
 function setView(v) {
   state.view = v;
   $('#tab-edit').setAttribute('aria-pressed', v === 'edit'); $('#tab-prev').setAttribute('aria-pressed', v === 'preview');
-  applyResponsive(); if (typeof mbarSync === 'function') mbarSync();
+  applyResponsive(); if (v === 'preview' && waOn()) renderPreview(); if (typeof mbarSync === 'function') mbarSync();
 }
 function applyResponsive() {
   const narrow = isNarrow();

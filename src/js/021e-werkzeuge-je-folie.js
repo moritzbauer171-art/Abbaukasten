@@ -3,7 +3,7 @@
    Ohne Eintrag gilt der Standard der Klasse (abw.tafel). Beim Präsentieren wechselt fuerFolie() in 021 die Werkzeuge mit der Folie.
    Stunden werden geteilt, deshalb kommt nur durch, was wzC() kennt. */
 const WZ_C = {
-  timer: { min: [1, 180], snd: 'b', art: ['s', 'r'], zi: 'b', fest: 'b' }, ampel: { v: ['r', 'y', 'g'], art: ['l', 's'] }, symbol: { auto: 'b', v: [...new Set([...Object.keys(TW_SYM), ...Object.keys(TW_SYM_OS)])] },
+  timer: { min: [1, 180], snd: 'b', art: ['s', 'r'], zi: 'b', fest: 'b', los: 'b' }, ampel: { v: ['r', 'y', 'g'], art: ['l', 's'] }, symbol: { auto: 'b', v: [...new Set([...Object.keys(TW_SYM), ...Object.keys(TW_SYM_OS)])] },
   laut: { th: [15, 95] }, wuerfel: { n: [1, 3] }, namen: { nr: 'b' }, gruppen: { g: [2, 10], n: [2, 40] }, uhr: { art: ['a', 'd'] }, plan: {}, zeichnen: {},
   text: { t: 600, col: Object.keys(TW_TXC), fs: [16, 140] }, qr: { u: 600 }
 };

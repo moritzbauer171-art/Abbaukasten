@@ -401,7 +401,7 @@ function renderEditor(focusSel) {
   // Folien-Editor: Läuft gerade ein Klick (etwa aus einem Zeitfeld auf einen Phasenknopf), wird erst danach neu gebaut, sonst verschwände der Knopf unter dem Zeiger
   if (IB.down && ppOn() && document.getElementById('pp-strip')) { clearTimeout(PP.rT); PP.rT = setTimeout(function w() { if (IB.down) PP.rT = setTimeout(w, 40); else renderEditor(); }, 40); return; }
   try { crumbsRender(); } catch {}
-  const ed = $('#editor'); const st = ed.scrollTop;
+  const ed = $('#editor'); const st = ed.scrollTop, wv = (ed.querySelector('.wv-o') || {}).scrollTop || 0;
   const fa = document.activeElement; let focus = focusSel || null;
   { const m = focus && focus.match(/data-bid="([^"]+)"\] \[data-k="items\.(\d+)\./); if (m) (state.taskAct = state.taskAct || {})[m[1]] = +m[2]; }
   if (!focus && fa && ed.contains(fa) && fa.dataset.k) { const c = fa.closest('[data-bid]'); if (c) focus = `[data-bid="${c.dataset.bid}"] [data-k="${fa.dataset.k}"]`; }
@@ -416,7 +416,7 @@ function renderEditor(focusSel) {
     let body;
     if (A === 'start') body = startHTML();
     else if (A === 'einst') body = settingsHTML();
-    else if (A === 'pres') body = ppOn() ? ppStripHTML() : presEditorHTML() + (state.ppList && !isNarrow() ? '<div class="pp-foot"><button type="button" class="btn sm" data-act="pp-list">← Zurück zur Folienansicht</button></div>' : '');
+    else if (A === 'pres') body = waOn() ? waVorratHTML() : ppOn() ? ppStripHTML() : presEditorHTML() + (state.ppList && !isNarrow() ? '<div class="pp-foot"><button type="button" class="btn sm" data-act="pp-list">← Zurück zur Folienansicht</button></div>' : '');
     else if (A === 'extras') body = fold + (state.sheet.abs ? abBarHTML() : '') + extrasHTML(num) + bkHTML();
     else if (A === 'stunde') body = fold + stundeCard() + flowHTML(num) + bkHTML();
     else {
@@ -426,7 +426,7 @@ function renderEditor(focusSel) {
     }
     ed.innerHTML = areaBarHTML() + body; tlSync(); if (A === 'blatt') warnSync();
     { const ab = ed.querySelector('.area-bar'); if (ab && getComputedStyle(ab).position === 'sticky') ed.style.setProperty('--sm', ab.offsetHeight + 10 + 'px'); }
-    document.body.classList.toggle('pp-on', ppOn()); if (ppOn()) { ppAfterStrip(); ppPanelRender(); } else ppPanelRender();
+    document.body.classList.toggle('wa-on', waOn()); if (waOn()) { waMarken(); WX.vr = WX.rev; const o = ed.querySelector('.wv-o'); if (o) o.scrollTop = wv; } document.body.classList.toggle('pp-on', ppOn()); if (ppOn()) { ppAfterStrip(); ppPanelRender(); } else ppPanelRender();
   }
   hbNach(); if (!HB.bid || HB.nr === HB.bid) ed.scrollTop = st;
   { const L = fachLang(); if (L !== 'de') ed.querySelectorAll('.rtx, textarea, input[type="text"]').forEach(x => { x.lang = L; }); }

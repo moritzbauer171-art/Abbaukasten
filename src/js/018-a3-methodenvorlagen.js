@@ -432,7 +432,7 @@ function presSlideHTML(s, bar) {
   const phChip = ph => (s.res ? '<span class="pr-chip res">Reserve</span>' : '') + (ph && !barOn ? `<span class="pr-chip ph" style="--phc:${PHASEN[ph].c}">${PHASEN[ph].label}</span>` : '');
   const minChip = (mn, mode) => (!mn ? '' : mode ? `<span class="pr-chip pr-timer" data-min="${mn}"${mode === 'auto' ? ' data-auto="1"' : ''} title="Timer: ${mn} Min. · anklicken oder T zum Starten und Anhalten">${mn} Min.</span>` : `<span class="pr-chip pr-min">${mn} Min.</span>`);
   switch (s.k) {
-    case 'foto': return fotoSlideHTML(s);
+    case 'foto': return fotoSlideHTML(s); case 'wand': return '';
     case 'blank': if (s.pk) return `<div class="pr-blank pr-pk pat-weiss" aria-label="Pro-und-Contra-Tafel"><div class="pr-pk-in" style="height:${s.h || 900}px;transform:translateY(${-(s.sy || 0)}px)"><h2 class="pr-pk-q${s.q ? '' : ' empty'}">${s.q ? esc(s.q) : 'Stundenfrage im Kopf der Stunde eintragen'}</h2><div class="pr-pk-h${s.either ? ' either' : ''}"><b class="pro">${esc((s.lab || [])[0] || 'Pro')}</b><b class="con">${esc((s.lab || [])[1] || 'Contra')}</b></div><div class="pr-pk-b"></div></div></div>`;
       return `<div class="pr-blank pat-${inkPatBase(s.pat)}" style="background-position:${inkBgPos(s) || '0 0'}" aria-label="${INK_TPLS[s.pat] ? 'Tafel: ' + INK_TPLS[s.pat].l : 'Leere Tafelseite'}">${inkTplSvg(s.pat).replace('<svg class="pr-tpl"', `<svg class="pr-tpl" style="transform:translateY(${-(s.sy || 0)}px)"`)}</div>`;
     case 'abhead': if (s.par) return `<div class="pr-body pr-tbody"><div class="pr-h1 sm">Arbeitsteilige Phase</div><div class="pr-par">${s.par.map(x => `<div class="pr-par-c"><b>${esc(x.lab)}</b><span>${esc(x.title || '')}</span></div>`).join('')}</div></div>`;

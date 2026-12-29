@@ -86,6 +86,10 @@ class LW:
         """Die offene Klasse zur Grundschulklasse machen (im Konto gespeichert, gilt also auch auf dem Companion-Gerät)."""
         pg.wait_for_function("__S.klReady && Array.isArray(__S.prefs.klassen) && __S.prefs.klassen.length", timeout=15000); pg.wait_for_timeout(400)
         pg.evaluate("([jg, l]) => { const K = JSON.parse(JSON.stringify(__S.prefs.klassen || [])), i = Math.max(0, K.findIndex(k => k.id === __S.klasse)); Object.assign(K[i], { stufe: 'gs', jg, label: l, course: 'Deutsch' }); __S.prefs.klassen = K; __AK(); __PF(); }", [jg, name]); pg.wait_for_function("/stufe[^a-z]{1,6}gs/.test(localStorage.getItem('fakedb') || '')", timeout=8000)
+    def wand(self, pg, an=True):
+        """Die offene Klasse präsentiert mit selbst gebauten Wänden statt mit Folien (im Konto gespeichert)."""
+        pg.wait_for_function("__S.klReady && Array.isArray(__S.prefs.klassen) && __S.prefs.klassen.length", timeout=15000)
+        pg.evaluate("v => { const K = JSON.parse(JSON.stringify(__S.prefs.klassen)); K.find(k => k.id === __S.klasse).zg = v; __S.prefs.klassen = K; __AK(); __PF(); }", 'wand' if an else 'folien'); pg.wait_for_timeout(300)
     def stunden(self, pg):
         """Das Menü mit den Stunden: am Rechner „Stunden“, am Handy der Titel, quer gehalten über ⋯."""
         k = pg.locator('#btn-stunden:visible, #hd-wo:visible')

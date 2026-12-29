@@ -39,6 +39,9 @@ function openKlassen(setup, addFach) {
   state.dlg = { mode: 'klassen', setup: !!setup, rows, school: setup ? '' : null, wantFach: addFach || null, single: !!addFach && !setup };
   renderDlg(); if (addFach) setTimeout(() => { const f = document.querySelector('#dlg-root [data-kf="label"]'); if (f) f.focus(); }, 30);
 }
+// Was soll die Klasse sehen? Zwei Bilder statt langer Erklärung; dieselbe Wahl steht im Bereich Präsentation (015e)
+const ZG_BILD = { folien: '<rect x="1" y="1" width="118" height="66" rx="7" class="g"/><rect x="26" y="11" width="68" height="42" rx="4" class="w"/><path d="M34 21h30M34 29h50M34 36h44M34 43h34" class="t"/><path d="M53 59h4M59 59h4M65 59h4" class="p"/>', wand: '<rect x="1" y="1" width="118" height="66" rx="7" class="g"/><rect x="8" y="9" width="44" height="50" rx="4" class="w"/><path d="M14 18h22M14 25h31M14 32h27M14 39h31M14 46h18" class="t"/><rect x="57" y="9" width="33" height="23" rx="4" class="w"/><path d="M63 17h20M63 24h14" class="t"/><rect x="57" y="36" width="33" height="23" rx="4" class="w"/><path d="M63 44h20M63 51h17" class="t"/><circle cx="103" cy="21" r="9" class="w"/><path d="M103 21v-9a9 9 0 0 1 8 13z" class="z"/><rect x="95" y="36" width="17" height="23" rx="4" class="w"/><circle cx="103.5" cy="44" r="3" class="z"/><path d="M98.5 54c0-4 2-6 5-6s5 2 5 6z" class="z"/>' };
+const zgWahlHTML = (cur, attr) => isBasis() && cur !== 'wand' ? '' : `<div class="f kl-zg"><span>Was die Klasse vorn sieht</span><div role="group" aria-label="Was die Klasse vorn sieht">${[['folien', 'Folien', 'entstehen von selbst aus dem Arbeitsblatt'], ['wand', 'Klassenbildschirm', 'baust du selbst aus Aufgaben, Material, Timer …']].map(([v, l, t]) => `<button type="button" ${attr} data-v="${v}" aria-pressed="${(cur || 'folien') === v}"><svg viewBox="0 0 120 68" aria-hidden="true">${ZG_BILD[v]}</svg><span><b>${l}</b><small>${t}</small></span></button>`).join('')}</div></div>`;
 function klassenHTML() {
   const d = state.dlg; const cnt = id => state.lib.filter(x => x.klasse === id).length;
   const row = (k, i) => `<div class="kl-row" data-i="${i}">
@@ -58,6 +61,7 @@ function klassenHTML() {
         <label class="f kl-fach"><span>Fach</span><select class="inp" data-kf="fach" aria-label="Fach">${FACH_ORDER.map(fk => `<option value="${fk}"${k.fach === fk ? ' selected' : ''}>${esc(FAECHER[fk].label)}</option>`).join('')}</select></label>
         <div class="f"><span>Anrede</span><div class="seg sm" role="group"><button type="button" data-act="kl-set" data-f="anrede" data-v="sie" data-i="${i}" aria-pressed="${k.anrede === 'sie'}">Sie</button><button type="button" data-act="kl-set" data-f="anrede" data-v="du" data-i="${i}" aria-pressed="${k.anrede === 'du'}">du</button></div></div>
         <div class="f"><span>Farbe</span><div class="kl-sw">${Object.entries(ACCENTS).map(([a, x]) => `<button type="button" class="kl-c" data-act="kl-set" data-f="accent" data-v="${a}" data-i="${i}" aria-pressed="${k.accent === a}" title="${x.name}" style="background:${x.c}"></button>`).join('')}</div></div>
+        ${zgWahlHTML(k.zg, `data-act="kl-set" data-f="zg" data-i="${i}"`)}
       </div></div>`;
   if (d.single) return `<h2 id="dlg-t">Neue Klasse in ${esc(FAECHER[d.wantFach].label)}</h2>
     <p class="kl-want">Damit ist <b>${esc(FAECHER[d.wantFach].label)}</b> oben in der Fach-Auswahl. Name, Schulform und Anrede lassen sich später unter „Klassen“ ändern.</p>

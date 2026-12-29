@@ -13,6 +13,7 @@ function presLuecken() {
 function presPlatz(i) { const s = PP.S[i]; if (!s) return 0; const k = ppKey(s), S = presSlides(true); for (let j = i; j < PP.S.length; j++) { const x = S.findIndex(y => ppKey(y) === ppKey(PP.S[j])); if (x >= 0) return x; } const y = S.findIndex(z => ppKey(z) === k); return y >= 0 ? y : Math.max(0, S.length - 1); }
 const PR_HIN = new Set();
 function presLos(i = 0, ed = false) {
+  if (wandAn()) { if (!waListe().some(w => w.w.length)) toast('Noch keine eigene Wand: Zu sehen ist ein Vorschlag aus deiner Stunde.'); else $('#toast-root').innerHTML = ''; return openPres(i); }
   const los = () => openPres(ed ? presPlatz(i) : i), L = presLuecken(), k = state.sheet.id + '|' + L.map(x => (x.b ? x.b.id : 't') + x.f).join(); if (!L.length || PR_HIN.has(k)) return los();
   PR_HIN.add(k); closeMenu(); state.dlg = { mode: 'luecke', L, los }; renderDlg();
 }

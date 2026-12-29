@@ -5,6 +5,8 @@ function cmdItems() {
   const clk = id => () => { const e = document.getElementById(id); if (e) e.click(); };
   const C = (g, label, run, k, kw) => L.push({ g, label, run, k: k || '', kw: kw || '' });
   C('Befehle', 'Präsentieren', () => presLos(0), 'F5', 'beamer folien start');
+  if (wandAn()) { C('Befehle', 'Wand bauen', () => setArea('pres'), '', 'klassenbildschirm classroomscreen tafel wände'); C('Befehle', 'Lieber Folien, die von selbst entstehen', () => zgSetz('folien'), '', 'präsentation umschalten wand'); }
+  else if (!isBasis()) C('Befehle', 'Klassenbildschirm selbst bauen statt Folien', () => { zgSetz('wand'); setArea('pres'); }, '', 'classroomscreen wand wände umschalten');
   C('Befehle', 'Ausgeben: PDF, Word, Drucken', () => openOut(), 'Strg P', 'drucken export');
   C('Befehle', 'Neue Stunde', clk('btn-new'), '', 'anlegen');
   C('Befehle', 'Vorhandenes Blatt verwandeln (Beta): Word, PDF, Foto', () => vwOpen(), '', 'importieren hochladen einlesen docx scannen umwandeln öffnen datei');

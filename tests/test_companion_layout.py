@@ -1,4 +1,5 @@
 """Companion: feste Leisten oben und unten, „Weiter“ unten rechts, sofortiges Blättern, letzter Stand bleibt bei Verbindungsabbruch stehen."""
+import re
 import pytest
 VP = {'quer': (1180, 820), 'mini': (1024, 768), 'hoch': (820, 1180), 'klein': (744, 1133), 'handy': (390, 844), 'schmal': (360, 640), 'flach': (844, 390)}
 T = lambda t, soz='ea', **k: {'text': t, 'soz': soz, **k}
@@ -78,7 +79,7 @@ def test_verbindung_weg_folie_bleibt(lw):
     assert pad.evaluate("getComputedStyle(document.querySelector('.lfc-bot')).pointerEvents") == 'none'
     pg.evaluate("window.__blockRT = false"); pad.wait_for_function("document.querySelector('.lfc-st').innerText.trim() === 'Verbunden'", timeout=8000)
     # Präsentation beendet: Wartebild mit Anleitung
-    pg.keyboard.press('Escape'); pad.wait_for_selector('.lfc-wait', timeout=8000); assert 'beendet' in pad.locator('.lfc-wait').inner_text() and pad.locator('.lfc-bot button').count() == 0
+    pg.keyboard.press('Escape'); pad.wait_for_selector('.lfc-wait, .lfc-vgs', timeout=8000); assert re.search('beendet|Was soll nach vorn', pad.locator('.lfc-wait, .lfc-vgs').first.inner_text()) and pad.locator('.lfc-bot button').count() == 0  # meldet sich der Rechner gleich, steht statt des Wartebilds die Auswahl da
 
 def test_linkshaender_und_leisten_ausblenden(lw):
     pg, pad = verbinden(lw); x = lambda s: pad.locator(s).bounding_box()['x']; assert x('.lfc-g.wei') > x('.lfc-g.zur')

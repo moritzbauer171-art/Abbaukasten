@@ -4,7 +4,7 @@
    Folien aus dem Arbeitsblatt bleiben verknüpft, bis man „Nur diese Folie ändern“ wählt. */
 const PP = { cur: 0, S: [], edit: false, auf: new Set(['inhalt', 'zeit', 'wz']), mk: new Set(), raster: false, clip: null };
 const ppTW = () => (innerWidth < 1500 ? 160 : 192);
-const ppOn = () => state.area === 'pres' && state.out === 'pres' && !state.ppList && !isNarrow();
+const ppOn = () => state.area === 'pres' && state.out === 'pres' && !state.ppList && !isNarrow() && !wandAn(); // mit Wänden statt Folien: waOn (015e)
 const PP_KIND = { title: 'Titelfolie', abhead: 'Zwischentitel', tasks: 'Aufgaben', mat: 'Material', tafel: 'Tafelbild', info: 'Infokasten', quote: 'Zitat', image: 'Bild', table: 'Tabelle', phr: 'Formulierungshilfen', match: 'Zuordnen', qr: 'QR-Code', step: 'Eigene Folie' };
 const PP_IC = {
   neu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="1.5"/><path d="M12 8.5v5M9.5 11h5"/></svg>',
@@ -124,6 +124,7 @@ function ppSideHTML() {
   return `<div class="card pp-card"${blk ? ` data-bid="${blk.id}"` : ''}>${h}</div>`;
 }
 function ppPanelRender(force) {
+  if (waOn()) { const s = $('#pp-side'); if (s && !WX.ed) { s.hidden = true; s.innerHTML = ''; } feBarWeg(); document.body.classList.remove('pp-wd'); waPanel(); const q = $('#btn-pres'); if (q) { q.dataset.act = 'pres-go'; q.querySelector('span').textContent = 'Präsentieren'; q.title = 'Die Wände am Beamer zeigen (F5)'; } return; }
   const on = ppOn(); [['pp-panel', ppPanelHTML], ['pp-side', ppSideHTML]].forEach(([id, f]) => {
     const p = document.getElementById(id); if (!p) return; if (!on) { p.hidden = true; p.innerHTML = ''; return; }
     const a = document.activeElement; if (!force && a && p.contains(a) && (a.matches('input:not([type="checkbox"]),textarea,select') || a.isContentEditable)) return;
@@ -151,7 +152,7 @@ function ppMenu(L, x, y) {
 function ppMehr(a) {
   const pm = presModeOf(state.sheet.klasse), cur = (state.prefs && state.prefs.trans) || 'none', r = a.getBoundingClientRect();
   ppMenu([{ l: 'Von vorn präsentieren', kb: 'F5', f: () => presLos(0) }, { l: 'Beim Präsentieren: nur die Folie', an: pm !== 'tafel', f: () => { setPresMode('folien'); ppRefresh(); } }, { l: 'Beim Präsentieren: Folie mit Timer', an: pm === 'tafel', f: () => { setPresMode('tafel'); PP.auf.add('wz'); ppRefresh(); } }, '|',
-    { l: 'Zeitplan und Folienauswahl', f: () => ppAct('pp-list', a) }, { l: 'Als PowerPoint oder PDF …', f: () => openFolienOut() }, { l: 'Einstellungen der Folien', f: () => openSettings('pres') },
+    ...(isBasis() ? [] : [{ l: 'Lieber einen Klassenbildschirm selbst bauen', f: () => zgSetz('wand') }]), { l: 'Zeitplan und Folienauswahl', f: () => ppAct('pp-list', a) }, { l: 'Als PowerPoint oder PDF …', f: () => openFolienOut() }, { l: 'Einstellungen der Folien', f: () => openSettings('pres') },
     ...(ADM.is ? ['|', ...Object.entries(PR_VT).map(([k, l]) => ({ l: 'Übergang: ' + l, an: cur === k, f: () => ppAct('pp-trans', { dataset: { v: k } }) }))] : [])], r.right - 270, r.bottom + 6);
 }
 function ppRefresh(scroll) { feAus(); renderEditor(); clearTimeout(renderTimer); renderPreview(); ppPanelRender(true); if (scroll) ppAfterStrip(); }
@@ -306,6 +307,7 @@ function ppAct(act, a) {
   if (act === 'pp-ab' && !ppOwn(s)) { const blk = ppBlockOf(s); setArea('blatt'); if (blk) { state.sel = blk.id; openOnly(blk.id); renderEditor(); const c = $(`#editor [data-bid="${blk.id}"]`); if (c) c.scrollIntoView({ block: 'start', behavior: 'smooth' }); } return; }
 }
 function renderPresPreview(host) {
+  if (waOn()) return waStage(host); if (WX.B) waWeg();
   if (ppOn()) return ppStage(host);
   let S = []; try { S = presSlides(true); } catch (err) { console.error(err); }
   if (!S.length) { host.innerHTML = '<div class="pv-empty">Keine Folie ausgewählt. Links unter „Folien“ lassen sich Folien wählen.</div>'; return 0; }

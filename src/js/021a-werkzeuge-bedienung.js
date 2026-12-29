@@ -2,6 +2,8 @@
    Dieselben Knöpfe erscheinen am Rechner (dunkle Leiste am Werkzeug) und groß auf dem iPad oder Handy.
    c = gespeicherte Einstellungen, r = Stand für die Anzeige (twStand), X = { gs, sym(k) → Bild, SYM } */
 const TW_IC = {
+  hak: '<path d="M5 12.5l4.5 4.5L19 7.5" stroke-width="2.6"/>', zurk: '<path d="M14.5 6l-6 6 6 6"/>', vork: '<path d="M9.5 6l6 6-6 6"/>', auge: '<path d="M2.8 12S6.3 5.5 12 5.5 21.2 12 21.2 12 17.7 18.5 12 18.5 2.8 12 2.8 12z"/><circle cx="12" cy="12" r="2.8"/>',
+  zu: '<path d="M4.5 5.5l15 13.5M9.8 5.8A9.7 9.7 0 0 1 12 5.5c5.7 0 9.2 6.5 9.2 6.5a17 17 0 0 1-2.7 3.4M15.7 17.8A9.5 9.5 0 0 1 12 18.5C6.3 18.5 2.8 12 2.8 12a17 17 0 0 1 3.7-4.3"/>',
   start: '<path d="M8 5.2v13.6L19 12z" fill="currentColor" stroke-linejoin="round"/>', pause: '<path d="M8.5 5.5v13M15.5 5.5v13" stroke-width="3"/>', neu: '<path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5"/><path d="M4.4 4.2v4.4h4.4"/>',
   ton: '<path d="M6 10a6 6 0 0 1 12 0c0 5 2 6 2 6.5H4c0-.5 2-1.5 2-6.5zM10 19.5a2.2 2.2 0 0 0 4 0"/>', weg: '<path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 12.5h9l1-12.5M10.2 10.5v5.5M13.8 10.5v5.5"/>',
   gross: '<path d="M14 4.5h5.5V10M10 19.5H4.5V14M19.5 4.5l-6 6M4.5 19.5l6-6"/>', klein: '<path d="M19.5 10H14V4.5M4.5 14H10v5.5M14 10l6-6M10 14l-6 6"/>', ein: '<rect x="4" y="5" width="9.5" height="14" rx="1.5"/><path d="M17 5h3v5.5h-3zM17 13.5h3V19h-3z"/>',
@@ -16,7 +18,7 @@ const twGr = (h, l, c = '') => `<span class="tg${c ? ' ' + c : ''}" role="group"
 const twNur = (a, ic, l, t, o = {}) => twK(a, '', `${twIc(ic)}<span class="lb">${l}</span>`, { ...o, c: 'nur', t });
 const twMitIc = (ic, l) => `${twIc(ic)}<span>${l}</span>`;
 // Stand eines Werkzeugs, so wie ihn Anzeige und Companion brauchen (l = Restzeit in Sekunden)
-const twStand = (k, r, c, n) => (k === 'timer' ? { ...(r.dreh ? { d: r.dreh } : {}), l: r.run ? Math.max(0, (r.end - Date.now()) / 1000) : r.left, f: r.full, u: !!r.run, z: r.run ? r.end : 0 } : k === 'laut' ? { on: !!r.on } : k === 'namen' ? { n } : k === 'gruppen' ? { n, da: !!r.gr } : k === 'zeichnen' ? { col: r.col, er: !!r.er } : {});
+const twStand = (k, r, c, n) => (k === 'timer' ? { ...(r.dreh ? { d: r.dreh } : {}), l: r.run ? Math.max(0, (r.end - Date.now()) / 1000) : r.left, f: r.full, u: !!r.run, z: r.run ? r.end : 0 } : k === 'laut' ? { on: !!r.on } : k === 'namen' ? { n } : k === 'karte' ? { n: r.n || 1, p: r.p || 0, s: r.s || 0, mx: r.mx || 0, ...(r.yt ? { yt: r.yt } : {}), ...((r.tb || []).length ? { tb: r.tb.slice() } : {}) } : k === 'gruppen' ? { n, da: !!r.gr } : k === 'zeichnen' ? { col: r.col, er: !!r.er } : {});
 // Scheibe (Grundschule): Die farbige Fläche ist die Restzeit und schrumpft im Uhrzeigersinn, jede Minute ist ein Stück. Ring: wie bisher mit Ziffern
 const twScheibe = (c, r, f, low, end, sek) => {
   const n = Math.max(1, Math.round(r.f / 60)), C = 2 * Math.PI * 22, w = (1 - f) * 360, s = n === 1 ? .25 : n <= 20 ? 1 : 5, P = (a, q) => { const b = (a - 90) * Math.PI / 180; return [(50 + q * Math.cos(b)).toFixed(2), (50 + q * Math.sin(b)).toFixed(2)]; }, strich = (a, i, k) => { const [x, y] = P(a, i), [u, v] = P(a, k); return `M${x} ${y}L${u} ${v}`; };
@@ -40,6 +42,8 @@ const twUhrHTML = c => { const d = new Date(), h = d.getHours(), m = d.getMinute
   const z = (w, l, k) => `<path d="M50 50V${50 - l}" transform="rotate(${w} 50 50)" class="${k}"/>`; return `<div class="tw-uh ana"><svg viewBox="0 0 100 100" aria-label="${h}:${String(m).padStart(2, '0')} Uhr" role="img"><circle cx="50" cy="50" r="48" class="blatt"/>${Array.from({ length: 60 }, (_, i) => `<path d="M50 ${i % 5 ? 4.5 : 4}V${i % 5 ? 6.5 : 9}" transform="rotate(${i * 6} 50 50)" class="${i % 5 ? 'min' : 'std'}"/>`).join('')}${Array.from({ length: 12 }, (_, i) => { const a = (i + 1) * Math.PI / 6; return `<text x="${(50 + 34.5 * Math.sin(a)).toFixed(1)}" y="${(50 - 34.5 * Math.cos(a)).toFixed(1)}">${i + 1}</text>`; }).join('')}${z(h % 12 * 30 + m / 2, 21, 'kurz')}${z(m * 6, 36, 'lang')}<circle cx="50" cy="50" r="3" class="nabe"/></svg>${dat}</div>`; };
 // ---------- Bedienung je Werkzeug ----------
 const TW_BED = {
+  // Karte aus der Stunde: Seiten und verdeckte Schritte
+  karte: (c, r) => (r.n > 1 || r.mx ? twGr(twK('zur', '', twIc('zurk'), { t: 'Zurück', c: 'rund' }) + twK('vor', '', twMitIc('vork', r.s < r.mx ? 'Aufdecken' : 'Weiter'), { c: 'haupt', t: 'Nächster Schritt oder nächste Seite' }) + (r.n > 1 ? `<b class="wert sm">${r.p + 1} von ${r.n}</b>` : ''), '') : ''),
   timer: (c, r) => { const neu = r.f && r.l > 0 && Math.round(r.l) < r.f;
     return twGr(twK('adj', -1, '−1', { t: 'Eine Minute weniger' }) + twK('go', '', twMitIc(r.u ? 'pause' : 'start', r.u ? 'Pause' : neu ? 'Weiter' : 'Start'), { c: 'haupt' }) + twK('adj', 1, '+1', { t: 'Eine Minute mehr' }), 'Timer')
       + twGr([1, 2, 3, 5, 10, 15, 20].map(n => twK('set', n, n, { c: 'rund', on: Math.round(r.f / 60) === n, t: `${n} ${n === 1 ? 'Minute' : 'Minuten'}` })).join(''), 'Minuten', 'min')
@@ -58,8 +62,8 @@ const TW_BED = {
   bild: c => twGr(twK('neu', '', twMitIc('bild', 'Neues Bild')) + twNur('dr', 'neu', 'Drehen', 'Um 90 Grad drehen') + twNur('voll', 'gross', 'Füllen', 'Kasten ganz ausfüllen, der Rand wird abgeschnitten', { on: !!c.voll }), ''),
   qr: c => `<input type="url" data-ta="url" placeholder="Link einfügen: https://…" value="${esc(c.u)}" aria-label="Link für den QR-Code">`
 };
-// Für alle gleich: groß zeigen, wieder einordnen, entfernen
-const twBedHTML = (k, c, r, X, o = {}) => (TW_BED[k] ? TW_BED[k](c, r, X) : '') + twGr(twNur('gross', o.gross ? 'klein' : 'gross', o.gross ? 'Klein' : 'Groß', o.gross ? 'Wieder klein' : 'Groß zeigen', { on: !!o.gross }) + (o.frei ? twNur('ein', 'ein', 'Einordnen', 'Wieder einordnen') : '') + twNur('x', 'weg', 'Entfernen', TW_KINDS[k].t + ' entfernen'), '', 'ende');
+// Für alle gleich: groß zeigen, wieder einordnen, entfernen. o.wa: Teil einer Wand (021f): Beim Bauen legt man fest, ob es am Anfang verdeckt ist, beim Zeigen nimmt man es weg und holt es wieder
+const twBedHTML = (k, c, r, X, o = {}) => (TW_BED[k] ? TW_BED[k](c, r, X) : '') + (o.wa && k === 'timer' && o.ed ? twGr(twK('los', '', 'Startet von selbst', { on: !!c.los, t: 'Der Timer läuft los, sobald er zu sehen ist' }), '') : '') + (o.wa ? twGr((o.ed ? (k === 'karte' ? twK('edit', '', 'Text ändern', { t: 'Text dieser Karte ändern' }) : '') + twK('zu', '', twMitIc(o.zu ? 'zu' : 'auge', o.zu ? 'Am Anfang verdeckt' : 'Am Anfang zu sehen'), { on: !!o.zu, t: 'Verdeckte Teile holst du in der Stunde mit einer Taste nach vorn' }) : twNur('gross', o.gross ? 'klein' : 'gross', o.gross ? 'Klein' : 'Groß', o.gross ? 'Wieder klein' : 'Groß zeigen', { on: !!o.gross }) + twNur('zu', 'zu', 'Verdecken', 'Von der Wand nehmen. Mit seiner Taste kommt es wieder')) + (o.ed ? twNur('x', 'weg', 'Entfernen', 'Von dieser Wand entfernen') : ''), '', 'ende') : twGr(twNur('gross', o.gross ? 'klein' : 'gross', o.gross ? 'Klein' : 'Groß', o.gross ? 'Wieder klein' : 'Groß zeigen', { on: !!o.gross }) + (o.frei ? twNur('ein', 'ein', 'Einordnen', 'Wieder einordnen') : '') + twNur('x', 'weg', 'Entfernen', TW_KINDS[k].t + ' entfernen'), '', 'ende'));
 /* ---------- Anordnung: Die Werkzeuge teilen sich den Platz neben der Folie. Reicht eine Spalte nicht, rückt die Folie zur Seite; verdeckt wird sie nie. ----------
    L = [{ id, k }] in Reihenfolge, folie = Folie zu sehen. Ergebnis: s = Größe der Folie, P = { id: [x, y, w, h] } */
 const TW_MASS = { timer: [180, 370], ampel: [140, 190], symbol: [170, 320], laut: [150, 230], wuerfel: [150, 230], namen: [140, 210], gruppen: [280, 660, 2], uhr: [110, 170], plan: [280, 660, 0, 1.15], zeichnen: [280, 660, 2], bild: [280, 660, 2], text: [140, 240], qr: [230, 340] };
@@ -102,7 +106,7 @@ function tflAbgleich(t, q) {
   const alt = new Map([...a.children].map(e => [e.dataset.tw, e]));
   [...b.children].forEach((e, i) => {
     let z = alt.get(e.dataset.tw); if (!z) z = t.ownerDocument.importNode(e, true);
-    else { alt.delete(e.dataset.tw); if (z.className !== e.className) z.className = e.className; if (z.getAttribute('style') !== e.getAttribute('style')) z.setAttribute('style', e.getAttribute('style') || ''); const v = z.querySelector('.tw-v'), w = e.querySelector('.tw-v'); if (v && w && w.firstChild && v.innerHTML !== w.innerHTML) v.innerHTML = w.innerHTML; }
+    else { alt.delete(e.dataset.tw); if (z.className !== e.className) z.className = e.className; if (z.getAttribute('style') !== e.getAttribute('style')) z.setAttribute('style', e.getAttribute('style') || ''); const v = z.querySelector('.tw-v'), w = e.querySelector('.tw-v'), h = e.dataset.halt || ''; if (v && w && w.firstChild && !(h && z.dataset.halt === h) && v.innerHTML !== w.innerHTML) v.innerHTML = w.innerHTML; if (h) z.dataset.halt = h; else delete z.dataset.halt; }
     if (a.children[i] !== z) a.insertBefore(z, a.children[i] || null);
   });
   alt.forEach(e => e.remove());

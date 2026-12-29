@@ -33,7 +33,7 @@ function boot() {
   document.addEventListener('keydown', e => {
     const typing = e.target && (e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)); if (typing || state.dlg || document.querySelector('.pr-ov, .lib-open, #cmd-ov, .pp-cf-ov') || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === '?') { e.preventDefault(); keysOpen(); }
-    else if (e.key === 'F5') { e.preventDefault(); if (state.dlg && state.dlg.mode === 'luecke') return; e.shiftKey && ppOn() ? presLos(PP.cur, true) : presLos(0); } });
+    else if (e.key === 'F5') { e.preventDefault(); if (state.dlg && state.dlg.mode === 'luecke') return; e.shiftKey && ppOn() ? presLos(PP.cur, true) : presLos(e.shiftKey && waOn() ? waListe().slice(0, WX.cur).filter(w => w.w.length).length : 0); } });
   document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && (e.key === 'k' || e.key === 'K') && !state.dlg && !document.querySelector('.pr-ov, .lib-open')) { e.preventDefault(); if (document.getElementById('cmd-ov')) document.getElementById('cmd-ov').remove(); else cmdOpen(); } });
   $('#lib-root').addEventListener('click', onLibClick);
   $('#lib-root').addEventListener('input', e => { if (e.target.id === 'lib-q') { state.libQuery = e.target.value; renderLib(); } if (e.target.id === 'share-q') { state.shareQuery = e.target.value; const l = $('#lib-root .share-list'); if (l) { l.innerHTML = sharedListHTML(); const i = $('#share-q'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } } } });
@@ -146,7 +146,7 @@ function boot() {
   });
   $('#pv-opts').addEventListener('click', e => {
     const b = e.target.closest('[data-pv]'); if (!b || b.disabled) return; const k = b.dataset.pv, v = b.dataset.v;
-    if (k.startsWith('pp-')) { ppAct(k, b); return; }
+    if (k.startsWith('pp-')) { ppAct(k, b); return; } if (k.startsWith('wa-')) { waTu(k, b); return; }
     if (k === 'ehmd') { exportEH(); return; }
     if (k === 'tfbeam') { tfBeamer(); return; }
     if (k === 'msr') { msrToggle(true); return; }
