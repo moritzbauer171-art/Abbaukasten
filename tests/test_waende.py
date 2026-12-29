@@ -96,6 +96,16 @@ def test_fremde_daten_kommen_nur_geprueft_an(lw):
     assert pg.locator('.wa-wand .tw').count() == 3 and pg.locator('.wa-wand img[src="x"]').count() == 0; pg.locator('#wa-vorrat [data-wv="b:i1"]').click(); pg.wait_for_timeout(500); w = pg.evaluate("__S.sheet.waende"); assert len(w) == 1 and w[0]['ic'] == 'stern' and len(w[0]['l']) <= 24 and w[0]['id'] == 'w0'
     t = w[0]['w']; assert [x['k'] for x in t][:3] == ['karte', 'laut', 'text'] and t[0]['c'] == {'r': 'b:m1'} and t[1]['c'] == {'th': 95} and len(t[2]['c']['t']) == 600 and 'col' not in {k for k in t[2]['c'] if t[2]['c'][k] == 'url(x)'}; assert not lw.errs, lw.errs
 
+def test_tour_und_hilfe_passen_dazu(lw):
+    pg = auf(lw); vorschlag(pg); pg.evaluate("localStorage.removeItem('abw.tour'); document.querySelector('#toast-root').innerHTML = ''"); pg.click('#btn-mmore'); pg.wait_for_timeout(200); pg.click('#mmore-pop [data-mm="btn-help"]'); pg.wait_for_timeout(300); assert 'klassenbildschirm statt folien' in pg.locator('#dlg-root .help').inner_text().lower()
+    pg.locator('#dlg-root button', has_text='Tour').first.click(); pg.wait_for_selector('.tour-card', timeout=6000); T = {}
+    for _ in range(20):
+        pg.wait_for_timeout(150); k = pg.locator('#tour-t').inner_text(); T[k] = pg.locator('#tour-root p').inner_text(); s = pg.locator('.tour-spot'); n = pg.locator('#tour-root [data-tour="next"]')
+        if k.startswith('Der Klassenbildschirm'): a, b = s.bounding_box(), pg.locator('#wa-vorrat').bounding_box(); assert abs(a['x'] + 6 - b['x']) < 8 and a['height'] > 300
+        if not n.count(): break
+        n.click()
+    assert 'Der Klassenbildschirm entsteht aus der Stunde' in T and 'Mehrere Wände, bedient vom iPad' in T and not any('PowerPoint' in k or 'Folien' in k for k in T) and max(len(x) for x in T.values()) < 300, {k: len(x) for k, x in T.items()}; assert not lw.errs, lw.errs
+
 def test_zwei_blaetter_auf_einer_wand(lw):
     pg = auf(lw); pg.evaluate("""() => { const P = __S.sheet; P.abs = [{ id: 'ab1', active: true }, { id: 'ab2', meta: { nr: '', title: 'Der Dachs', topic: '' }, zrefs: [], blocks: [{ id: 'tz', type: 'tasks', title: '', items: [{ text: 'Male den Dachs.', soz: 'ea' }] }] }]; P.abActive = 0; __RE(); __RP(); }"""); pg.wait_for_timeout(900)
     v = pg.locator('#wa-vorrat').inner_text(); assert 'Male den Igel' in v and 'Male den Dachs' in v and 'AB 2' in v

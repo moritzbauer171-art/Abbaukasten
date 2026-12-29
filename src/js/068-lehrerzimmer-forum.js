@@ -506,6 +506,14 @@ const HELP = [
     ['Schritt für Schritt', 'Rechts unter „Aussehen“ oder in der kleinen Leiste beim Schreiben. Beim Präsentieren kommt dann mit jedem „Weiter“ der nächste Teil.'],
     ['Notizen und Impuls', 'Das gelbe Feld unter der Folie. Du siehst es in der Referentenansicht und auf dem iPad, die Klasse nie.'],
     ['Weitere Befehle', 'Rechtsklick auf eine Folie links. Zeitplan und Folienauswahl stehen über der Folie unter „Mehr“.']]],
+  ['Klassenbildschirm statt Folien', [
+    ['Wo stelle ich das ein?', 'Beim Anlegen einer Klasse unter „Was die Klasse vorn sieht“: Folien, die von selbst entstehen, oder ein Klassenbildschirm, den du selbst baust. Später geht es über „Klassen“ oder im Bereich Präsentation unter „Mehr“. Beim Wechseln geht nichts verloren.'],
+    ['Wand bauen', 'Links unter „Aus deiner Stunde“ liegen Titel, Aufgaben (auch einzeln), Material und Bilder, darunter die Werkzeuge. Zieh sie auf die Wand oder klick sie an. Die anderen Teile rücken zur Seite, die Ränder dazwischen lassen sich ziehen. „Vorschlag“ baut dir Wände aus dem Ablauf der Stunde.'],
+    ['Texte ändern', 'Doppelklick auf eine Karte. Steht sie auch auf dem Arbeitsblatt, ändert sie sich dort mit und umgekehrt.'],
+    ['Mehrere Wände', 'Unten „+ Wand“, zum Beispiel für Einstieg, Arbeiten und Schluss. Name und Zeichen änderst du oben links, die Reihenfolge durch Ziehen. Timer laufen weiter, wenn du die Wand wechselst.'],
+    ['Erst später zeigen', 'Das Auge am Teil verdeckt es zu Beginn. „Weiter“ holt es dann nach vorn, am iPad seine Taste. „So beginnt es“ zeigt, was die Klasse am Anfang sieht.'],
+    ['Tasten am iPad', 'Jedes Teil hat eine Taste: Ein Tipp holt es nach vorn oder nimmt es weg, beim Timer startet er die Zeit. Halten öffnet mehr, zum Beispiel Minuten, „Groß zeigen“ oder die Erwartung zur Aufgabe. Halten und ziehen ordnet die Tasten um. Links wechselst du die Wand, unter „Bild“ schreibst du darauf.'],
+    ['Lange Texte', 'In einer schmalen Karte fließt ein Text neu und verteilt sich auf Seiten, damit er groß genug bleibt. Zeilennummern stehen dann nur auf dem Blatt und in einer breiten Karte.']]],
   ['Folien ausgeben', [
     ['PowerPoint oder PDF', 'Oben „Ausgeben“ oder über der Folie „Mehr“ → „Als PowerPoint oder PDF …“. Nur einzelne Folien: links mit Strg auswählen, Rechtsklick, „Folien ausgeben …“.'],
     ['Was kann ich in PowerPoint ändern?', 'Alles: Texte, Kästen, Tabellen und Bilder sind einzelne Objekte, Überschriften stehen in den Platzhaltern. Wechselst du unter „Entwurf“ die Farben, färbt sich alles mit. Neue Folien bekommen über „Start“ → „Neue Folie“ dieselben Layouts. Timer und „Schritt für Schritt“ laufen als Animation.'],
