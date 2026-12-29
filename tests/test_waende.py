@@ -66,10 +66,20 @@ def test_text_aendert_sich_auf_blatt_und_wand(lw):
     assert not lw.errs, lw.errs
 
 def test_eigene_karte_und_titel_oben(lw):
-    pg = auf(lw); pg.click('.wv-e [data-k="frei"]'); pg.wait_for_timeout(600); pg.keyboard.type('Guten Morgen'); pg.wait_for_timeout(700); assert 'Guten Morgen' in pg.locator('.wa-wand .pr-ttl').inner_text(); b = pg.evaluate("__S.sheet.blocks[__S.sheet.blocks.length - 1]"); assert b['type'] == 'step' and b['head'] == 'Guten Morgen'
+    pg = auf(lw); pg.click('.wv-e [data-k="frei"]'); pg.wait_for_timeout(600); pg.keyboard.type('Guten Morgen'); pg.wait_for_timeout(700); assert 'Guten Morgen' in pg.locator('.wa-wand .wk.frage').inner_text() and pg.evaluate("parseFloat(getComputedStyle(document.querySelector('.wa-wand .wk .pr-fit')).fontSize)") > 60; b = pg.evaluate("__S.sheet.blocks[__S.sheet.blocks.length - 1]"); assert b['type'] == 'step' and b['head'] == 'Guten Morgen'
     pg.click('[data-act="wa-edzu"]'); pg.locator('#wa-vorrat [data-wv="titel"]').click(); pg.wait_for_timeout(500); assert [x.split('@')[1] for x in pg.evaluate(W)[0]] == ['0', '-1']
     # steht nicht auf dem Arbeitsblatt
     pg.locator('#editor .area-bar [data-v="blatt"]').click(); pg.wait_for_timeout(900); assert 'Guten Morgen' not in pg.locator('#pages').inner_text(); assert not lw.errs, lw.errs
+
+def test_eigene_karte_ganz_loeschen(lw):
+    pg = auf(lw); pg.click('.wv-e [data-k="frei"]'); pg.wait_for_timeout(600); pg.keyboard.type('Hausaufgabe'); pg.wait_for_timeout(700); pg.click('[data-act="wa-edzu"]'); K = pg.locator('#wa-vorrat .wv-k', has_text='Hausaufgabe'); assert K.count() == 1 and pg.locator('#wa-vorrat .wv-x').count() == 2 and pg.locator('#wa-vorrat [data-wv="b:m1"] .wv-x').count() == 0  # auch der Schluss ist eine reine Wandkarte
+    zieh(pg, '.wa-wand .tw-karte', .5, 1.15); assert pg.evaluate(W) == [[]] or pg.evaluate("(__S.sheet.waende || [{ w: [] }])[0].w.length") == 0; assert K.count() == 1
+    n = pg.evaluate("__S.sheet.blocks.length"); K.hover(); K.locator('.wv-x').click(); pg.wait_for_timeout(600); assert K.count() == 0 and pg.evaluate("__S.sheet.blocks.length") == n - 1; pg.locator('#toast-root button').click(); pg.wait_for_timeout(700); assert K.count() == 1 and pg.evaluate("__S.sheet.blocks.length") == n
+    # aus dem Feld heraus, während sie auf der Wand liegt
+    K.click(); pg.wait_for_timeout(500); pg.locator('.wa-wand .tw-karte').dblclick(); pg.wait_for_timeout(400); pg.locator('#pp-side [data-act="wa-loe"]').click(); pg.wait_for_timeout(600); assert K.count() == 0 and pg.locator('.wa-wand .tw').count() == 0 and not pg.locator('#pp-side').is_visible(); assert not lw.errs, lw.errs
+
+def test_gespeichert_kopiert_und_neu_geladen(lw):
+    pg = auf(lw); vorschlag(pg); vor = pg.evaluate(W); pg.evaluate("__SV()"); pg.wait_for_timeout(1500); pg.reload(); pg.wait_for_function("typeof __S !== 'undefined' && __S.sheet && (__S.sheet.waende || []).length === 3", timeout=30000); pg.wait_for_timeout(1500); pg.locator('#editor .area-bar [data-v="pres"]').click(); pg.wait_for_selector('.wa-wand .tw', timeout=8000); pg.wait_for_timeout(700); assert pg.evaluate(W) == vor and pg.locator('.wa-wand .tw').count() == len(vor[0])
 
 def test_vorschlag_und_mehrere_waende(lw):
     pg = auf(lw); vorschlag(pg); L = pg.evaluate("__S.sheet.waende.map(w => w.l)"); assert L[-1] == 'Schluss' and 'Aufgabe 3' in L and len(L) == 3; assert pg.evaluate(W)[0] == ['b:i1@0', 'b:m1@1', 't:t1:x@2', 't:t1:x@2', 'symbol@3', 'timer@3']; assert pg.locator('#pp-panel .wr-b .wa-mini .tw').count() == 6 + 3 + 1

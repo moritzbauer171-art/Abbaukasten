@@ -60,10 +60,12 @@ function waKarten(ed) {
 function waFest(K) { if (K.item == null) return K.r; const b = ppAnyBlock(K.bid), it = b && b.items[K.item]; if (!it) return K.r; if (!/^[\w-]{1,24}$/.test(it.wid || '')) it.wid = 'i' + uid(); return `t:${K.bid}:${it.wid}`; }
 const waLang = K => { const s = K.S[0], b = s.b || {}; return s.k === 'tasks' ? s.items.reduce((n, x) => n + plainText(tfStr(x.it.text)).length + 40, 0) : s.k === 'mat' ? s.lines.reduce((n, l) => n + l.t.length, 0) : plainText(tfStr(b.text) + ' ' + tfStr(b.text2) + ' ' + tfStr(b.quote)).length; };
 const waSeiten = (K, w) => (K.F && w < 1200 ? K.F : K.S);
+// Eigener Text, der nur aus einer Überschrift besteht („Denk an die Hausaufgabe“): groß in die Mitte wie die Stundenfrage, nicht klein an den Rand
+const waNurKopf = s => s.k === 'step' && s.fol === 'text' && !!tfStr(s.b.head).trim() && !tfStr(s.b.text).trim() && !(s.b.fimg && s.b.fimg.src) && !s.b.exit;
 // Karte in den Kasten w × h setzen. Zurück kommt, wie viele Schritte noch verdeckt sein können
 function waKarteBau(v, K, w, h, p = 0, st = 0) {
-  const Q = waSeiten(K, w), s = Q[Math.min(p, Q.length - 1)], z = Math.max(.5, Math.min(1, w / 640, h / 250)), W = Math.round(w / z), H = Math.round(h / z);
-  v.innerHTML = `<div class="wk${H < 330 ? ' flach' : ''}${K.r === 'frage' ? ' frage' : ''}" style="--z:${z.toFixed(4)}"><div class="pr-slide pr-k-${s.k}" style="width:${W}px;height:${H}px;transform:scale(${z.toFixed(4)})">${presSlideHTML(s, [])}</div>${Q.length > 1 ? `<span class="wk-s">${Math.min(p, Q.length - 1) + 1} von ${Q.length}</span>` : ''}</div>`;
+  const Q = waSeiten(K, w), s0 = Q[Math.min(p, Q.length - 1)], kopf = waNurKopf(s0), s = kopf ? { k: 'info', b: { id: s0.b.id, type: 'info', kind: '-', text: s0.b.head } } : s0, z = Math.max(.5, Math.min(1, w / 640, h / 250)), W = Math.round(w / z), H = Math.round(h / z);
+  v.innerHTML = `<div class="wk${H < 330 ? ' flach' : ''}${K.r === 'frage' || kopf ? ' frage' : ''}" style="--z:${z.toFixed(4)}"><div class="pr-slide pr-k-${s.k}" style="width:${W}px;height:${H}px;transform:scale(${z.toFixed(4)})">${presSlideHTML(s, [])}</div>${Q.length > 1 ? `<span class="wk-s">${Math.min(p, Q.length - 1) + 1} von ${Q.length}</span>` : ''}</div>`;
   const sl = v.querySelector('.pr-slide'), k = sl.querySelector('.pr-kick'), t = sl.querySelector('.pr-ttl'), top = sl.querySelector('.pr-top'); if (top && !top.textContent.trim()) top.remove(); if (s.k === 'tasks' && k && t && k.textContent.trim()) { t.innerHTML = k.innerHTML; k.remove(); } sl.querySelectorAll('.pr-pop,.pr-accent').forEach(e => e.remove());
   try { prFit(sl, s); tfDraw(sl); } catch (e) { console.error(e); }
   const S = [...sl.querySelectorAll('[data-st]')]; S.forEach(e => e.classList.toggle('tf-hid', +e.dataset.st > st)); const f = sl.querySelector('.pr-fit'); return { mx: Math.max(0, ...S.map(e => +e.dataset.st || 0)), fs: f && f.style.fontSize ? parseFloat(f.style.fontSize) * z : 0 };

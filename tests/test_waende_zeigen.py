@@ -33,12 +33,13 @@ def test_gezogener_name_und_szene_bleiben_getrennt(lw):
 
 def test_seiten_schritte_und_erwartung(lw):
     bl = [{'id': 'q', 'type': 'step', 'tpl': 'frei', 'pp': True, 'fol': 'quiz', 'title': 'Quiz', 'head': 'Quiz', 'qz': [{'t': 'mc', 'q': 'Was frisst der Igel?', 'o': ['Käfer', 'Gras'], 'ok': 0}, {'t': 'open', 'q': 'Wo schläft er?', 'a': 'im Laub'}]},
-          {'id': 'tb', 'type': 'table', 'title': 'Tiere', 'cols': ['Tier', 'Futter'], 'rows': [['Igel', ''], ['Reh', '']], 'eh': {'0.1': 'Käfer', '1.1': 'Gras'}}]
+          {'id': 'tb', 'type': 'table', 'title': 'Tiere', 'cols': ['Tier', 'Futter'], 'rows': [['Igel', ''], ['Reh', '']], 'eh': [['', 'Käfer'], ['', 'Gras']]}]
     pg = auf(lw, bl); [pg.click(f'#wa-vorrat [data-wv="b:{k}"]') or pg.wait_for_timeout(400) for k in ('q', 'tb')]; los(pg); Q = '.pr .tw-karte:has(.pr-qz)'
     assert pg.locator(Q + ' .ok .qz-mark.tf-hid').count() == 1; pg.locator(Q + ' .qz-q').click(); pg.wait_for_timeout(300); assert pg.locator(Q + ' .ok .qz-mark:not(.tf-hid)').count() == 1; pg.locator(Q + ' .qz-q').click(); pg.wait_for_timeout(300); assert 'Wo schläft er?' in pg.locator(Q).inner_text() and '2 von 2' in pg.locator(Q).inner_text()
     pg.evaluate("document.querySelector('.pr .tw-karte [data-ta=\"zur\"]').click()"); pg.wait_for_timeout(300); assert 'Was frisst' in pg.locator(Q).inner_text()
-    n = pg.locator('.pr .tw-karte [data-tc]').count()
-    if n: pg.locator('.pr .tw-karte [data-tc]').first.click(); pg.wait_for_timeout(300); assert pg.locator('.pr .tw-karte [data-tc].on').count() == 1
+    # Lösungen der Tabelle: verdeckt, ein Klick auf die Zelle zeigt sie, der nächste nimmt sie weg; beim Wechsel der Wand bleibt es dabei
+    C = pg.locator('.pr .tw-karte [data-tc]'); assert C.count() == 2 and pg.locator('.pr .tw-karte [data-tc].on').count() == 0 and pg.evaluate("[...document.querySelectorAll('.pr .pr-tsol')].every(e => !e.getClientRects().length)")
+    C.first.click(); pg.wait_for_timeout(300); assert pg.evaluate("[...document.querySelectorAll('.pr .tw-karte [data-tc]')].map(e => e.classList.contains('on'))") == [True, False]; pg.wait_for_timeout(200); assert pg.locator('.pr .pr-tsol').first.inner_text() == 'Käfer'
     # Groß und wieder klein
     pg.evaluate("document.querySelector('.pr .tw-karte [data-ta=\"gross\"]').click()"); pg.wait_for_timeout(500); assert pg.locator('.pr .tw.gross').count() == 1 and float(pg.evaluate("document.querySelector('.pr .tw.gross').style.width").replace('px', '')) == 1552; assert not lw.errs, lw.errs
 
@@ -51,7 +52,16 @@ def test_beamerfenster_und_video(lw):
     # Das Video läuft nur am Beamer und lädt beim Abgleich nicht neu
     pg.locator('.pr .tw-karte .pr-yt-go').click(); pg.wait_for_timeout(500); assert aw.locator('.tw iframe').count() == 1 and pg.locator('.pr .tw iframe').count() == 0 and 'Läuft im Beamerfenster' in pg.locator('.pr .pr-stage').inner_text(); aw.evaluate("document.querySelector('.tw iframe').dataset.mark = 1")
     pg.locator('.prs-teile button', has_text='Merke').click(); pg.wait_for_timeout(700); assert aw.locator('.tw iframe[data-mark]').count() == 1; pg.locator('.pr .tw-karte [data-ya="stop"]').click(); pg.wait_for_timeout(500); assert aw.locator('.tw iframe').count() == 0 and aw.locator('.pr-yt-go').count() == 1
+    # Läuft es und wird verdeckt, ist auch am Beamer der Ton aus
+    pg.locator('.pr .tw-karte .pr-yt-go').click(); pg.wait_for_timeout(500); assert aw.locator('.tw iframe').count() == 1; pg.locator('.prs-teile button', has_text='Video').click(); pg.wait_for_timeout(700); assert aw.locator('iframe').count() == 0
     assert not lw.errs, lw.errs
+
+def test_video_ohne_beamerfenster(lw):
+    pg = auf(lw, [{'id': 'v', 'type': 'step', 'tpl': 'frei', 'pp': True, 'fol': 'video', 'title': 'Video', 'cap': 'Der Igel', 'yt': 'https://www.youtube.com/watch?v=aqz-KE-bpKQ', 'text': ''}] + BL[:1]); [pg.click(f'#wa-vorrat [data-wv="b:{k}"]') or pg.wait_for_timeout(400) for k in ('v', 'i1')]; assert pg.locator('.wa-wand iframe').count() == 0; los(pg)
+    pg.locator('.pr .tw-karte .pr-yt-go').click(); pg.wait_for_timeout(500); assert pg.locator('.pr .tw iframe').count() == 1; pg.evaluate("document.querySelector('.pr .tw iframe').dataset.mark = 1")
+    # Ein anderes Teil geht weg und kommt wieder: Das Video läuft weiter. Verlässt man die Wand oder nimmt es weg, hört es auf
+    pg.click('.pr [data-p="teile"]'); pg.locator('.pr-teile button', has_text='Merke').click(); pg.wait_for_timeout(500); assert pg.locator('.pr .tw iframe[data-mark]').count() == 1; pg.locator('.pr-teile button', has_text='Merke').click(); pg.wait_for_timeout(500); assert pg.locator('.pr .tw iframe[data-mark]').count() == 1
+    pg.locator('.pr-teile button', has_text='Video').click(); pg.wait_for_timeout(600); assert pg.locator('.pr .tw iframe').count() == 0; pg.locator('.pr-teile button', has_text='Video').click(); pg.wait_for_timeout(600); assert pg.locator('.pr .tw iframe').count() == 0 and pg.locator('.pr .pr-yt-go').is_visible(); assert not lw.errs, lw.errs
 
 def test_ohne_eigene_wand_zeigt_den_vorschlag(lw):
     pg = auf(lw); pg.keyboard.press('F5'); pg.wait_for_selector('.pr .tw', timeout=6000); pg.wait_for_timeout(500); assert pg.locator('.pro-szn [data-twa]').count() == 3 and pg.evaluate("__S.sheet.waende || null") is None and pg.evaluate("__S.sheet.blocks[2].items[0].wid || null") is None

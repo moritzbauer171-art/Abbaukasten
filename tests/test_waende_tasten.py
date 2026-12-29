@@ -36,6 +36,12 @@ def test_halten_oeffnet_mehr_und_ordnet_um(lw):
     halt(pad, 'Timer', los=False); z = pad.locator('.dkt', has_text='Merke').bounding_box(); pad.mouse.move(z['x'] + 60, z['y'] + 60, steps=12); pad.wait_for_timeout(350); pad.mouse.move(z['x'] + 62, z['y'] + 62); pad.wait_for_timeout(200); pad.mouse.up(); pad.wait_for_timeout(700); assert pad.locator('.dkt b').first.inner_text().strip() == 'Timer'
     assert pg.evaluate("__S.sheet.waende[0].t[0] === __S.sheet.waende[0].w.find(t => t.k === 'timer').i"); assert pad.locator('.dk-m').count() == 0 and not lw.errs, lw.errs
 
+def test_loesungen_der_tabelle_vom_ipad(lw):
+    pg = auf(lw, [{'id': 'tb', 'type': 'table', 'title': 'Tiere', 'cols': ['Tier', 'Futter'], 'rows': [['Igel', ''], ['Reh', '']], 'eh': [['', 'Käfer'], ['', 'Gras']]}] + BL[:1]); [pg.click(f'#wa-vorrat [data-wv="b:{k}"]') or pg.wait_for_timeout(400) for k in ('tb', 'i1')]; pg.evaluate("__SV()"); pg.wait_for_timeout(1300); los(pg)
+    pad = lw.open('?tafel', viewport={'width': 1180, 'height': 820}, init="localStorage.setItem('abw.camfs', '0')"); pad.wait_for_selector('.dk .dkt[data-dk]', timeout=10000); pad.wait_for_timeout(1000); pad.click('[data-tab="fol"]'); pad.wait_for_timeout(700); C = pad.locator('.lfc-prw .tw-karte [data-tc]'); assert C.count() == 2
+    b = C.nth(1).bounding_box(); pad.mouse.click(b['x'] + b['width'] / 2, b['y'] + b['height'] / 2); pad.wait_for_timeout(900); assert pg.evaluate("[...document.querySelectorAll('.pr .tw-karte [data-tc]')].map(e => e.classList.contains('on'))") == [False, True] and pad.evaluate("[...document.querySelectorAll('.lfc-prw .tw-karte [data-tc]')].map(e => e.classList.contains('on'))") == [False, True]
+    b = C.nth(1).bounding_box(); pad.mouse.click(b['x'] + b['width'] / 2, b['y'] + b['height'] / 2); pad.wait_for_timeout(900); assert pg.locator('.pr .tw-karte [data-tc].on').count() == 0; assert not lw.errs, lw.errs
+
 def test_werkzeug_dazu_und_bild_bedienen(lw):
     pg, pad = paar(lw); pad.click('.dkt.neu'); pad.wait_for_timeout(300); pad.locator('.lfc-sh [data-tmc*="wuerfel"]').click(); pad.wait_for_timeout(900); assert 'wuerfel' in pg.evaluate(SICHT) and pad.locator('.dkt', has_text='Würfel').count() == 1 and not any(t['k'] == 'wuerfel' for t in pg.evaluate("__S.sheet.waende[0].w"))
     # Reiter „Bild“: groß, mit Stiften; Geschriebenes landet auf der Wand
