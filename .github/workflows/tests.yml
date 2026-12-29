@@ -8,23 +8,23 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     strategy:
       fail-fast: false
-      matrix: { haelfte: [0, 1] }   # zwei Hälften nebeneinander, sonst reicht die Zeit nicht
+      matrix: { teil: [0, 1, 2, 3, 4, 5] }   # sechs Teile nebeneinander, sonst reicht die Zeit nicht
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - name: Werkzeuge
         run: |
-          pip install pytest==8.3.3 playwright==1.47.0
+          pip install pytest==8.3.3 playwright==1.63.0 pillow
           python -m playwright install --with-deps chromium
       - name: Zusammenbauen
         run: python tools/build.py --check && python tools/build.py
       - name: Tests
-        run: python -m pytest -q $(ls tests/test_*.py | awk 'NR%2==${{ matrix.haelfte }}')
+        run: python -m pytest -q $(ls tests/test_*.py | awk 'NR%6==${{ matrix.teil }}')
       - name: Bilder bei Fehlern
         if: failure()
         uses: actions/upload-artifact@v4
-        with: { name: 'test-ausgabe-${{ matrix.haelfte }}', path: tests/_out }
+        with: { name: 'test-ausgabe-${{ matrix.teil }}', path: tests/_out }
