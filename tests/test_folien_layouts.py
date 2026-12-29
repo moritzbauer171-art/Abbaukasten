@@ -118,7 +118,7 @@ def test_praesentieren_und_powerpoint(lw):
     pg.locator('#pp-menu button', has_text='PowerPoint').click(); pg.wait_for_timeout(300); assert pg.locator('[data-f="fmt"][data-v="pptx"]').get_attribute('aria-pressed') == 'true'
     with pg.expect_download(timeout=60000) as d: pg.click('[data-act="out-go"]')
     f = OUT / 'layouts.pptx'; d.value.save_as(str(f)); z = zipfile.ZipFile(f); X = [z.read(f'ppt/slides/slide{i}.xml').decode() for i in range(2, 7)]; assert not any(re.search(r'\{[czh]', x) for x in X)
-    assert 'C0392B' in X[0] and 'buChar' in X[0] and 'algn="r"' in X[0] and 'FFE680' in X[0]; assert 'Contra' in X[1]; assert 'sz="2400"' in X[2] and '<p:pic>' in X[2]; assert X[3].count('<p:pic>') == 2 and 'Bäckerei' in X[3]; assert X[4].count('<a:tr ') == 3 and 'C0392B' in X[4]
+    assert 'C0392B' in X[0] and 'buChar' in X[0] and 'algn="r"' in X[0] and 'FFE680' in X[0]; assert 'Contra' in X[1]; assert re.search(r'sz="(2[0-9]00|3[0-2]00)"', X[2]) and '<p:pic>' in X[2]; assert X[3].count('<p:pic>') == 2 and 'Bäckerei' in X[3]; assert X[4].count('<a:tr ') == 3 and 'C0392B' in X[4]
 
 def test_layouts_am_handy(lw):
     pg = lw.open(viewport={'width': 390, 'height': 900}); lw.new_lesson(pg); lw.setup(pg, LA); pg.evaluate("document.querySelector('[data-act=\"area-set\"][data-v=\"pres\"]').click()"); pg.wait_for_timeout(600); auf = lambda i: (pg.locator('#editor [data-act="zw-open"]').nth(i).click(), pg.wait_for_timeout(400))

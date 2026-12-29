@@ -81,8 +81,13 @@ def test_eigene_karte_ganz_loeschen(lw):
     # aus dem Feld heraus, während sie auf der Wand liegt
     K.click(); pg.wait_for_timeout(500); pg.locator('.wa-wand .tw-karte').dblclick(); pg.wait_for_timeout(400); pg.locator('#pp-side [data-act="wa-loe"]').click(); pg.wait_for_timeout(600); assert K.count() == 0 and pg.locator('.wa-wand .tw').count() == 0 and not pg.locator('#pp-side').is_visible(); assert not lw.errs, lw.errs
 
-def test_gespeichert_kopiert_und_neu_geladen(lw):
-    pg = auf(lw); vorschlag(pg); vor = pg.evaluate(W); pg.evaluate("__SV()"); pg.wait_for_timeout(1500); pg.reload(); pg.wait_for_function("typeof __S !== 'undefined' && __S.sheet && (__S.sheet.waende || []).length === 3", timeout=30000); pg.wait_for_timeout(1500); pg.locator('#editor .area-bar [data-v="pres"]').click(); pg.wait_for_selector('.wa-wand .tw', timeout=8000); pg.wait_for_timeout(700); assert pg.evaluate(W) == vor and pg.locator('.wa-wand .tw').count() == len(vor[0])
+def test_gespeichert_wieder_geoeffnet_und_kopiert(lw):
+    pg = auf(lw); vorschlag(pg); vor = pg.evaluate(W); pg.evaluate("__SV()"); pg.wait_for_timeout(900); meine = lambda: (lw.stunden(pg), pg.click('#mmore-pop [data-mm="btn-lib"]'), pg.wait_for_timeout(500))
+    # Eine andere Stunde öffnen, dann zurück; die Wände kommen aus der Ablage
+    lw.new_lesson(pg); assert pg.evaluate("(__S.sheet.waende || []).length") == 0; meine(); pg.locator('#lib-root [data-act="lib-open-sheet"]', has_text='Der Igel').first.click(); pg.wait_for_timeout(1200); assert pg.evaluate("__S.sheet.meta.title") == 'Der Igel' and pg.evaluate(W) == vor
+    # Kopie der Stunde: Karten hängen an denselben Bausteinen und sind alle da
+    meine(); pg.evaluate("[...document.querySelectorAll('#lib-root [data-act=\"lib-open-sheet\"]')].find(e => /Der Igel/.test(e.textContent)).closest('[data-id]').querySelector('[data-act=\"lib-copy\"]').click()"); pg.wait_for_timeout(300); pg.locator('#lib-root [data-act="lib-copy-to"]').first.click(); pg.wait_for_timeout(1500); assert pg.evaluate("__S.sheet.meta.title").endswith('(Kopie)') and pg.evaluate(W) == vor
+    pg.locator('#editor .area-bar [data-v="pres"]').click(); pg.wait_for_selector('.wa-wand .tw', timeout=8000); pg.wait_for_timeout(700); assert pg.locator('.wa-wand .tw').count() == len(vor[0]); assert not lw.errs, lw.errs
 
 def test_vorschlag_und_mehrere_waende(lw):
     pg = auf(lw); vorschlag(pg); L = pg.evaluate("__S.sheet.waende.map(w => w.l)"); assert L[-1] == 'Schluss' and 'Aufgabe 3' in L and len(L) == 3; assert pg.evaluate(W)[0] == ['b:i1@0', 'b:m1@1', 't:t1:x@2', 't:t1:x@2', 'symbol@3', 'timer@3']; assert pg.locator('#pp-panel .wr-b .wa-mini .tw').count() == 6 + 3 + 1

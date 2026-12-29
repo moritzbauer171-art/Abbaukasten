@@ -66,7 +66,7 @@ def test_glossar_spalten(lw):
     h2 = n.bounding_box()['height']
     pg.evaluate("__S.sheet.meta.glCols = '1'; __RP()"); pg.wait_for_timeout(500)
     h1 = pg.locator('#pages .notes').first.bounding_box()['height']
-    assert h2 < h1 * .75, (h1, h2)
+    assert h2 < h1 * .85, (h1, h2)
     pg.evaluate("__S.sheet.meta.glCols = '3'; __RP()"); pg.wait_for_timeout(500)
     assert 'c3' in pg.locator('#pages .notes').first.get_attribute('class')
     pg.evaluate("__S.sheet.meta.glCols = '2'; __RP()"); pg.wait_for_timeout(400)

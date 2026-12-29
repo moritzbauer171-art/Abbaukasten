@@ -35,7 +35,7 @@ def test_text_ohne_zeilennummern_fliesst(lw):
     pg = ed(lw); S = pg.evaluate("__PS(true).map(s => [s.k, s.part, s.of, (s.lines || []).map(l => l.t).join(' ')])"); M = [s for s in S if s[0] == 'mat']
     assert len(M) == 2 and re.sub(r'\s+', ' ', ' '.join(m[3] for m in M)) == TEXT and all(m[3].endswith('.') for m in M)
     for i in (2, 3):
-        th(pg, i); assert pg.evaluate(PX, '.pp-big .pr-fit') >= 42 and pg.evaluate("(() => { const b = document.querySelector('.pp-big .pr-body'); return b.scrollHeight <= b.clientHeight + 1; })()")
+        th(pg, i); assert pg.evaluate(PX, '.pp-big .pr-fit') >= 42 and pg.evaluate("(() => { const b = document.querySelector('.pp-big .pr-body'); return b.scrollHeight <= b.clientHeight + 8; })()")  # bis 8 px: Unterlängen der letzten Zeile
     pg = ed(lw, [MAT('m1', lineNumbers=True)]); th(pg, 1); assert pg.locator('.pp-big .pr-lines .pr-lt').count() > 3
     assert not lw.errs, lw.errs
 

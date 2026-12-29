@@ -46,10 +46,17 @@ def page_file():
     return p
 
 FAKE = (FIX / 'fake_supabase.js').read_text()
+SCHRIFT = {}
+def _schrift(r):
+    """Echte Schriften, aber nur einmal aus dem Netz geholt: Käme eine mitten im Test an, verrutschte alles."""
+    u = r.request.url
+    if u not in SCHRIFT:
+        try: a = r.fetch(); SCHRIFT[u] = (a.status, a.body(), a.headers.get('content-type', 'text/css'))
+        except Exception: return r.fulfill(status=200, body='', content_type='text/css')
+    s, b, t = SCHRIFT[u]; return r.fulfill(status=s, body=b, headers={'content-type': t, 'access-control-allow-origin': '*'})
 def _route(r):
     u = r.request.url
     if u.startswith('file:'): return r.continue_()
-    if 'fonts.g' in u: return r.fulfill(status=200, body='', content_type='text/css')   # überall dieselbe Ersatzschrift: kommt eine Schrift mitten im Test aus dem Netz, verrutscht alles
     if 'supabase-js' in u: return r.fulfill(status=200, body=FAKE, content_type='application/javascript')
     if NODE:   # node_modules mit pdfjs-dist, tesseract.js und dem deutschen Sprachpaket, für Umgebungen ohne Netz
         m = re.search(r'jsdelivr\.net/npm/((?:@[^/]+/)?[^/@]+)@[^/]+/(.+)$', u); m2 = re.search(r'@tesseract\.js-data/deu/(.+)$', u); f = NODE / m.group(1) / m.group(2) if m else None
@@ -59,6 +66,7 @@ def _route(r):
         for f in ['html2canvas.min.js', 'jspdf.umd.min.js', 'jszip.min.js', 'pptxgen.bundle.js']:
             if f.split('.')[0] in u and (LIBS / f).exists(): return r.fulfill(status=200, body=(LIBS / f).read_text(), content_type='application/javascript')
         return r.fulfill(status=200, body='', content_type='text/css' if 'font' in u else 'application/javascript')
+    if 'fonts.g' in u: return _schrift(r)
     if 'youtube' in u or 'wiktionary' in u or 'dwds' in u: return r.fulfill(status=200, body='')
     return r.continue_()
 

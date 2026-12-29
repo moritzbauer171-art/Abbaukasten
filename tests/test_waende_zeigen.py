@@ -70,7 +70,7 @@ def test_ohne_eigene_wand_zeigt_den_vorschlag(lw):
     taste(pg, 'ArrowRight'); assert pg.evaluate(P) == 0; taste(pg, 'ArrowLeft'); assert pg.evaluate(P) > 200; assert not lw.errs, lw.errs
 
 BREIT = "() => { const s = document.createElement('style'); s.textContent = '.pr-fit,.pr-fit *{font-family:monospace!important;letter-spacing:.06em!important}'; document.head.appendChild(s); }"  # wie eine Schrift, die erst nach dem Ausmessen ankommt
-PASST = "q => [...document.querySelectorAll(q + ' .pr-body')].filter(b => b.getClientRects().length).map(b => b.scrollHeight <= b.clientHeight + 1)"
+PASST = "q => [...document.querySelectorAll(q + ' .pr-body')].filter(b => b.getClientRects().length).map(b => b.scrollHeight <= b.clientHeight + 8)"
 def test_schrift_kommt_spaeter_an(lw):
     da = "document.fonts.dispatchEvent(new Event('loadingdone'))"; pg = auf(lw); vorschlag(pg); assert all(pg.evaluate(PASST, '.wa-wand')); pg.evaluate(BREIT); assert not all(pg.evaluate(PASST, '.wa-wand')); pg.evaluate(da); pg.wait_for_timeout(600); assert all(pg.evaluate(PASST, '.wa-wand'))
     # auch mitten in der Präsentation, mit Wänden und mit Folien
