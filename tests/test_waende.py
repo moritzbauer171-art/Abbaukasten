@@ -34,6 +34,9 @@ def test_ziehen_legt_spalten_an(lw):
     assert not [1 for i, a in enumerate(R) for b in R[i + 1:] if a[0] < b[0] + b[2] - 1 and b[0] < a[0] + a[2] - 1 and a[1] < b[1] + b[3] - 1 and b[1] < a[1] + a[3] - 1]
     assert not lw.errs, lw.errs
 
+def test_freier_platz_unter_werkzeugen(lw):
+    pg = auf(lw); vorschlag(pg); zieh(pg, '#wa-vorrat [data-wt="namen"]', .96, .95); assert pg.evaluate(W)[0][-3:] == ['symbol@3', 'timer@3', 'namen@3']; zieh(pg, '#wa-vorrat [data-wt="uhr"]', .985, .2); assert 'uhr@4' in pg.evaluate(W)[0]; assert not lw.errs, lw.errs
+
 def test_klick_umziehen_entfernen_rueckgaengig(lw):
     pg = auf(lw); [pg.click(f'#wa-vorrat {s}') or pg.wait_for_timeout(400) for s in ('[data-wv="b:m1"]', '[data-wv^="t:t2"]', '[data-wt="symbol"]', '[data-wt="timer"]')]; assert pg.evaluate(W) == [['b:m1@0', 't:t2:x@1', 'symbol@2', 'timer@2']]
     # Noch einmal angeklickt: steht schon da; noch einmal hingezogen: zieht um statt sich zu verdoppeln

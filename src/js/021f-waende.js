@@ -96,7 +96,9 @@ function waOrdnung(L) {
 function waZiel(O, L, x, y, id) {
   const ist = L.filter(o => o.id !== id); if (!ist.length) return { sp: 0, neu: true, vor: '' };
   if (y < (O.kopf && O.kopf.length ? O.y0 - 9 : 58)) { const v = (O.kopf || []).find(k => { const p = O.P[k]; return x < p[0] + p[2] / 2; }); if ((O.kopf || []).length < 4 && O.C.length) return { sp: -1, vor: v || '' }; }
-  const C = O.C; if (!C.length) return { sp: 0, neu: true, vor: '' }; let j = C.findIndex(c => x < c.x + c.w + 9); if (j < 0) j = C.length - 1; const c = C[j], rand = Math.min(150, c.w * .26), voll = C.length >= WA_SP;
+  const C = O.C; if (!C.length) return { sp: 0, neu: true, vor: '' }; let j = C.findIndex(c => x < c.x + c.w + 9); if (j < 0) j = C.length - 1; const c = C[j], rand = Math.min(150, c.w * .26), voll = C.length >= WA_SP, u = c.P[c.P.length - 1];
+  // Freier Platz unter kleinen Werkzeugen: gemeint ist „darunter“, auch nah am Rand
+  if (u && y > u.y + u.h && c.L.length < WA_JE) return { sp: c.sp, vor: '' };
   if (!voll && (x < c.x + rand || c.L.length >= WA_JE && x < c.x + c.w / 2)) return { sp: c.sp, neu: true, vor: '' }; if (!voll && (x > c.x + c.w - rand || c.L.length >= WA_JE)) return { sp: c.sp + 1, neu: true, vor: '' };
   const v = c.P.find(q => y < q.y + q.h / 2); return { sp: c.sp, vor: v ? v.id : '' };
 }
