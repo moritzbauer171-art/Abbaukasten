@@ -9,7 +9,7 @@ def rechner(lw):
 def pad_auf(lw, g=(1180, 820)): pad = lw.open('?tafel', viewport={'width': g[0], 'height': g[1]}); return pad
 
 def test_klassenbildschirm_und_stunde_vom_ipad(lw):
-    pg = rechner(lw); pad = pad_auf(lw); pad.wait_for_selector('.vg-kl button', timeout=12000); pad.wait_for_selector('.vg-st:not(.offen)', timeout=8000)
+    pg = rechner(lw); pad = pad_auf(lw); pad.wait_for_selector('.vg-kl button', timeout=12000); pad.wait_for_selector('.vg-st:not(.offen)', timeout=8000); pad.wait_for_function("document.querySelector('.vg-kl b').textContent === '2a'", timeout=8000)
     assert pad.locator('.vg-kl b').all_inner_texts()[0] == '2a' and pad.locator('.vg-st.offen b').inner_text() == 'Im Wald' and 'Der Igel' in pad.locator('.vg-sts').inner_text()
     pad.click('.vg-kl button >> nth=0'); pad.wait_for_selector('.lfc-prw .tw', timeout=10000); assert pg.locator('.pr.pr-ohne').count() == 1 and pg.locator('.pro-klw select option:checked').inner_text() == '2a'
     # Mitten im Klassenbildschirm zu einer anderen Stunde

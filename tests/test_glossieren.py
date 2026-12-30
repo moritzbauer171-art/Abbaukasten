@@ -49,7 +49,7 @@ def test_mehrere_woerter_nacheinander(lw):
     assert pg.evaluate(GL)[0][0] == t and pg.locator('#pages .notes').count() == 1 and pg.locator('#pages .ib-mat').count() == 1 and pg.evaluate("document.activeElement.classList.contains('ib-mat')")
     assert pg.evaluate("() => { const s = getSelection(); return s.isCollapsed && s.anchorNode.nodeValue.slice(0, s.anchorOffset); }").endswith(t)
     # nächstes Wort: Doppelklick im Schreibfeld markiert es wie überall
-    r = pg.evaluate("() => { const t = document.createTreeWalker(document.querySelector('.ib-ed'), 4); let q; while (q = t.nextNode()) { const i = q.nodeValue.indexOf('Mitmenschen'); if (i >= 0) { const r = document.createRange(); r.setStart(q, i); r.setEnd(q, i + 5); const b = r.getBoundingClientRect(); if (b.top > 80 && b.bottom < innerHeight - 40) return [b.x + 8, b.y + 6]; } } }")
+    r = pg.evaluate("() => { const t = document.createTreeWalker(document.querySelector('.ib-ed'), 4); let q; while (q = t.nextNode()) { const i = q.nodeValue.indexOf('Mitmenschen'); if (i >= 0) { const r = document.createRange(); r.setStart(q, i); r.setEnd(q, i + 2); const b = r.getClientRects()[0]; if (b.top > 80 && b.bottom < innerHeight - 40) return [b.x + 8, b.y + 6]; } } }")
     pg.mouse.dblclick(*r); pg.wait_for_timeout(200); expl(pg); assert term(pg) == 'Mitmenschen'; save(pg, 'zwei'); assert len(pg.evaluate(GL)) == 2
     # Esc im Fenster: zurück in den Text, noch einmal Esc: fertig
     mark(pg, 'gibt zu Protokoll'); expl(pg); assert term(pg) == 'gibt zu Protokoll'; pg.keyboard.press('Escape'); pg.wait_for_timeout(300); assert pg.locator('#gpop').count() == 0 and pg.locator('#pages .ib-mat').count() == 1

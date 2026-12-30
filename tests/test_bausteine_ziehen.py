@@ -22,8 +22,10 @@ def test_auf_dem_blatt_mit_mausrad(lw):
     pg.mouse.move(x, 450); pg.mouse.wheel(0, 3000); pg.wait_for_timeout(400)
     assert pg.evaluate("document.querySelector('#preview-scroll').scrollTop") > st + 300
     _, _, b = mid(pg, '#pages [data-bid="k1"]'); assert 0 < b['y'] < 900, b
-    pg.mouse.move(x, b['y'] + b['height'] + 60, steps=5); pg.wait_for_timeout(450)
-    assert pg.locator('#pages .bd-slot.on').count() == 1; pg.screenshot(path='tests/_out/ziehen.png')
+    for d in range(14, 260, 12):  # langsam nach unten, bis die Lücke hinter k1 aufgeht (wie weit das ist, hängt an der Schrift)
+        pg.mouse.move(x, b['y'] + b['height'] + d, steps=2); pg.wait_for_timeout(300)
+        if pg.locator('#pages .bd-slot.on').count() == 1 and top(pg, '#pages .bd-slot.on') > top(pg, '#pages [data-bid="k1"]') + 20: break
+    pg.wait_for_timeout(300); assert pg.locator('#pages .bd-slot.on').count() == 1; pg.screenshot(path='tests/_out/ziehen.png')
     drop(pg); r = pg.evaluate(IDS); assert r.index('i1') == r.index('k1') + 1 and sorted(r) == sorted(ids), r
     assert pg.locator('#pages .ib-ed').count() == 0
     clean(pg, lw)

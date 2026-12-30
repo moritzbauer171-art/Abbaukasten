@@ -148,7 +148,7 @@ function lfcStart(O = {}) {
     SL.busy = false; if ((tab === 'fol' || deck()) && an()) { renderMain(); leisten(); }
   };
   // Kommen die Klassen des Kontos erst nach der Folie an: Folie neu aufbauen
-  const klNeu = () => { if (!SL.sh) return; try { SL.WK = PR && PR.wd ? withSh(() => waKarten()) : null; SL.S = withSh(() => (SL.WK ? waFolien(SL.WK) : presSlides(true))); SL.rev++; } catch {} if ((tab === 'fol' || deck()) && an() && !T.live) renderMain(); }; window.addEventListener('lw-klassen', klNeu); offs.push(() => window.removeEventListener('lw-klassen', klNeu));
+  const klNeu = () => { if (!an()) renderMain(); if (!SL.sh) return; try { SL.WK = PR && PR.wd ? withSh(() => waKarten()) : null; SL.S = withSh(() => (SL.WK ? waFolien(SL.WK) : presSlides(true))); SL.rev++; } catch {} if ((tab === 'fol' || deck()) && an() && !T.live) renderMain(); }; window.addEventListener('lw-klassen', klNeu); offs.push(() => window.removeEventListener('lw-klassen', klNeu));
   let TF = null, TFhold = 0; const tfKl = () => ((TF.tw || []).some(w => w.k === 'timer') ? ' pr-wt' : '') + ((TF.tw || []).some(w => w.k === 'symbol') ? ' pr-ws' : '');
   const slOk = () => oh() || wd() || !!(PR && SL.S && SL.id === PR.sheet && SL.S.length === PR.n);
   const slPaint = (host, i, w, steps) => withSh(() => {
