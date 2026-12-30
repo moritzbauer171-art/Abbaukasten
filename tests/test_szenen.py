@@ -27,7 +27,7 @@ def test_eigene_szene_im_konto(lw):
     menue(pg, '[data-tszx]'); menue(pg, '[data-tsz="still"]'); MIN = "document.querySelector('.pr .tw-tm .teil').getAttribute('d').split('M').length - 1"; assert pg.evaluate(MIN) == 15
     menue(pg, '[data-tszs]'); pg.click('.sz-dlg [data-szd="weg"]'); pg.wait_for_timeout(500); assert pg.evaluate(MIN) == 10
     # Eigene löschen; nach dem Neuladen ist das Konto auf demselben Stand
-    menue(pg, f'[data-tsz="{P[0]["id"]}"]'); pg.wait_for_timeout(900); pg.reload(); pg.wait_for_function("__S.klReady && __S.prefs.szenen && __S.prefs.szenen.gk", timeout=15000); assert [s['l'] for s in pg.evaluate("__S.prefs.szenen.gk")] == ['Lesezeit']
+    menue(pg, f'[data-tsz="{P[0]["id"]}"]'); pg.wait_for_timeout(900); lw.neu_laden(pg); pg.wait_for_function("__S.klReady && __S.prefs.szenen && __S.prefs.szenen.gk", timeout=15000); assert [s['l'] for s in pg.evaluate("__S.prefs.szenen.gk")] == ['Lesezeit']
     assert not lw.errs, lw.errs
 
 def test_ampel_ist_freundlich(lw):
@@ -45,7 +45,7 @@ def test_ampel_und_lautstaerke_nur_auf_wunsch(lw):
     pg, pad = mit_pad(lw); assert pg.locator('.pr-tmenu [data-tadd]').count() == 11 and pg.evaluate(K, '.pr-tmenu [data-tadd]') == []
     pad.click('.lfc-bed .neu[data-l="tmm"]'); pad.wait_for_timeout(300); assert pad.locator('.lfc-sh [data-tmc*="wuerfel"]').count() == 1 and pad.evaluate(K, '.lfc-sh [data-tmc*="tadd"]') == []; pad.close()
     pg.click('.pr [data-p="close"]'); pg.wait_for_timeout(300); pg.evaluate("document.querySelector('[data-act=\"settings\"]').click()"); pg.click('#editor [data-act="set-tab"][data-v="pres"]'); h = pg.locator('#editor [data-pref="twLaut"]'); assert not h.is_checked(); h.check(); pg.wait_for_timeout(1500)
-    pg.reload(); pg.wait_for_function("__S.klReady && __S.prefs.twLaut === true", timeout=15000)
+    lw.neu_laden(pg); pg.wait_for_function("__S.klReady && __S.prefs.twLaut === true", timeout=15000)
     pg.click('.brand .logo'); pg.wait_for_timeout(600); pg.click('.hm-hero-a [data-hm="ks"]'); pg.wait_for_timeout(700); assert pg.evaluate(K, '.pr-tmenu [data-tadd]') == ['ampel', 'laut']
     pad = lw.open('?tafel', viewport={'width': 1180, 'height': 820}); pad.wait_for_selector('.dock .bed-c', timeout=10000); assert pad.evaluate(K, '.dock [data-bdk]') == ['ampel', 'laut']
     # Wieder aus: Was schon dasteht, lässt sich weiter bedienen und wegnehmen

@@ -30,7 +30,7 @@ HOOKS = [('const state = {', 'const state = window.__S = {'),
          ("const kOf = () => (tab === 'fol' ? 'sl' : tab);", "const kOf = () => (tab === 'fol' ? 'sl' : tab); window.__LB = () => B;"),
          ('async function foShow(items, v) {', 'window.__FS = (...a) => foShow(...a); async function foShow(items, v) {'),
          ('function chatLineAt(c, mEl, y) {', 'window.__CZ = { ln: () => CHAT_LN, lf: () => lastField, close: () => closeZl() }; function chatLineAt(c, mEl, y) {'),
-         ('function savePrefs() {', 'window.__PF = () => savePrefs(); function savePrefs() {'),
+         ('function savePrefs() {', 'window.__PF = () => savePrefs(); window.__BE = () => backend; function savePrefs() {'),
          ('function applyKlassen() {', 'window.__AK = () => applyKlassen(); function applyKlassen() {'),
          ('const FILM_CATS = Object.keys(FILM_CAT);', 'const FILM_CATS = Object.keys(FILM_CAT); window.__FM = { cats: () => FILM_CATS, n: () => FILM_CATS.reduce((a, c) => a + FILM_CAT[c].items.length, 0), sum: b => filmSummary(b), pal: () => paletteFor().map(x => x.k), pb: (k, t) => paletteBlock(k, t), svg: (k, a) => filmSVG(k, a), keys: () => FILM_CATS.flatMap(c => FILM_CAT[c].items.map(i => [c + "_" + i[0], i[1]])) };'),
          ('function lfcFull(key) {', 'window.__PCT = () => INK.remote.keyed(BOARD.s.id).length;\n  function lfcFull(key) {')]
@@ -95,6 +95,9 @@ class LW:
         """Die offene Klasse zur Grundschulklasse machen (im Konto gespeichert, gilt also auch auf dem Companion-Gerät)."""
         pg.wait_for_function("__S.klReady && Array.isArray(__S.prefs.klassen) && __S.prefs.klassen.length", timeout=15000); pg.wait_for_timeout(400)
         pg.evaluate("([jg, l]) => { const K = JSON.parse(JSON.stringify(__S.prefs.klassen || [])), i = Math.max(0, K.findIndex(k => k.id === __S.klasse)); Object.assign(K[i], { stufe: 'gs', jg, label: l, course: 'Deutsch' }); __S.prefs.klassen = K; __AK(); __PF(); }", [jg, name]); pg.wait_for_function("/stufe[^a-z]{1,6}gs/.test(localStorage.getItem('fakedb') || '')", timeout=8000)
+    def neu_laden(self, pg):
+        """Seite neu laden. Bei file://-Seiten verliert Chromium dabei manchmal den Browserspeicher, er geht darum von Hand mit."""
+        alt = pg.evaluate("JSON.stringify({ ...localStorage })"); pg.add_init_script("{ const a = " + alt + "; for (const k in a) if (localStorage.getItem(k) == null) localStorage.setItem(k, a[k]); }"); pg.reload()
     def wand(self, pg, an=True):
         """Die offene Klasse präsentiert mit selbst gebauten Wänden statt mit Folien (im Konto gespeichert)."""
         pg.wait_for_function("__S.klReady && Array.isArray(__S.prefs.klassen) && __S.prefs.klassen.length", timeout=15000)

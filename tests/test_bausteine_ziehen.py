@@ -21,10 +21,15 @@ def test_auf_dem_blatt_mit_mausrad(lw):
     st = pg.evaluate("document.querySelector('#preview-scroll').scrollTop")
     pg.mouse.move(x, 450); pg.mouse.wheel(0, 3000); pg.wait_for_timeout(400)
     assert pg.evaluate("document.querySelector('#preview-scroll').scrollTop") > st + 300
+    SC = "document.querySelector('#preview-scroll').scrollTop"; vor = -1
+    while vor != (vor := pg.evaluate(SC)): pg.wait_for_timeout(250)  # das Rollen läuft aus
     _, _, b = mid(pg, '#pages [data-bid="k1"]'); assert 0 < b['y'] < 900, b
-    for d in range(14, 260, 12):  # langsam nach unten, bis die Lücke hinter k1 aufgeht (wie weit das ist, hängt an der Schrift)
-        pg.mouse.move(x, b['y'] + b['height'] + d, steps=2); pg.wait_for_timeout(300)
-        if pg.locator('#pages .bd-slot.on').count() == 1 and top(pg, '#pages .bd-slot.on') > top(pg, '#pages [data-bid="k1"]') + 20: break
+    # In kleinen Schritten, bis die Lücke zwischen k1 und k2 steht (wie weit das ist, hängt an der Schrift)
+    ziel = b['y'] + b['height'] + 40
+    for _ in range(40):
+        pg.mouse.move(x, ziel, steps=2); pg.wait_for_timeout(300); s, a, e = (top(pg, q) if pg.locator(q).count() else 0 for q in ('#pages .bd-slot.on', '#pages [data-bid="k1"]', '#pages [data-bid="k2"]'))
+        if a < s < e: break
+        ziel += 10 if s <= a else -10
     pg.wait_for_timeout(300); assert pg.locator('#pages .bd-slot.on').count() == 1; pg.screenshot(path='tests/_out/ziehen.png')
     drop(pg); r = pg.evaluate(IDS); assert r.index('i1') == r.index('k1') + 1 and sorted(r) == sorted(ids), r
     assert pg.locator('#pages .ib-ed').count() == 0

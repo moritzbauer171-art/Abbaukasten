@@ -124,7 +124,7 @@ function withOffline(b) {
     catch (e) { const p = (lsGet(pendKey(W)) || {})[id]; if (p) { hit(); return clone(p); } const c = await OFF.get('sh:' + K + ':' + id); if (c) { hit(); return c; } throw e; }
   };
   W.save = async sh => { await b.save(sh); OFF.set('sh:' + K + ':' + sh.id, sh); };
-  W.loadPrefs = async () => { try { const p = await b.loadPrefs(); OFF.set('prefs:' + K, p); return p; } catch (e) { const c = await OFF.get('prefs:' + K); if (c) return c; throw e; } };
+  W.loadPrefs = async () => { W.prefsAlt = false; try { const p = await b.loadPrefs(); OFF.set('prefs:' + K, p); return p; } catch (e) { const c = await OFF.get('prefs:' + K); if (c) { W.prefsAlt = true; return c; } throw e; } }; // prefsAlt: aus der Offline-Kopie, kann älter sein als das, was hier gilt
   return W;
 }
 // Ohne Netz und ohne gültige Anmeldung: das zuletzt angemeldete Konto aus der Kopie

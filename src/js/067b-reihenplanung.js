@@ -52,7 +52,7 @@ function rpMerge(P, q) {
 // Nach dem Laden der Einstellungen: Kopie aus diesem Browser dazunehmen
 function rpLoaded(b) { RP.sig = {}; Object.entries(state.prefs.reihen || {}).forEach(([fid, R]) => { RP.sig[fid] = rpSig(R); }); const k = rpLS(b); RP.syncT = Date.now(); if (k && rpMerge(state.prefs, lsGet(k))) setTimeout(() => savePrefs(), 1500); }
 // Vor dem Speichern: Stand im Konto dazunehmen
-async function rpBefore(b) { rpStamp(); if (rpLS(b) && b.loadPrefs && Date.now() - RP.syncT > 3000) { let q = null; try { q = await b.loadPrefs(); } catch {} RP.syncT = Date.now(); if (q && b === backend && rpMerge(state.prefs, q) && RP.on) rpRender(); } rpKeep(b); }
+async function rpBefore(b) { rpStamp(); if (rpLS(b) && b.loadPrefs && Date.now() - RP.syncT > 3000) { let q = null; try { q = await b.loadPrefs(); } catch {} RP.syncT = Date.now(); if (q && b === backend && !b.prefsAlt) prAbgleich(q); if (q && b === backend && rpMerge(state.prefs, q) && RP.on) rpRender(); } rpKeep(b); }
 const rpAll = () => state.prefs.reihen || (state.prefs.reihen = {});
 const rpNew = () => ({ frage: '', start: '', end: '', tage: {}, be: true, frei: [], L: [] });
 const rpCur = () => rpAll()[RP.fid];

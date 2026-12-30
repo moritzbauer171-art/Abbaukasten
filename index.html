@@ -5541,7 +5541,7 @@ body.wa-on :is(#pagecount,#outsw,#btn-fit,#pv-hint,#btn-zoom,#btn-wide){display:
 (() => {
 'use strict';
 
-const LW_BUILD = 'e211533a48';
+const LW_BUILD = '8d77baffd3';
 /* ================= Grundlagen ================= */
 const MMPX = 96 / 25.4;
 // Digitale Fassung per Link (…/#d=ID): Die Seite zeigt nur das Blatt für Schülerinnen und Schüler
@@ -17881,7 +17881,7 @@ function withOffline(b) {
     catch (e) { const p = (lsGet(pendKey(W)) || {})[id]; if (p) { hit(); return clone(p); } const c = await OFF.get('sh:' + K + ':' + id); if (c) { hit(); return c; } throw e; }
   };
   W.save = async sh => { await b.save(sh); OFF.set('sh:' + K + ':' + sh.id, sh); };
-  W.loadPrefs = async () => { try { const p = await b.loadPrefs(); OFF.set('prefs:' + K, p); return p; } catch (e) { const c = await OFF.get('prefs:' + K); if (c) return c; throw e; } };
+  W.loadPrefs = async () => { W.prefsAlt = false; try { const p = await b.loadPrefs(); OFF.set('prefs:' + K, p); return p; } catch (e) { const c = await OFF.get('prefs:' + K); if (c) { W.prefsAlt = true; return c; } throw e; } }; // prefsAlt: aus der Offline-Kopie, kann älter sein als das, was hier gilt
   return W;
 }
 // Ohne Netz und ohne gültige Anmeldung: das zuletzt angemeldete Konto aus der Kopie
@@ -20154,6 +20154,8 @@ function applyKlassen() {
   }
   KLASSEN = ks; lsSet(LS_KLCACHE, ks);
   state.lib.forEach(d => { d.klasse = KL(d.kraw || d.klasse).id; });
+  // Ein Ordner, dessen Klasse es nicht gibt, wäre unsichtbar: Er geht zu der Klasse, deren Blätter darin liegen, sonst zur ersten
+  (state.prefs.folders || []).forEach(f => { if (KLASSEN.some(k => k.id === f.klasse)) return; const d = state.lib.find(x => state.prefs.place[x.id] === f.id); f.klasse = d ? d.klasse : KLASSEN[0].id; });
   if (!KLASSEN.some(k => k.id === state.klasse)) { state.klasse = KLASSEN[0].id; lsSet(LS.klasse, state.klasse); }
   // Neues Konto: keine Hinweise auf frühere Neuerungen; Startseite und Tour erst nach der Einrichtung
   if (state.needSetup) state.newAcct = true;
@@ -20212,7 +20214,7 @@ async function klassenSave() {
   const d = state.dlg;
   if (d.setup && backend && backend.kind !== 'local' && backend.loadPrefs) {
     let p = null; try { p = await backend.loadPrefs(); } catch (err) { console.error(err); dlgMsg('Dein Konto ist gerade nicht erreichbar. Bitte gleich noch einmal versuchen.'); return; }
-    if (p && Array.isArray(p.klassen) && p.klassen.length) { state.prefs = normPrefs(p); state.dlg = null; renderDlg(); applyKlassen(); await openForKlasse(state.klasse); toast('Deine Klassen sind schon im Konto gespeichert und wurden geladen.'); return; }
+    if (p && Array.isArray(p.klassen) && p.klassen.length) { state.prefs = normPrefs(p); PR_KONTO = clone(state.prefs); state.dlg = null; renderDlg(); applyKlassen(); await openForKlasse(state.klasse); toast('Deine Klassen sind schon im Konto gespeichert und wurden geladen.'); return; }
   } const jobs = (d.kldel || []).map(j => ({ ...j, ids: state.lib.filter(x => x.klasse === j.from).map(x => x.id) })).filter(j => j.ids.length); const school = d.setup ? dlgVal('#kl-school') : null;
   const rows = [...(d.single ? KLASSEN.map(k => ({ ...k })) : []), ...d.rows.filter(k => String(k.label).trim())];
   if (d.single && !d.rows.some(k => String(k.label).trim())) { dlgMsg('Bitte der neuen Klasse einen Namen geben, z. B. 8b oder Q1 Mathe.'); const f = document.querySelector('#dlg-root [data-kf="label"]'); if (f) f.focus(); return; }
@@ -20310,9 +20312,10 @@ function planEnd(P, bid, now) {
 function normPrefs(p) {
   p = p && typeof p === 'object' ? p : {};
   const obj = o => (o && typeof o === 'object' && !Array.isArray(o) ? o : {});
-  const folders = (Array.isArray(p.folders) ? p.folders : []).filter(f => f && typeof f.id === 'string' && String(f.name || '').trim())
-    .map(f => ({ id: f.id, klasse: KL(f.klasse).id, name: String(f.name).trim().slice(0, 60) }));
   const klassen = Array.isArray(p.klassen) && p.klassen.length ? p.klassen.map(normKlasse) : null;
+  // Die Klassen aus demselben Stand zählen mit: Auf einem neuen Gerät sind sie hier noch unbekannt, und ihre Ordner landeten sonst bei der ersten Klasse
+  const folders = (Array.isArray(p.folders) ? p.folders : []).filter(f => f && typeof f.id === 'string' && String(f.name || '').trim())
+    .map(f => ({ id: f.id, klasse: klassen && klassen.some(k => k.id === f.klasse) ? f.klasse : KL(f.klasse).id, name: String(f.name).trim().slice(0, 60) }));
   const rlpOwn = {}; Object.entries(obj(p.rlpOwn)).forEach(([f, l]) => { if (Array.isArray(l)) { const L = [...new Set(l.filter(x => typeof x === 'string').map(x => x.trim().slice(0, 300)).filter(Boolean))].slice(0, 400); if (L.length) rlpOwn[f] = L; } });
   const zeiten = {}; Object.entries(obj(p.zeiten)).forEach(([sch, l]) => { if (Array.isArray(l)) zeiten[String(sch).slice(0, 120)] = l.filter(x => x && typeof x === 'object').slice(0, 20).map(x => ({ id: String(x.id || 'z' + uid()).slice(0, 20), l: String(x.l || '').slice(0, 40), s: hmOk(x.s), e: hmOk(x.e) })); });
   const reihen = rpNorm(p.reihen);
@@ -20322,14 +20325,25 @@ function normPrefs(p) {
 const fClosed = new Set(lsGet(LS_FZU) || []);
 const saveFClosed = () => lsSet(LS_FZU, [...fClosed]);
 let prefsTimer = null;
+/* Zwei Geräte, ein Konto: Gespeichert wird immer der ganze Stand. Damit das iPad nicht überschreibt, was der Rechner inzwischen geändert hat (und umgekehrt),
+   wird vorher verglichen: PR_KONTO ist der Stand, wie er zuletzt im Konto lag. Was hier seitdem gleich blieb und dort neu ist, kommt dazu; was hier geändert wurde, gilt. */
+let PR_KONTO = null;
+const prSig = o => JSON.stringify(o, (k, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1))) : v));
+function prAbgleich(q) {
+  if (!PR_KONTO || !q || typeof q !== 'object') return; const P = state.prefs, vor = PR_KONTO, B = normPrefs(clone(vor)), hier = k => prSig(P[k]) !== prSig(vor[k]), nimm = (k, v) => { if (v === undefined) { delete P[k]; delete vor[k]; } else { P[k] = v; vor[k] = clone(v); } }, zg = state.sheet ? zeigAls(state.sheet.klasse) : '';
+  // Klassen zuerst, die Ordner richten sich danach
+  { const k = normPrefs(q).klassen; if (k && !hier('klassen') && prSig(k) !== prSig(B.klassen)) { nimm('klassen', k); applyKlassen(); if (state.sheet && zeigAls(state.sheet.klasse) !== zg && state.area === 'pres') { renderEditor(); scheduleRender(60); } } }
+  const N = normPrefs(q), fremd = (Array.isArray(q.folders) ? q.folders : []).some(f => f && !KLASSEN.some(k => k.id === f.klasse)), aus = ['v', 'klassen', 'reihen', 'reihenX', ...(fremd ? ['folders', 'place', 'order'] : [])];
+  new Set([...Object.keys(N), ...Object.keys(B)]).forEach(k => { if (!aus.includes(k) && !hier(k) && prSig(N[k]) !== prSig(B[k])) nimm(k, N[k]); });
+}
 function savePrefs() {
   clearTimeout(prefsTimer); const b = backend;
   prefsTimer = setTimeout(async () => {
     if (!b || !b.savePrefs || b !== backend || state.prefsFail || !state.klReady) return;
-    try { await rpBefore(b); if (b !== backend) return; await b.savePrefs(clone(state.prefs)); } catch (err) { console.error(err); toast('Die Ordner konnten gerade nicht gespeichert werden. Die nächste Änderung versucht es erneut.'); }
+    try { await rpBefore(b); if (b !== backend) return; const s = clone(state.prefs); await b.savePrefs(s); PR_KONTO = clone(s); } catch (err) { console.error(err); toast('Die Ordner konnten gerade nicht gespeichert werden. Die nächste Änderung versucht es erneut.'); }
   }, 250);
 }
-async function loadPrefs(b) { let p = null, fail = false; try { p = b && b.loadPrefs ? await b.loadPrefs() : null; } catch (err) { console.error(err); fail = true; } if (b === backend) { state.prefs = normPrefs(p); rpLoaded(b); state.prefsFail = fail && b.kind !== 'local'; tmApply(); if (state.prefs.umfang && (state.prefs.umfang === 'basis') !== isBasis()) { setUmfang(state.prefs.umfang, true); lsSet(LS_UMFANG, state.prefs.umfang); basisClamp(); try { renderEditor(); } catch {} } if (state.prefsFail) toast('Deine Einstellungen ließen sich gerade nicht laden. Bis zum Neuladen speichert LehrWerk keine Änderungen an Klassen und Ordnern.'); } }
+async function loadPrefs(b) { let p = null, fail = false; try { p = b && b.loadPrefs ? await b.loadPrefs() : null; } catch (err) { console.error(err); fail = true; } if (b === backend) { state.prefs = normPrefs(p); PR_KONTO = clone(state.prefs); rpLoaded(b); state.prefsFail = fail && b.kind !== 'local'; tmApply(); if (state.prefs.umfang && (state.prefs.umfang === 'basis') !== isBasis()) { setUmfang(state.prefs.umfang, true); lsSet(LS_UMFANG, state.prefs.umfang); basisClamp(); try { renderEditor(); } catch {} } if (state.prefsFail) toast('Deine Einstellungen ließen sich gerade nicht laden. Bis zum Neuladen speichert LehrWerk keine Änderungen an Klassen und Ordnern.'); } }
 function mergePrefs(p) {
   const lp = normPrefs(p); if (!lp.folders.length && !Object.keys(lp.place).length && !lp.klassen) return false;
   const ids = new Set(state.prefs.folders.map(f => f.id));
@@ -20525,7 +20539,7 @@ function rpMerge(P, q) {
 // Nach dem Laden der Einstellungen: Kopie aus diesem Browser dazunehmen
 function rpLoaded(b) { RP.sig = {}; Object.entries(state.prefs.reihen || {}).forEach(([fid, R]) => { RP.sig[fid] = rpSig(R); }); const k = rpLS(b); RP.syncT = Date.now(); if (k && rpMerge(state.prefs, lsGet(k))) setTimeout(() => savePrefs(), 1500); }
 // Vor dem Speichern: Stand im Konto dazunehmen
-async function rpBefore(b) { rpStamp(); if (rpLS(b) && b.loadPrefs && Date.now() - RP.syncT > 3000) { let q = null; try { q = await b.loadPrefs(); } catch {} RP.syncT = Date.now(); if (q && b === backend && rpMerge(state.prefs, q) && RP.on) rpRender(); } rpKeep(b); }
+async function rpBefore(b) { rpStamp(); if (rpLS(b) && b.loadPrefs && Date.now() - RP.syncT > 3000) { let q = null; try { q = await b.loadPrefs(); } catch {} RP.syncT = Date.now(); if (q && b === backend && !b.prefsAlt) prAbgleich(q); if (q && b === backend && rpMerge(state.prefs, q) && RP.on) rpRender(); } rpKeep(b); }
 const rpAll = () => state.prefs.reihen || (state.prefs.reihen = {});
 const rpNew = () => ({ frage: '', start: '', end: '', tage: {}, be: true, frei: [], L: [] });
 const rpCur = () => rpAll()[RP.fid];

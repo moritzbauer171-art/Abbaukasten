@@ -49,9 +49,10 @@ function planEnd(P, bid, now) {
 function normPrefs(p) {
   p = p && typeof p === 'object' ? p : {};
   const obj = o => (o && typeof o === 'object' && !Array.isArray(o) ? o : {});
-  const folders = (Array.isArray(p.folders) ? p.folders : []).filter(f => f && typeof f.id === 'string' && String(f.name || '').trim())
-    .map(f => ({ id: f.id, klasse: KL(f.klasse).id, name: String(f.name).trim().slice(0, 60) }));
   const klassen = Array.isArray(p.klassen) && p.klassen.length ? p.klassen.map(normKlasse) : null;
+  // Die Klassen aus demselben Stand zählen mit: Auf einem neuen Gerät sind sie hier noch unbekannt, und ihre Ordner landeten sonst bei der ersten Klasse
+  const folders = (Array.isArray(p.folders) ? p.folders : []).filter(f => f && typeof f.id === 'string' && String(f.name || '').trim())
+    .map(f => ({ id: f.id, klasse: klassen && klassen.some(k => k.id === f.klasse) ? f.klasse : KL(f.klasse).id, name: String(f.name).trim().slice(0, 60) }));
   const rlpOwn = {}; Object.entries(obj(p.rlpOwn)).forEach(([f, l]) => { if (Array.isArray(l)) { const L = [...new Set(l.filter(x => typeof x === 'string').map(x => x.trim().slice(0, 300)).filter(Boolean))].slice(0, 400); if (L.length) rlpOwn[f] = L; } });
   const zeiten = {}; Object.entries(obj(p.zeiten)).forEach(([sch, l]) => { if (Array.isArray(l)) zeiten[String(sch).slice(0, 120)] = l.filter(x => x && typeof x === 'object').slice(0, 20).map(x => ({ id: String(x.id || 'z' + uid()).slice(0, 20), l: String(x.l || '').slice(0, 40), s: hmOk(x.s), e: hmOk(x.e) })); });
   const reihen = rpNorm(p.reihen);
@@ -61,14 +62,25 @@ function normPrefs(p) {
 const fClosed = new Set(lsGet(LS_FZU) || []);
 const saveFClosed = () => lsSet(LS_FZU, [...fClosed]);
 let prefsTimer = null;
+/* Zwei Geräte, ein Konto: Gespeichert wird immer der ganze Stand. Damit das iPad nicht überschreibt, was der Rechner inzwischen geändert hat (und umgekehrt),
+   wird vorher verglichen: PR_KONTO ist der Stand, wie er zuletzt im Konto lag. Was hier seitdem gleich blieb und dort neu ist, kommt dazu; was hier geändert wurde, gilt. */
+let PR_KONTO = null;
+const prSig = o => JSON.stringify(o, (k, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1))) : v));
+function prAbgleich(q) {
+  if (!PR_KONTO || !q || typeof q !== 'object') return; const P = state.prefs, vor = PR_KONTO, B = normPrefs(clone(vor)), hier = k => prSig(P[k]) !== prSig(vor[k]), nimm = (k, v) => { if (v === undefined) { delete P[k]; delete vor[k]; } else { P[k] = v; vor[k] = clone(v); } }, zg = state.sheet ? zeigAls(state.sheet.klasse) : '';
+  // Klassen zuerst, die Ordner richten sich danach
+  { const k = normPrefs(q).klassen; if (k && !hier('klassen') && prSig(k) !== prSig(B.klassen)) { nimm('klassen', k); applyKlassen(); if (state.sheet && zeigAls(state.sheet.klasse) !== zg && state.area === 'pres') { renderEditor(); scheduleRender(60); } } }
+  const N = normPrefs(q), fremd = (Array.isArray(q.folders) ? q.folders : []).some(f => f && !KLASSEN.some(k => k.id === f.klasse)), aus = ['v', 'klassen', 'reihen', 'reihenX', ...(fremd ? ['folders', 'place', 'order'] : [])];
+  new Set([...Object.keys(N), ...Object.keys(B)]).forEach(k => { if (!aus.includes(k) && !hier(k) && prSig(N[k]) !== prSig(B[k])) nimm(k, N[k]); });
+}
 function savePrefs() {
   clearTimeout(prefsTimer); const b = backend;
   prefsTimer = setTimeout(async () => {
     if (!b || !b.savePrefs || b !== backend || state.prefsFail || !state.klReady) return;
-    try { await rpBefore(b); if (b !== backend) return; await b.savePrefs(clone(state.prefs)); } catch (err) { console.error(err); toast('Die Ordner konnten gerade nicht gespeichert werden. Die nächste Änderung versucht es erneut.'); }
+    try { await rpBefore(b); if (b !== backend) return; const s = clone(state.prefs); await b.savePrefs(s); PR_KONTO = clone(s); } catch (err) { console.error(err); toast('Die Ordner konnten gerade nicht gespeichert werden. Die nächste Änderung versucht es erneut.'); }
   }, 250);
 }
-async function loadPrefs(b) { let p = null, fail = false; try { p = b && b.loadPrefs ? await b.loadPrefs() : null; } catch (err) { console.error(err); fail = true; } if (b === backend) { state.prefs = normPrefs(p); rpLoaded(b); state.prefsFail = fail && b.kind !== 'local'; tmApply(); if (state.prefs.umfang && (state.prefs.umfang === 'basis') !== isBasis()) { setUmfang(state.prefs.umfang, true); lsSet(LS_UMFANG, state.prefs.umfang); basisClamp(); try { renderEditor(); } catch {} } if (state.prefsFail) toast('Deine Einstellungen ließen sich gerade nicht laden. Bis zum Neuladen speichert LehrWerk keine Änderungen an Klassen und Ordnern.'); } }
+async function loadPrefs(b) { let p = null, fail = false; try { p = b && b.loadPrefs ? await b.loadPrefs() : null; } catch (err) { console.error(err); fail = true; } if (b === backend) { state.prefs = normPrefs(p); PR_KONTO = clone(state.prefs); rpLoaded(b); state.prefsFail = fail && b.kind !== 'local'; tmApply(); if (state.prefs.umfang && (state.prefs.umfang === 'basis') !== isBasis()) { setUmfang(state.prefs.umfang, true); lsSet(LS_UMFANG, state.prefs.umfang); basisClamp(); try { renderEditor(); } catch {} } if (state.prefsFail) toast('Deine Einstellungen ließen sich gerade nicht laden. Bis zum Neuladen speichert LehrWerk keine Änderungen an Klassen und Ordnern.'); } }
 function mergePrefs(p) {
   const lp = normPrefs(p); if (!lp.folders.length && !Object.keys(lp.place).length && !lp.klassen) return false;
   const ids = new Set(state.prefs.folders.map(f => f.id));

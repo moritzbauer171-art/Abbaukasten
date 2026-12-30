@@ -22,6 +22,8 @@ function applyKlassen() {
   }
   KLASSEN = ks; lsSet(LS_KLCACHE, ks);
   state.lib.forEach(d => { d.klasse = KL(d.kraw || d.klasse).id; });
+  // Ein Ordner, dessen Klasse es nicht gibt, wäre unsichtbar: Er geht zu der Klasse, deren Blätter darin liegen, sonst zur ersten
+  (state.prefs.folders || []).forEach(f => { if (KLASSEN.some(k => k.id === f.klasse)) return; const d = state.lib.find(x => state.prefs.place[x.id] === f.id); f.klasse = d ? d.klasse : KLASSEN[0].id; });
   if (!KLASSEN.some(k => k.id === state.klasse)) { state.klasse = KLASSEN[0].id; lsSet(LS.klasse, state.klasse); }
   // Neues Konto: keine Hinweise auf frühere Neuerungen; Startseite und Tour erst nach der Einrichtung
   if (state.needSetup) state.newAcct = true;
@@ -80,7 +82,7 @@ async function klassenSave() {
   const d = state.dlg;
   if (d.setup && backend && backend.kind !== 'local' && backend.loadPrefs) {
     let p = null; try { p = await backend.loadPrefs(); } catch (err) { console.error(err); dlgMsg('Dein Konto ist gerade nicht erreichbar. Bitte gleich noch einmal versuchen.'); return; }
-    if (p && Array.isArray(p.klassen) && p.klassen.length) { state.prefs = normPrefs(p); state.dlg = null; renderDlg(); applyKlassen(); await openForKlasse(state.klasse); toast('Deine Klassen sind schon im Konto gespeichert und wurden geladen.'); return; }
+    if (p && Array.isArray(p.klassen) && p.klassen.length) { state.prefs = normPrefs(p); PR_KONTO = clone(state.prefs); state.dlg = null; renderDlg(); applyKlassen(); await openForKlasse(state.klasse); toast('Deine Klassen sind schon im Konto gespeichert und wurden geladen.'); return; }
   } const jobs = (d.kldel || []).map(j => ({ ...j, ids: state.lib.filter(x => x.klasse === j.from).map(x => x.id) })).filter(j => j.ids.length); const school = d.setup ? dlgVal('#kl-school') : null;
   const rows = [...(d.single ? KLASSEN.map(k => ({ ...k })) : []), ...d.rows.filter(k => String(k.label).trim())];
   if (d.single && !d.rows.some(k => String(k.label).trim())) { dlgMsg('Bitte der neuen Klasse einen Namen geben, z. B. 8b oder Q1 Mathe.'); const f = document.querySelector('#dlg-root [data-kf="label"]'); if (f) f.focus(); return; }
